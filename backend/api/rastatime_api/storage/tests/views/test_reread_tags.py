@@ -157,6 +157,30 @@ def test_reread_takes_the_country_but_not_the_dates(api_client, root):
     assert file.expires_at is None and file.enabled_from is None
 
 
+@pytest.mark.django_db
+def test_reread_without_a_country_tag_keeps_the_country(api_client, root):
+    # RASTATIME 2026-11-24 - operator decision B: an absent COUNTRY tag does
+    # not wipe a country set in RASTATIME; the other tag columns still clear
+    _tagged_copy(root, "untagged.mp3", title="Untagged", artist="Band")
+    file = baker.make(
+        "storage.File",
+        filepath="imported/untagged.mp3",
+        exists=True,
+        mime="audio/mp3",
+        track_title="Untagged",
+        artist_name="Band",
+        country="Austria",
+        mood="Calm",
+    )
+    response = api_client.post("/api/v2/files/reread-tags", {"ids": [file.id]}, format="json")
+    assert response.status_code == 200, response.content
+    changes = response.json()["files"][0]["changes"]
+    assert "country" not in changes
+    assert changes["mood"] == ["Calm", None]
+    file.refresh_from_db()
+    assert file.country == "Austria" and file.mood is None
+
+
 def _types():
     # codes no seeded track type uses
     return (

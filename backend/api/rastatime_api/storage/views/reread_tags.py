@@ -18,7 +18,8 @@ expiry and enable date come from tags on import too (operator decision
 Media Type tag (ID3 TMED) that names a visible track type, by code or name
 (operator decision 2026-11-09, the import's rule); an unknown or missing
 tag leaves the type as it is.  A missing BPM tag gives the measured tempo
-(audio features, since 2026-11-15) instead of an empty field.  The
+(audio features, since 2026-11-15) instead of an empty field.  A missing
+COUNTRY tag leaves the country as it is (since 2026-11-24).  The
 checksum, size and modification
 time follow the file so the duplicate check and the library stay in
 step.  Reading is harmless for a file that is on air; nothing is written
@@ -45,7 +46,8 @@ from ..root import get_storage_root
 logger = logging.getLogger(__name__)
 
 # analyzer key -> File model field.  A tag that is absent from the file
-# clears the column (the file is the truth the operator asked for).
+# clears the column (the file is the truth the operator asked for) - except
+# the columns of KEEP_WITHOUT_TAG below.
 TAG_FIELDS: dict[str, str] = {
     "track_title": "track_title",
     "artist_name": "artist_name",
@@ -64,6 +66,12 @@ TAG_FIELDS: dict[str, str] = {
     # RASTATIME 2026-11-08 - the COUNTRY tag (legacy migration 0081)
     "country": "country",
 }
+# RASTATIME 2026-11-24 - tag columns a file WITHOUT the tag leaves as they
+# are (operator decision, option B): the country is mostly set in RASTATIME
+# (by hand or from the artist research), rarely tagged in the file, so an
+# absent COUNTRY tag must not wipe it.  A COUNTRY tag that is present still
+# wins.
+KEEP_WITHOUT_TAG: frozenset[str] = frozenset({"country"})
 # file facts that follow the file (never cleared)
 FILE_FIELDS: dict[str, str] = {
     "md5": "md5",
@@ -133,6 +141,8 @@ def _reread_one(
             # field (an empty one would count as set by hand and stay empty)
             new = _measured_bpm(file.pk)
         old = _normalise(field, getattr(file, field))
+        if field in KEEP_WITHOUT_TAG and new is None:
+            continue
         if new != old:
             changes[field] = [old, new]
     for key, field in FILE_FIELDS.items():

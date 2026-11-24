@@ -1,10 +1,11 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.166
+Draft version: 0.167
 Date: 2026-11-24
 
 > **Revision history**
+> - **0.167 (2026-11-24)** - Re-read Tags keeps the country without a COUNTRY tag (§23.100 addendum).
 > - **0.166 (2026-11-24)** - CBA link by e-mail to the producers (§23.134);
 >   colours per show type (§23.135); migration 0090.
 > - **0.165 (2026-11-24)** - Programme Minutes per host name (§23.133 addendum).
@@ -12257,3 +12258,17 @@ the page and the form show no colours.  Rollback `git revert`.
 **Checks.**  Probe `showtype_colors_linkmail_probe.php` (29 checks,
 migration SQL in a rolled-back transaction: save/validate, colour map,
 apply incl. empty colour, page, show form attribute).
+
+### Addendum to 23.100 (2026-11-24, 0.167): Re-read Tags Keeps the Country without a Tag
+
+Re-read Tags (§23.69) replaced every tag column with what the file
+carries, so a file without a COUNTRY tag cleared the country.  Most
+countries are set in RASTATIME - by hand, and now from the artist
+research (operator wish 2026-11-24: about 18,700 music tracks without a
+country, filled after review) - and rarely tagged in the files, so a later
+Re-read would have wiped them.  Operator decision, option B of three (A:
+leave it, C: write COUNTRY tags into the audio files - rejected, it would
+change 18,000 files and their checksums): `reread_tags.KEEP_WITHOUT_TAG =
+{"country"}` - an absent tag leaves the column, a present tag still wins.
+Test `test_reread_without_a_country_tag_keeps_the_country`.  Active after
+an API restart.
