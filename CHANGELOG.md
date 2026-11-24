@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Re-read Tags lässt das Country stehen, wenn die Datei kein COUNTRY-Tag hat (2026-11-24,
   Operator-Entscheidung Variante B)** - bisher leerte ein fehlendes Tag das Feld; das hätte die
   in RASTATIME gesetzten und die recherchierten Länder bei jedem Re-read gelöscht.  Ein
-  vorhandenes COUNTRY-Tag gilt weiterhin.  Manual LIBRARY ×4, ARCHITECTURE 0.167.
+  vorhandenes COUNTRY-Tag gilt weiterhin.  Manual LIBRARY ×4, ARCHITECTURE 0.167 (b5816d18).
 
 ## [1.11.0] - 2026-11-24
 
