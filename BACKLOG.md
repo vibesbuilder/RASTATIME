@@ -733,8 +733,27 @@ Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erwei
 
 ### 💡 Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26)
 
-**Status:** 💡 Befund, keine Evaluierung, kein Go.
-**Vorbedingungen:** Evaluierung (sechs Punkte + Risiko); Probe an einer temporären Instanz.
+**Status:** 🟢 Evaluierung A + B 2026-11-26: Empfehlung Go, wartet auf die Entscheidung des Operators.
+Sofortmaßnahme: der Operator deaktiviert den Titel (2026-11-26).
+**Vorbedingungen:** Go; Probe an einer temporären Instanz; Einspielen per PLAYOUT-Neustart in einem
+ruhigen Sendefenster (Liquidsoap-Skript unverändert, kein Liquidsoap-Neustart).
+
+**Evaluierung 2026-11-26 (A + B):**
+- A in drei Teilen, nur `playout_scheduler.py`: (A1) eine Sperre um die Datei-Start- und Queue-ahead-
+  Callbacks, mit Zeitlimit (danach wie heute ohne Sperre weiter); (A2) ein Datei-Start, dessen spätere
+  Zeile schon läuft, wird übersprungen - mit dem vorhandenen `_precedes_playing`, das der Catch-up-Pfad
+  seit 2026-09-28 nutzt; (A3) Queue-ahead in Zeilenreihenfolge (eine frühere, noch nicht gequeute Zeile
+  geht vor - der vorhandene Weg `_deferred_queue_ahead` von 2026-10-03).  Am 2026-11-25 liefen auch die
+  beiden Queue-ahead-Timer gleichzeitig (23:24:50.051) und queuten beide hinter dem Showteaser.
+- B: endet eine Datei-Zeile und folgt nichts (keine Queue, nichts on air), sucht der Scheduler unter den
+  scharfen Zeilen eine, die laut Uhr läuft (Rest ≥ 2 s, vor dem Zeilenende), und holt sie sofort per
+  Catch-up nach (lokal, ohne API-Abruf); nicht unter einem DJ, nicht über das Sendungsende.
+- Aufwand ~150 Zeilen Code, ~300 Zeilen Tests (Replay 2026-11-25 und 2026-11-15, gleichzeitige
+  Queue-aheads, Catch-up-Grenzen), Doku ARCHITECTURE/CHANGELOG/BACKLOG/TEST_PLAN, kein Manual (keine
+  Bedienänderung), keine Migration.  Dauer ~1 Tag inklusive Probe.
+- Risiko niedrig bis mittel: A sitzt im Pfad jedes Titelstarts (Sperre mit Zeitlimit als Rückfall), B
+  ist neues Verhalten (Fehlerbild: eine Zeile wird nachgeholt, die nicht mehr laufen sollte).  Rückfall:
+  live-Tag, `git revert`, PLAYOUT-Neustart.
 
 **Vorfall 2026-11-25 23:25:01-23:25:41 (39 s Stille, Dead-Air-Alarm 23:25:31, aufgehoben 23:25:43):**
 - Ein Musiktitel mit 3,06 s Clip (Datei 5,94 s: ~3 s Ton, dann digitale Stille; Cue-Out richtig
