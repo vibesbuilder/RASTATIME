@@ -731,6 +731,35 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
+### 💡 Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26)
+
+**Status:** 💡 Befund, keine Evaluierung, kein Go.
+**Vorbedingungen:** Evaluierung (sechs Punkte + Risiko); Probe an einer temporären Instanz.
+
+**Vorfall 2026-11-25 23:25:01-23:25:41 (39 s Stille, Dead-Air-Alarm 23:25:31, aufgehoben 23:25:43):**
+- Ein Musiktitel mit 3,06 s Clip (Datei 5,94 s: ~3 s Ton, dann digitale Stille; Cue-Out richtig
+  gemessen) stand in einer Autoloading-Sendung vor einem langen Titel.  Bei 3 s Überblendung beginnt die
+  Folgezeile 0,064 s nach ihm - beide Start-Timer liegen auf derselben ganzen Sekunde.
+- `threading.Timer` garantiert keine Reihenfolge: die Folgezeile lief zuerst und übernahm die Queue
+  (adopt), danach behandelte der kurze Titel die Folgezeile als Vorgänger, sah 0,0 s Rest (Engine) gegen
+  310 s (Zeilen), stoppte die Engine und spielte sich selbst neu - der `stop` warf den langen Titel aus
+  der Queue.  Nach 3 s lief der kurze Titel aus, und kein Timer stand mehr an (die Folgezeile galt als
+  gestartet, die nächste Zeile erst 5 min später).  Erst der Schedule-Refresh 23:25:35 fand die laufende
+  Zeile und stieg per Catch-up bei +43 s ein.
+- Dieselbe Konstellation (derselbe Titel) gab es seit 2026-11-06 an fünf Terminen (am 2026-11-06 viermal
+  hintereinander); am 2026-11-15 20:00:01 kamen die Timer in der richtigen Reihenfolge, ohne Stille.  In der Bibliothek ist
+  er der einzige Musiktitel mit Clip unter 4,5 s (dazu 6 Jingles).
+
+**Ansätze für die Evaluierung:**
+- (A) Reihenfolge erzwingen: ein Datei-Start, dessen spätere Zeile derselben Episode schon läuft, ist
+  überholt - überspringen statt die Engine zu stoppen (oder Starts derselben Sekunde der Reihe nach
+  unter einer Sperre abarbeiten).
+- (B) Netz: fällt der Bus auf `silence_fallback`, während laut Sendeplan eine Datei-Zeile läuft,
+  sofort Catch-up statt auf den nächsten Refresh zu warten (hier 34 s).
+- (C) Planung: Überblendung höchstens so lang wie ein Teil des Clips (z. B. die Hälfte), damit zwei
+  Zeilen nie in derselben Sekunde beginnen - greift in die Zeitleiste der Legacy ein, größerer Umbau.
+- Sofortmaßnahme ohne Code: den Titel deaktivieren (Track Disabled), falls er nur ein Bruchstück ist.
+
 ### ✅ Hörer-Aussetzer beim Sendungsstart 12:07 (foobar2000, Stream 1 über den Apache-Proxy) - ERLEDIGT 2026-11-14 (Operator; Befund 2026-11-07)
 
 Operator hörte beim Start der 12:07-Sendung: erster Titel ~1 s hörbar, dann 2-3 s nichts, dann weiter.
