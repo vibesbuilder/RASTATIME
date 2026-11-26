@@ -780,6 +780,30 @@ in 93 Sendungen.
   hinterlässt eine Restlücke am Ende - die muss Auto-DJ / Puffer-Track füllen (Puffer-Maximum 60 s).
 - Nicht empfohlen: Stille innerhalb einer laufenden Datei im Playout überspringen (Sprechpausen).
 
+**Evaluierung 2026-11-26 (A, B, C) - Empfehlung A + B Go, C Defer; wartet auf den Operator:**
+- **A - im Download messen, bevor die `cc_files`-Zeile entsteht** (statt Analyzer-Auftrag: der
+  Analyzer schreibt über `/rest/media/<id>` = `CcFiles::updateFromArray`, das Cue-Änderungen NICHT in
+  eingeplante Zeilen durchreicht; beim Download gibt es noch keine Zeile).  Analyzer-Parameter
+  (highpass 80 Hz, −60 dB, 0,3 s, erste/letzte Stille), nur wenn der Standard-Track-Type der Podcast-
+  Sendung `analyze_cue_points` hat (wie Uploads; „Shows" ja, „Recordings" nein); ffmpeg wie
+  `find_ffmpeg` plus Rückfall `C:/ffmpeg/bin` (der API-Dienst hat ffmpeg nicht im PATH, nur der
+  Analyzer per NSSM); Fehler/Zeitüberschreitung = Cue 0 / Länge wie heute, Download gelingt immer; Ende
+  > 30 s = Warnung im Log.  Aufwand: neues Modul ~70 Zeilen + ~15 in `download.py`, ~150 Zeilen Tests,
+  Doku (ARCHITECTURE §23.137, CHANGELOG, TEST_PLAN, Podcast-Kapitel ×4).  Dauer ~½ Tag.  Download
+  wird um ~4-10 s je Stunde Audio länger (Legacy-Aufruf 300 s Grenze, Apache-Aufruf aus der UI 120 s).
+  Einspielen: RASTATIME-API-Neustart (kein PLAYOUT-/Liquidsoap-Neustart).  Risiko niedrig.
+- **B - Bestand mit dem vorhandenen Werkzeug** (kein neuer Code): Eingabe-CSV mit den 197 Folgen
+  vom Typ „Shows" als `skipped`-Zeilen → `cue_redetect_all.php --dry-run <csv>` (~137 h Audio, ~10-15
+  min) → Durchsicht → `--apply --skip-flagged` → die drei Ausreißer von Hand.  44 von 199 Folgen
+  ändern sich; keine künftige Zeile betroffen.  Rückfall `--restore <csv>`.  Nach A, damit keine neue
+  ungemessene Folge dazukommt.  Kein Neustart.  Risiko niedrig.
+- **C - Library-Knopf über 15 min:** synchroner Aufruf unter `FcgidIOTimeout 120` - Grenze anheben nur
+  mit Zeitbudget je Aufruf (~60 s, Rest als „nicht gemessen, erneut wählen"), neuer UI-Text in vier
+  Sprachen + Manual ×4.  ~3-4 h.  Nach A + B selten gebraucht (Titel-Editor setzt Cue-Out von Hand).
+  Empfehlung Defer.
+- Gemeinsam: eine gekürzte Folge macht aus Stille in der Datei freie Zeit in der Sendung - die kann
+  Auto-DJ füllen (Puffer bis 60 s), Stille in einer Datei nie.
+
 ### 💡 Liquidsoap-Absturz durch PortAudio-Underflow 2026-11-26 00:12 (Befund, nicht untersucht)
 
 **Status:** 💡 Befund 2026-11-26 (bei der Dead-Air-Analyse gefunden), keine Untersuchung, kein Go.
