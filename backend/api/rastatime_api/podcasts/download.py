@@ -25,6 +25,7 @@ import requests
 from mutagen import MutagenError
 from requests import RequestException, Response
 
+from .cue_points import measure_cue_points
 from .loudness_queue import queue_loudness_measurement
 
 logger = logging.getLogger(__name__)
@@ -92,6 +93,52 @@ def _podcast_folder(podcast_name: str) -> str:
     return cleaned or "Podcast"
 
 
+def _measured_cues(
+    episode_id: int,
+    path: Path,
+    duration: Optional[timedelta],
+    track_type_id: Optional[int],
+) -> Optional[tuple[timedelta, timedelta]]:
+    """
+    RASTATIME 2026-11-26 - cue in / cue out from the audio (``cue_points``),
+    measured before the cc_files row exists.  Only when the episode's track
+    type asks for cue point analysis, as an upload's does (the legacy import
+    message sends ``analyze_cue_points`` of the chosen type; no type, no
+    analysis).  None = keep cue 0 / length.
+    """
+    if duration is None or track_type_id is None:
+        return None
+    from rastatime_api.storage.models import Library  # cc_track_types
+
+    length = duration.total_seconds()
+    try:
+        wanted = (
+            Library.objects.filter(id=int(track_type_id))
+            .values_list("analyze_cue_points", flat=True)
+            .first()
+        )
+        if not wanted:
+            return None
+        cues = measure_cue_points(str(path), length)
+    except Exception as exc:  # pylint: disable=broad-except
+        # the file is in place already: a measurement problem never fails the download
+        logger.warning("podcast episode %d: cue points not measured: %s", episode_id, exc)
+        return None
+    if cues is None:
+        return None
+    if cues.cue_in > 0 or cues.cue_out < length:
+        logger.info(
+            "podcast episode %d: cue points %.3f - %.3f s of %.3f s (silence %.1f s at the top, %.1f s at the end)",
+            episode_id,
+            cues.cue_in,
+            cues.cue_out,
+            length,
+            cues.cue_in,
+            length - cues.cue_out,
+        )
+    return timedelta(seconds=cues.cue_in), timedelta(seconds=cues.cue_out)
+
+
 def _safe_filename(episode_id: int, original: str) -> str:
     """
     Build a storage filename unique per episode and safe for most filesystems.
@@ -127,7 +174,9 @@ def download_episode(
          directly inside {storage_path}/imported/.
       2. Embed metadata tags via mutagen (non-fatal on failure).
       3. Rename the temp file to its final name (same directory).
-      4. Create a cc_files record (storage.File) via Django ORM.
+      4. Measure the cue points when the track type asks for it
+         (RASTATIME 2026-11-26, ``cue_points``).
+      5. Create a cc_files record (storage.File) via Django ORM.
 
     Args:
         episode_id:    PK of the PodcastEpisode row.
@@ -310,6 +359,14 @@ def download_episode(
         # value — but Library does not).  Default cue_in=0 and cue_out=
         # length so the Library matches.
         zero_interval = timedelta(0)
+        cue_in = zero_interval
+        cue_out = duration if duration is not None else zero_interval
+        # RASTATIME 2026-11-26 - the measured cue points instead, as the
+        # analyzer sets them for an upload: silence at the end of an episode
+        # played as dead air (a repeat on 2026-11-26 ran 65 s of it).
+        measured = _measured_cues(episode_id, dest_path, duration, default_track_type_id)
+        if measured is not None:
+            cue_in, cue_out = measured
         db_file = File(
             # Path & size
             filepath=relative_filepath,
@@ -340,8 +397,8 @@ def download_episode(
             sample_rate=sample_rate_val,
             channels=channels_val,
             length=duration,
-            cue_in=zero_interval,
-            cue_out=duration if duration is not None else zero_interval,
+            cue_in=cue_in,
+            cue_out=cue_out,
         )
         if owner_id:
             db_file.owner_id = owner_id
