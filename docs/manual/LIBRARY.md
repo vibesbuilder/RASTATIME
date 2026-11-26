@@ -237,6 +237,18 @@ Episodes downloaded before that date are caught up with
 **Settings → Streams → Measure loudness**, which only measures
 files that have no values yet.
 
+Since 2026-11-26 the download also detects the episode's **cue
+points** - the same silence detection as for an upload (quieter than
+−60 dB for at least 0.3 s at the head or the tail) - when the
+podcast's default track type has **Analyze cue points** switched on
+(Settings → Track Types).  Before, an episode kept its full length:
+one that ended with a minute of silence played that minute as dead
+air.  Now the show has the time free instead, which Auto DJ can fill.
+More than 30 s of silence at the end is noted as a warning in the
+API log - such an episode is often broken at the source; check it in
+the track editor.  Episodes downloaded before 2026-11-26 were measured
+once on that day.
+
 ### Dates and country from the tags (since 2026-11-08)
 
 Three fields of the track editor are filled from the file's own tags

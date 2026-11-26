@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.168
+Draft version: 0.169
 Date: 2026-11-26
 
 > **Revision history**
+> - **0.169 (2026-11-26)** - Downloaded podcast episodes get their cue points from the audio
+>   before the library row is written; the existing episodes were measured once (§23.137).
 > - **0.168 (2026-11-26)** - File rows of one timer second start in row order; a file row
 >   that ends with nothing following catches up the row on air (§23.136).
 > - **0.167 (2026-11-24)** - Re-read Tags keeps the country without a COUNTRY tag (§23.100 addendum).
@@ -12355,3 +12357,73 @@ old code with the 2026-11-25 order - silence after the long track was
 flushed; new code with the forced wrong order and with the natural order
 - no silence; lost long row - new code catches it up at +3.0 s (2.9 s of
 silence, see Limits), old code silent to the end.
+
+### 23.137 Cue Points for Downloaded Podcast Episodes (2026-11-26)
+
+**Context.**  2026-11-26 11:25:44-11:26:51, 66.6 s of dead air (alert at
+11:26:14).  The repeat of a podcast episode filled its show with one row
+of 4,790 s; the last 65.4 s of the file are digital near-silence (mean
+−85 dB, peak −61 dB), and the cue out stood at the full length.  The
+playout worked as planned.  At the first airing the show ended 27 min
+before the file did, the strict show boundary cut, and the silence never
+played; the repeat's slot matched the file length.  Cause:
+`podcasts/download.py` (`download_episode`) writes the file and its
+`cc_files` row itself with cue in 0 / cue out = length and, since
+2026-10-24, sends the analyzer only the loudness measurement
+(`loudness_only`) - the analyzer's `analyze_cuepoint` never ran for a
+downloaded episode.  The library-wide re-measurement (2026-11-01,
+`cue_redetect_all.php`) covered the episodes downloaded until then, and
+the Library button "Cue Points" skips files over 15 min.  The 97 episodes
+downloaded since were never measured; 44 of them have silence to cut,
+three more than 30 s at the end (65 s, 161 s and 2,244 s - the last one
+has 8.4 min of audio, likely broken at the source).
+
+**Decision (operator Go 2026-11-26, A + B of the evaluation).**
+- **A - measure in the download** (`podcasts/cue_points.py`): before the
+  row is written, `measure_cue_points` runs ffmpeg with the analyzer's
+  filter (`highpass=frequency=80,silencedetect=noise=-60dB:duration=0.3`,
+  both log prefixes) and its rule (`cues_from_silences`: only a silence at
+  the top moves the cue in, only one that reaches the end - within 0.1 s
+  of the stored length, or still open - moves the cue out; clamped like
+  `CuePoints::clamp`).  Only when the podcast's default track type has
+  `analyze_cue_points`, as an upload's type decides it (no type, no
+  analysis).  Measuring before the row exists means no schedule row can
+  hold the old values; the analyzer route was rejected because its
+  callback (`/rest/media` -> `CcFiles::updateFromArray`) does not carry a
+  cue change into scheduled rows.  ffmpeg as the analyzer finds it
+  (`FFMPEG_PATH`, `PATH`) plus the legacy fallback `C:/ffmpeg/bin` - the
+  API service has neither; below-normal priority, 180 s limit.  No
+  ffmpeg, a failed run or a timeout keeps cue 0 / length: the download
+  never fails here.  A tail over 30 s is logged as a warning.
+- **B - the existing episodes once**, with the existing bulk tool
+  (`frontend/legacy/scripts/cue_redetect_all.php`, no new code): an input
+  report listing every episode of a cue-analysed track type that still
+  carries cue 0 / length (197, including those measured on 2026-11-01
+  without silence) as `skipped` rows -> `--dry-run <csv>` -> review -> `--apply
+  --skip-flagged`; the outliers (tail over 30 s) are decided by hand.
+  The tool propagates into upcoming rows and lays the instances out
+  again; `--restore` writes the old values back.  Run 2026-11-26: 197
+  measured in 431 s, 42 changed, 0 differences to the analyzer's logic;
+  39 written (one upcoming instance laid out again), the three outliers
+  left to the operator (report `logs/cue_redetect-20261126-203613.csv`).
+
+**Not done (option C).**  The Library button for files over 15 min - a
+synchronous request under `FcgidIOTimeout 120` would need a time budget
+per click; rarely needed once A and B are in.  Backlog, Defer.
+
+**Limits.**  A shortened episode turns silence in the file into free time
+in the show: Auto DJ / the buffer track (up to 60 s) can fill it, silence
+inside a file never.  A show cut exactly to the file length keeps a gap
+when nothing fits.  The download takes a few seconds longer (about 4-10 s
+per hour of audio).
+
+**Risk.**  Low: the measurement sits in the download only, after the file
+is in place, and every failure falls back to the old values.  Active
+after an API restart (no PLAYOUT or Liquidsoap restart).  Rollback: tag
+`live-2026-11-26b`, `git revert`, API restart; B with `--restore`.
+
+**Checks.**  `podcasts/tests/test_cue_points.py` (parsing, the analyzer's
+rule on the episode of 2026-11-26, failures, ffmpeg lookup, a real ffmpeg
+run, the download with and without cue analysis); read-only comparison of
+the new code with the analyzer's logic over all 199 episodes at cue 0 /
+length (`C:/Temp/optd/podcast_cues/parity_check.py`).

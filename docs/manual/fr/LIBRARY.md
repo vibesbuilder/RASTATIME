@@ -265,6 +265,19 @@ approximation. Les épisodes antérieurs à cette date se rattrapent
 avec **Settings → Streams → Measure loudness**, qui ne mesure que les
 fichiers sans valeurs.
 
+Depuis le 2026-11-26, le téléchargement détecte aussi les **points de
+cue** de l'épisode - avec la même détection de silence que pour un
+upload (plus faible que −60 dB pendant au moins 0,3 s au début ou à la
+fin) - lorsque le type de piste par défaut du podcast a **Analyze cue
+points** activé (Settings → Track Types).  Auparavant, un épisode
+gardait toute sa durée : s'il finissait par une minute de silence,
+cette minute passait à l'antenne comme un blanc.  Désormais l'émission
+dispose de ce temps libre, que l'Auto DJ peut remplir.  Plus de 30 s de
+silence à la fin sont signalées par un avertissement dans le journal de
+l'API - un tel épisode est souvent défectueux à la source ;
+vérifiez-le dans l'éditeur de piste.  Les épisodes téléchargés avant
+le 2026-11-26 ont été mesurés une fois ce jour-là.
+
 ### Dates et pays depuis les tags (depuis le 2026-11-08)
 
 Trois champs de l'éditeur de piste sont remplis à l'import à partir des

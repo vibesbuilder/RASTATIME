@@ -258,6 +258,19 @@ Playout ihre echte Titelverstärkung anwendet statt einer Näherung.
 Episoden von vor diesem Datum holen Sie mit **Settings → Streams →
 Measure loudness** nach; der Knopf misst nur Dateien ohne Werte.
 
+Seit 2026-11-26 erkennt der Download auch die **Cue-Punkte** der
+Episode - mit derselben Stille-Erkennung wie bei einem Upload (leiser
+als −60 dB für mindestens 0,3 s am Anfang oder am Ende) -, sofern beim
+Standard-Track-Type des Podcasts **Analyze cue points** eingeschaltet
+ist (Settings → Track Types).  Vorher behielt eine Episode ihre volle
+Länge: Endete sie mit einer Minute Stille, lief diese Minute als
+Sendeloch.  Jetzt hat die Sendung diese Zeit frei, und Auto DJ kann
+sie füllen.  Mehr als 30 s Stille am Ende werden als Warnung im
+API-Log vermerkt - eine solche Episode ist oft schon an der Quelle
+fehlerhaft; prüfen Sie sie im Titel-Editor.  Episoden, die vor dem
+2026-11-26 heruntergeladen wurden, sind an diesem Tag einmal
+nachgemessen worden.
+
 ### Daten und Land aus den Tags (seit 2026-11-08)
 
 Drei Felder des Track-Editors werden beim Import aus den Tags der Datei

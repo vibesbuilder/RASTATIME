@@ -16,6 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Dead Air am Ende einer Podcast-Folge - heruntergeladene Folgen bekommen jetzt Cue-Punkte
+  (2026-11-26, Go des Operators: A + B)** - Am 2026-11-26 um 11:25 lief 66 s lang Stille: Die
+  Wiederholung einer Podcast-Folge endete mit 65 s digitaler Stille, und Cue-Out stand auf der
+  vollen Länge.  Der Download (`download_episode`) schrieb die Library-Zeile selbst mit Cue 0 /
+  Länge und schickte dem Analyzer nur die Lautheitsmessung - die Cue-Punkt-Erkennung lief für
+  heruntergeladene Folgen nie.  **A:** Der Download misst die Cue-Punkte jetzt selbst, bevor die
+  Zeile entsteht (`podcasts/cue_points.py`: Filter und Regel des Analyzers, nur wenn der
+  Standard-Track-Type des Podcasts „Analyze cue points" hat; ffmpeg-Rückfall `C:/ffmpeg/bin`;
+  jeder Fehler lässt Cue 0 / Länge wie bisher; Stille > 30 s am Ende als Warnung im Log).
+  **B:** Die vorhandenen Folgen einmal mit dem vorhandenen Werkzeug `cue_redetect_all.php`
+  nachgemessen: 197 gemessen, 42 geändert, 39 geschrieben; die drei Folgen mit mehr als 30 s
+  Stille am Ende entscheidet der Operator von Hand.  Manual LIBRARY ×4, ARCHITECTURE 0.169
+  (§23.137), TEST_PLAN A2.13.  `40406b7e`.
+
 - **Dead Air nach einem Titel kürzer als die Überblendung (2026-11-26, Go des Operators: A + B)** -
   Am 2026-11-25 um 23:25 lief 39 s lang nichts: Ein Titel mit 3,06 s stand vor einem langen Titel,
   dessen Zeile wegen der 3-s-Überblendung 0,064 s nach ihm begann.  Beide Start-Timer feuerten in

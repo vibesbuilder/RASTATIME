@@ -213,6 +213,19 @@ su ganancia real por pista en lugar de una aproximación. Los episodios
 anteriores a esa fecha se recuperan con **Settings → Streams → Measure
 loudness**, que solo mide archivos sin valores.
 
+Desde el 2026-11-26 la descarga detecta también los **puntos de cue**
+del episodio - con la misma detección de silencio que en una subida
+(más bajo que −60 dB durante al menos 0,3 s al principio o al final) -
+cuando el tipo de pista predeterminado del podcast tiene **Analyze cue
+points** activado (Settings → Track Types).  Antes un episodio
+conservaba toda su duración: si terminaba con un minuto de silencio,
+ese minuto salía al aire como un hueco.  Ahora el programa tiene ese
+tiempo libre, que el Auto DJ puede llenar.  Más de 30 s de silencio al
+final se anotan como aviso en el registro de la API - un episodio así
+suele venir defectuoso desde el origen; revíselo en el editor de pista.
+Los episodios descargados antes del 2026-11-26 se midieron una vez ese
+día.
+
 ### Fechas y país desde las etiquetas (desde 2026-11-08)
 
 Tres campos del editor de pista se rellenan al importar desde las
