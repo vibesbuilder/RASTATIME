@@ -14,6 +14,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in RASTATIME gesetzten und die recherchierten Länder bei jedem Re-read gelöscht.  Ein
   vorhandenes COUNTRY-Tag gilt weiterhin.  Manual LIBRARY ×4, ARCHITECTURE 0.167 (b5816d18).
 
+### Fixed
+
+- **Dead Air nach einem Titel kürzer als die Überblendung (2026-11-26, Go des Operators: A + B)** -
+  Am 2026-11-25 um 23:25 lief 39 s lang nichts: Ein Titel mit 3,06 s stand vor einem langen Titel,
+  dessen Zeile wegen der 3-s-Überblendung 0,064 s nach ihm begann.  Beide Start-Timer feuerten in
+  derselben Sekunde in der falschen Reihenfolge; der kurze Titel stoppte die Engine und warf den
+  langen aus der Warteschlange, bis der nächste Abruf des Sendeplans ihn nachholte.  Jetzt kommen
+  Titelstarts und Vorab-Einreihungen der Reihe nach dran (Sperre mit 2 s Zeitlimit), Zeilen
+  derselben Sekunde starten in Sendeplan-Reihenfolge, ein überholter Start wird übersprungen, und
+  eine Einreihung wartet auf die frühere Zeile.  Als Netz holt der Playout eine Datei-Zeile, die
+  laut Uhr laufen müsste, sofort nach, wenn ein Titel endet und nichts folgt (vorher bis zu 2 min).
+  Probe an einer temporären Liquidsoap-Instanz: alter Code Stille, neuer Code in beiden
+  Reihenfolgen ohne Lücke.  Wirksam nach einem PLAYOUT-Neustart (Liquidsoap läuft weiter).
+  ARCHITECTURE 0.168 (§23.136), TEST_PLAN A2.12.  `6079879f`.
+
 ## [1.11.0] - 2026-11-24
 
 ### Added

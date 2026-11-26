@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.167
-Date: 2026-11-24
+Draft version: 0.168
+Date: 2026-11-26
 
 > **Revision history**
+> - **0.168 (2026-11-26)** - File rows of one timer second start in row order; a file row
+>   that ends with nothing following catches up the row on air (§23.136).
 > - **0.167 (2026-11-24)** - Re-read Tags keeps the country without a COUNTRY tag (§23.100 addendum).
 > - **0.166 (2026-11-24)** - CBA link by e-mail to the producers (§23.134);
 >   colours per show type (§23.135); migration 0090.
@@ -12272,3 +12274,84 @@ change 18,000 files and their checksums): `reread_tags.KEEP_WITHOUT_TAG =
 {"country"}` - an absent tag leaves the column, a present tag still wins.
 Test `test_reread_without_a_country_tag_keeps_the_country`.  Active after
 an API restart.
+
+### 23.136 File Rows of One Timer Second Start in Row Order; a Lost Row Is Caught Up (2026-11-26)
+
+**Context.**  2026-11-25 23:25:01-23:25:41, 39 s of dead air (alert at
+23:25:31).  A music track with a 3.06 s clip (a 5.94 s file, the rest
+digital silence) stood before a 310 s track.  Rows overlap by the 3 s
+crossfade, so the successor's row started 0.064 s after it; both start
+timers fired on the same whole second, and `threading.Timer` keeps no
+order.  The successor ran first and adopted the queue; the short row then
+took the successor for its predecessor, saw 0.0 s left (engine) against
+310 s (rows), stopped the engine and pushed itself - the stop flushed the
+successor.  After its 3 s nothing was armed (the successor counted as
+started, the next row was 5 min away) until the schedule refresh caught
+the successor up at +43 s.  The two queue-ahead timers had raced as well
+(23:24:50.051, both rows queued behind the teaser).  The same pair had
+come up on five dates since 2026-11-06; on 2026-11-15 the timers fired in
+the right order.
+
+**Decision (operator Go 2026-11-26, A + B of the evaluation).**
+- **A1 - the file callbacks take turns.**  `_on_file_start` and
+  `_on_file_queue_ahead` wait for `_file_chain_lock` (re-entrant: a start
+  queues the held-back row and may start an earlier row first, on the
+  same thread).  A callback that does not get its turn within
+  `FILE_CHAIN_LOCK_TIMEOUT_SECONDS` (2 s) goes ahead without it - the
+  behaviour before - so a slow start (planned restart at a track
+  boundary, a hanging telnet call) never holds the next one up longer.
+- **A2 - row order at the start** (`_start_in_row_order`, start timers
+  only; a catch-up with an offset is not affected): a row that is on air
+  already (the row after it started it) is not started again; a row whose
+  later row plays (`_precedes_playing`, the guard the catch-up path has
+  used since 2026-09-28) is skipped and leaves the engine alone; an armed
+  file row that starts at most `SAME_SECOND_START_WINDOW_SECONDS` (1 s)
+  earlier and has not started (`_earlier_rows_due`) starts first.  Both
+  timer orders now give the same result: short row adopted, successor
+  queued behind it, successor adopted, cross hands over.
+- **A3 - queue-ahead in row order**: with nothing queued, a queue-ahead
+  waits for an armed file row between the track on air and itself that
+  has not started yet (`_earlier_row_waiting`) and is held back
+  (`_defer_queue_ahead`) until that row starts - the 2026-10-03 path.  The
+  held-back slot keeps the earliest row (several short rows used to
+  overwrite each other, and the last one was queued first).
+- **B - safety net** (`_catch_up_lost_file_row`, at the end of
+  `_on_stop` for a file row): nothing on air, nothing queued, no DJ
+  holding the files back - a later armed file row that is on air by the
+  clock, has at least `LOST_ROW_CATCH_UP_MIN_SECONDS` (2 s) left before
+  its row end (clipped at a show end) and whose own start timer is not
+  due or running is caught up at its offset via `_arm_file_event` (no API
+  round trip).  Before, such a row waited for the next refresh (up to
+  2 min).
+
+**Not done (option C of the evaluation).**  Capping the crossfade to a
+part of the clip in the legacy timeline, so two rows never share a start
+second - a change to every schedule's timing, not needed once the
+playout copes with the case.
+
+**Limits.**  B fires at the row end of the ended row: when cross pulled
+that track early (the crossfade before it), its audio ended up to one
+crossfade length before the row end, and that much silence remains
+(probe: 2.9 s).  The skipped late start writes no cue mark and no
+media-started notice of its own; its audio plays from the queue as it is.
+
+**Risk.**  A sits in the path of every file start; the lock has a time
+limit, the skip reuses a proven guard and only fires when a later row
+already plays.  B is new behaviour; its failure mode is a row caught up
+that should not play any more (narrow conditions, tested).  No migration,
+no Liquidsoap script change: active after a PLAYOUT restart, Liquidsoap
+keeps running.  Rollback: tag `live-2026-11-26`, `git revert`, PLAYOUT
+restart.
+
+**Checks.**  `tests/test_same_second_starts.py` (18 tests: both timer
+orders of 2026-11-25 / 2026-11-15, skip and no double start, earlier row
+outside the timer second, catch-up offset, lock time limit, queue-ahead
+in both orders, earliest held-back row, ordinary tracks unchanged, B and
+its limits); playout suite 1071 passed.  Probe against a temporary
+Liquidsoap 2.4.6 with the replica chain (cross 3 s, telnet 1297) and the
+real scheduler and engine, teaser -> 3.06 s row (32 kHz, 3 s of digital
+silence) -> long row 64 ms later (`C:/Temp/optd/same_second_probe`):
+old code with the 2026-11-25 order - silence after the long track was
+flushed; new code with the forced wrong order and with the natural order
+- no silence; lost long row - new code catches it up at +3.0 s (2.9 s of
+silence, see Limits), old code silent to the end.

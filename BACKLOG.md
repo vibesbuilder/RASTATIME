@@ -731,12 +731,34 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 💡 Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26)
+### ✅ Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.136); Einspielen per PLAYOUT-Neustart offen
 
-**Status:** 🟢 Evaluierung A + B 2026-11-26: Empfehlung Go, wartet auf die Entscheidung des Operators.
-Sofortmaßnahme: der Operator deaktiviert den Titel (2026-11-26).
-**Vorbedingungen:** Go; Probe an einer temporären Instanz; Einspielen per PLAYOUT-Neustart in einem
-ruhigen Sendefenster (Liquidsoap-Skript unverändert, kein Liquidsoap-Neustart).
+**Status:** ✅ gebaut 2026-11-26 (`6079879f`, Go des Operators für A + B), ARCHITECTURE 0.168 §23.136,
+TEST_PLAN A2.12.  Sofortmaßnahme: der Operator hat den Titel deaktiviert (2026-11-26).
+**Offen:** PLAYOUT-Neustart in einem ruhigen Sendefenster (Liquidsoap-Skript unverändert, kein
+Liquidsoap-Neustart); danach im Log auf `starting it first` / `already plays ... skipped` /
+`catching it up now` achten.
+**Probe 2026-11-26** (temporäre Liquidsoap 2.4.6, Replik-Kette, echter Scheduler und echte Engine,
+`C:/Temp/optd/same_second_probe`): alter Code mit der Reihenfolge vom 25.11. - Stille, nachdem der
+lange Titel aus der Queue flog; neuer Code mit erzwungener falscher und mit natürlicher Reihenfolge -
+keine Lücke; verlorene lange Zeile - neuer Code holt sie bei +3,0 s nach (2,9 s Stille: das Netz greift
+am Zeilenende des kurzen Titels, dessen Ton wegen der Überblendung davor schon früher endete), alter
+Code still bis zum Ende.  Playout-Tests 1071 bestanden (18 neue).
+**Nicht gebaut:** C (Überblendung in der Legacy-Zeitleiste begrenzen) - nicht nötig, seit der Playout
+den Fall verkraftet.
+
+### 💡 Liquidsoap-Absturz durch PortAudio-Underflow 2026-11-26 00:12 (Befund, nicht untersucht)
+
+**Status:** 💡 Befund 2026-11-26 (bei der Dead-Air-Analyse gefunden), keine Untersuchung, kein Go.
+**Fakten:** 00:12:08 starb die Produktions-Instanz (86,6 h alt, 2.641 MB) mit
+`Thread 3 killed on uncaught exception Failure("Portaudio error in write_stream: Output underflowed")`
+(`Portaudio_io.output#send_frame`, `liquidsoap-stderr.log`).  NSSM startete sie neu, PLAYOUT erkannte
+den Neustart 00:12:12 und holte den laufenden Titel 00:12:18 per Catch-up nach - etwa 10 s
+Unterbrechung, kein Dead-Air-Alarm (unter 30 s).
+**Zu klären:** Häufigkeit (frühere Abstürze in den rotierten stderr-Scheiben), Zusammenhang mit dem
+Speicher (2.641 MB, über der weichen Grenze 1.536 MB des geplanten Neustarts) oder mit dem Sendeausgang
+(Tascam über PortAudio, siehe Stand 2026-09-03); ob ein Underflow den Ausgang statt der ganzen Instanz
+beenden kann.
 
 **Evaluierung 2026-11-26 (A + B):**
 - A in drei Teilen, nur `playout_scheduler.py`: (A1) eine Sperre um die Datei-Start- und Queue-ahead-

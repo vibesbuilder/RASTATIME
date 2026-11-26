@@ -45,6 +45,7 @@ only with a fresh backup (03:30 run) and outside show boundaries.
 | A2.9 | Loudness | a quiet and a loud track back to back | both at −23 LUFS ± 1 on the stream (Stereo Tool meter or ears) |
 | A2.10 | Planned Liquidsoap restart | wait for the window or set `RASTATIME_LIQUIDSOAP_RESTART_EVERY_DAYS`; log | restart "in a quiet moment / at a track boundary", catch-up seek, listeners stay on the standby mounts |
 | A2.11 | Remaining time in the show builder | `remaining_probe.php --live 534 "<local start>" 60 music:12,jingle,music:12,jingle,music:12,jingle,remaining` | "free at the end" within ~1 s, each 12-minute block 720 s on air (station IDs at 12:00 / 24:xx / 36:xx), `time_filled` = the laid-out length, `getSecondsRemaining()` = the footer's free time, never overbooked |
+| A2.12 | Short track before a long one (same start second) | `C:/Temp/optd/same_second_probe/probe.py new inverted` / `new natural` / `new lost` (temporary Liquidsoap, telnet 1297) | no silence in both timer orders (`starting it first`, `already plays ... skipped`); a lost row is caught up at its offset (`nothing follows ... catching it up now`) |
 
 ### A3 DJ dial-in (Master / Show source)
 
