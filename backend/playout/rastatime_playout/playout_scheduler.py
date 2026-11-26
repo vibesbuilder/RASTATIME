@@ -168,6 +168,23 @@ EXACT_TIME_HOLD_MAX_SECONDS = 1.5
 # stays on its rows.  Below this much the push is left alone (timers fire
 # on the whole second before the row time).
 BOUNDARY_RESTART_CATCHUP_MIN_SECONDS = 0.5
+# RASTATIME 2026-11-26 - the file start and queue-ahead callbacks run on
+# their own Timer threads.  Two rows due in the same second (a track shorter
+# than the crossfade: its successor starts 0.064 s after it) fired in either
+# order and raced on the queue bookkeeping - 2026-11-25 23:25: the successor
+# adopted the queue first, the short row then stopped the engine, flushed
+# the successor and nothing followed (39 s of dead air).  The callbacks now
+# take turns; one that does not get its turn within this long goes ahead
+# without it (the behaviour before), so a slow start (a planned restart at a
+# track boundary, a hanging telnet call) never holds the next one up longer.
+FILE_CHAIN_LOCK_TIMEOUT_SECONDS = 2.0
+# Rows whose starts lie at most this far apart fire on the same timer
+# second, in no particular order.
+SAME_SECOND_START_WINDOW_SECONDS = 1.0
+# RASTATIME 2026-11-26 - a file row that ends with nothing following catches
+# up the file row the clock says is on air, when at least this much of it is
+# left (less: let it go, its tail would only be a blip).
+LOST_ROW_CATCH_UP_MIN_SECONDS = 2.0
 
 # RASTATIME 2026-11-18 - the show source ends with its show.  The row of the
 # next show that starts within this many seconds of the show end is put on
@@ -415,6 +432,11 @@ class PlayoutScheduler:
         # held while the paused queue is being replaced at a show end; a row
         # start that fires in the same moment waits for it
         self._show_end_handover = threading.Lock()
+        # RASTATIME 2026-11-26 - file start and queue-ahead callbacks take
+        # turns (see FILE_CHAIN_LOCK_TIMEOUT_SECONDS).  Re-entrant: a start
+        # queues the held-back row and may start an earlier row of its
+        # second first, on the same thread.
+        self._file_chain_lock = threading.RLock()
         # RASTATIME 2026-10-03 - rows whose _on_file_start is executing right
         # now (key -> event): a refresh in the same second must not catch
         # them up a second time (12:17:55 incident: a jingle aired twice).
@@ -2471,7 +2493,61 @@ class PlayoutScheduler:
             return event.end
         return event.start + timedelta(seconds=clip)
 
+    def _file_chain_turn(self, what: str) -> bool:
+        """
+        RASTATIME 2026-11-26 - wait for the turn of a file start / queue-ahead
+        callback (see FILE_CHAIN_LOCK_TIMEOUT_SECONDS).  True = the caller
+        holds the lock and releases it; False = it goes ahead without.
+        """
+        if self._file_chain_lock.acquire(timeout=FILE_CHAIN_LOCK_TIMEOUT_SECONDS):
+            return True
+        logger.warning(
+            "%s: the file chain has been busy for %.1f s - going ahead without waiting.",
+            what,
+            FILE_CHAIN_LOCK_TIMEOUT_SECONDS,
+        )
+        return False
+
+    def _defer_queue_ahead(self, key: str, event: FileEvent) -> None:
+        """
+        Hold ``event`` back until the row in front of it starts (see
+        _queue_deferred_ahead).  RASTATIME 2026-11-26 - one slot: the
+        earliest held-back row keeps it, it is the next successor (several
+        rows shorter than the lead window used to overwrite each other, and
+        the last one was queued first).
+        """
+        held = self._deferred_queue_ahead
+        if held is None or event.start < held[1].start:
+            self._deferred_queue_ahead = (key, event)
+
+    def _earlier_row_waiting(self, prev: FileEvent, event: FileEvent) -> Optional[str]:
+        """
+        RASTATIME 2026-11-26 - key of an armed file row between ``prev`` and
+        ``event`` that has not started yet: its lead window opened in the
+        same instant (rows shorter than the lead window), and it goes on the
+        queue first.  2026-11-25 23:24:50.051: both queue-ahead timers ran in
+        the same millisecond and queued both rows behind the teaser.
+        """
+        now = datetime.utcnow()
+        for other_key, other in list(self._armed_events.items()):
+            if not isinstance(other, FileEvent) or other.start is None:
+                continue
+            if self._same_scheduled_item(other, event) or self._same_scheduled_item(other, prev):
+                continue
+            if prev.start < other.start < event.start and other.start > now:
+                return other_key
+        return None
+
     def _on_file_queue_ahead(self, key: str, event: FileEvent) -> None:
+        """Queue ``event`` ahead (see _on_file_queue_ahead_impl), in turn with the file starts."""
+        turn = self._file_chain_turn(f"Queue-ahead {key}")
+        try:
+            self._on_file_queue_ahead_impl(key, event)
+        finally:
+            if turn:
+                self._file_chain_lock.release()
+
+    def _on_file_queue_ahead_impl(self, key: str, event: FileEvent) -> None:
         """
         T - (BUFFER + margin): put the next file track on the queue behind
         the playing file track, so cross has its partner when the playing
@@ -2487,6 +2563,19 @@ class PlayoutScheduler:
             return
         if self._engine.get_state() != PlayoutState.PLAYING:
             return
+        if self._queued_ahead is None:
+            earlier = self._earlier_row_waiting(prev, event)
+            if earlier is not None:
+                logger.info(
+                    "Queue-ahead: %s waits for the earlier row %s (their lead windows "
+                    "opened together) - %s is queued as soon as %s starts.",
+                    key,
+                    earlier,
+                    key,
+                    earlier,
+                )
+                self._defer_queue_ahead(key, event)
+                return
         if self._queued_ahead is not None:
             queued_evt = self._queued_ahead[1]
             if self._same_scheduled_item(queued_evt, event) and (
@@ -2512,7 +2601,7 @@ class PlayoutScheduler:
                     key,
                     key,
                 )
-                self._deferred_queue_ahead = (key, event)
+                self._defer_queue_ahead(key, event)
                 return
             # a different row, or the same row re-cued by a show-builder
             # edit (2026-09-28): the queued request carries the old cues
@@ -2987,7 +3076,78 @@ class PlayoutScheduler:
         )
         self._on_file_queue_ahead(key, event)
 
+    def _earlier_rows_due(self, event: FileEvent) -> list[tuple[str, FileEvent]]:
+        """
+        RASTATIME 2026-11-26 - armed file rows that start shortly before
+        ``event`` (the same timer second) and have not started yet, oldest
+        first.  The chain has not reached them: neither on air nor behind
+        the row on air, nor starting right now.
+        """
+        if event.start is None:
+            return []
+        cur = self._current_event
+        due: list[tuple[str, FileEvent]] = []
+        for other_key, other in list(self._armed_events.items()):
+            if not isinstance(other, FileEvent) or other.start is None:
+                continue
+            if self._same_scheduled_item(other, event) or self._same_scheduled_item(other, cur):
+                continue
+            ahead = (event.start - other.start).total_seconds()
+            if not 0 < ahead <= SAME_SECOND_START_WINDOW_SECONDS:
+                continue
+            if self._precedes_playing(other):
+                continue
+            if any(self._same_scheduled_item(s, other) for s in list(self._starting.values())):
+                continue
+            due.append((other_key, other))
+        due.sort(key=lambda kv: kv[1].start)
+        return due
+
+    def _start_in_row_order(self, key: str, event: FileEvent) -> bool:
+        """
+        RASTATIME 2026-11-26 - rows due in the same second start in row
+        order, whatever order their timers fire in.  False = nothing to do:
+        the row is on air already (the row after it started it first), or a
+        later row plays (2026-11-25 23:24:58: the short row then stopped the
+        engine and flushed its successor - 39 s of dead air).  An earlier row
+        of the same second that has not started yet starts first, here.
+        """
+        if self._playing_key is not None and self._same_scheduled_item(self._current_event, event):
+            logger.info(
+                "PLAY  %s: already on air - the row after it started it first (same timer second).",
+                key,
+            )
+            return False
+        if self._precedes_playing(event):
+            logger.info(
+                "PLAY  %s: the later row %s already plays - this timer fired after it in the "
+                "same second; skipped, the queue keeps the audio as it is.",
+                key,
+                self._playing_key,
+            )
+            return False
+        for earlier_key, earlier in self._earlier_rows_due(event):
+            logger.info(
+                "PLAY  %s: the earlier row %s is due in the same second and has not started - "
+                "starting it first (timers of one second fire in no particular order).",
+                key,
+                earlier_key,
+            )
+            self._on_file_start(earlier_key, earlier)
+        return True
+
     def _on_file_start(self, key: str, event: FileEvent, seek: float = 0.0) -> None:
+        """Start ``event`` now (see _on_file_start_impl), in turn with the other file callbacks."""
+        turn = self._file_chain_turn(f"PLAY  {key}")
+        try:
+            if seek <= 0 and not self._start_in_row_order(key, event):
+                return
+            self._on_file_start_turn(key, event, seek)
+        finally:
+            if turn:
+                self._file_chain_lock.release()
+
+    def _on_file_start_turn(self, key: str, event: FileEvent, seek: float = 0.0) -> None:
         """Start ``event`` now (see _on_file_start_impl); marks the row as starting."""
         # RASTATIME 2026-10-10 - how late the start timer fired against the
         # row second (timers are armed on whole seconds; more than ~0.5 s
@@ -4518,6 +4678,58 @@ class PlayoutScheduler:
         if self._engine.get_state() == PlayoutState.PLAYING:
             self._engine.wait_until_stopped(timeout=0.5)
             self._engine.stop()
+        if isinstance(_ce, FileEvent):
+            self._catch_up_lost_file_row(key, _ce)
+
+    def _catch_up_lost_file_row(self, key: str, ended: FileEvent) -> None:
+        """
+        RASTATIME 2026-11-26 - safety net: a file row ended and nothing
+        follows (nothing on air, nothing queued), yet a later file row is on
+        air by the clock - its start got lost (2026-11-25 23:25:01: a short
+        row had flushed its successor; silence until the next schedule
+        refresh caught it up 39 s later).  Catch that row up now, at its
+        offset, from the armed rows (no API round trip).  Not while a DJ
+        holds the files back, not past the row end (a show end clips it),
+        not for a row with less than LOST_ROW_CATCH_UP_MIN_SECONDS left.
+        """
+        if self._playing_key is not None or self._queued_ahead is not None:
+            return
+        if self._dj_pauses_files() or ended.start is None:
+            return
+        now = datetime.utcnow()
+        with self._lock:
+            lost: Optional[tuple[str, FileEvent]] = None
+            for other_key, other in self._armed_events.items():
+                if not isinstance(other, FileEvent) or other.start is None:
+                    continue
+                if self._same_scheduled_item(other, ended) or not ended.start < other.start <= now:
+                    continue
+                if any(self._same_scheduled_item(s, other) for s in list(self._starting.values())):
+                    continue
+                own_start, _ = self._timers.get(other_key, (None, None))
+                if own_start is not None and own_start.is_alive():
+                    continue  # its own start timer is due or running: it starts by itself
+                left = (min(other.end, self._natural_end(other)) - now).total_seconds()
+                if left < LOST_ROW_CATCH_UP_MIN_SECONDS:
+                    continue
+                if lost is None or other.start > lost[1].start:
+                    lost = (other_key, other)
+            if lost is None or self._playing_key is not None:
+                return
+            lost_key, lost_event = lost
+            logger.warning(
+                "STOP  %s: nothing follows, but %s (%r) is on air by the schedule since %.1f s "
+                "- catching it up now.",
+                key,
+                lost_key,
+                lost_event.track_title or lost_event.id,
+                (now - lost_event.start).total_seconds(),
+            )
+            old_start, old_stop = self._timers.pop(lost_key, (None, None))
+            for t in (old_start, old_stop):
+                if t is not None:
+                    t.cancel()
+            self._arm_file_event(lost_key, lost_event, now)
 
     # ------------------------------------------------------------------
     # Source switcher (MASTER > SHOW > SCHEDULED)
