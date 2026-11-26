@@ -731,13 +731,13 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### ✅ Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.136); Einspielen per PLAYOUT-Neustart offen
+### ✅ Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.136); live seit dem PLAYOUT-Neustart 2026-11-26 14:50
 
 **Status:** ✅ gebaut 2026-11-26 (`6079879f`, Go des Operators für A + B), ARCHITECTURE 0.168 §23.136,
 TEST_PLAN A2.12.  Sofortmaßnahme: der Operator hat den Titel deaktiviert (2026-11-26).
-**Offen:** PLAYOUT-Neustart in einem ruhigen Sendefenster (Liquidsoap-Skript unverändert, kein
-Liquidsoap-Neustart); danach im Log auf `starting it first` / `already plays ... skipped` /
-`catching it up now` achten.
+**Live:** PLAYOUT-Neustart durch den Operator 2026-11-26 14:50 (Liquidsoap-Skript unverändert, kein
+Liquidsoap-Neustart).  **Offen:** im Log auf `starting it first` / `already plays ... skipped` /
+`catching it up now` achten (der Fall ist selten - frühere Paare im Abstand von Tagen).
 **Probe 2026-11-26** (temporäre Liquidsoap 2.4.6, Replik-Kette, echter Scheduler und echte Engine,
 `C:/Temp/optd/same_second_probe`): alter Code mit der Reihenfolge vom 25.11. - Stille, nachdem der
 lange Titel aus der Queue flog; neuer Code mit erzwungener falscher und mit natürlicher Reihenfolge -
@@ -746,6 +746,39 @@ am Zeilenende des kurzen Titels, dessen Ton wegen der Überblendung davor schon 
 Code still bis zum Ende.  Playout-Tests 1071 bestanden (18 neue).
 **Nicht gebaut:** C (Überblendung in der Legacy-Zeitleiste begrenzen) - nicht nötig, seit der Playout
 den Fall verkraftet.
+
+### 💡 Dead Air am Ende einer Podcast-Folge - heruntergeladene Folgen bekommen keine Cue-Punkte (Befund 2026-11-26)
+
+**Status:** 💡 Befund 2026-11-26, keine Evaluierung, kein Go.
+**Fakten:** Dead-Air-Alarm 2026-11-26 11:26:14 (Aufnahme: Stille 11:25:44,7 - 11:26:51,3 = 66,6 s).
+Die Wiederholung einer Podcast-Folge (Datei 25740, 4.790 s, eine Zeile füllt die ganze Sendung) endet
+mit 65,4 s digitaler Fast-Stille (Mittel −85 dB, Spitze −61 dB); Cue-Out stand auf der vollen Länge,
+die Zeile lief planmäßig bis 11:26:50, die nächste Sendung begann 11:26:51.  Der Playout hat richtig
+gearbeitet.  Bei der Erstausstrahlung (2026-11-13) endete die Sendung 27 min vor dem Dateiende - die
+strikte Sendungsgrenze schnitt, die Stille lief nie; die Wiederholung war genau so lang wie die Datei.
+**Ursache:** `podcasts/download.py` (`download_episode`) schreibt `cc_files` selbst mit Cue-In 0 /
+Cue-Out = Länge und schickt seit 2026-10-24 nur die Lautheitsmessung (`loudness_only`) an den Analyzer
+- die Cue-Punkt-Messung (`analyze_cuepoint`) läuft für heruntergeladene Folgen nie.  Die Nachmessung
+des Bestands (2026-11-01, `cue_redetect_all.php`) war vor diesem Download; der Library-Knopf „Cue
+Points" überspringt Dateien über 15 min (`DETECT_MAX_SECONDS`).  Der Analyzer würde für 25740 Cue-In
+4,40 s / Cue-Out 4.724,64 s setzen.
+**Umfang (Messung 2026-11-26, nur lesend, Analyzer-Logik, `C:/Temp/optd/podcast_cues/podcast_silence.csv`):** 199 von
+260 Folgen nie gemessen.  Stille am Ende ≥ 30 s: drei Folgen - 25740 (65 s, heute gesendet), 25716
+(161 s) und 25715 (2.244 s: nur 8,4 min Ton, danach 37 min digitale Stille - vermutlich fehlerhafte
+Folge der Quelle); 25715/25716 waren nie eingeplant.  Sonst Ende 1-8 s bei 9 Folgen, Anfang 1-5 s bei
+18.  Keine künftige Zeile betroffen (Stand 2026-11-26).  Podcast-Folgen liefen in den letzten 30 Tagen
+in 93 Sendungen.
+**Ansätze (für eine Evaluierung):**
+- **A - Download misst mit:** der `loudness_only`-Auftrag misst für Podcast-Folgen auch die Cue-Punkte
+  und schreibt sie zurück (oder `download_episode` misst selbst).  Offen: Zeilen, die vor dem
+  Rückschreiben eingeplant wurden, behalten die alten Werte (Durchreichen wie `applyToFutureRows`).
+- **B - Bestand:** `cue_redetect_all.php --dry-run` / `--apply <csv>` (vorhanden, nimmt lange Dateien
+  mit, legt Instanzen neu aus); die drei Ausreißer (Ende > 30 s) markiert das Werkzeug - von Hand
+  entscheiden (25715 eher neu herunterladen oder löschen als auf 8 min kürzen).
+- **C - Library-Knopf für lange Dateien:** Grenze von 15 min anheben (Messung etwa 4 s je Stunde Audio).
+- Zu beachten: eine gekürzte Folge in einer Sendung, die genau auf die Dateilänge zugeschnitten ist,
+  hinterlässt eine Restlücke am Ende - die muss Auto-DJ / Puffer-Track füllen (Puffer-Maximum 60 s).
+- Nicht empfohlen: Stille innerhalb einer laufenden Datei im Playout überspringen (Sprechpausen).
 
 ### 💡 Liquidsoap-Absturz durch PortAudio-Underflow 2026-11-26 00:12 (Befund, nicht untersucht)
 
