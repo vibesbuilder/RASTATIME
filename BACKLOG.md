@@ -731,6 +731,57 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
+### 🔴 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - wartet auf Operator
+
+**Status:** Analyse 2026-11-27, nichts geändert.  Zwei Ursachen.
+
+**1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
+- 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
+  („21.4 s free at the end"); der Fill-Pass fand in der Auto-DJ-Playlist nichts so Kurzes.  Echte Stille
+  15:59:38,5-16:00:00,1 = 21,6 s.
+- 17:00: Musiksendung 16:00-17:00 (Episode 24042), vom Fill-Pass bis 6,0 s vor dem Ende gefüllt; die
+  strikte Sendungsgrenze ließ die Lücke stehen (`already in its tail window - not queued`).  Echte Stille
+  5,8 s, dazu ~2,3 s Ausklang des letzten Titels unter −50 dB → knapp über den 8 s des Melders.
+- Beide Lücken liegen im Bereich des Puffer-Tracks (> 5 s, ≤ Maximum Gap 60 s).  Aber `cc_pref
+  auto_dj_buffer_playlist_id` ist leer, `auto_dj_buffer_end_mode` = cut: Backup 2026-11-16 03:30 noch
+  715 / fade / 60 / 3.0, Backup 2026-11-17 03:30 leer / cut / 60 / 3.0.  Letzter Puffer-Track im legacy.log
+  2026-11-16 14:30:38.  Dazwischen zwei Speichervorgänge von Settings → Auto DJ (2026-11-16 16:58:27 und
+  17:13:12, Letzterer 5 s nach einem Neuladen, davor ein abgebrochener Seitenaufruf).
+- **Mechanismus (sehr wahrscheinlich):** alle vier Puffer-Felder stehen gleichzeitig auf ihrem
+  Standardwert, auch Fade Out → Cut.  Genau das ergibt ein POST ohne diese Felder, denn `autoDjAction`
+  schreibt für jedes fehlende Feld den Standard.  Die Seite ist ~785 KB groß, weil das Auto-DJ-Logo
+  (PNG 397 KB) als base64-Data-URI (~530 KB) vor dem Abschnitt „Buffer Track" eingebettet ist.  Der
+  Save-Knopf oben (`form=`-Attribut) ist schon klickbar, während der Browser die Seite noch einliest; ein
+  Klick vor dem Abschnitt schickt das Formular ohne die Puffer-Felder.  Danach speicherte der Operator die
+  Seite noch viermal (18.11. zweimal, 19.11., 21.11.), jeweils mit der dann angezeigten Auswahl „— No
+  buffer track —".
+- Kandidaten seit 2026-11-16 (Autoloading-Rest 5-60 s, ob der Fill-Pass sie noch füllte, ist nicht
+  geprüft): Episoden 19498 (32,6 s), 14185 (13,8 s), 14250 (11,0 s), 16428 (15,4 s), 33030 (21,4 s).
+
+**2. 04:42 - keine Lücke, ein langes Fade-out.**
+Mitten in einer Musiksendung, Übergang pünktlich (Nachfolger startete mit 1,7 s Rest des Vorgängers,
+Überblendung 3 s).  Der Vorgänger blendet über ~20 s aus: unter −50 dB RMS ab ~392 s, Cue-Out bei 405,4 s
+(Datei 408,8 s).  Die Cue-Messung setzt das Cue-Out dort, wo Spitzen unter −60 dB bleiben
+(`CuePoints::SILENCE_NOISE_DB`); der Melder (`blank.detect` threshold −50 dB, max_blank 8 s, min_noise 2 s)
+misst RMS.  Der Nachfolger blendet ein (−47 dB bei 0 s).  Hörbar: ~10 s fast nichts.
+
+**Nebenbefunde zum Melder:** „after N s" zählt ab dem Alarm, der selbst erst nach 8 s kommt; „Audio is
+back" kommt erst nach 2 s durchgehendem Signal (min_noise), dazu ~1,5-2 s Weg bis zum Melder.  Der
+Stundenjingle hat bei 1,5 s eine Pause von 0,5 s (−58 dB), deshalb meldete er erst nach 5 s Entwarnung.
+
+**Sofortmaßnahme (Operator):** Settings → Auto DJ → Buffer Playlist = Playlist 715, At the End of the Show
+= Fade Out, 3 s; vor dem Speichern warten, bis die Seite ganz geladen ist.
+
+**Ansätze für die Evaluierung (nicht begonnen):**
+- (A) Formular-Schutz: ein verstecktes Feld als letztes Element des Formulars; fehlt es im POST, speichert
+  `autoDjAction` nichts und meldet „Seite war noch nicht vollständig geladen".  Ebenso für die anderen
+  Settings-Seiten mit Save oben prüfen.
+- (B) Logo per URL statt Data-URI → Seite von ~785 KB auf ~250 KB.
+- (C) Mix-Punkt für lange Fade-outs: zweiter Messpunkt, an dem der Ausklang unter z.B. −40 dB fällt, und die
+  Überblendung dort beginnen statt am Cue-Out.  Vorher den Bestand zählen (Titel mit > 8 s zwischen
+  −50-dB-Punkt und Cue-Out).
+- (D) Melder-Schwelle −50 → −60 dB oder max_blank 8 → 10 s - versteckt das Fade-out nur, nicht empfohlen.
+
 ### ✅ Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.136); live seit dem PLAYOUT-Neustart 2026-11-26 14:50
 
 **Status:** ✅ gebaut 2026-11-26 (`6079879f`, Go des Operators für A + B), ARCHITECTURE 0.168 §23.136,
