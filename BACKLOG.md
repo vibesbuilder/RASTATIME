@@ -731,9 +731,12 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🔴 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - wartet auf Operator
+### 🔴 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A-C warten auf Operator
 
-**Status:** Analyse 2026-11-27, nichts geändert.  Zwei Ursachen.
+**Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
+wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
+(405,4 → 389,6 s).  **D gestrichen:** der Melder bleibt bei −50 dB / 8 s, als Werkzeug für Fehlersuche und
+um lange Fade-in/-out-Titel zu finden.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
