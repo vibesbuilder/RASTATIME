@@ -22,7 +22,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); nächster Schritt Evaluierung |
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
-| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); Probezeit „Sendeplan läuft unter dem DJ“ (§23.122) auswerten Do 2026-11-26, danach Schalter fest | Termin 26.11. steht |
+| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); Probezeit „Sendeplan läuft unter dem DJ“ (§23.122) auswerten ab So 2026-11-29 (Operator 2026-11-27: vom 26.11. verschoben), danach Schalter fest | Termin 29.11., Erinnerung 08:30 |
 
 ---
 
