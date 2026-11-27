@@ -12489,8 +12489,8 @@ the main clock) behaves alike: default died at the second 0.63 s
 compaction, `latency=1.0` rode out ten of 0.63-0.69 s.
 Open probe on the Tascam itself (second MME client, silence, 10 s,
 `latency=1.0`): opened, self-synced, clean exit; the production instance
-was not affected.  Long run with `latency=1.0` (Realtek, from 11:04):
-the bridge held 1.96-2.08 s after the start, `safe_blank` only once at
+was not affected.  One-hour run with `latency=1.0` (Realtek, 11:04-12:04,
+120 samples): the bridge held 1.94-2.14 s after the start, `safe_blank` only once at
 the start, no `Buffer emptied`.
 
 **Live since 2026-11-27 11:21.**  PLAYOUT restart by the operator; the

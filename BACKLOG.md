@@ -872,7 +872,8 @@ Tascam mit Stille und `latency=1.0` bestanden, Produktion unberührt.
 **Live seit 2026-11-27 11:21** (PLAYOUT-Neustart durch den Operator): `latency=1.0` im gerenderten
 `rastatime.liq`, Startlog `device buffer 1.0 s`, Liquidsoap geplant neu gestartet (etwa 8 s bis zum
 Catch-up, Weg „ruhiger Moment" beim Playout-Start), Audio-Session aktiv am Tascam, ein `safe_blank` beim
-Start, danach keiner.  Dauertest Realtek mit 1,0 s: Brücke nach dem Start 1,96-2,08 s.
+Start, danach keiner.  Dauertest Realtek mit 1,0 s (11:04-12:04, 120 Messungen): Brücke nach dem Start 1,94-2,14 s,
+kein Underflow, kein `Buffer emptied`.
 **Offen:** (1) beobachten - kein `Output underflowed` mehr in `liquidsoap-stdout*.log`; ein Absturz
 damit trotz A wäre die Vorbedingung für E.  (2) C: Issue-Text
 `C:/Temp/optd/crash_pa/liquidsoap_issue_portaudio_underflow.md` postet der Operator gegebenenfalls
