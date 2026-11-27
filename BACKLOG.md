@@ -747,6 +747,47 @@ Code still bis zum Ende.  Playout-Tests 1071 bestanden (18 neue).
 **Nicht gebaut:** C (Überblendung in der Legacy-Zeitleiste begrenzen) - nicht nötig, seit der Playout
 den Fall verkraftet.
 
+**Evaluierung 2026-11-26 (A + B):**
+- A in drei Teilen, nur `playout_scheduler.py`: (A1) eine Sperre um die Datei-Start- und Queue-ahead-
+  Callbacks, mit Zeitlimit (danach wie heute ohne Sperre weiter); (A2) ein Datei-Start, dessen spätere
+  Zeile schon läuft, wird übersprungen - mit dem vorhandenen `_precedes_playing`, das der Catch-up-Pfad
+  seit 2026-09-28 nutzt; (A3) Queue-ahead in Zeilenreihenfolge (eine frühere, noch nicht gequeute Zeile
+  geht vor - der vorhandene Weg `_deferred_queue_ahead` von 2026-10-03).  Am 2026-11-25 liefen auch die
+  beiden Queue-ahead-Timer gleichzeitig (23:24:50.051) und queuten beide hinter dem Showteaser.
+- B: endet eine Datei-Zeile und folgt nichts (keine Queue, nichts on air), sucht der Scheduler unter den
+  scharfen Zeilen eine, die laut Uhr läuft (Rest ≥ 2 s, vor dem Zeilenende), und holt sie sofort per
+  Catch-up nach (lokal, ohne API-Abruf); nicht unter einem DJ, nicht über das Sendungsende.
+- Aufwand ~150 Zeilen Code, ~300 Zeilen Tests (Replay 2026-11-25 und 2026-11-15, gleichzeitige
+  Queue-aheads, Catch-up-Grenzen), Doku ARCHITECTURE/CHANGELOG/BACKLOG/TEST_PLAN, kein Manual (keine
+  Bedienänderung), keine Migration.  Dauer ~1 Tag inklusive Probe.
+- Risiko niedrig bis mittel: A sitzt im Pfad jedes Titelstarts (Sperre mit Zeitlimit als Rückfall), B
+  ist neues Verhalten (Fehlerbild: eine Zeile wird nachgeholt, die nicht mehr laufen sollte).  Rückfall:
+  live-Tag, `git revert`, PLAYOUT-Neustart.
+
+**Vorfall 2026-11-25 23:25:01-23:25:41 (39 s Stille, Dead-Air-Alarm 23:25:31, aufgehoben 23:25:43):**
+- Ein Musiktitel mit 3,06 s Clip (Datei 5,94 s: ~3 s Ton, dann digitale Stille; Cue-Out richtig
+  gemessen) stand in einer Autoloading-Sendung vor einem langen Titel.  Bei 3 s Überblendung beginnt die
+  Folgezeile 0,064 s nach ihm - beide Start-Timer liegen auf derselben ganzen Sekunde.
+- `threading.Timer` garantiert keine Reihenfolge: die Folgezeile lief zuerst und übernahm die Queue
+  (adopt), danach behandelte der kurze Titel die Folgezeile als Vorgänger, sah 0,0 s Rest (Engine) gegen
+  310 s (Zeilen), stoppte die Engine und spielte sich selbst neu - der `stop` warf den langen Titel aus
+  der Queue.  Nach 3 s lief der kurze Titel aus, und kein Timer stand mehr an (die Folgezeile galt als
+  gestartet, die nächste Zeile erst 5 min später).  Erst der Schedule-Refresh 23:25:35 fand die laufende
+  Zeile und stieg per Catch-up bei +43 s ein.
+- Dieselbe Konstellation (derselbe Titel) gab es seit 2026-11-06 an fünf Terminen (am 2026-11-06 viermal
+  hintereinander); am 2026-11-15 20:00:01 kamen die Timer in der richtigen Reihenfolge, ohne Stille.  In der Bibliothek ist
+  er der einzige Musiktitel mit Clip unter 4,5 s (dazu 6 Jingles).
+
+**Ansätze für die Evaluierung:**
+- (A) Reihenfolge erzwingen: ein Datei-Start, dessen spätere Zeile derselben Episode schon läuft, ist
+  überholt - überspringen statt die Engine zu stoppen (oder Starts derselben Sekunde der Reihe nach
+  unter einer Sperre abarbeiten).
+- (B) Netz: fällt der Bus auf `silence_fallback`, während laut Sendeplan eine Datei-Zeile läuft,
+  sofort Catch-up statt auf den nächsten Refresh zu warten (hier 34 s).
+- (C) Planung: Überblendung höchstens so lang wie ein Teil des Clips (z. B. die Hälfte), damit zwei
+  Zeilen nie in derselben Sekunde beginnen - greift in die Zeitleiste der Legacy ein, größerer Umbau.
+- Sofortmaßnahme ohne Code: den Titel deaktivieren (Track Disabled), falls er nur ein Bruchstück ist.
+
 ### ✅ Dead Air am Ende einer Podcast-Folge - heruntergeladene Folgen bekommen keine Cue-Punkte (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.137); C Defer
 
 **Status:** ✅ A gebaut 2026-11-26 (`40406b7e`, Go des Operators für A + B), ARCHITECTURE 0.169
@@ -817,59 +858,54 @@ in 93 Sendungen.
 - Gemeinsam: eine gekürzte Folge macht aus Stille in der Datei freie Zeit in der Sendung - die kann
   Auto-DJ füllen (Puffer bis 60 s), Stille in einer Datei nie.
 
-### 💡 Liquidsoap-Absturz durch PortAudio-Underflow 2026-11-26 00:12 (Befund, nicht untersucht)
+### 💡 Liquidsoap-Absturz durch PortAudio-Underflow (Befund 2026-11-26, analysiert 2026-11-27) - Optionen, kein Go
 
-**Status:** 💡 Befund 2026-11-26 (bei der Dead-Air-Analyse gefunden), keine Untersuchung, kein Go.
-**Fakten:** 00:12:08 starb die Produktions-Instanz (86,6 h alt, 2.641 MB) mit
-`Thread 3 killed on uncaught exception Failure("Portaudio error in write_stream: Output underflowed")`
-(`Portaudio_io.output#send_frame`, `liquidsoap-stderr.log`).  NSSM startete sie neu, PLAYOUT erkannte
-den Neustart 00:12:12 und holte den laufenden Titel 00:12:18 per Catch-up nach - etwa 10 s
-Unterbrechung, kein Dead-Air-Alarm (unter 30 s).
-**Zu klären:** Häufigkeit (frühere Abstürze in den rotierten stderr-Scheiben), Zusammenhang mit dem
-Speicher (2.641 MB, über der weichen Grenze 1.536 MB des geplanten Neustarts) oder mit dem Sendeausgang
-(Tascam über PortAudio, siehe Stand 2026-09-03); ob ein Underflow den Ausgang statt der ganzen Instanz
-beenden kann.
-
-**Evaluierung 2026-11-26 (A + B):**
-- A in drei Teilen, nur `playout_scheduler.py`: (A1) eine Sperre um die Datei-Start- und Queue-ahead-
-  Callbacks, mit Zeitlimit (danach wie heute ohne Sperre weiter); (A2) ein Datei-Start, dessen spätere
-  Zeile schon läuft, wird übersprungen - mit dem vorhandenen `_precedes_playing`, das der Catch-up-Pfad
-  seit 2026-09-28 nutzt; (A3) Queue-ahead in Zeilenreihenfolge (eine frühere, noch nicht gequeute Zeile
-  geht vor - der vorhandene Weg `_deferred_queue_ahead` von 2026-10-03).  Am 2026-11-25 liefen auch die
-  beiden Queue-ahead-Timer gleichzeitig (23:24:50.051) und queuten beide hinter dem Showteaser.
-- B: endet eine Datei-Zeile und folgt nichts (keine Queue, nichts on air), sucht der Scheduler unter den
-  scharfen Zeilen eine, die laut Uhr läuft (Rest ≥ 2 s, vor dem Zeilenende), und holt sie sofort per
-  Catch-up nach (lokal, ohne API-Abruf); nicht unter einem DJ, nicht über das Sendungsende.
-- Aufwand ~150 Zeilen Code, ~300 Zeilen Tests (Replay 2026-11-25 und 2026-11-15, gleichzeitige
-  Queue-aheads, Catch-up-Grenzen), Doku ARCHITECTURE/CHANGELOG/BACKLOG/TEST_PLAN, kein Manual (keine
-  Bedienänderung), keine Migration.  Dauer ~1 Tag inklusive Probe.
-- Risiko niedrig bis mittel: A sitzt im Pfad jedes Titelstarts (Sperre mit Zeitlimit als Rückfall), B
-  ist neues Verhalten (Fehlerbild: eine Zeile wird nachgeholt, die nicht mehr laufen sollte).  Rückfall:
-  live-Tag, `git revert`, PLAYOUT-Neustart.
-
-**Vorfall 2026-11-25 23:25:01-23:25:41 (39 s Stille, Dead-Air-Alarm 23:25:31, aufgehoben 23:25:43):**
-- Ein Musiktitel mit 3,06 s Clip (Datei 5,94 s: ~3 s Ton, dann digitale Stille; Cue-Out richtig
-  gemessen) stand in einer Autoloading-Sendung vor einem langen Titel.  Bei 3 s Überblendung beginnt die
-  Folgezeile 0,064 s nach ihm - beide Start-Timer liegen auf derselben ganzen Sekunde.
-- `threading.Timer` garantiert keine Reihenfolge: die Folgezeile lief zuerst und übernahm die Queue
-  (adopt), danach behandelte der kurze Titel die Folgezeile als Vorgänger, sah 0,0 s Rest (Engine) gegen
-  310 s (Zeilen), stoppte die Engine und spielte sich selbst neu - der `stop` warf den langen Titel aus
-  der Queue.  Nach 3 s lief der kurze Titel aus, und kein Timer stand mehr an (die Folgezeile galt als
-  gestartet, die nächste Zeile erst 5 min später).  Erst der Schedule-Refresh 23:25:35 fand die laufende
-  Zeile und stieg per Catch-up bei +43 s ein.
-- Dieselbe Konstellation (derselbe Titel) gab es seit 2026-11-06 an fünf Terminen (am 2026-11-06 viermal
-  hintereinander); am 2026-11-15 20:00:01 kamen die Timer in der richtigen Reihenfolge, ohne Stille.  In der Bibliothek ist
-  er der einzige Musiktitel mit Clip unter 4,5 s (dazu 6 Jingles).
-
-**Ansätze für die Evaluierung:**
-- (A) Reihenfolge erzwingen: ein Datei-Start, dessen spätere Zeile derselben Episode schon läuft, ist
-  überholt - überspringen statt die Engine zu stoppen (oder Starts derselben Sekunde der Reihe nach
-  unter einer Sperre abarbeiten).
-- (B) Netz: fällt der Bus auf `silence_fallback`, während laut Sendeplan eine Datei-Zeile läuft,
-  sofort Catch-up statt auf den nächsten Refresh zu warten (hier 34 s).
-- (C) Planung: Überblendung höchstens so lang wie ein Teil des Clips (z. B. die Hälfte), damit zwei
-  Zeilen nie in derselben Sekunde beginnen - greift in die Zeitleiste der Legacy ein, größerer Umbau.
-- Sofortmaßnahme ohne Code: den Titel deaktivieren (Track Disabled), falls er nur ein Bruchstück ist.
+**Status:** 💡 analysiert 2026-11-27 (Logs, Liquidsoap-Quelltext 2.4.6), Optionen unten, Entscheidung des
+Operators steht aus.  Werkzeuge und Auszüge: `C:/Temp/optd/crash_pa`.
+**Häufigkeit (Liquidsoap-Logs seit 2026-09-02, NSSM-Ereignisse seit 2026-11-10):** sechs Abstürze mit
+`Portaudio error in write_stream: Output underflowed` - 2026-09-17 10:32 (danach fehlte der Tascam kurz in
+der Geräteliste, eigener Fall), 2026-11-05 23:36, 2026-11-16 17:27, 2026-11-19 15:56, 2026-11-22 08:33,
+2026-11-26 00:12.  Jedes Mal 10-15 s ohne Liquidsoap (Streams, Aufnahme, Tascam), NSSM startet neu (Exit
+2), PLAYOUT holt den laufenden Titel per Catch-up nach, kein Dead-Air-Alarm (unter 30 s).  Instanzalter
+4,0 h bis 87 h - kein Speicherthema.  Liquidsoap 2.4.6 seit 2026-10-10, erster Absturz damit 2026-11-05 -
+kein Versionsthema.
+**Mechanismus (Quelltext 2.4.6, `portaudio_io.ml`, `clock.ml`):**
+- `output.portaudio(device_name=...)` nimmt den ersten Namenstreffer, den MME-Eintrag des Tascam (Index
+  4); ohne `latency` gilt dessen „default high output latency" = 0,18 s Gerätepuffer (DirectSound 0,24 s,
+  WASAPI 0,01 s).
+- Schreibt der Uhr-Thread des Ausgangs länger als 0,18 s nichts nach, meldet `Pa_WriteStream`
+  `paOutputUnderflowed`.  Bei PortAudio ist das nur ein Hinweis (die Daten werden geschrieben), Liquidsoap
+  macht aber jeden PortAudio-Fehler in `write_stream` zur `Failure`.
+- `Clock.wrap_errors`: ohne `on_error` an der Uhr wird die Ausnahme weitergeworfen - Uhr-Thread tot,
+  „Main loop exited", ganzer Prozess beendet.  Die eigene `portaudio_clock` mit 2-s-Brücke schützt nur
+  vor einer späten Haupt-Uhr (Tage mit vielen Haupt-Uhr-Verspätungen ≥ 0,18 s ohne Absturz: 2026-10-23,
+  10-27, 11-24), nicht vor einem Hänger des ganzen Prozesses.
+- Upstream (main) unverändert, kein Issue zu „Output underflowed".
+**Auslöser:** Hänger des ganzen Prozesses von 0,20-0,54 s (alle Uhren melden in derselben Sekunde
+„catchup").  Bei 3 von 5 November-Fällen (11-16, 11-19, 11-26) in genau der Sekunde, in der PLAYOUT den
+nächsten Titel per Queue-ahead übergab (Liquidsoap löst die Anfrage auf: Tags, FFmpeg-Probe), jeweils 1-5 s
+nach dem Start einer Station-ID.  Die Tags dieser Folgetitel sind klein (14-131 kB) - kein Cover-Problem.
+11-22: Haupt-Uhr eine Minute lang 0,2-0,5 s zu spät; 11-05: alle Uhren 0,26-0,54 s.  Die eigentliche
+Ursache der Hänger (Laufzeit-Sperre von OCaml 4.14, GC, Datenträger) ist nicht belegt.
+**Nebenbefund:** Webstream-Brücken geben ihre Uhr bis zum Prozessende nicht frei - beim Absturz 11-26
+liefen noch 34 `webstream_bridge_N.consumer`-Uhren (Instanz 87 h).  Bekannt als Speicher je Slot
+(Speicherwoche 2026-09-15); dazu kommen Threads, die weiterlaufen.
+**Optionen:**
+- (A) Größerer Gerätepuffer: `latency=` an `output.portaudio` (z. B. 1,0 s; Maschinen-Einstellung
+  `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY`, leer = wie heute).  Hänger knapp unter diesem Wert
+  übersteht der Ausgang; Preis: der Tascam läuft entsprechend später (heute schon 2 s Brücke).  Vorher
+  Probe an einer temporären Instanz (Realtek, Prozess per `NtSuspendProcess` 0,3 / 0,6 / 1,2 s anhalten;
+  erwartet: heute Absturz bei 0,3 s, mit 1,0 s übersteht er 0,6 s).  Aktivierung: PLAYOUT- und
+  LIQUIDSOAP-Neustart in einem ruhigen Fenster.  Etwa ½ Tag.
+- (B) `on_error` an `portaudio_clock`: der Prozess überlebt, Liquidsoap hängt den Ausgang aber ab - der
+  Tascam bleibt still bis zum nächsten Neustart, Streams und Aufnahme laufen weiter.  Für den Sendeweg über
+  den Tascam schlechter als 10-15 s Ausfall; nur mit eigenem Wächter und Neustart sinnvoll.
+- (C) Upstream: Underflow in `write_stream` nicht als Fehler behandeln (Issue oder Patch bei
+  savonet/liquidsoap; Veröffentlichen nur mit Operator-OK).  Echter Fix, wirkt erst mit einem Release.
+- (D) Hänger verkleinern (Brücken-Uhren freigeben, Queue-ahead-Auflösung entlasten) - Ursache nicht belegt.
+- (E) Tascam über einen eigenen Zuspieler-Prozess (Notfallplan Option A, ~1,5-2,5 Tage) - entkoppelt
+  vollständig.
+**Empfehlung der Analyse:** A nach bestandener Probe, C als Issue-Text; B, D, E Defer.
 
 ### ✅ Hörer-Aussetzer beim Sendungsstart 12:07 (foobar2000, Stream 1 über den Apache-Proxy) - ERLEDIGT 2026-11-14 (Operator; Befund 2026-11-07)
 
