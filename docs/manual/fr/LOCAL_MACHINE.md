@@ -286,6 +286,18 @@ avertissements du tableau de bord le surveillent (depuis le
   `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE` sur `false` et
   redémarrez la diffusion puis Liquidsoap ; la sortie reste alors
   ouverte avec une mémoire tampon fixe.
+- **Mémoire tampon du périphérique.** Depuis le 27/11/2026, le moteur
+  donne au Main Output une mémoire tampon d'une seconde. Lorsque le
+  moteur est occupé pendant une fraction de seconde, la carte son
+  continue de jouer depuis cette mémoire tampon ; avec l'ancienne
+  mémoire tampon, beaucoup plus petite, un tel moment arrêtait le
+  moteur, et les flux, l'enregistrement et le Main Output
+  s'interrompaient 10 à 15 secondes. Le Main Output joue donc environ
+  une seconde plus tard qu'auparavant. Le réglage machine
+  `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY` modifie la valeur en
+  secondes (0,05 à 5) ; `default` rétablit la petite mémoire tampon
+  propre à PortAudio. Redémarrez ensuite la diffusion ; elle redémarre
+  elle-même Liquidsoap.
 - **Avertissement moteur arrêté.** La bannière affiche *Liquidsoap
   ne tourne pas* ou *Liquidsoap redémarre sans cesse (boucle de
   plantage)* lorsqu'aucun processus du moteur n'existe ou qu'un

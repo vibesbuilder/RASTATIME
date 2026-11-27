@@ -858,10 +858,26 @@ in 93 Sendungen.
 - Gemeinsam: eine gekürzte Folge macht aus Stille in der Datei freie Zeit in der Sendung - die kann
   Auto-DJ füllen (Puffer bis 60 s), Stille in einer Datei nie.
 
-### 💡 Liquidsoap-Absturz durch PortAudio-Underflow (Befund 2026-11-26, analysiert 2026-11-27) - Evaluierung A + C, wartet auf den Operator
+### ✅ Liquidsoap-Absturz durch PortAudio-Underflow (Befund 2026-11-26) - A GEBAUT 2026-11-27 (Go, §23.138); C Issue-Text beim Operator; B, D, E Defer
 
-**Status:** 💡 analysiert und evaluiert 2026-11-27 (Logs, Liquidsoap-Quelltext 2.4.6): A + C Go-Empfehlung,
-Entscheidung des Operators steht aus.  Werkzeuge und Auszüge: `C:/Temp/optd/crash_pa`.
+**Status:** ✅ A gebaut 2026-11-27 (`405197f4`, Go des Operators für A + C; die zusätzliche Verzögerung am
+Tascam ist laut Operator nicht relevant), ARCHITECTURE 0.170 §23.138, TEST_PLAN A2.14, Manual
+LOCAL_MACHINE ×4; Playout-Tests 1099 bestanden.  Rückfallpunkt Tag `live-2026-11-27b`.
+**Probe 2026-11-27** (`C:/Temp/optd/crash_pa`): Einfrieren des Prozesses (`NtSuspendProcess`, bis 6 s)
+löst nie einen Underflow aus - winmm füttert MME aus einem Thread im selben Prozess, der mit einfriert.
+Erzwungene GC-Hänger (`gc_probe.py`, nur die OCaml-Threads stehen) zeigen das Produktionsbild: alter
+Puffer stirbt bei 0,19 s, `latency=1.0` übersteht 0,63-1,06 s; minimale Reproduktion ohne Renderer
+ebenso (stirbt beim zweiten Hänger von 0,63 s, mit 1,0 s zehn Hänger von 0,63-0,69 s).  Öffnen-Probe am
+Tascam mit Stille und `latency=1.0` bestanden, Produktion unberührt.
+**Live seit 2026-11-27 11:21** (PLAYOUT-Neustart durch den Operator): `latency=1.0` im gerenderten
+`rastatime.liq`, Startlog `device buffer 1.0 s`, Liquidsoap geplant neu gestartet (etwa 8 s bis zum
+Catch-up, Weg „ruhiger Moment" beim Playout-Start), Audio-Session aktiv am Tascam, ein `safe_blank` beim
+Start, danach keiner.  Dauertest Realtek mit 1,0 s: Brücke nach dem Start 1,96-2,08 s.
+**Offen:** (1) beobachten - kein `Output underflowed` mehr in `liquidsoap-stdout*.log`; ein Absturz
+damit trotz A wäre die Vorbedingung für E.  (2) C: Issue-Text
+`C:/Temp/optd/crash_pa/liquidsoap_issue_portaudio_underflow.md` postet der Operator gegebenenfalls
+selbst.  (3) B Defer (nur mit eigenem Wächter sinnvoll), D Defer (Vorbedingung: Ursache der Hänger
+belegt oder Hänger über 1 s beobachtet), E Defer (Vorbedingung: weitere Underflow-Abstürze trotz A).
 **Häufigkeit (Liquidsoap-Logs seit 2026-09-02, NSSM-Ereignisse seit 2026-11-10):** sechs Abstürze mit
 `Portaudio error in write_stream: Output underflowed` - 2026-09-17 10:32 (danach fehlte der Tascam kurz in
 der Geräteliste, eigener Fall), 2026-11-05 23:36, 2026-11-16 17:27, 2026-11-19 15:56, 2026-11-22 08:33,

@@ -282,6 +282,17 @@ el tercer aviso desde el 2026-09-07):
   `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE` en `false` y reinicie
   la emisión y después Liquidsoap; la salida sigue abierta con un
   búfer fijo.
+- **Búfer del dispositivo.** Desde el 27/11/2026 el motor da al Main
+  Output un búfer de dispositivo de un segundo. Cuando el motor está
+  ocupado durante una fracción de segundo, la tarjeta de sonido sigue
+  reproduciendo desde este búfer; con el búfer anterior, mucho más
+  pequeño, un momento así detenía el motor, y los streams, la grabación
+  y el Main Output se interrumpían de 10 a 15 segundos. Por ello el
+  Main Output suena aproximadamente un segundo más tarde que antes. La
+  configuración de la máquina `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY`
+  cambia el valor en segundos (0,05 a 5); `default` restablece el
+  pequeño búfer propio de PortAudio. Reinicie después la emisión; ella
+  misma reinicia Liquidsoap.
 - **Aviso de motor parado.** El banner muestra *Liquidsoap no está
   en marcha* o *Liquidsoap se reinicia sin parar (bucle de fallos)*
   cuando no existe ningún proceso del motor o aparece uno nuevo en

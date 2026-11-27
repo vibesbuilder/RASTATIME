@@ -16,6 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Liquidsoap stirbt nicht mehr an einem PortAudio-Underflow am Main Output (2026-11-27, Go des
+  Operators: A + C)** - Seit September beendete sich Liquidsoap sechsmal mit `Portaudio error in
+  write_stream: Output underflowed` (viermal in elf Tagen), jedes Mal 10-15 s ohne Streams,
+  Aufnahme und Tascam.  Ursache: der Main Output wird über den MME-Eintrag mit PortAudios
+  Standardpuffer von 0,18 s geöffnet; hängen Liquidsoaps eigene Threads länger (gemessen 0,20-0,54
+  s), läuft der Puffer leer, und Liquidsoap 2.4 macht aus der PortAudio-Meldung einen tödlichen
+  Fehler.  Jetzt rendert der Playout `latency=1.0` an `output.portaudio` (Maschinen-Einstellung
+  `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY`, `default` = alter Wert).  Probe mit erzwungenen
+  GC-Hängern: alter Puffer stirbt bei 0,19 s, 1,0 s übersteht Hänger bis 1,06 s; Öffnen-Probe am
+  Tascam mit Stille bestanden.  Der Tascam spielt etwa 0,8 s später (laut Operator egal).  C:
+  Issue-Text für Liquidsoap (Underflow loggen statt abbrechen) liegt beim Operator.  Manual
+  LOCAL_MACHINE ×4, ARCHITECTURE 0.170 (§23.138), TEST_PLAN A2.14.  Wirksam nach einem
+  PLAYOUT-Neustart; live seit 2026-11-27 11:21.  `405197f4`.
+
 - **Dead Air am Ende einer Podcast-Folge - heruntergeladene Folgen bekommen jetzt Cue-Punkte
   (2026-11-26, Go des Operators: A + B)** - Am 2026-11-26 um 11:25 lief 66 s lang Stille: Die
   Wiederholung einer Podcast-Folge endete mit 65 s digitaler Stille, und Cue-Out stand auf der

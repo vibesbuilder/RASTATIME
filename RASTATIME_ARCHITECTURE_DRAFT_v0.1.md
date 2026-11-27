@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.169
-Date: 2026-11-26
+Draft version: 0.170
+Date: 2026-11-27
 
 > **Revision history**
+> - **0.170 (2026-11-27)** - The local output gets a 1.0 s PortAudio device buffer, so a stall
+>   of Liquidsoap's threads no longer underflows MME and ends the engine (§23.138).
 > - **0.169 (2026-11-26)** - Downloaded podcast episodes get their cue points from the audio
 >   before the library row is written; the existing episodes were measured once (§23.137).
 > - **0.168 (2026-11-26)** - File rows of one timer second start in row order; a file row
@@ -12431,3 +12433,93 @@ rule on the episode of 2026-11-26, failures, ffmpeg lookup, a real ffmpeg
 run, the download with and without cue analysis); read-only comparison of
 the new code with the analyzer's logic over all 199 episodes at cue 0 /
 length (`C:/Temp/optd/podcast_cues/parity_check.py`).
+
+### 23.138 Device Buffer of the Local Output - PortAudio Underflow No Longer Ends the Engine (2026-11-27)
+
+**Context.**  Since 2026-09-02 Liquidsoap died six times with
+`Failure("Portaudio error in write_stream: Output underflowed")`
+(2026-09-17, 11-05, 11-16, 11-19, 11-22, 11-26 - four in eleven days).
+Each time the clock thread of `output.portaudio` failed, the main loop
+exited and NSSM restarted the engine (exit 2): 10-15 s without streams,
+recording and Tascam, the playout caught the running title up, no
+dead-air alert (under 30 s).  Not memory (instances 4-87 h old), not the
+version (2.4.6 since 2026-10-10).
+
+**Mechanism** (Liquidsoap 2.4.6 `portaudio_io.ml`, `clock.ml`; PortAudio
+19.7 `pa_win_wmme.c`).  `output.portaudio(device_name=...)` resolves the
+first name match - the Tascam's MME entry - and, without `latency`, opens
+it with the device's default high output latency of 0.18 s.  When the
+OCaml threads stall as a whole (runtime lock, GC) the portaudio clock
+cannot write while winmm keeps playing the queued buffers; once all of
+them are done, `Pa_WriteStream` returns `paOutputUnderflowed` - only a
+notice, the data is still written.  Liquidsoap's `handle` turns every
+PortAudio error of `write_stream` into a `Failure`, and
+`Clock.wrap_errors` without an `on_error` handler re-raises it: the
+whole process exits.  The 2 s bridge (`portaudio_clock` since 2026-05-28,
+mksafe and buffer.adaptative since 2026-09-14) absorbs a late main clock only - days with many main-clock
+delays ≥ 0.18 s passed without a crash.  The production stalls were
+0.20-0.54 s; three of five November crashes fell in the exact second the
+playout queued the next title ahead (request resolution), the real cause
+of the stalls is not proven.  Upstream (main) is unchanged.
+
+**Decision (option A, Go 2026-11-27).**  The renderer writes
+`latency=1.0` into `output.portaudio` whenever a device is selected (by
+name or by index; PortAudio's default stream ignores the value, so the
+os-default path stays without it).  Machine setting
+`RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY`: seconds (0.05-5.0, clamped,
+comma accepted), `default` / `none` / `off` = no argument (PortAudio's
+own value, the old behaviour); an unusable value is logged and replaced
+by 1.0.  `liquidsoap_config.parse_local_output_latency`,
+`_render_local_output_block(latency=)`, pass-through in
+`render_rastatime_liq` / `write_rastatime_liq` and the CLI
+(`--local-output-latency`), read in `__main__._local_output_latency`;
+the start log names the value.  The Tascam plays about 0.8 s later than
+before (operator: not relevant).
+
+**Probe 2026-11-27** (`C:/Temp/optd/crash_pa`, temporary Liquidsoap
+2.4.6 with the rendered block on the Realtek MME entry, silence).
+Freezing the process (`NtSuspendProcess`, up to 6 s) never underflowed:
+winmm's feeder runs inside the process and freezes with it - not the
+production picture.  Forced GC stalls (`runtime.gc.full_major` /
+`compact` over a large heap, `gc_probe.py`) stop only the OCaml threads:
+the default buffer died at a 0.19 s stall with the production message;
+`latency=1.0` rode out stalls of 0.63, 0.67, 0.74, 0.76-0.99 and 1.06 s.
+A minimal script without the renderer (`output.portaudio` straight on
+the main clock) behaves alike: default died at the second 0.63 s
+compaction, `latency=1.0` rode out ten of 0.63-0.69 s.
+Open probe on the Tascam itself (second MME client, silence, 10 s,
+`latency=1.0`): opened, self-synced, clean exit; the production instance
+was not affected.  Long run with `latency=1.0` (Realtek, from 11:04):
+the bridge held 1.96-2.08 s after the start, `safe_blank` only once at
+the start, no `Buffer emptied`.
+
+**Live since 2026-11-27 11:21.**  PLAYOUT restart by the operator; the
+rendered `rastatime.liq` has `latency=1.0`, the start log says `device
+buffer 1.0 s`, Liquidsoap restarted by plan at the playout start
+(about 8 s until the catch-up of the running row - the quiet-moment
+path, not a track boundary), its audio session is active on the Tascam,
+one `safe_blank` at the start and none after it.
+
+**Not done.**  (B) `on_error` on `portaudio_clock` - the process would
+survive, but Liquidsoap detaches the output and the Tascam stays silent
+until the next restart.  (C) upstream issue (log `paOutputUnderflowed`
+in `write_stream` and keep going, like `output.alsa`'s underrun
+recovery) - text drafted, posted by the operator.  (D) smaller stalls,
+(E) a separate feeder process - deferred.
+
+**Limits.**  A stall longer than about one second still ends the engine
+as before; the stalls themselves remain (streams and recording do not
+notice them).
+
+**Risk.**  Low: the open on the Tascam with `latency=1.0` was probed
+before activation; worst case MME would refuse the value at start
+(engine loop) - rollback `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY=default`
+or tag `live-2026-11-27b` + `git revert`, each with a PLAYOUT restart.
+Active after a PLAYOUT restart (Liquidsoap restarts by plan because
+rastatime.liq changed).
+
+**Checks.**  `tests/test_local_output_bridge.py` (default 1.0 after the
+device line, float literal, `default` omits it, index fallback, no value
+on the os-default stream, render/write pass-through, parser incl.
+clamping and NaN, machine setting with warning, `liquidsoap --check` of a
+render with `latency`); playout suite 1099 passed.

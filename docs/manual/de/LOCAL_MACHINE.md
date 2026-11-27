@@ -328,6 +328,17 @@ Sicherung und die dritte Warnung seit dem 2026-09-07):
   `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE` auf `false` und starten
   Sie das Playout und danach Liquidsoap neu; der Ausgang bleibt dann
   mit einem festen Puffer offen.
+- **Gerätepuffer.** Seit dem 27.11.2026 gibt die Engine dem Main
+  Output einen Gerätepuffer von einer Sekunde. Ist die Engine für
+  Bruchteile einer Sekunde beschäftigt, spielt die Soundkarte aus
+  diesem Puffer weiter; mit dem früheren, viel kleineren Puffer beendete
+  ein solcher Moment die Engine, und Streams, Aufnahme und Main Output
+  setzten 10 bis 15 Sekunden aus. Der Main Output spielt dadurch etwa
+  eine Sekunde später als vorher. Die Maschinen-Einstellung
+  `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY` ändert den Wert in
+  Sekunden (0,05 bis 5); `default` stellt den kleinen Standardpuffer
+  von PortAudio wieder her. Starten Sie danach das Playout neu; es
+  startet Liquidsoap selbst neu.
 - **Engine-läuft-nicht-Warnung.** Das Banner zeigt *Liquidsoap läuft
   nicht* oder *Liquidsoap startet ständig neu (Absturzschleife)*,
   wenn kein Engine-Prozess existiert oder bei jedem Scan ein neuer

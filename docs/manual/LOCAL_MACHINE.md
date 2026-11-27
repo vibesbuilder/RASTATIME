@@ -304,6 +304,16 @@ and the third warning since 2026-09-07):
   `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE` to `false` and restart
   the playout and then Liquidsoap; the output then stays open with a
   fixed buffer.
+- **Device buffer.** Since 2026-11-27 the engine gives the Main Output
+  a device buffer of one second. When the engine is busy for a fraction
+  of a second, the sound card keeps playing from this buffer; with the
+  previous, much smaller buffer such a moment ended the engine, and
+  streams, recording and Main Output stopped for 10 to 15 seconds. The
+  Main Output therefore plays about one second later than before. The
+  machine setting `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY` changes
+  the value in seconds (0.05 to 5); `default` restores PortAudio's own
+  small buffer. Restart the playout afterwards; it restarts Liquidsoap
+  itself.
 - **Engine-down warning.** The banner shows *Liquidsoap is not
   running* or *Liquidsoap keeps restarting (crash loop)* when no
   engine process exists or a new one appears on every scan. Read
