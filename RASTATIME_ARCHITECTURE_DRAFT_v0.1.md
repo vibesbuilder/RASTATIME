@@ -12406,6 +12406,10 @@ has 8.4 min of audio, likely broken at the source).
   measured in 431 s, 42 changed, 0 differences to the analyzer's logic;
   39 written (one upcoming instance laid out again), the three outliers
   left to the operator (report `logs/cue_redetect-20261126-203613.csv`).
+  On 2026-11-27 the operator had the three written with their measured
+  values as well (`--apply` with the three-row report
+  `logs/cue_redetect-20261127-outliers.csv`; 25715 2.905 / 506.412 s,
+  25716 0 / 2740.916 s, 25740 4.401 / 4724.641 s; none was scheduled).
 
 **Not done (option C).**  The Library button for files over 15 min - a
 synchronous request under `FcgidIOTimeout 120` would need a time budget

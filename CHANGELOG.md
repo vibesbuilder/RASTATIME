@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   jeder Fehler lässt Cue 0 / Länge wie bisher; Stille > 30 s am Ende als Warnung im Log).
   **B:** Die vorhandenen Folgen einmal mit dem vorhandenen Werkzeug `cue_redetect_all.php`
   nachgemessen: 197 gemessen, 42 geändert, 39 geschrieben; die drei Folgen mit mehr als 30 s
-  Stille am Ende entscheidet der Operator von Hand.  Manual LIBRARY ×4, ARCHITECTURE 0.169
+  Stille am Ende am 2026-11-27 auf Wunsch des Operators ebenfalls mit den gemessenen Werten
+  gesetzt.  Manual LIBRARY ×4, ARCHITECTURE 0.169
   (§23.137), TEST_PLAN A2.13.  `40406b7e`.
 
 - **Dead Air nach einem Titel kürzer als die Überblendung (2026-11-26, Go des Operators: A + B)** -

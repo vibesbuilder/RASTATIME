@@ -754,11 +754,13 @@ den Fall verkraftet.
 Abweichungen; API-Tests 328 grün.  B ausgeführt 2026-11-26: 197 gemessen, 42 geändert, 39 geschrieben
 (eine künftige Instanz neu ausgelegt), Bericht `logs/cue_redetect-20261126-203613.csv`, Rückfall
 `--restore` mit demselben Bericht.  Rückfallpunkt Tag `live-2026-11-26b`.
-**Offen:** (1) RASTATIME-API-Neustart, damit A wirkt; danach neue Folgen im API-Log prüfen
-(`podcast episode N: cue points ...`) und Folgen, die zwischen B und dem Neustart heruntergeladen
-wurden, nachmessen.  (2) Die drei Ausreißer entscheidet der Operator: 25740 (65 s Stille am Ende,
-Cue-Out 4.724,6 s), 25716 (161 s, Cue-Out 2.740,9 s), 25715 (nur 8,4 min Ton, danach 37 min Stille
-- neu herunterladen oder löschen).  **C (Library-Knopf über 15 min):** Defer - Vorbedingung: Bedarf,
+**Erledigt 2026-11-27:** RASTATIME-API neu gestartet 09:18:53 (A wirkt); zwischen B und dem
+Neustart wurde keine Folge heruntergeladen.  Die drei Ausreißer auf Wunsch des Operators mit den
+gemessenen Werten gesetzt (Tag `live-2026-11-27`, Bericht `logs/cue_redetect-20261127-outliers.csv`,
+Rückfall `--restore` mit diesem Bericht): 25715 Cue-In 2,905 s / Cue-Out 506,412 s, 25716 0 /
+2.740,916 s, 25740 4,401 / 4.724,641 s; keine davon eingeplant.  25715 bleibt inhaltlich fraglich
+(nur 8,4 von 45,8 min Ton, vermutlich fehlerhafte Folge der Quelle).  **Offen:** bei der ersten neuen
+Folge nach dem Neustart die Zeile `podcast episode N: cue points ...` im API-Log prüfen.  **C (Library-Knopf über 15 min):** Defer - Vorbedingung: Bedarf,
 lange Dateien öfter von Hand nachzumessen; dann mit Zeitbudget je Aufruf (`FcgidIOTimeout 120`).
 **Fakten:** Dead-Air-Alarm 2026-11-26 11:26:14 (Aufnahme: Stille 11:25:44,7 - 11:26:51,3 = 66,6 s).
 Die Wiederholung einer Podcast-Folge (Datei 25740, 4.790 s, eine Zeile füllt die ganze Sendung) endet
