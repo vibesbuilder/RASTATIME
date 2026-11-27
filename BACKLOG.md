@@ -858,10 +858,10 @@ in 93 Sendungen.
 - Gemeinsam: eine gekürzte Folge macht aus Stille in der Datei freie Zeit in der Sendung - die kann
   Auto-DJ füllen (Puffer bis 60 s), Stille in einer Datei nie.
 
-### 💡 Liquidsoap-Absturz durch PortAudio-Underflow (Befund 2026-11-26, analysiert 2026-11-27) - Optionen, kein Go
+### 💡 Liquidsoap-Absturz durch PortAudio-Underflow (Befund 2026-11-26, analysiert 2026-11-27) - Evaluierung A + C, wartet auf den Operator
 
-**Status:** 💡 analysiert 2026-11-27 (Logs, Liquidsoap-Quelltext 2.4.6), Optionen unten, Entscheidung des
-Operators steht aus.  Werkzeuge und Auszüge: `C:/Temp/optd/crash_pa`.
+**Status:** 💡 analysiert und evaluiert 2026-11-27 (Logs, Liquidsoap-Quelltext 2.4.6): A + C Go-Empfehlung,
+Entscheidung des Operators steht aus.  Werkzeuge und Auszüge: `C:/Temp/optd/crash_pa`.
 **Häufigkeit (Liquidsoap-Logs seit 2026-09-02, NSSM-Ereignisse seit 2026-11-10):** sechs Abstürze mit
 `Portaudio error in write_stream: Output underflowed` - 2026-09-17 10:32 (danach fehlte der Tascam kurz in
 der Geräteliste, eigener Fall), 2026-11-05 23:36, 2026-11-16 17:27, 2026-11-19 15:56, 2026-11-22 08:33,
@@ -906,6 +906,34 @@ liefen noch 34 `webstream_bridge_N.consumer`-Uhren (Instanz 87 h).  Bekannt als 
 - (E) Tascam über einen eigenen Zuspieler-Prozess (Notfallplan Option A, ~1,5-2,5 Tage) - entkoppelt
   vollständig.
 **Empfehlung der Analyse:** A nach bestandener Probe, C als Issue-Text; B, D, E Defer.
+
+**Evaluierung 2026-11-27 (A + C):**
+- (A) Machbarkeit: ja.  `latency` wirkt auch mit `device_name` (der Name wird zur Geräte-ID, dann gilt
+  `latency` statt des Standardwerts; der Doku-Satz „only used when specifying device ID" ist veraltet);
+  `Pa_WriteStream` läuft außerhalb der OCaml-Laufzeitsperre.  Offen bis zur Probe: ob MME 1,0 s annimmt.
+  Eingriff: nur der Renderer (`liquidsoap_config.py`, Block des lokalen Ausgangs, auch der `device_id`-
+  Rückfall) und das Einlesen der Maschinen-Einstellung (`__main__.py`), Standard 1,0 s,
+  `RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY=default` = heutiges Verhalten; keine Migration, keine UI.
+  Aufwand: ~50 Zeilen Code, ~100 Zeilen Tests (`test_local_output_bridge.py`), Probe-Skript außerhalb des
+  Repos (temporäre Liquidsoap auf Realtek, `NtSuspendProcess` 0,3 / 0,6 / 1,2 s, alt gegen neu, dazu
+  Brücken-Füllstand nach dem Start und ~1 h Lauf), Doku ARCHITECTURE/CHANGELOG/TEST_PLAN/Manual
+  LOCAL_MACHINE ×4.  Dauer ~½ Tag.  Sinn: hoch - vier Ausfälle aller Ausgänge in elf Tagen; Hänger bis
+  knapp unter 1 s laufen danach folgenlos durch.  Risiko niedrig: schlimmster Fall, MME lehnt den Wert am
+  Tascam ab, dann startet Liquidsoap nicht (NSSM-Schleife, alle Ausgänge weg) - daher vor der Aktivierung
+  Öffnen-Probe am Tascam selbst mit Stille (zweiter MME-Client im geteilten Modus, nicht hörbar), Rückfall
+  per Maschinen-Einstellung oder `git revert` + PLAYOUT-Neustart; Tascam ~0,8 s später.  Aktivierung:
+  PLAYOUT-Neustart, Liquidsoap startet geplant im ruhigen Moment bzw. zwischen zwei Titeln (~2 s Lücke),
+  danach Session-Sonde Tascam und im Log kein `Switch to safe_blank` / `Buffer emptied` nach dem Start.
+  Empfehlung: Go.
+- (C) Machbarkeit: ja, Issue bei savonet/liquidsoap mit Analyse, bereinigten Logauszügen (keine Pfade,
+  Sender-, Sendungs- oder Titelnamen) und Patch-Vorschlag: `paOutputUnderflowed` (-9980) in
+  `write_stream` loggen und weiterlaufen - so wie `output.alsa` bei einem Underrun („Underrun! ...
+  increasing the buffer size", `Pcm.recover`).  Eingriff in RASTATIME: keiner.  Aufwand ~1 h Text; kein
+  eigener PR (Liquidsoap für Windows lässt sich hier nicht bauen und testen).  Dauer: unsere Seite ~1 h,
+  upstream offen (2.5.0 ist im RC-Stadium, 2.4.x hat Rolling Releases); die Übernahme wäre ein eigenes
+  Liquidsoap-Update mit Evaluierung.  Sinn: mittel, langfristig - beseitigt die Absturzklasse auch für
+  Hänger über 1 s.  Risiko: betrieblich keins; Veröffentlichung nur mit Operator-OK (der Operator postet
+  selbst oder gibt das Posten frei), Inhalt ohne identifizierende Daten.  Empfehlung: Go für den Text.
 
 ### ✅ Hörer-Aussetzer beim Sendungsstart 12:07 (foobar2000, Stream 1 über den Apache-Proxy) - ERLEDIGT 2026-11-14 (Operator; Befund 2026-11-07)
 
