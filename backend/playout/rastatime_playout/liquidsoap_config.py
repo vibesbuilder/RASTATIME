@@ -145,6 +145,16 @@ DEFAULT_LOCAL_OUTPUT_ENABLED = True
 DEFAULT_LOCAL_OUTPUT_ADAPTIVE = True
 LOCAL_OUTPUT_BUFFER_SECONDS = 2.0
 LOCAL_OUTPUT_ADAPTIVE_LIMIT = 1.001
+# RASTATIME 2026-11-27 - device buffer of output.portaudio in seconds.  Without
+# ``latency`` PortAudio takes the device's default high output latency (MME:
+# 0.18 s); a stall of Liquidsoap's own threads longer than that drains the MME
+# buffers, Pa_WriteStream reports paOutputUnderflowed and Liquidsoap 2.4 turns
+# it into a fatal Failure (six engine restarts 2026-09-17 .. 2026-11-26).  The
+# machine setting RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY overrides the value;
+# ``default`` omits the argument (PortAudio's own value, the old behaviour).
+DEFAULT_LOCAL_OUTPUT_LATENCY: Optional[float] = 1.0
+LOCAL_OUTPUT_LATENCY_MIN = 0.05
+LOCAL_OUTPUT_LATENCY_MAX = 5.0
 
 # Phase-C4: default Liquidsoap-Harbor port for DJ-Master + DJ-Show
 # sources.  Operator-decision from 2026-05-25 said port 8001 (Master) /
@@ -914,6 +924,40 @@ def _format_crossfade_duration(value: float) -> str:
     return text
 
 
+def parse_local_output_latency(raw: Optional[str]) -> tuple[Optional[float], Optional[str]]:
+    """
+    RASTATIME 2026-11-27 - value of the machine setting
+    ``RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY``: seconds of PortAudio device
+    buffer for the local output.  Unset or empty -> ``DEFAULT_LOCAL_OUTPUT_LATENCY``;
+    ``default`` (or ``none`` / ``off``) -> ``None`` = no ``latency`` argument,
+    PortAudio's own default (MME 0.18 s); a number outside
+    ``LOCAL_OUTPUT_LATENCY_MIN .. MAX`` is clamped.  Returns the value and a
+    warning for the log when the setting was unusable or clamped.
+    """
+    text = (raw or "").strip().lower()
+    if not text:
+        return DEFAULT_LOCAL_OUTPUT_LATENCY, None
+    if text in ("default", "none", "off"):
+        return None, None
+    try:
+        value = float(text.replace(",", "."))
+    except ValueError:
+        return DEFAULT_LOCAL_OUTPUT_LATENCY, (
+            f"{raw!r} is not a number of seconds - using {DEFAULT_LOCAL_OUTPUT_LATENCY} s"
+        )
+    if value != value:  # NaN
+        return DEFAULT_LOCAL_OUTPUT_LATENCY, (
+            f"{raw!r} is not a number of seconds - using {DEFAULT_LOCAL_OUTPUT_LATENCY} s"
+        )
+    clamped = min(max(value, LOCAL_OUTPUT_LATENCY_MIN), LOCAL_OUTPUT_LATENCY_MAX)
+    if clamped != value:
+        return clamped, (
+            f"{raw!r} is outside {LOCAL_OUTPUT_LATENCY_MIN}..{LOCAL_OUTPUT_LATENCY_MAX} s - "
+            f"using {clamped} s"
+        )
+    return value, None
+
+
 def _render_local_output_block(
     enabled: bool,
     device_id: Optional[int] = None,
@@ -921,6 +965,7 @@ def _render_local_output_block(
     endpoint_id: str = "",
     device_name: Optional[str] = None,
     adaptive: bool = DEFAULT_LOCAL_OUTPUT_ADAPTIVE,
+    latency: Optional[float] = DEFAULT_LOCAL_OUTPUT_LATENCY,
 ) -> str:
     """
     Render the local soundcard output block.  When enabled, emits a
@@ -1034,6 +1079,24 @@ def _render_local_output_block(
     Liquidsoap 2.4 returns the (re-clocked) source list from
     assign_new — without ignore, the parser warns about an
     unused value at top-level.
+
+    Why ``latency`` (RASTATIME 2026-11-27): the bridge only absorbs a late
+    MAIN clock.  When Liquidsoap's own threads stall as a whole (OCaml
+    runtime lock, GC), the portaudio clock cannot write either, while the
+    MME buffers keep playing.  ``device_name`` opens the first match - the
+    MME entry - and without ``latency`` PortAudio takes its default high
+    output latency of 0.18 s.  A longer stall drains the buffers,
+    ``Pa_WriteStream`` reports ``paOutputUnderflowed`` (informational - the
+    data is written) and Liquidsoap 2.4 turns every PortAudio write error
+    into a fatal ``Failure``: no ``on_error`` on the clock, so the whole
+    process exits (six NSSM restarts 2026-09-17 .. 2026-11-26, 10-15 s
+    without streams, recording and Tascam each).  Probe 2026-11-27
+    (``C:/Temp/optd/crash_pa/gc_probe.py``, Realtek MME, forced GC stalls):
+    default buffer died at a 0.19 s stall, ``latency=1.0`` rode out stalls
+    of 0.6-1.06 s.  ``latency`` is honoured with ``device_name`` and
+    ``device_id`` (the name is resolved to an id first); PortAudio's
+    default stream (no device) ignores it, so it is rendered only with a
+    device.  ``latency=None`` (machine setting ``default``) omits it.
     """
     if enabled:
         if device_name:
@@ -1063,6 +1126,14 @@ def _render_local_output_block(
                 f"  # rastatime-main-output: {safe_ep or 'unknown'}\n"
                 f"  # Main Output (Settings -> Local Machine): {safe_label}\n"
                 f"  device_id={int(device_id)},\n"
+            )
+        latency_line = ""
+        if latency is not None and (device_name or device_id is not None):
+            latency_line = (
+                "  # device buffer (RASTATIME 2026-11-27): rides out stalls of\n"
+                "  # Liquidsoap's own threads up to about this long; PortAudio's\n"
+                "  # default (MME 0.18 s) underflowed and ended the engine\n"
+                f"  latency={_format_crossfade_duration(latency)},\n"
             )
         if adaptive:
             bridge_line = (
@@ -1110,6 +1181,7 @@ def _render_local_output_block(
             "output.portaudio(\n"
             "  fallible=false,\n"
             + device_line
+            + latency_line
             + '  mksafe(id="portaudio_safe", bus_for_portaudio),\n'
             ")\n"
         )
@@ -2909,6 +2981,7 @@ def render_rastatime_liq(
     local_output_endpoint_id: str = "",
     local_output_device_name: Optional[str] = None,
     local_output_adaptive: bool = DEFAULT_LOCAL_OUTPUT_ADAPTIVE,
+    local_output_latency: Optional[float] = DEFAULT_LOCAL_OUTPUT_LATENCY,
     harbor_main_password: Optional[str] = None,
     harbor_show_password: Optional[str] = None,
     harbor_main_port: int = DEFAULT_HARBOR_MAIN_PORT,
@@ -3068,6 +3141,7 @@ def render_rastatime_liq(
                 local_output_endpoint_id,
                 local_output_device_name,
                 adaptive=local_output_adaptive,
+                latency=local_output_latency,
             ),
         )
         .replace("${HARBOR_INPUTS_BLOCK}", harbor_block)
@@ -3106,6 +3180,7 @@ def write_rastatime_liq(
     local_output_endpoint_id: str = "",
     local_output_device_name: Optional[str] = None,
     local_output_adaptive: bool = DEFAULT_LOCAL_OUTPUT_ADAPTIVE,
+    local_output_latency: Optional[float] = DEFAULT_LOCAL_OUTPUT_LATENCY,
     harbor_main_password: Optional[str] = None,
     harbor_show_password: Optional[str] = None,
     harbor_main_port: int = DEFAULT_HARBOR_MAIN_PORT,
@@ -3175,6 +3250,7 @@ def write_rastatime_liq(
         local_output_endpoint_id=local_output_endpoint_id,
         local_output_device_name=local_output_device_name,
         local_output_adaptive=local_output_adaptive,
+        local_output_latency=local_output_latency,
         harbor_main_password=harbor_main_password,
         harbor_show_password=harbor_show_password,
         harbor_main_port=harbor_main_port,
@@ -3618,6 +3694,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         default=DEFAULT_LOCAL_OUTPUT_ADAPTIVE,
         help="Plain buffer() instead of buffer.adaptative for the soundcard bridge.",
     )
+    render.add_argument(
+        "--local-output-latency",
+        dest="local_output_latency",
+        default=None,
+        help=(
+            "PortAudio device buffer of the soundcard output in seconds "
+            f"(default {DEFAULT_LOCAL_OUTPUT_LATENCY}); 'default' = PortAudio's own value."
+        ),
+    )
 
     args = parser.parse_args(argv)
 
@@ -3646,6 +3731,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             crossfade_duration=args.crossfade_duration,
             local_output_enabled=args.local_output_enabled,
             local_output_adaptive=args.local_output_adaptive,
+            local_output_latency=parse_local_output_latency(args.local_output_latency)[0],
             hourly_recording_enabled=hourly["enabled"],
             hourly_recording_folder=hourly["folder"],
             hourly_recording_format=hourly["format"],

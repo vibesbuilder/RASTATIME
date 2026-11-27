@@ -32,7 +32,9 @@
 #   {LOCAL_OUTPUT_BLOCK}            either output.portaudio(fallible=false,
 #                                   mksafe(bridge)) for soundcard
 #                                   monitoring (bridge = buffer.adaptative,
-#                                   RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE), or a
+#                                   RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE;
+#                                   device buffer latency=1.0,
+#                                   RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY), or a
 #                                   commented stub.  Toggled via
 #                                   RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT
 #                                   (default true on Windows).

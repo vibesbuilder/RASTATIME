@@ -179,6 +179,113 @@ def test_setting_other_values_keep_adaptive(monkeypatch, value):
     assert main._local_output_adaptive_enabled() is True
 
 
+# ---- device buffer (RASTATIME 2026-11-27) --------------------------------
+# Without ``latency`` PortAudio used the MME default of 0.18 s; a longer stall
+# of Liquidsoap's own threads drained it, Pa_WriteStream reported
+# paOutputUnderflowed and Liquidsoap 2.4 ended the whole process (six NSSM
+# restarts 2026-09-17 .. 2026-11-26).  Runtime check:
+# C:/Temp/optd/crash_pa/gc_probe.py (forced GC stalls on the Realtek MME entry).
+
+
+def test_default_device_buffer_is_one_second_after_the_device():
+    assert lc.DEFAULT_LOCAL_OUTPUT_LATENCY == 1.0
+    call = _portaudio_call(_block())
+    assert "  latency=1.0," in call
+    assert call.index("  latency=1.0,") == call.index(f'  device_name="{TASCAM}",') + 1
+    assert call[-2] == MKSAFE_SOURCE
+
+
+def test_device_buffer_value_is_a_float_literal():
+    assert "  latency=0.5," in _portaudio_call(_block(latency=0.5))
+    assert "  latency=2.0," in _portaudio_call(_block(latency=2))
+
+
+def test_no_latency_argument_when_set_to_default():
+    call = _portaudio_call(_block(latency=None))
+    assert not any(ln.strip().startswith("latency=") for ln in call)
+    assert f'  device_name="{TASCAM}",' in call
+
+
+def test_index_fallback_gets_the_device_buffer_too():
+    call = _portaudio_call(lc._render_local_output_block(True, 18, "Tascam [WASAPI]", "ep-2"))
+    assert "  device_id=18," in call
+    assert "  latency=1.0," in call
+
+
+def test_os_default_stream_renders_no_latency():
+    # PortAudio's default stream ignores latency - do not pretend otherwise
+    call = _portaudio_call(lc._render_local_output_block(True, None, "", ""))
+    assert not any(ln.strip().startswith("latency=") for ln in call)
+
+
+def test_disabled_output_renders_no_latency():
+    block = lc._render_local_output_block(False, None, "", "", TASCAM)
+    assert "latency=" not in block
+
+
+def test_full_render_default_has_the_device_buffer():
+    out = lc.render_rastatime_liq([_stream()], local_output_device_name=TASCAM)
+    assert "  latency=1.0," in _portaudio_call(out)
+
+
+def test_full_render_passes_latency_none():
+    out = lc.render_rastatime_liq(
+        [_stream()], local_output_device_name=TASCAM, local_output_latency=None
+    )
+    assert not any(ln.strip().startswith("latency=") for ln in _portaudio_call(out))
+
+
+def test_write_passes_latency(tmp_path):
+    path = tmp_path / "rastatime.liq"
+    lc.write_rastatime_liq(
+        path, [_stream()], local_output_device_name=TASCAM, local_output_latency=0.75
+    )
+    assert "  latency=0.75," in _portaudio_call(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    ("raw", "value", "warns"),
+    [
+        (None, 1.0, False),
+        ("", 1.0, False),
+        ("  ", 1.0, False),
+        ("default", None, False),
+        (" Default ", None, False),
+        ("none", None, False),
+        ("off", None, False),
+        ("0.5", 0.5, False),
+        ("0,75", 0.75, False),
+        ("2", 2.0, False),
+        ("abc", 1.0, True),
+        ("nan", 1.0, True),
+        ("0.01", lc.LOCAL_OUTPUT_LATENCY_MIN, True),
+        ("-1", lc.LOCAL_OUTPUT_LATENCY_MIN, True),
+        ("10", lc.LOCAL_OUTPUT_LATENCY_MAX, True),
+    ],
+)
+def test_parse_local_output_latency(raw, value, warns):
+    got, warning = lc.parse_local_output_latency(raw)
+    assert got == value
+    assert (warning is not None) is warns
+
+
+def test_machine_setting_unset_means_one_second(monkeypatch):
+    monkeypatch.delenv(main.LOCAL_OUTPUT_LATENCY_ENV, raising=False)
+    assert main._local_output_latency() == 1.0
+
+
+def test_machine_setting_default_omits_latency(monkeypatch):
+    monkeypatch.setenv(main.LOCAL_OUTPUT_LATENCY_ENV, "default")
+    assert main._local_output_latency() is None
+
+
+def test_machine_setting_unusable_value_is_logged(monkeypatch, caplog):
+    monkeypatch.setenv(main.LOCAL_OUTPUT_LATENCY_ENV, "fast")
+    with caplog.at_level("WARNING"):
+        assert main._local_output_latency() == 1.0
+    assert main.LOCAL_OUTPUT_LATENCY_ENV in caplog.text
+
+
 # ---- type check with the installed engine --------------------------------
 
 
@@ -194,6 +301,23 @@ def test_full_render_typechecks(tmp_path, adaptive):
         ),
         encoding="utf-8",
     )
+    proc = subprocess.run(
+        [str(LIQUIDSOAP_EXE), "--check", str(liq)],
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+@pytest.mark.skipif(not LIQUIDSOAP_EXE.exists(), reason="liquidsoap.exe not installed")
+def test_full_render_with_device_buffer_typechecks(tmp_path):
+    liq = tmp_path / "bridge_latency.liq"
+    out = lc.render_rastatime_liq(
+        [_stream()], local_output_device_name=TASCAM, local_output_latency=0.5
+    )
+    assert "  latency=0.5," in out
+    liq.write_text(out, encoding="utf-8")
     proc = subprocess.run(
         [str(LIQUIDSOAP_EXE), "--check", str(liq)],
         capture_output=True,

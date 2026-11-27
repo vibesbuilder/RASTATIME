@@ -838,6 +838,27 @@ def _local_output_adaptive_enabled() -> bool:
     return raw not in ("false", "0", "no", "off")
 
 
+LOCAL_OUTPUT_LATENCY_ENV = "RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_LATENCY"
+
+
+def _local_output_latency() -> Optional[float]:
+    """
+    RASTATIME 2026-11-27: PortAudio device buffer of the Main Output in
+    seconds (default 1.0 s, rides out stalls of Liquidsoap's own threads -
+    PortAudio's default MME buffer of 0.18 s underflowed and ended the
+    engine).  ``default`` renders no ``latency`` argument (the old
+    behaviour); an unusable or out-of-range value is logged and replaced.
+    """
+    from rastatime_playout.liquidsoap_config import (  # noqa: PLC0415
+        parse_local_output_latency,
+    )
+
+    value, warning = parse_local_output_latency(os.environ.get(LOCAL_OUTPUT_LATENCY_ENV))
+    if warning:
+        logger.warning("%s: %s", LOCAL_OUTPUT_LATENCY_ENV, warning)
+    return value
+
+
 # RASTATIME 2026-10-18 - format of the show recording encoder in the LAST
 # rendered rastatime.liq; the scheduler names the recording files after it.
 _RENDERED_SHOW_RECORDING_FORMAT = "mp3"
@@ -986,12 +1007,19 @@ def _render_rastatime_liq_outcome(stream_outputs: list[dict]) -> RenderOutcome:
     # RASTATIME 2026-09-14 - monitor bridge with drift compensation
     # (buffer.adaptative) unless the machine setting turns it off.
     local_output_adaptive = _local_output_adaptive_enabled()
+    # RASTATIME 2026-11-27 - device buffer of output.portaudio (default 1.0 s).
+    local_output_latency = _local_output_latency()
     if local_output_enabled:
         logger.info(
-            "Liquidsoap local output: %s bridge, output kept open with mksafe (%s=%s).",
+            "Liquidsoap local output: %s bridge, output kept open with mksafe (%s=%s), "
+            "device buffer %s (%s).",
             "adaptive" if local_output_adaptive else "plain buffer()",
             LOCAL_OUTPUT_ADAPTIVE_ENV,
             "true" if local_output_adaptive else "false",
+            f"{local_output_latency} s"
+            if local_output_latency is not None
+            else "PortAudio default",
+            LOCAL_OUTPUT_LATENCY_ENV,
         )
 
     # Phase-C4: DJ-Source harbor passwords aus rastatime.conf.
@@ -1146,6 +1174,7 @@ def _render_rastatime_liq_outcome(stream_outputs: list[dict]) -> RenderOutcome:
             local_output_endpoint_id=local_output_endpoint_id,
             local_output_device_name=local_output_device_name,
             local_output_adaptive=local_output_adaptive,
+            local_output_latency=local_output_latency,
             linein_http_max_buffer_seconds=linein_http_max_buffer,
             harbor_main_password=harbor_main_pwd or None,
             harbor_show_password=harbor_show_pwd or None,
