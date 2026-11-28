@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.171
+Draft version: 0.172
 Date: 2026-11-28
 
 > **Revision history**
+> - **0.172 (2026-11-28)** - Cue points at the on-air level: a long fade-out / fade-in under
+>   -50 dB RMS + gain is trimmed in the Library button, the bulk run, the analyzer import and
+>   the podcast download; PHP and Python twins share one set of cases (§23.140).
 > - **0.171 (2026-11-28)** - Settings -> Auto DJ and General save only a completely loaded
 >   form (`form_complete`); the Auto DJ logo preview loads from its own action (§23.139).
 > - **0.170 (2026-11-27)** - The local output gets a 1.0 s PortAudio device buffer, so a stall
@@ -12611,3 +12614,99 @@ then).  Rollback: tag `live-2026-11-28` + `git revert`.
 **Checks.**  TEST_PLAN A2.15; the probes
 `C:/Temp/optd/form_guard/autodj_probe.php`, `general_probe.php` and
 `logo_cache_probe.php`.
+
+### 23.140 Cue Points at the On-Air Level - Long Fade-Outs No Longer Reach the Dead-Air Detector (2026-11-28)
+
+**Context.**  Between 2026-11-18 and 2026-11-28 the dead-air detector
+raised seven short alarms (12-14 s) in the middle of music shows, each
+followed by a cue out set by hand.  The transitions were on time; the
+outgoing track faded out over ~20 s.  The cue detection (§23.45,
+`CuePoints::detect`, analyzer `compute_silences`, podcasts §23.137) puts
+the cue out where a file becomes digitally quiet: ffmpeg `silencedetect`
+at -60 dB PEAK.  The detector (`blank.detect`, threshold -50 dB, 8 s)
+measures RMS after the per-track gain: a fade-out stays above the -60 dB
+peak for many seconds while it is already under -50 dB on air, and the
+3 s track crossfade cannot hide that.  A read-only count (3,000 of 23,988
+music tracks, RMS per 100 ms + R128 gain): quiet tail under -50 dB on air
+> 4 s 12.6 %, > 8 s 1.4 % (~340 tracks), > 12 s 0.4 %; quiet head > 3 s
+2.4 %.
+
+**Constraint.**  The playout must not decide by level on air: the
+timeline only holds when every row plays its full length (lesson of the
+quiet tail, 2026-10-01).  `cross` buffers 3 s of each track end, so a mix
+point with the tail running under the successor (option C-b) would need a
+~20 s buffer or two players - weeks of work and a high risk.  The quiet
+part therefore goes into the cue points, measured in advance.
+
+**Decision (option C-a, Go 2026-11-28: -50 dB, cue in included, every
+track type that analyses cue points).**  One rule on top of the silence
+detection's cue points ("base"), in `rastatime_shared.cue_levels` (Python)
+and `Application_Model_CuePoints` (PHP twin):
+- RMS per 100 ms window: the same decode as the silence detection, a
+  second `-filter_complex` branch `aresample=22050,asetnsamples=2205,
+  astats (Overall RMS_level),ametadata=print` - both channels, full-scale
+  square = 0 dB, reported on stderr.  About +0.4 s per 6-minute track.
+- On-air level = RMS + the gain the playout applies (`file_gain_db`):
+  the track type's fixed gain when its loudness analysis is off, R128
+  target - integrated loudness (a boost capped by the true peak), or
+  ReplayGain + modifier; Settings -> Streams decides.
+- Cue out = end of the last window >= -50 dB + 1 s; cue in = start of
+  the first such window - 0.5 s.  Only when the point moves by more than
+  3 s (the crossfade covers less) and by no more than 30 s at the end /
+  15 s at the top - a longer quiet passage may be meant: it is left alone
+  and reported (`tail-over-cap` / `head-over-cap`).  No window at
+  -50 dB (`no-signal`): base cue points.
+- Both twins answer the cases of `backend/shared/tests/cue_level_cases.json`
+  (21 cue cases, 10 gain cases, 3 parser cases): `cue_levels_test.py`
+  and `frontend/legacy/scripts/cue_levels_check.php`.
+
+**Where it runs.**
+- Library button "Cue Points" (`redetectCuePointsAction`): with the
+  file's gain from `CuePoints::onAirGainForFile()`; the log line names the
+  silence detection's values, the rule's note and the gain.
+- Bulk run `cue_redetect_all.php --dry-run --all`: only track types with
+  "Analyze cue points" (`--types` overrides), report columns `type`,
+  `gain`, `base_in/out`, `level` (the note).  Cue points set by hand stay:
+  a file whose stored pair matches neither the base nor the new values nor
+  the untouched 0 / length gets the flag `manual` and no change.
+  `--apply` / `--restore` read the reports as before (also the
+  2026-11-01 ones).
+- Analyzer import: `analyze_cuepoint(levels=True)` keeps the windows,
+  `apply_level_cues` runs after the loudness steps with
+  `import_gain_db()`.  The legacy import message carries
+  `options.level_cues` (mode, target, ceiling, ReplayGain modifier),
+  `options.fixed_gain_db` and `track_types[].fixed_gain_db`; without them
+  (an old message) the analyzer keeps the silence detection's values, and
+  an old analyzer ignores the new fields (pydantic).  A failing combined
+  run falls back to the silence detection alone.
+- Podcast download (`podcasts/cue_points.py`): the combined graph adds an
+  `ebur128` branch for the integrated loudness unless the track type has
+  a fixed gain; no usable summary -> base cue points.
+
+**Not changed.**  Playout, Liquidsoap, the dead-air detector, the database
+schema; the track editor still accepts any cue point by hand.
+
+**Probe 2026-11-28** (read-only).  PHP and Python on the same five library
+files: identical cue points (309.100, 5.700-92.000, over the cap, 354.200,
+387.400).  The two tracks of the 02:12 and 04:42 alarms would have got
+354.2 s and 387.4 s (the operator's hand values 359.737 / 389.643 stay).
+Library action called directly on three unchanged files: 3 measured,
+0 changed.  Speed: PHP read ffmpeg's ~600 KB of level lines through a
+pipe in 2.3 s, through a temporary file in 0.87 s - stderr now goes to a
+temporary file.
+
+**Limits.**  The level is measured before Stereo Tool, which lifts quiet
+passages a little: the rule trims slightly more than the detector would
+need (the 02:12 calibration: model 14.4 s, detector ~11 s).  The audible
+part of a long fade stays (under -40 dB for more than 8 s: 8.6 % of the
+sample).
+
+**Risk.**  Low to medium: the bulk run moves ~3,000 cue outs (mean
+1.2 s); only rows of shows that have not started follow, and music is
+scheduled shortly before air.  An import never fails because of the rule.
+Rollback: `--restore <report>`, tag `live-2026-11-28c` + `git revert`,
+ANALYZER / API restart.
+
+**Checks.**  TEST_PLAN A2.16; `cue_levels_check.php`; the probes
+`C:/Temp/optd/fade_count/php_probe.php`, `twin_check.py`,
+`button_probe.php`.

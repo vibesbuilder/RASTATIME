@@ -731,7 +731,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C evaluiert 2026-11-28 (Empfehlung Go C-a), wartet auf Operator
+### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Bestandslauf + Neustarts offen
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -746,7 +746,22 @@ vollständigem Formular = unverändert, Änderungszeile im legacy.log, Logo per 
 11:15 (Übersetzung des Hinweises).  Nachtrag: der Browser holte das Logo bei jedem Aufruf neu
 (Session-Header `Pragma: no-cache` + `Expires: 1981`); behoben `bae973a0` (Header entfernt,
 Last-Modified/304), Live-Nachweis 11:21: zweiter Aufruf ohne Logo-Anfrage.  C evaluiert 2026-11-28
-(siehe „Evaluierung C" unten), wartet auf das Go des Operators.
+(siehe „Evaluierung C" unten).
+**C-a gebaut 2026-11-28** (Go des Operators: −50 dB, Cue-In eingeschlossen, alle Track Types; `3a8f0bc5`,
+ARCHITECTURE 0.172 §23.140, TEST_PLAN A2.16): Regel `rastatime_shared.cue_levels` + PHP-Zwilling in
+`CuePoints` (gemeinsame Testfälle `backend/shared/tests/cue_level_cases.json`, PHP-Gegenprobe
+`scripts/cue_levels_check.php`), Library-Knopf, `cue_redetect_all.php` (Trockenlauf behält von Hand gesetzte
+Cue-Punkte, Kennzeichen `manual`), Analyzer-Import und Podcast-Download.  „Alle Track Types" umgesetzt als
+alle Typen mit „Analyze cue points" (heute show, music, jngl, ads, teasr; news und recs haben die Analyse
+aus - `--types` würde sie einschließen).  Obergrenzen 30 s Ende / 15 s Anfang (darüber nur Meldung
+`tail-over-cap`/`head-over-cap`; Stichprobe: 1 von 3.000 Titeln).  Probe: PHP und Python auf fünf echten
+Titeln identisch; die Titel der Alarme 02:12 und 04:42 bekämen 354,2 / 387,4 s (die Handwerte bleiben).
+Legacy ist live (PHP); der Library-Knopf misst seither auf Sendepegel.
+**Offen:** (1) Bestandslauf: `--dry-run --all` in 3 Teilen (`--shard K/3`) bei niedriger Priorität
+(~1,3 h), Bericht durch den Operator durchsehen, dann `--apply` (Rückfall `--restore`); (2) Neustart von
+RASTATIME-ANALYZER und RASTATIME-API durch den Operator (neue Importe / Podcast-Downloads), danach im
+Analyzer-Log auf `cue points at the on-air level` achten; (3) nach dem Apply die Dead-Air-Alarme eine
+Woche beobachten.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s

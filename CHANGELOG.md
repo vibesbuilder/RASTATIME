@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Cue-Punkte auf Sendepegel: lange Aus- und Einblendungen lösen keinen Dead-Air-Alarm mehr aus
+  (2026-11-28, Go des Operators: C-a mit −50 dB, Cue-In eingeschlossen, alle Track Types mit Cue-Analyse)** -
+  Die Stille-Erkennung (−60 dB Spitze) ließ lange Fade-outs im Titel, die der Melder (−50 dB RMS, 8 s) schon
+  als Stille zählt: sieben kurze Alarme zwischen 18. und 28.11., jeweils von Hand nachgezogen.  Jetzt misst
+  derselbe ffmpeg-Durchlauf auch den RMS-Pegel je 100 ms; mit dem Pegel, den der Playout dem Titel gibt
+  (fester Pegel des Track Types, R128 oder ReplayGain), endet ein Ausklang, der länger als 4 s unter −50 dB
+  liegt, 1 s nach seiner letzten lauteren Stelle, und eine langsame Einblendung beginnt 0,5 s vor ihrer
+  ersten.  Mehr als 30 s am Ende bzw. 15 s am Anfang bleiben stehen und werden gemeldet.  Gilt für den
+  Library-Knopf „Cue Points“, den Bestandslauf `cue_redetect_all.php` (behält von Hand gesetzte Cue-Punkte,
+  Kennzeichen `manual`), neue Importe im Analyzer und heruntergeladene Podcast-Episoden.  PHP- und
+  Python-Fassung prüfen dieselben Testfälle.  Manual LIBRARY + SETTINGS ×4, ARCHITECTURE 0.172 (§23.140),
+  TEST_PLAN A2.16 (3a8f0bc5).  Für neue Importe braucht es einen Neustart von ANALYZER und API.
+
 - **Re-read Tags lässt das Country stehen, wenn die Datei kein COUNTRY-Tag hat (2026-11-24,
   Operator-Entscheidung Variante B)** - bisher leerte ein fehlendes Tag das Feld; das hätte die
   in RASTATIME gesetzten und die recherchierten Länder bei jedem Re-read gelöscht.  Ein
