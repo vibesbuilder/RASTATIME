@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-28
+
 ### Changed
 
 - **Cue-Punkte auf Sendepegel: lange Aus- und Einblendungen lösen keinen Dead-Air-Alarm mehr aus
@@ -11736,7 +11738,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.8.0...v1.9.0
