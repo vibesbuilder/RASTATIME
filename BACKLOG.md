@@ -731,7 +731,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Bestandslauf + Neustarts offen
+### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Trockenlauf fertig, Apply wartet auf Operator
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -757,11 +757,18 @@ aus - `--types` würde sie einschließen).  Obergrenzen 30 s Ende / 15 s Anfang 
 `tail-over-cap`/`head-over-cap`; Stichprobe: 1 von 3.000 Titeln).  Probe: PHP und Python auf fünf echten
 Titeln identisch; die Titel der Alarme 02:12 und 04:42 bekämen 354,2 / 387,4 s (die Handwerte bleiben).
 Legacy ist live (PHP); der Library-Knopf misst seither auf Sendepegel.
-**Offen:** (1) Bestandslauf: `--dry-run --all` in 3 Teilen (`--shard K/3`) bei niedriger Priorität
-(~1,3 h), Bericht durch den Operator durchsehen, dann `--apply` (Rückfall `--restore`); (2) Neustart von
-RASTATIME-ANALYZER und RASTATIME-API durch den Operator (neue Importe / Podcast-Downloads), danach im
-Analyzer-Log auf `cue points at the on-air level` achten; (3) nach dem Apply die Dead-Air-Alarme eine
-Woche beobachten.
+**Neustart ANALYZER + API durch den Operator 2026-11-28 14:08** (beide ohne Fehler, Playout unberührt).
+**Trockenlauf 2026-11-28 13:27-15:09** (3 Teile, ffmpeg per Wächter auf „unter normal“, Liquidsoap ohne
+Catch-up; Berichte `logs/cue_redetect-20261128-122739-{0,1,2}.csv`, Durchsichtliste
+`logs/cue_redetect-20261128-review.csv`): 25.062 Dateien gemessen, 0 übersprungen; 3.629 würden sich
+ändern (music 3.613, show 15, teasr 1, jngl 0): Cue-Out 3.266× (Mittel 5,3 s, Median 4,5 s, > 8 s 346,
+> 15 s 42, max 29,3 s), Cue-In 520× (Mittel 5,3 s, > 10 s 33, max 15,0 s); 71 von Hand gesetzte behalten
+(u. a. die Alarm-Titel von 02:12 und 04:42, die Teaser mit 49,98 s), 14 über der Obergrenze.  55 geänderte
+Zeilen tragen ein Kennzeichen (45 `cuein>10s`, 6 `head-over-cap`, 4 `tail>30s`) → `--apply --skip-flagged`
+schreibt 3.574.  Nur 3 künftige Sendeplan-Zeilen betroffen (eine Musiksendung).
+**Offen:** (1) Durchsicht + Go des Operators für `--apply --skip-flagged` (Rückfall `--restore`), die 55
+gekennzeichneten von Hand; (2) im Analyzer-Log auf `cue points at the on-air level` achten; (3) nach dem
+Apply die Dead-Air-Alarme eine Woche beobachten.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
