@@ -731,7 +731,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C wartet auf Operator
+### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C evaluiert 2026-11-28 (Empfehlung Go C-a), wartet auf Operator
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -745,8 +745,8 @@ vollständigem Formular = unverändert, Änderungszeile im legacy.log, Logo per 
 `Auto DJ settings saved: no change`, Logo 200 (396.699 Bytes), ganze Seite 883 → 268 KB; Apache-Neustart
 11:15 (Übersetzung des Hinweises).  Nachtrag: der Browser holte das Logo bei jedem Aufruf neu
 (Session-Header `Pragma: no-cache` + `Expires: 1981`); behoben `bae973a0` (Header entfernt,
-Last-Modified/304), Live-Nachweis 11:21: zweiter Aufruf ohne Logo-Anfrage.  C (Mix-Punkt für
-lange Fade-outs) bleibt offen, Vorbedingung: Bestandszählung und Evaluierung.
+Last-Modified/304), Live-Nachweis 11:21: zweiter Aufruf ohne Logo-Anfrage.  C evaluiert 2026-11-28
+(siehe „Evaluierung C" unten), wartet auf das Go des Operators.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
@@ -794,6 +794,38 @@ Stundenjingle hat bei 1,5 s eine Pause von 0,5 s (−58 dB), deshalb meldete er 
   Überblendung dort beginnen statt am Cue-Out.  Vorher den Bestand zählen (Titel mit > 8 s zwischen
   −50-dB-Punkt und Cue-Out).
 - (D) Melder-Schwelle −50 → −60 dB oder max_blank 8 → 10 s - versteckt das Fade-out nur, nicht empfohlen.
+
+**Evaluierung C 2026-11-28 (lange Fade-outs).**
+- **Bestandszählung** (Stichprobe 3.000 von 23.988 Musiktiteln, zufällig, `C:/Temp/optd/fade_count/`: `export.php`,
+  `measure.py`, `analyse.py`, Ergebnis `sample3000.csv`, 316 s): RMS je 100 ms über die letzten 60 s vor dem Cue-Out
+  und die ersten 30 s nach dem Cue-In, verschoben um den R128-Gain (= Sendepegel vor Stereo Tool).  Ausklang unter
+  −50 dB vor dem Cue-Out: > 4 s 12,6 % (~3.000 Titel), > 8 s 1,4 % (~340), > 12 s 0,4 % (~100).  Einblendung unter
+  −50 dB nach dem Cue-In: > 3 s ~2,4 % (~580).  Zufällige Übergänge mit 3 s Überblendung: 0,9 % ergeben ≥ 8 s
+  Modell-Stille.  Abgleich: 02:12 am 28.11. (Titel 12805, Ausklang 17,3 s mit dem alten Cue-Out, vom Operator um
+  09:28 korrigiert) - Modell 14,4 s, Melder ~11 s → das Modell liegt ~3 s zu hoch (Stereo Tool sitzt vor dem
+  Melder).  Wirklichkeit: 7 kurze Alarme (12-14 s) seit 2026-11-18, ~320 Titelübergänge am Tag, nach jedem Alarm
+  ein Cue-Out von Hand (26., 27., 28.11.).
+- **Grenze der Architektur:** die Zeitleiste stimmt nur, wenn jeder Übergang die volle Zeilenlänge spielt (Lehre
+  „Leiser Schwanz" 2026-10-01) → der Mix-Punkt muss vorab gemessen in den Cue-Punkten stehen, nichts darf auf der
+  Luft nach Pegel entscheiden.  `cross` puffert nur BUFFER = 3 s vom Titelende.
+- **(C-a) Cue-Punkte auf Sendepegel messen - Empfehlung Go:** Cue-Out = letzter Punkt ≥ −50 dB Sendepegel + 1 s
+  (Cue-In = erster Punkt ≥ −50 dB − 0,5 s), nur Track Type Music, nur wenn sich der Punkt um > 3 s verschiebt
+  (Ausklang bis ~4 s deckt die Überblendung schon ab).  Von Hand gesetzte Cue-Punkte bleiben (Abgleich mit den
+  Berichten des Bestandslaufs vom 2026-11-01).  Orte: `CuePoints` (Library-Knopf „Cue Points"),
+  `cue_redetect_all.php` (Trockenlauf-CSV → Durchsicht → `--apply` → `--restore`), Analyzer für neue Importe
+  (Zwilling mit gemeinsamen Konstanten und Testdaten wie beim heutigen silencedetect).  Kein Playout-, Liquidsoap-
+  oder Migrationsanteil.  Aufwand ~300 Zeilen Code + ~200 Zeilen Tests + Probe + Doku (ARCHITECTURE, CHANGELOG,
+  Manual LIBRARY ×4, TEST_PLAN); Dauer ~1 Tag Bau + ~1,5 h Bestandslauf (niedrige Priorität) + Durchsicht.
+  Hörbare Teile eines langen Fade-outs bleiben (Ausklang unter −40 dB > 8 s: 8,6 %); wer kürzere Übergänge will,
+  wählt −45/−40 dB → Geschmacksfrage des Operators.  Risiko niedrig bis mittel (Massenänderung ~3.000 Cue-Outs,
+  aber nur 2 künftige Musikzeilen vorgeplant; Analyzer-Fehler darf nie einen Import scheitern lassen → bei
+  Messfehler alter Wert).  Rückfall: Restore-CSV, live-Tag + `git revert`, ANALYZER-Neustart.
+- **(C-b) eigener Mix-Punkt, Schwanz läuft unter dem Nachfolger weiter - No-Go (💡 Idee):** Überlappung länger als
+  BUFFER → `cross`-Puffer 3 → ~20 s für jeden Titel oder zwei Player im Wechsel; berührt Queue-Ahead (BUFFER + 5 s),
+  Skip-Regeln, `scheduled.remaining`, Paar-Regel Legacy/Playout, neue Spalte + UI.  Wochen, hohes Risiko, Mehrwert
+  gegenüber C-a klein (der Teil unter −50 dB ist ohnehin unhörbar).
+- **(C-c) nur Liste, Korrektur von Hand:** der Trockenlauf von C-a liefert sie ohnehin; ~340 Titel > 8 s à ~1 min
+  = ~6 h Handarbeit, neue Importe bleiben ungeprüft.  Rückfall, falls der Operator keine Automatik will.
 
 ### ✅ Dead Air nach einem Titel kürzer als die Überblendung - zwei Starts in derselben Sekunde (Befund 2026-11-26) - A + B GEBAUT 2026-11-26 (Go, §23.136); live seit dem PLAYOUT-Neustart 2026-11-26 14:50
 
