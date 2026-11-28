@@ -773,8 +773,14 @@ blieb unberührt (nur Zeilen, die noch nicht begonnen haben); eine kommende Musi
 betroffene Titel) neu gelegt → endete 40,8 s zu früh → der Auto-DJ-Fill-Pass hängte 16:47:30 den
 Puffer-Track an (§23.107), Sendung wieder voll.  Playout-Abruf 16:46:48 ohne Fehler.
 Rückfall: `--restore` mit denselben drei Berichten.
-**Offen:** (1) die 55 gekennzeichneten von Hand (Durchsichtliste, Spalte `flags`); (2) im Analyzer-Log auf
-`cue points at the on-air level` achten; (3) Dead-Air-Alarme eine Woche beobachten (bis 2026-12-05).
+**Die 55 gekennzeichneten 2026-11-28 17:32** (Operator: alle drei Gruppen, ausgenommen ein Titel mit
+gewolltem leisem Intro; Liste `logs/cue_redetect-20261128-flagged.csv`, Tag `live-2026-11-28e`): 54 per
+`--apply logs/cue_redetect-20261128-flagged-apply.csv` geschrieben (45 → 44 mit späterem Cue-In 6,9-15,0 s,
+18 davon auch mit kürzerem Ende; 6 `head-over-cap` und 4 `tail>30s` nur Ende), Nachprüfung 54/54, keine
+künftige Sendeplan-Zeile betroffen.  Der ausgenommene Titel behält 0,319 s / 298,452 s.  Rückfall
+`--restore` mit derselben Liste.
+**Offen:** (1) im Analyzer-Log auf `cue points at the on-air level` achten; (2) Dead-Air-Alarme eine Woche
+beobachten (bis 2026-12-05).
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
