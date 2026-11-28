@@ -743,8 +743,9 @@ halbes Formular Live-Text-/FTP-/Radioplayer-Felder geleert; My Profile ist siche
 vollständigem Formular = unverändert, Änderungszeile im legacy.log, Logo per `preference/auto-dj-logo`.
 **Abgenommen 2026-11-28 11:14:** Speichern der Auto-DJ-Seite durch den Operator, legacy.log
 `Auto DJ settings saved: no change`, Logo 200 (396.699 Bytes), ganze Seite 883 → 268 KB; Apache-Neustart
-11:15 (Übersetzung des Hinweises).  Randnotiz: das Logo wurde nach dem Speichern noch einmal voll
-geholt - ob der Browser-Cache (`max-age=86400`) greift, ist ungeprüft, unkritisch.  C (Mix-Punkt für
+11:15 (Übersetzung des Hinweises).  Nachtrag: der Browser holte das Logo bei jedem Aufruf neu
+(Session-Header `Pragma: no-cache` + `Expires: 1981`); behoben `bae973a0` (Header entfernt,
+Last-Modified/304), Live-Nachweis 11:21: zweiter Aufruf ohne Logo-Anfrage.  C (Mix-Punkt für
 lange Fade-outs) bleibt offen, Vorbedingung: Bestandszählung und Evaluierung.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
