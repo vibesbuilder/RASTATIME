@@ -731,7 +731,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Trockenlauf fertig, Apply wartet auf Operator
+### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Bestand geschrieben 2026-11-28 16:46 (3.574 Titel), Beobachtungswoche läuft
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -766,9 +766,15 @@ Catch-up; Berichte `logs/cue_redetect-20261128-122739-{0,1,2}.csv`, Durchsichtli
 (u. a. die Alarm-Titel von 02:12 und 04:42, die Teaser mit 49,98 s), 14 über der Obergrenze.  55 geänderte
 Zeilen tragen ein Kennzeichen (45 `cuein>10s`, 6 `head-over-cap`, 4 `tail>30s`) → `--apply --skip-flagged`
 schreibt 3.574.  Nur 3 künftige Sendeplan-Zeilen betroffen (eine Musiksendung).
-**Offen:** (1) Durchsicht + Go des Operators für `--apply --skip-flagged` (Rückfall `--restore`), die 55
-gekennzeichneten von Hand; (2) im Analyzer-Log auf `cue points at the on-air level` achten; (3) nach dem
-Apply die Dead-Air-Alarme eine Woche beobachten.
+**Apply 2026-11-28 16:46** (Operator-Go nach Stichproben, Tag `live-2026-11-28d`):
+`cue_redetect_all.php --apply --skip-flagged` mit den drei Berichten → 3.574 Dateien in 2 s geschrieben,
+Nachprüfung 3.574/3.574 mit den neuen Werten, die 55 gekennzeichneten unverändert.  Die laufende Sendung
+blieb unberührt (nur Zeilen, die noch nicht begonnen haben); eine kommende Musiksendung (17:15-19:00, 7
+betroffene Titel) neu gelegt → endete 40,8 s zu früh → der Auto-DJ-Fill-Pass hängte 16:47:30 den
+Puffer-Track an (§23.107), Sendung wieder voll.  Playout-Abruf 16:46:48 ohne Fehler.
+Rückfall: `--restore` mit denselben drei Berichten.
+**Offen:** (1) die 55 gekennzeichneten von Hand (Durchsichtliste, Spalte `flags`); (2) im Analyzer-Log auf
+`cue points at the on-air level` achten; (3) Dead-Air-Alarme eine Woche beobachten (bis 2026-12-05).
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
