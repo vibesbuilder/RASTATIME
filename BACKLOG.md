@@ -731,7 +731,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B GEBAUT 2026-11-28 (§23.139), C wartet auf Operator
+### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C wartet auf Operator
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -741,9 +741,11 @@ um lange Fade-in/-out-Titel zu finden.
 TEST_PLAN A2.15): `form_complete` als letztes Feld von Settings → Auto DJ **und General** (dort hätte ein
 halbes Formular Live-Text-/FTP-/Radioplayer-Felder geleert; My Profile ist sicher), fehlendes Feld bei
 vollständigem Formular = unverändert, Änderungszeile im legacy.log, Logo per `preference/auto-dj-logo`.
-**Offen:** Apache-Neustart für die Übersetzung des Hinweises; Abnahme = ein echtes Speichern der
-Auto-DJ-Seite durch den Operator (Log-Zeile `Auto DJ settings saved: ...` prüfen).  C (Mix-Punkt für lange
-Fade-outs) bleibt offen, Vorbedingung: Bestandszählung und Evaluierung.
+**Abgenommen 2026-11-28 11:14:** Speichern der Auto-DJ-Seite durch den Operator, legacy.log
+`Auto DJ settings saved: no change`, Logo 200 (396.699 Bytes), ganze Seite 883 → 268 KB; Apache-Neustart
+11:15 (Übersetzung des Hinweises).  Randnotiz: das Logo wurde nach dem Speichern noch einmal voll
+geholt - ob der Browser-Cache (`max-age=86400`) greift, ist ungeprüft, unkritisch.  C (Mix-Punkt für
+lange Fade-outs) bleibt offen, Vorbedingung: Bestandszählung und Evaluierung.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
