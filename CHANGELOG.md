@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   und Radioplayer-Felder geleert.  B: die Logo-Vorschau der Auto-DJ-Seite kommt über die neue
   Action `preference/auto-dj-logo` statt als ~530-KB-Data-URI mitten im Formular.  Manual
   AUTO_DJ + SETTINGS ×4, ARCHITECTURE 0.171 (§23.139), TEST_PLAN A2.15 (17664d94).
-  Die Übersetzung des Hinweises erscheint nach einem Apache-Neustart.
+  Die Übersetzung des Hinweises erscheint nach einem Apache-Neustart.  Nachtrag am selben Tag: der
+  Browser holte das Logo bei jedem Aufruf neu (Session-Header `Pragma: no-cache` und `Expires: 1981`);
+  die Action entfernt sie jetzt, sendet `Last-Modified` und antwortet bei unverändertem Logo mit 304.
 - **Liquidsoap stirbt nicht mehr an einem PortAudio-Underflow am Main Output (2026-11-27, Go des
   Operators: A + C)** - Seit September beendete sich Liquidsoap sechsmal mit `Portaudio error in
   write_stream: Output underflowed` (viermal in elf Tagen), jedes Mal 10-15 s ohne Streams,

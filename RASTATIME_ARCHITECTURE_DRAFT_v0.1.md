@@ -12578,6 +12578,11 @@ required element and the other fields are read with `isset()`.
   `cc_pref auto_dj_logo_path`, answers 404 unless the file is a readable
   image, and sends `Cache-Control: private, max-age=86400` and
   `nosniff`.  The view script shrank from ~640 KB to 107 KB.
+  Follow-up the same day: the access log showed the logo fetched in
+  full on every page view - the session start had added `Pragma:
+  no-cache` and `Expires: 1981`.  The action now removes both (as
+  `LibraryController::artworkAction()` does for the covers), sends
+  `Last-Modified` and answers `If-Modified-Since` with 304.
 
 **Probe 2026-11-28** (CLI, controller actions called directly, log to a
 scratch file, no front-controller dispatch).  Auto DJ: the rendered form
@@ -12604,4 +12609,5 @@ on air changes; the TEST_PLAN entry covers it.  PHP is live on save
 then).  Rollback: tag `live-2026-11-28` + `git revert`.
 
 **Checks.**  TEST_PLAN A2.15; the probes
-`C:/Temp/optd/form_guard/autodj_probe.php` and `general_probe.php`.
+`C:/Temp/optd/form_guard/autodj_probe.php`, `general_probe.php` and
+`logo_cache_probe.php`.

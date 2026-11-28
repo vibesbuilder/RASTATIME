@@ -2026,8 +2026,23 @@ class PreferenceController extends Zend_Controller_Action
 
             return;
         }
+        // the session start added "Pragma: no-cache" and "Expires: 1981"; with
+        // them the browser fetched the logo anew on every page view (seen
+        // 2026-11-28, same as the library covers in artworkAction)
+        header_remove('Pragma');
+        header_remove('Expires');
+        $response->setHeader('Cache-Control', 'private, max-age=86400', true);
+        $mtime = (int) @filemtime($path);
+        $since = $this->getRequest()->getHeader('If-Modified-Since');
+        if ($mtime > 0 && $since && strtotime($since) >= $mtime) {
+            $response->setHttpResponseCode(304);
+
+            return;
+        }
+        if ($mtime > 0) {
+            $response->setHeader('Last-Modified', gmdate('D, d M Y H:i:s', $mtime) . ' GMT', true);
+        }
         $response->setHeader('Content-Type', $mime, true)
-            ->setHeader('Cache-Control', 'private, max-age=86400', true)
             ->setHeader('X-Content-Type-Options', 'nosniff', true)
             ->setBody($bytes);
     }
