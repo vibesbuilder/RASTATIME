@@ -25,7 +25,7 @@ import requests
 from mutagen import MutagenError
 from requests import RequestException, Response
 
-from .cue_points import measure_cue_points
+from .cue_points import LevelSettings, measure_cue_points
 from .loudness_queue import queue_loudness_measurement
 
 logger = logging.getLogger(__name__)
@@ -93,6 +93,32 @@ def _podcast_folder(podcast_name: str) -> str:
     return cleaned or "Podcast"
 
 
+def _level_settings(episode_id: int, track_type_id: int) -> Optional[LevelSettings]:
+    """
+    RASTATIME 2026-11-28 - the loudness settings and the track type's fixed
+    gain for the on-air level cue rule; None (silence detection only) when
+    they cannot be read.
+    """
+    try:
+        from rastatime_api.core.models import Preference  # cc_pref
+        from rastatime_api.storage.track_type_gain import fixed_gains
+
+        prefs = Preference.get_stream_preferences()
+        mode = prefs.loudness_mode or ("replaygain" if prefs.replay_gain_enabled else "off")
+        return LevelSettings(
+            mode=mode,
+            target_lufs=prefs.loudness_target_lufs,
+            true_peak_dbtp=prefs.loudness_true_peak_dbtp,
+            replay_gain_offset=prefs.replay_gain_offset,
+            fixed_gain_db=fixed_gains().get(int(track_type_id)),
+        )
+    except Exception as exc:  # pylint: disable=broad-except
+        logger.warning(
+            "podcast episode %d: no loudness settings for the level rule: %s", episode_id, exc
+        )
+        return None
+
+
 def _measured_cues(
     episode_id: int,
     path: Path,
@@ -119,7 +145,9 @@ def _measured_cues(
         )
         if not wanted:
             return None
-        cues = measure_cue_points(str(path), length)
+        cues = measure_cue_points(
+            str(path), length, levels=_level_settings(episode_id, int(track_type_id))
+        )
     except Exception as exc:  # pylint: disable=broad-except
         # the file is in place already: a measurement problem never fails the download
         logger.warning("podcast episode %d: cue points not measured: %s", episode_id, exc)

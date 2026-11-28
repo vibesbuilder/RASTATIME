@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 import subprocess
@@ -8,7 +9,11 @@ from os import getenv
 from pathlib import Path
 from typing import Any, Optional
 
+from rastatime_shared.cue_levels import measure_filter_graph, parse_levels
+
 from ._utils import run_
+
+logger = logging.getLogger(__name__)
 
 FFPROBE = getenv("FFPROBE_PATH", "ffprobe")
 FFMPEG = getenv("FFMPEG_PATH", "ffmpeg")
@@ -372,8 +377,13 @@ def compute_silences(filepath: Path) -> list[tuple[float, float]]:
     if not cmd.stderr:
         return []
 
+    return parse_silences(cmd.stderr)
+
+
+def parse_silences(stderr: str) -> list[tuple[float, float]]:
+    """silencedetect lines of an ffmpeg run -> [(start, end)], an open last silence ends at inf."""
     starts, ends = [], []
-    for line in cmd.stderr.splitlines():
+    for line in stderr.splitlines():
         match = _SILENCE_DETECT_RE.search(line)
         if match is None:
             continue
@@ -393,6 +403,34 @@ def compute_silences(filepath: Path) -> list[tuple[float, float]]:
         ends.append(inf)
 
     return list(zip(starts, ends, strict=False))
+
+
+def compute_silences_and_levels(filepath: Path) -> tuple[list[tuple[float, float]], list[float]]:
+    """
+    RASTATIME 2026-11-28 - the silences (as compute_silences) and the RMS
+    level per 100 ms window (rastatime_shared.cue_levels) from one decode,
+    for the on-air level cue rule.  When that run fails, the silences come
+    from compute_silences alone and the levels list is empty - the import
+    is never worse off than before.
+    """
+    try:
+        cmd = run_(
+            FFMPEG,
+            "-hide_banner",
+            "-nostats",
+            *("-i", filepath),
+            "-vn",
+            *("-filter_complex", measure_filter_graph()),
+            *("-map", "[out]"),
+            *("-f", "null", _NULL_DEVICE),
+            errors="backslashreplace",
+            creationflags=low_priority_creationflags(),
+        )
+    except subprocess.CalledProcessError:
+        logger.warning("level measurement failed for %s: silence detection only", filepath)
+        return compute_silences(filepath), []
+    stderr = cmd.stderr or ""
+    return parse_silences(stderr), parse_levels(stderr)
 
 
 def probe_duration(filepath: Path) -> float:

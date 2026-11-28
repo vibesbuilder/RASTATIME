@@ -22,6 +22,33 @@ class Application_Model_CuePoints
      *  decode of an hour-long show takes ~10 s; the action is for jingles). */
     public const DETECT_MAX_SECONDS = 900;
 
+    /*
+     * RASTATIME 2026-11-28 - cue points at the on-air level (BACKLOG dead air
+     * 2026-11-27, option C-a).  A long fade-out stays above the -60 dB peak
+     * of the silence detection for many seconds while its RMS + gain is
+     * already under the dead-air detector's -50 dB (blank.detect, 8 s): the
+     * 3 s crossfade cannot hide it and the detector raised short alarms.
+     * On top of the silence detection's cue points: cue out = end of the
+     * last 100 ms window at >= -50 dB on air + 1 s, cue in = start of the
+     * first one - 0.5 s; only for a move > 3 s, and not beyond 30 s (end) /
+     * 15 s (top) - a longer quiet passage may be meant and is reported.
+     * Twin of backend/shared/rastatime_shared/cue_levels.py; both answer the
+     * cases in backend/shared/tests/cue_level_cases.json
+     * (scripts/cue_levels_check.php runs them here).
+     */
+    public const LEVEL_THRESHOLD_DB = -50.0;
+    public const LEVEL_WINDOW_S = 0.1;
+    public const CUE_OUT_MARGIN_S = 1.0;
+    public const CUE_IN_MARGIN_S = 0.5;
+    public const LEVEL_MIN_MOVE_S = 3.0;
+    public const LEVEL_MAX_TRIM_OUT_S = 30.0;
+    public const LEVEL_MAX_TRIM_IN_S = 15.0;
+    public const LEVEL_MIN_CLIP_S = 1.0;
+    public const LEVEL_RATE = 22050;
+    /** The playout's REPLAYGAIN_REFERENCE_LUFS (player/schedule.py). */
+    public const REPLAYGAIN_REFERENCE_LUFS = -18.0;
+    private const LEVEL_EPS = 1e-6;
+
     /**
      * The ffmpeg binary: FFMPEG_PATH (the analyzer's variable), else the
      * Windows install location, else whatever is on the PATH.
@@ -83,52 +110,346 @@ class Application_Model_CuePoints
      * Detect the cue points of an audio file with ffmpeg's silencedetect
      * (the analyzer's parameters).  Cue in = end of a silence that starts
      * at the top, cue out = start of a silence that runs to the end.
+     * With $gainDb (the file's on-air gain, see onAirGainForFile) the
+     * on-air level rule moves them further (levelCues).
      * Returns [cuein, cueout] in seconds, or null when ffmpeg is not
      * available or said nothing usable.
      *
-     * @param string $absolutePath
-     * @param float  $lengthSeconds the file length from cc_files
+     * @param string     $absolutePath
+     * @param float      $lengthSeconds the file length from cc_files
+     * @param null|float $gainDb        null: silence detection only (as before 2026-11-28)
      */
-    public static function detect($absolutePath, $lengthSeconds)
+    public static function detect($absolutePath, $lengthSeconds, $gainDb = null)
     {
-        if (!is_file($absolutePath)) {
-            return null;
-        }
-        $filter = sprintf(
+        $result = self::detectDetailed($absolutePath, $lengthSeconds, $gainDb);
+
+        return $result === null ? null : $result['cues'];
+    }
+
+    /** The silence detection filter (the analyzer's parameters). */
+    public static function silenceFilter()
+    {
+        return sprintf(
             'highpass=frequency=80,silencedetect=noise=%ddB:duration=%s',
             self::SILENCE_NOISE_DB,
             rtrim(rtrim(number_format(self::SILENCE_MIN_SECONDS, 2, '.', ''), '0'), '.')
         );
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - one decode, two branches: the silence
+     * detection (mapped output [out]) and the RMS level per 100 ms (both
+     * channels, full-scale square = 0 dB), both reported on stderr.  Same
+     * string as cue_levels.measure_filter_graph() in Python.
+     */
+    public static function measureFilterGraph()
+    {
+        $samples = (int) round(self::LEVEL_RATE * self::LEVEL_WINDOW_S);
+
+        return '[0:a]asplit=2[s][l];'
+            . '[s]' . self::silenceFilter() . '[out];'
+            . '[l]aresample=' . self::LEVEL_RATE . ',asetnsamples=n=' . $samples . ':p=0,'
+            . 'astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,'
+            . 'ametadata=mode=print:key=lavfi.astats.Overall.RMS_level,anullsink';
+    }
+
+    /**
+     * ffmpeg's stderr for $absolutePath with the given filter arguments, or
+     * null when ffmpeg could not start or failed.
+     *
+     * @param string[] $filterArgs
+     */
+    private static function runFfmpeg($absolutePath, array $filterArgs)
+    {
         // RASTATIME 2026-11-01 - no shell: escapeshellarg() replaces "!" and
         // "%" with spaces on Windows, so every path with one of them failed
         // (383 of 24,857 library files in the first full dry run).  The
         // array form of proc_open quotes the arguments itself.
-        $command = [
-            self::ffmpegBinary(), '-hide_banner', '-nostats', '-i', $absolutePath,
-            '-vn', '-filter', $filter, '-f', 'null', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null',
-        ];
-        // silencedetect reports on stderr; stdout goes to the null device so a
-        // single blocking read cannot deadlock against a full second pipe.
         $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
-        $descriptors = [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['pipe', 'w']];
+        $command = array_merge(
+            [self::ffmpegBinary(), '-hide_banner', '-nostats', '-i', $absolutePath, '-vn'],
+            $filterArgs,
+            ['-f', 'null', $null]
+        );
+        // the filters report on stderr.  RASTATIME 2026-11-28 - into a
+        // temporary file, not a pipe: PHP reads a Windows pipe in small
+        // polled steps, and the ~600 KB of level lines of a 6-minute track
+        // took 2.3 s through a pipe against 0.87 s through a file.
+        $errFile = @tempnam(sys_get_temp_dir(), 'rtcue');
+        if ($errFile === false) {
+            Logging::warn('CuePoints::detect: no temporary file for ' . $absolutePath);
+
+            return null;
+        }
+        $descriptors = [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $errFile, 'w']];
         $pipes = [];
         $process = @proc_open($command, $descriptors, $pipes);
         if (!is_resource($process)) {
+            @unlink($errFile);
             Logging::warn('CuePoints::detect: could not start ffmpeg for ' . $absolutePath);
 
             return null;
         }
-        $stdout = '';
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
         $code = proc_close($process);
-        if ($code !== 0) {
+        $stderr = @file_get_contents($errFile);
+        @unlink($errFile);
+        if ($code !== 0 || $stderr === false) {
             Logging::warn('CuePoints::detect: ffmpeg exited ' . $code . ' for ' . $absolutePath);
 
             return null;
         }
 
-        return self::cuesFromSilences(self::parseSilences($stderr . "\n" . $stdout), (float) $lengthSeconds);
+        return (string) $stderr;
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - detect() with the details the bulk script
+     * reports: ['base' => [in, out] of the silence detection, 'cues' =>
+     * [in, out] after the level rule, 'note' => the rule's note ("" when
+     * it changed nothing, see levelCues; "levels-failed" when only the
+     * silence detection could run), 'gain' => $gainDb, 'windows' => number
+     * of level windows].  Null when ffmpeg is not available or failed.
+     *
+     * @param string     $absolutePath
+     * @param float      $lengthSeconds
+     * @param null|float $gainDb
+     */
+    public static function detectDetailed($absolutePath, $lengthSeconds, $gainDb = null)
+    {
+        if (!is_file($absolutePath)) {
+            return null;
+        }
+        $length = (float) $lengthSeconds;
+        $note = '';
+        $levels = [];
+        $stderr = null;
+        if ($gainDb !== null) {
+            $stderr = self::runFfmpeg($absolutePath, ['-filter_complex', self::measureFilterGraph(), '-map', '[out]']);
+            if ($stderr === null) {
+                // never worse than before: fall back to the silence detection alone
+                $note = 'levels-failed';
+            } else {
+                $levels = self::parseLevels($stderr);
+            }
+        }
+        if ($stderr === null) {
+            $stderr = self::runFfmpeg($absolutePath, ['-filter', self::silenceFilter()]);
+            if ($stderr === null) {
+                return null;
+            }
+        }
+        $base = self::cuesFromSilences(self::parseSilences($stderr), $length);
+        $cues = $base;
+        if ($gainDb !== null && $note === '') {
+            $rule = self::levelCues($levels, (float) $gainDb, $base[0], $base[1]);
+            $cues = self::clamp($rule[0], $rule[1], $length);
+            $note = $rule[2];
+        }
+
+        return ['base' => $base, 'cues' => $cues, 'note' => $note, 'gain' => $gainDb, 'windows' => count($levels)];
+    }
+
+    /** "-inf", "nan" and anything unreadable count as digital silence. */
+    private static function levelDb($raw)
+    {
+        $raw = trim((string) $raw);
+        if (!is_numeric($raw)) {
+            return -INF;
+        }
+        $value = (float) $raw;
+
+        return is_nan($value) ? -INF : $value;
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - ffmpeg's stderr -> RMS level (dBFS) per window,
+     * index i = the window starting at i * 0.1 s; a window ffmpeg skipped
+     * stays at -INF.  Twin of cue_levels.parse_levels().
+     *
+     * @return float[]
+     */
+    public static function parseLevels($ffmpegOutput)
+    {
+        $levels = [];
+        if (!preg_match_all(
+            '/pts_time:(-?[0-9.]+)[^\n]*\n[^\n]*lavfi\.astats\.Overall\.RMS_level=(\S+)/',
+            (string) $ffmpegOutput,
+            $m,
+            PREG_SET_ORDER
+        )) {
+            return [];
+        }
+        foreach ($m as $hit) {
+            if (!is_numeric($hit[1])) {
+                continue;
+            }
+            $index = (int) round((float) $hit[1] / self::LEVEL_WINDOW_S);
+            if ($index < 0) {
+                continue;
+            }
+            for ($i = count($levels); $i < $index; ++$i) {
+                $levels[$i] = -INF;
+            }
+            $levels[$index] = self::levelDb($hit[2]);
+        }
+        ksort($levels);
+
+        return array_values($levels);
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - the on-air level rule (see the constants above)
+     * on top of the silence detection's cue points.  Returns [cuein,
+     * cueout, note]; note is "" or "+"-joined: tail, head, tail-over-cap,
+     * head-over-cap, no-signal, clip-too-short.  Twin of
+     * cue_levels.level_cues().
+     *
+     * @param float[] $levels RMS dBFS per 100 ms window from the file start
+     */
+    public static function levelCues(array $levels, $gainDb, $baseIn, $baseOut)
+    {
+        $baseIn = (float) $baseIn;
+        $baseOut = (float) $baseOut;
+        $gainDb = (float) $gainDb;
+        $first = max(0, (int) ceil($baseIn / self::LEVEL_WINDOW_S - self::LEVEL_EPS));
+        $last = min(count($levels), (int) floor($baseOut / self::LEVEL_WINDOW_S + self::LEVEL_EPS)); // exclusive
+        $loudFirst = null;
+        $loudLast = null;
+        for ($i = $first; $i < $last; ++$i) {
+            if ($levels[$i] + $gainDb >= self::LEVEL_THRESHOLD_DB) {
+                if ($loudFirst === null) {
+                    $loudFirst = $i;
+                }
+                $loudLast = $i;
+            }
+        }
+        if ($loudFirst === null) {
+            return [$baseIn, $baseOut, 'no-signal'];
+        }
+        $notes = [];
+        $cuein = $baseIn;
+        $cueout = $baseOut;
+
+        $outCandidate = round(($loudLast + 1) / 10 + self::CUE_OUT_MARGIN_S, 3);
+        $trim = $baseOut - $outCandidate;
+        if ($trim > self::LEVEL_MIN_MOVE_S + self::LEVEL_EPS) {
+            if ($trim > self::LEVEL_MAX_TRIM_OUT_S + self::LEVEL_EPS) {
+                $notes[] = 'tail-over-cap';
+            } else {
+                $cueout = $outCandidate;
+                $notes[] = 'tail';
+            }
+        }
+
+        $inCandidate = round($loudFirst / 10 - self::CUE_IN_MARGIN_S, 3);
+        $lead = $inCandidate - $baseIn;
+        if ($lead > self::LEVEL_MIN_MOVE_S + self::LEVEL_EPS) {
+            if ($lead > self::LEVEL_MAX_TRIM_IN_S + self::LEVEL_EPS) {
+                $notes[] = 'head-over-cap';
+            } else {
+                $cuein = $inCandidate;
+                $notes[] = 'head';
+            }
+        }
+
+        if ($cueout - $cuein < self::LEVEL_MIN_CLIP_S) {
+            return [$baseIn, $baseOut, 'clip-too-short'];
+        }
+
+        return [$cuein, $cueout, implode('+', $notes)];
+    }
+
+    /** A finite number or null ("", null, text). */
+    private static function numberOrNull($value)
+    {
+        if ($value === null || $value === '' || !is_numeric($value)) {
+            return null;
+        }
+        $number = (float) $value;
+
+        return is_finite($number) ? $number : null;
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - the playout's per-track gain (file_gain_db in
+     * backend/playout/rastatime_playout/player/schedule.py) for one file.
+     * $mode: off | replaygain | r128; $args keys: target_lufs,
+     * true_peak_ceiling_dbtp, replay_gain_offset, loudness_lufs,
+     * true_peak_dbtp, replay_gain, fixed_gain_db (the track type's fixed
+     * gain when its loudness analysis is off, else absent / null).  Twin of
+     * cue_levels.on_air_gain_db().
+     */
+    public static function onAirGainDb($mode, array $args)
+    {
+        $fixed = self::numberOrNull($args['fixed_gain_db'] ?? null);
+        if ($fixed !== null && in_array($mode, ['r128', 'replaygain'], true)) {
+            return round($fixed, 2);
+        }
+        $rg = self::numberOrNull($args['replay_gain'] ?? null) ?? 0.0;
+        if ($mode === 'r128') {
+            $target = self::numberOrNull($args['target_lufs'] ?? null) ?? -23.0;
+            $ceiling = self::numberOrNull($args['true_peak_ceiling_dbtp'] ?? null) ?? -1.0;
+            $loudness = self::numberOrNull($args['loudness_lufs'] ?? null);
+            if ($loudness === null) {
+                return round($rg + ($target - self::REPLAYGAIN_REFERENCE_LUFS), 2);
+            }
+            $gain = $target - $loudness;
+            $peak = self::numberOrNull($args['true_peak_dbtp'] ?? null);
+            if ($gain > 0 && $peak !== null && $peak + $gain > $ceiling) {
+                $gain = max(0.0, $ceiling - $peak);
+            }
+
+            return round($gain, 2);
+        }
+        if ($mode === 'replaygain') {
+            return round($rg + (self::numberOrNull($args['replay_gain_offset'] ?? null) ?? 0.0), 2);
+        }
+
+        return 0.0;
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - the on-air gain of a library file with the
+     * current Settings -> Streams -> Loudness Normalization; null when the
+     * file row cannot be read (the caller then detects without the level
+     * rule).
+     */
+    public static function onAirGainForFile($fileId)
+    {
+        try {
+            $row = Application_Common_Database::prepareAndExecute(
+                "SELECT f.loudness_lufs, f.true_peak_dbtp, f.replay_gain,
+                        to_jsonb(t) ->> 'analyze_loudness' AS analyze_loudness,
+                        to_jsonb(t) ->> 'fixed_gain_db' AS fixed_gain_db
+                   FROM cc_files f LEFT JOIN cc_track_types t ON t.id = f.track_type_id
+                  WHERE f.id = :id",
+                [':id' => (int) $fileId],
+                Application_Common_Database::SINGLE
+            );
+        } catch (Exception $e) {
+            Logging::warn('CuePoints::onAirGainForFile ' . (int) $fileId . ': ' . $e->getMessage());
+
+            return null;
+        }
+        if (!$row) {
+            return null;
+        }
+        $fixed = null;
+        if (($row['analyze_loudness'] ?? null) === 'false') {
+            // the API's rule (track_type_gain.py): unreadable = 0, at most +-30 dB
+            $limit = Application_Model_Tracktype::FIXED_GAIN_LIMIT_DB;
+            $fixed = is_numeric($row['fixed_gain_db']) ? max(-$limit, min($limit, (float) $row['fixed_gain_db'])) : 0.0;
+        }
+
+        return self::onAirGainDb(Application_Model_Preference::getLoudnessMode(), [
+            'target_lufs' => Application_Model_Preference::getLoudnessTargetLufs(),
+            'true_peak_ceiling_dbtp' => Application_Model_Preference::getLoudnessTruePeakDbtp(),
+            'replay_gain_offset' => Application_Model_Preference::getReplayGainModifier(),
+            'loudness_lufs' => $row['loudness_lufs'],
+            'true_peak_dbtp' => $row['true_peak_dbtp'],
+            'replay_gain' => $row['replay_gain'],
+            'fixed_gain_db' => $fixed,
+        ]);
     }
 
     /**

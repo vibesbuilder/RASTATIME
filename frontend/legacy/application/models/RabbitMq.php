@@ -223,7 +223,22 @@ class Application_Model_RabbitMq
             // RASTATIME 2026-11-13 - false: the type plays with a fixed gain,
             // the analyzer measures neither ReplayGain nor EBU R128
             $options->analyze_loudness = $fileTrackType->getAnalyzeLoudness();
+            if (!$options->analyze_loudness) {
+                // RASTATIME 2026-11-28 - the gain it plays with (on-air level cue rule)
+                $options->fixed_gain_db = $fileTrackType->getFixedGainDb();
+            }
         }
+
+        // RASTATIME 2026-11-28 - the on-air level cue rule (BACKLOG dead air
+        // 2026-11-27, C-a): the analyzer trims long fade-outs / fade-ins under
+        // -50 dB on air and needs the gain the playout will apply.  Without
+        // this the analyzer keeps the silence detection's cue points.
+        $options->level_cues = [
+            'mode' => Application_Model_Preference::getLoudnessMode(),
+            'target_lufs' => (float) Application_Model_Preference::getLoudnessTargetLufs(),
+            'true_peak_dbtp' => (float) Application_Model_Preference::getLoudnessTruePeakDbtp(),
+            'replay_gain_offset' => (float) Application_Model_Preference::getReplayGainModifier(),
+        ];
 
         // RASTATIME 2026-10-14 - lossless -> MP3 320 kbps (Settings -> Local
         // Machine, default on): the analyzer converts WAV / FLAC / ALAC / ...

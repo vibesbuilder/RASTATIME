@@ -17,6 +17,15 @@ moves the cue in, only a silence that reaches the end moves the cue out.
 
 A missing ffmpeg, a failed run or a timeout returns ``None``: the caller
 keeps cue in 0 / cue out = length as before, the download never fails here.
+
+RASTATIME 2026-11-28 - with ``levels`` (``LevelSettings``) the same decode
+also measures the RMS level per 100 ms and, unless the track type plays with
+a fixed gain, the integrated loudness: the cue points then move onto the
+on-air level (``rastatime_shared.cue_levels``, BACKLOG dead air 2026-11-27
+option C-a) - a long fade-out under -50 dB on air no longer reaches the
+dead-air detector.  When that combined run fails, the silence detection runs
+alone; an episode whose loudness cannot be read keeps the silence
+detection's cue points.
 """
 
 import logging
@@ -28,6 +37,14 @@ import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Optional
+
+from rastatime_shared.cue_levels import (
+    level_cues,
+    measure_filter_graph,
+    on_air_gain_db,
+    parse_levels,
+    parse_loudness_summary,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +74,25 @@ class CuePoints:
     cue_out: float
 
 
+@dataclass(frozen=True)
+class LevelSettings:
+    """
+    RASTATIME 2026-11-28 - what the on-air gain of the episode depends on:
+    Settings -> Streams -> Loudness Normalization and, when the track type's
+    loudness analysis is off, its fixed gain (else None).
+    """
+
+    mode: str = "r128"
+    target_lufs: float = -23.0
+    true_peak_dbtp: float = -1.0
+    replay_gain_offset: float = 0.0
+    fixed_gain_db: Optional[float] = None
+
+    @property
+    def needs_loudness(self) -> bool:
+        return self.fixed_gain_db is None and self.mode == "r128"
+
+
 def find_ffmpeg() -> Optional[str]:
     """FFMPEG_PATH, then PATH (like the analyzer), then the Windows install location."""
     found = shutil.which(os.environ.get("FFMPEG_PATH") or "ffmpeg")
@@ -65,21 +101,15 @@ def find_ffmpeg() -> Optional[str]:
     return WINDOWS_FFMPEG if os.path.isfile(WINDOWS_FFMPEG) else None
 
 
-def ffmpeg_command(ffmpeg: str, path: str) -> list[str]:
+def ffmpeg_command(ffmpeg: str, path: str, levels: Optional[LevelSettings] = None) -> list[str]:
+    """The silence detection; with ``levels`` the combined graph (levels, loudness)."""
     null = "NUL" if os.name == "nt" else "/dev/null"
-    return [
-        ffmpeg,
-        "-hide_banner",
-        "-nostats",
-        "-i",
-        path,
-        "-vn",
-        "-filter",
-        SILENCE_FILTER,
-        "-f",
-        "null",
-        null,
-    ]
+    if levels is None:
+        filters = ["-filter", SILENCE_FILTER]
+    else:
+        graph = measure_filter_graph(loudness=levels.needs_loudness)
+        filters = ["-filter_complex", graph, "-map", "[out]"]
+    return [ffmpeg, "-hide_banner", "-nostats", "-i", path, "-vn", *filters, "-f", "null", null]
 
 
 def subprocess_runner(command: list[str]) -> str:
@@ -136,13 +166,60 @@ def cues_from_silences(silences: list[tuple[float, float]], length: float) -> Cu
     return CuePoints(cue_in, cue_out)
 
 
+def _on_air_cues(path: str, cues: CuePoints, output: str, levels: LevelSettings) -> CuePoints:
+    """The silence detection's cue points moved onto the on-air level (see the module docstring)."""
+    measured = parse_levels(output)
+    loudness, peak = (None, None)
+    if levels.needs_loudness:
+        loudness, peak = parse_loudness_summary(output)
+        if loudness is None:
+            logger.warning(
+                "podcast cue points: no loudness for %s - on-air level rule skipped", path
+            )
+            return cues
+    gain = on_air_gain_db(
+        levels.mode,
+        target_lufs=levels.target_lufs,
+        true_peak_ceiling_dbtp=levels.true_peak_dbtp,
+        replay_gain_offset=levels.replay_gain_offset,
+        loudness_lufs=loudness,
+        true_peak_dbtp=peak,
+        fixed_gain_db=levels.fixed_gain_db,
+    )
+    result = level_cues(measured, gain, cues.cue_in, cues.cue_out)
+    if "over-cap" in result.note:
+        logger.warning(
+            "podcast cue points: %s has a quiet %s longer than the level rule trims (gain %.2f dB)",
+            path,
+            "tail" if "tail-over-cap" in result.note else "head",
+            gain,
+        )
+    if (result.cue_in, result.cue_out) == (cues.cue_in, cues.cue_out):
+        return cues
+    logger.info(
+        "podcast cue points at the on-air level: %s %.3f - %.3f s (silence detection %.3f - %.3f s, %s, gain %.2f dB)",
+        path,
+        result.cue_in,
+        result.cue_out,
+        cues.cue_in,
+        cues.cue_out,
+        result.note,
+        gain,
+    )
+    return CuePoints(result.cue_in, result.cue_out)
+
+
 def measure_cue_points(
     path: str,
     length: float,
     runner: Runner = subprocess_runner,
     ffmpeg: Optional[str] = None,
+    levels: Optional[LevelSettings] = None,
 ) -> Optional[CuePoints]:
-    """Cue points of ``path`` (``length`` seconds as stored); None when not measurable."""
+    """
+    Cue points of ``path`` (``length`` seconds as stored); None when not
+    measurable.  With ``levels`` at the on-air level (RASTATIME 2026-11-28).
+    """
     if not length or length <= 0:
         return None
     binary = ffmpeg or find_ffmpeg()
@@ -150,7 +227,17 @@ def measure_cue_points(
         logger.warning("podcast cue points: ffmpeg not found - %s keeps cue 0 / length", path)
         return None
     try:
-        output = runner(ffmpeg_command(binary, path))
+        output = None
+        if levels is not None:
+            try:
+                output = runner(ffmpeg_command(binary, path, levels))
+            except RuntimeError as exc:
+                logger.warning(
+                    "podcast cue points: level run failed (%s) - silence detection only", exc
+                )
+                levels = None
+        if output is None:
+            output = runner(ffmpeg_command(binary, path))
     except subprocess.TimeoutExpired:
         logger.warning(
             "podcast cue points: ffmpeg took longer than %.0f s for %s", FFMPEG_TIMEOUT_S, path
@@ -160,6 +247,8 @@ def measure_cue_points(
         logger.warning("podcast cue points: %s for %s", exc, path)
         return None
     cues = cues_from_silences(parse_silences(output), float(length))
+    if levels is not None:
+        cues = _on_air_cues(path, cues, output, levels)
     tail = float(length) - cues.cue_out
     if tail > LONG_TAIL_WARNING_S:
         logger.warning(

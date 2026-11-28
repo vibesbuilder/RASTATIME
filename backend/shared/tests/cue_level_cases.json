@@ -1,0 +1,170 @@
+{
+  "_comment": "RASTATIME 2026-11-28 - shared cases of the on-air level cue rule: rastatime_shared/cue_levels.py (cue_levels_test.py) and Application_Model_CuePoints (frontend/legacy/scripts/cue_levels_check.php) must give the same answers.  levels = [[windows, dBFS], ...] expanded to one value per 100 ms window; \"-inf\" is digital silence.",
+  "level_cues": [
+    {
+      "name": "long fade-out moves the cue out",
+      "levels": [[1000, -20], [150, -55]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "quiet tail of 3.5 s is covered by the crossfade",
+      "levels": [[1000, -20], [35, -55]],
+      "gain": 0, "base_in": 0, "base_out": 103.5,
+      "expect": {"cue_in": 0, "cue_out": 103.5, "note": ""}
+    },
+    {
+      "name": "a move of exactly 3 s is not made",
+      "levels": [[1000, -20], [40, -55]],
+      "gain": 0, "base_in": 0, "base_out": 104.0,
+      "expect": {"cue_in": 0, "cue_out": 104.0, "note": ""}
+    },
+    {
+      "name": "a move of 3.1 s is made",
+      "levels": [[1000, -20], [41, -55]],
+      "gain": 0, "base_in": 0, "base_out": 104.1,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "a quiet tail beyond the cap is left alone",
+      "levels": [[1000, -20], [400, -55]],
+      "gain": 0, "base_in": 0, "base_out": 140.0,
+      "expect": {"cue_in": 0, "cue_out": 140.0, "note": "tail-over-cap"}
+    },
+    {
+      "name": "a trim of exactly 30 s is still made",
+      "levels": [[1000, -20], [310, -55]],
+      "gain": 0, "base_in": 0, "base_out": 131.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "slow fade-in moves the cue in",
+      "levels": [[60, -60], [600, -18]],
+      "gain": 0, "base_in": 0, "base_out": 66.0,
+      "expect": {"cue_in": 5.5, "cue_out": 66.0, "note": "head"}
+    },
+    {
+      "name": "cue in measured from the silence detection's cue in",
+      "levels": [[20, "-inf"], [40, -58], [600, -18]],
+      "gain": 0, "base_in": 2.0, "base_out": 66.0,
+      "expect": {"cue_in": 5.5, "cue_out": 66.0, "note": "head"}
+    },
+    {
+      "name": "a quiet head beyond the cap is left alone",
+      "levels": [[200, -60], [600, -18]],
+      "gain": 0, "base_in": 0, "base_out": 80.0,
+      "expect": {"cue_in": 0, "cue_out": 80.0, "note": "head-over-cap"}
+    },
+    {
+      "name": "fade-in and fade-out together",
+      "levels": [[50, -57], [1800, -16], [120, -52]],
+      "gain": 0, "base_in": 0, "base_out": 197.0,
+      "expect": {"cue_in": 4.5, "cue_out": 186.0, "note": "tail+head"}
+    },
+    {
+      "name": "the gain decides: -45 dBFS with -10 dB is quiet on air",
+      "levels": [[1000, -20], [150, -45]],
+      "gain": -10, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "the gain decides: -45 dBFS without gain is loud enough",
+      "levels": [[1000, -20], [150, -45]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 115.0, "note": ""}
+    },
+    {
+      "name": "a boost lifts a quiet tail above the threshold",
+      "levels": [[1000, -30], [150, -55]],
+      "gain": 6, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 115.0, "note": ""}
+    },
+    {
+      "name": "a window exactly at -50 dB counts as loud",
+      "levels": [[1000, -20], [50, -50], [100, -51]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 106.0, "note": "tail"}
+    },
+    {
+      "name": "nothing reaches the threshold: base cue points",
+      "levels": [[1200, -62]],
+      "gain": 0, "base_in": 0.4, "base_out": 119.8,
+      "expect": {"cue_in": 0.4, "cue_out": 119.8, "note": "no-signal"}
+    },
+    {
+      "name": "a fractional base cue out ignores the partial last window",
+      "levels": [[1000, -20], [124, -55]],
+      "gain": 0, "base_in": 0, "base_out": 112.345,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "audio after the base cue out does not count",
+      "levels": [[1000, -20], [150, -55], [100, -15]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "a quiet middle before a loud ending is kept",
+      "levels": [[600, -20], [300, -60], [400, -20], [20, -55]],
+      "gain": 0, "base_in": 0, "base_out": 132.0,
+      "expect": {"cue_in": 0, "cue_out": 132.0, "note": ""}
+    },
+    {
+      "name": "digital silence windows inside the tail",
+      "levels": [[1000, -20], [50, "-inf"], [50, -70], [50, "-inf"]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "levels shorter than the base cue out (decode ended early)",
+      "levels": [[1000, -20], [50, -55]],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 101.0, "note": "tail"}
+    },
+    {
+      "name": "no levels at all: base cue points",
+      "levels": [],
+      "gain": 0, "base_in": 0, "base_out": 115.0,
+      "expect": {"cue_in": 0, "cue_out": 115.0, "note": "no-signal"}
+    }
+  ],
+  "on_air_gain": [
+    {"name": "r128: target minus loudness", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1, "loudness_lufs": -11.8, "true_peak_dbtp": 0.4}, "expect": -11.2},
+    {"name": "r128: a boost is capped by the true peak", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1, "loudness_lufs": -30, "true_peak_dbtp": -3}, "expect": 2.0},
+    {"name": "r128: a boost the peak allows", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1, "loudness_lufs": -30, "true_peak_dbtp": -12}, "expect": 7.0},
+    {"name": "r128: the cap never turns a boost into a cut", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1, "loudness_lufs": -25, "true_peak_dbtp": 0.5}, "expect": 0.0},
+    {"name": "r128: unmeasured file falls back to ReplayGain shifted to the target", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1, "replay_gain": -6.5}, "expect": -11.5},
+    {"name": "r128: unmeasured file without ReplayGain", "mode": "r128",
+     "args": {"target_lufs": -23, "true_peak_ceiling_dbtp": -1}, "expect": -5.0},
+    {"name": "r128: fixed gain of the track type wins", "mode": "r128",
+     "args": {"target_lufs": -23, "loudness_lufs": -11.8, "fixed_gain_db": -4}, "expect": -4.0},
+    {"name": "replaygain: value plus modifier", "mode": "replaygain",
+     "args": {"replay_gain": -7.25, "replay_gain_offset": 1.5}, "expect": -5.75},
+    {"name": "replaygain: fixed gain of the track type wins", "mode": "replaygain",
+     "args": {"replay_gain": -7.25, "fixed_gain_db": 0}, "expect": 0.0},
+    {"name": "off: unity gain, also for a fixed-gain type", "mode": "off",
+     "args": {"loudness_lufs": -11.8, "fixed_gain_db": -4}, "expect": 0.0}
+  ],
+  "parse_levels": [
+    {
+      "name": "ametadata lines, digital silence and CRLF",
+      "output": "[Parsed_silencedetect_2 @ 000001] silence_start: 0\r\n[Parsed_ametadata_6 @ 0000021108b06b00] frame:0    pts:0       pts_time:0\r\n[Parsed_ametadata_6 @ 0000021108b06b00] lavfi.astats.Overall.RMS_level=-inf\r\n[Parsed_ametadata_6 @ 0000021108b06b00] frame:1    pts:2205    pts_time:0.1\r\n[Parsed_ametadata_6 @ 0000021108b06b00] lavfi.astats.Overall.RMS_level=-48.25\r\n[Parsed_silencedetect_2 @ 000001] silence_end: 0.2 | silence_duration: 0.2\r\n[Parsed_ametadata_6 @ 0000021108b06b00] frame:2    pts:4410    pts_time:0.2\r\n[Parsed_ametadata_6 @ 0000021108b06b00] lavfi.astats.Overall.RMS_level=-21.5\r\n[Parsed_astats_5 @ 0000021108b05d00] RMS level dB: -30.0\r\n",
+      "expect": ["-inf", -48.25, -21.5]
+    },
+    {
+      "name": "a gap in the windows stays at -inf",
+      "output": "[Parsed_ametadata_6 @ 0] frame:0 pts:0 pts_time:0\n[Parsed_ametadata_6 @ 0] lavfi.astats.Overall.RMS_level=-30\n[Parsed_ametadata_6 @ 0] frame:1 pts:4410 pts_time:0.2\n[Parsed_ametadata_6 @ 0] lavfi.astats.Overall.RMS_level=-31\n",
+      "expect": [-30, "-inf", -31]
+    },
+    {
+      "name": "no level lines",
+      "output": "[Parsed_silencedetect_2 @ 000001] silence_start: 12.5\n",
+      "expect": []
+    }
+  ]
+}

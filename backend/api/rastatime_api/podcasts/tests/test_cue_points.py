@@ -18,6 +18,7 @@ from rastatime_api.podcasts import cue_points
 from rastatime_api.podcasts import download as download_mod
 from rastatime_api.podcasts.cue_points import (
     CuePoints,
+    LevelSettings,
     cues_from_silences,
     ffmpeg_command,
     measure_cue_points,
@@ -230,7 +231,7 @@ def _episode(db, monkeypatch, tmp_path):
     )
     calls = []
 
-    def fake_measure(path, length):
+    def fake_measure(path, length, levels=None):
         calls.append((path, length))
         return CuePoints(1.25, 590.5)
 
@@ -287,7 +288,7 @@ def test_no_track_type_no_analysis(episode):
 
 
 def test_unexpected_error_never_fails_the_download(episode, monkeypatch):
-    def boom(path, length):
+    def boom(path, length, levels=None):
         raise ValueError("unexpected")
 
     monkeypatch.setattr(download_mod, "measure_cue_points", boom)
@@ -296,6 +297,135 @@ def test_unexpected_error_never_fails_the_download(episode, monkeypatch):
 
 
 def test_failed_measurement_keeps_the_file_whole(episode, monkeypatch):
-    monkeypatch.setattr(download_mod, "measure_cue_points", lambda path, length: None)
+    monkeypatch.setattr(download_mod, "measure_cue_points", lambda path, length, levels=None: None)
     db_file, _ = episode(_track_type("tcuec", True))
     assert (db_file.cue_in, db_file.cue_out) == (timedelta(0), timedelta(seconds=600))
+
+
+# ---- RASTATIME 2026-11-28: cue points at the on-air level ------------------------
+
+
+def _level_output(loud_windows, quiet_windows, loud_db=-20.0, quiet_db=-60.0, summary=True):
+    """ffmpeg's stderr of the combined graph: level lines (+ an ebur128 summary)."""
+    lines = []
+    for i in range(loud_windows + quiet_windows):
+        db = loud_db if i < loud_windows else quiet_db
+        lines.append(f"[Parsed_ametadata_6 @ 0] frame:{i} pts:{i * 2205} pts_time:{i / 10:g}")
+        lines.append(f"[Parsed_ametadata_6 @ 0] lavfi.astats.Overall.RMS_level={db}")
+    if summary:
+        lines += [
+            "[Parsed_ebur128_8 @ 0] Summary:",
+            "  Integrated loudness:",
+            "    I:         -23.0 LUFS",
+            "  True peak:",
+            "    Peak:       -3.0 dBFS",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def test_ffmpeg_command_with_levels():
+    plain = ffmpeg_command("ffmpeg", "ep.mp3")
+    assert "-filter_complex" not in plain
+    r128 = ffmpeg_command("ffmpeg", "ep.mp3", LevelSettings())
+    graph = r128[r128.index("-filter_complex") + 1]
+    assert "silencedetect=noise=-60dB:duration=0.3[out]" in graph
+    assert "ebur128=peak=true" in graph
+    assert r128[r128.index("-map") + 1] == "[out]"
+    fixed = ffmpeg_command("ffmpeg", "ep.mp3", LevelSettings(fixed_gain_db=-3.0))
+    assert "ebur128" not in fixed[fixed.index("-filter_complex") + 1]
+
+
+def test_measure_moves_a_long_fade_out():
+    # 100 s at -20 dB, 15 s at -60 dB (peak above the silence detection): gain 0
+    cues = measure_cue_points(
+        "ep.mp3",
+        115.0,
+        runner=lambda cmd: _level_output(1000, 150),
+        ffmpeg="ffmpeg",
+        levels=LevelSettings(),
+    )
+    assert cues == CuePoints(0.0, 101.0)
+
+
+def test_measure_with_a_fixed_gain_needs_no_loudness():
+    output = _level_output(1000, 150, quiet_db=-45.0, summary=False)
+    loud = measure_cue_points(
+        "ep.mp3",
+        115.0,
+        runner=lambda cmd: output,
+        ffmpeg="ffmpeg",
+        levels=LevelSettings(fixed_gain_db=0.0),
+    )
+    assert loud == CuePoints(0.0, 115.0)  # -45 dB on air is loud enough
+    quiet = measure_cue_points(
+        "ep.mp3",
+        115.0,
+        runner=lambda cmd: output,
+        ffmpeg="ffmpeg",
+        levels=LevelSettings(fixed_gain_db=-10.0),
+    )
+    assert quiet == CuePoints(0.0, 101.0)
+
+
+def test_measure_without_loudness_keeps_the_silence_detection(caplog):
+    output = _level_output(1000, 150, summary=False)
+    with caplog.at_level(logging.WARNING):
+        cues = measure_cue_points(
+            "ep.mp3", 115.0, runner=lambda cmd: output, ffmpeg="ffmpeg", levels=LevelSettings()
+        )
+    assert cues == CuePoints(0.0, 115.0)
+    assert "no loudness" in caplog.text
+
+
+def test_failed_level_run_falls_back_to_the_silence_detection():
+    seen = []
+
+    def runner(cmd):
+        seen.append(cmd)
+        if "-filter_complex" in cmd:
+            raise RuntimeError("ffmpeg exit 1: No such filter")
+        return EPISODE_OUTPUT
+
+    cues = measure_cue_points(
+        "ep.mp3", EPISODE_LENGTH, runner=runner, ffmpeg="ffmpeg", levels=LevelSettings()
+    )
+    assert len(seen) == 2 and "-filter_complex" not in seen[1]
+    assert cues == measure_cue_points(
+        "ep.mp3", EPISODE_LENGTH, runner=lambda cmd: EPISODE_OUTPUT, ffmpeg="ffmpeg"
+    )
+
+
+def test_real_ffmpeg_trims_a_quiet_tail(tmp_path):
+    """10 s tone at about -23 dBFS RMS, 8 s at about -61 dBFS (peak -58: no silence)."""
+    ffmpeg = cue_points.find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("ffmpeg not installed")
+    path = tmp_path / "fade.wav"
+    tone = "if(lt(t,10),0.1,0.0012)*sin(2*PI*440*t)"
+    subprocess.run(
+        [
+            ffmpeg, "-v", "error", "-y", "-f", "lavfi",
+            "-i", f"aevalsrc=exprs='{tone}|{tone}':channel_layout=stereo:s=44100:d=18",
+            "-c:a", "pcm_s16le", str(path),
+        ],
+        check=True,
+    )  # fmt: skip
+    assert measure_cue_points(str(path), 18.0).cue_out == pytest.approx(18.0, abs=0.05)
+    cues = measure_cue_points(str(path), 18.0, levels=LevelSettings())
+    assert cues.cue_out == pytest.approx(11.0, abs=0.05)
+    fixed = measure_cue_points(str(path), 18.0, levels=LevelSettings(fixed_gain_db=12.0))
+    assert fixed.cue_out == pytest.approx(18.0, abs=0.05)  # -49 dB on air
+
+
+def test_download_passes_the_level_settings(episode, monkeypatch):
+    seen = []
+
+    def fake(path, length, levels=None):
+        seen.append(levels)
+        return CuePoints(0.0, 600.0)
+
+    monkeypatch.setattr(download_mod, "measure_cue_points", fake)
+    episode(_track_type("tcuef", True))
+    assert len(seen) == 1 and isinstance(seen[0], LevelSettings)
+    assert seen[0].mode in ("off", "replaygain", "r128")
+    assert seen[0].fixed_gain_db is None  # the type measures its loudness

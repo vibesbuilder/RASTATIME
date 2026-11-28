@@ -651,12 +651,17 @@ class LibraryController extends Zend_Controller_Action
 
                 continue;
             }
-            $cues = Application_Model_CuePoints::detect($path, $length);
-            if ($cues === null) {
+            // RASTATIME 2026-11-28 - with the file's on-air gain the level rule
+            // also trims long fade-outs / fade-ins (BACKLOG dead air 2026-11-27, C-a)
+            $result = Application_Model_CuePoints::detectDetailed(
+                $path, $length, Application_Model_CuePoints::onAirGainForFile($id)
+            );
+            if ($result === null) {
                 $skipped[] = $title;
 
                 continue;
             }
+            $cues = $result['cues'];
             ++$measured;
             $before = [
                 Application_Common_DateHelper::playlistTimeToSeconds((string) $orm->getDbCuein()),
@@ -672,8 +677,10 @@ class LibraryController extends Zend_Controller_Action
             $update->execute();
             ++$changed;
             Logging::info(sprintf(
-                'cue points re-detected for file %d (%s): %.3f-%.3f -> %.3f-%.3f',
-                $id, $title, $before[0], $before[1], $cues[0], $cues[1]
+                'cue points re-detected for file %d (%s): %.3f-%.3f -> %.3f-%.3f (silence %.3f-%.3f, level rule: %s, gain %s dB)',
+                $id, $title, $before[0], $before[1], $cues[0], $cues[1], $result['base'][0], $result['base'][1],
+                $result['note'] === '' ? 'no change' : $result['note'],
+                $result['gain'] === null ? '-' : sprintf('%.2f', $result['gain'])
             ));
             foreach (Application_Model_CuePoints::applyToFutureRows($id, $con) as $instanceId) {
                 $instances[$instanceId] = $instanceId;

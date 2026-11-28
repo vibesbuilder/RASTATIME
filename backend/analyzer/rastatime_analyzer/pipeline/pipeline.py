@@ -5,9 +5,16 @@ from queue import Queue
 from typing import Any, Optional, Protocol
 
 from pydantic import BaseModel
+from rastatime_shared.cue_levels import on_air_gain_db
 from rastatime_shared.track_types import match_track_type
 
-from .analyze_cuepoint import UnreadableFileError, analyze_cuepoint, analyze_duration
+from .analyze_cuepoint import (
+    LEVELS_KEY,
+    UnreadableFileError,
+    analyze_cuepoint,
+    analyze_duration,
+    apply_level_cues,
+)
 from .analyze_loudness import analyze_loudness
 from .analyze_metadata import analyze_metadata
 from .analyze_playability import UnplayableFileError, analyze_playability
@@ -41,6 +48,25 @@ class TrackTypeOption(BaseModel):
     # RASTATIME 2026-11-13 - False: the type plays with a fixed gain, the
     # import measures neither ReplayGain nor EBU R128 (legacy migration 0083)
     analyze_loudness: bool = True
+    # RASTATIME 2026-11-28 - that fixed gain (dB), for the on-air level cue rule
+    fixed_gain_db: Optional[float] = None
+
+
+class LevelCueSettings(BaseModel):
+    """
+    RASTATIME 2026-11-28 - Settings -> Streams -> Loudness Normalization as
+    the legacy app sends it with every import message: the on-air level cue
+    rule needs the gain the playout will apply to the new file.
+    """
+
+    mode: str = "r128"
+    target_lufs: float = -23.0
+    true_peak_dbtp: float = -1.0
+    replay_gain_offset: float = 0.0
+
+
+#: The playout clamps a track type's fixed gain to this (track_type_gain.py).
+FIXED_GAIN_LIMIT_DB = 30.0
 
 
 class PipelineOptions(BaseModel):
@@ -60,6 +86,44 @@ class PipelineOptions(BaseModel):
     # (which belongs to the type chosen on upload).  Empty when the message
     # does not carry them: the tag is then ignored, as before.
     track_types: list[TrackTypeOption] = []
+    # RASTATIME 2026-11-28 - the fixed gain of the type chosen on upload (when
+    # its loudness analysis is off) and the loudness settings: with them the
+    # cue points move onto the on-air level (rastatime_shared.cue_levels).
+    # None when the message does not carry them: the cue points come from the
+    # silence detection alone, as before.
+    fixed_gain_db: Optional[float] = None
+    level_cues: Optional[LevelCueSettings] = None
+
+
+def import_gain_db(
+    options: PipelineOptions,
+    tagged_type: Optional[TrackTypeOption],
+    measure_loudness: bool,
+    metadata: dict[str, Any],
+) -> Optional[float]:
+    """
+    RASTATIME 2026-11-28 - the gain the playout will apply to the new file
+    (its ``file_gain_db``): the fixed gain of the file's track type when that
+    type's loudness analysis is off, else from the measurements just made.
+    None without loudness settings in the message.
+    """
+    settings = options.level_cues
+    if settings is None:
+        return None
+    fixed = None
+    if not measure_loudness:
+        raw = tagged_type.fixed_gain_db if tagged_type is not None else options.fixed_gain_db
+        fixed = max(-FIXED_GAIN_LIMIT_DB, min(FIXED_GAIN_LIMIT_DB, float(raw or 0.0)))
+    return on_air_gain_db(
+        settings.mode,
+        target_lufs=settings.target_lufs,
+        true_peak_ceiling_dbtp=settings.true_peak_dbtp,
+        replay_gain_offset=settings.replay_gain_offset,
+        loudness_lufs=metadata.get("loudness_lufs"),
+        true_peak_dbtp=metadata.get("true_peak_dbtp"),
+        replay_gain=metadata.get("replay_gain"),
+        fixed_gain_db=fixed,
+    )
 
 
 def tagged_track_type(
@@ -177,9 +241,14 @@ class Pipeline:
                 metadata["track_type_code"] = tagged_type.code
                 analyze_cues = tagged_type.analyze_cue_points
                 measure_loudness = tagged_type.analyze_loudness
+            # RASTATIME 2026-11-28 - the on-air level cue rule needs the
+            # loudness settings from the message (see PipelineOptions)
+            measure_levels = analyze_cues and options.level_cues is not None
             try:
                 metadata = analyze_duration(audio_file_path, metadata)
-                if analyze_cues:
+                if measure_levels:
+                    metadata = analyze_cuepoint(audio_file_path, metadata, levels=True)
+                elif analyze_cues:
                     metadata = analyze_cuepoint(audio_file_path, metadata)
                 # RASTATIME 2026-11-13 - a track type with the loudness
                 # analysis off plays with its fixed gain: neither ReplayGain
@@ -191,6 +260,12 @@ class Pipeline:
                     logger.info(
                         "loudness not measured for %s: the track type has the analysis off",
                         audio_file_path,
+                    )
+                if measure_levels:
+                    metadata = apply_level_cues(
+                        audio_file_path,
+                        metadata,
+                        import_gain_db(options, tagged_type, measure_loudness, metadata),
                     )
                 metadata = analyze_playability(audio_file_path, metadata)
                 # RASTATIME 2026-11-24 - the playout engine must decode it too
@@ -234,6 +309,7 @@ class Pipeline:
                     remove_original(source_path)
 
             metadata["import_status"] = PipelineStatus.SUCCEED
+            metadata.pop(LEVELS_KEY, None)  # never part of the callback
 
             # Pass all the file metadata back to the main analyzer process
             queue.put(metadata)

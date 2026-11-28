@@ -601,14 +601,16 @@ SQL;
      * leaves the tag unused - the import itself never fails for it.
      *
      * @return array list of ['id' => int, 'code' => string, 'name' => ?string,
-     *               'analyze_cue_points' => bool]
+     *               'analyze_cue_points' => bool, 'analyze_loudness' => bool,
+     *               'fixed_gain_db' => float]
      */
     public static function analyzerTrackTypes()
     {
         try {
             $rows = Application_Common_Database::prepareAndExecute(
                 'SELECT id, code, type_name, analyze_cue_points, '
-                . "COALESCE((to_jsonb(cc_track_types) ->> 'analyze_loudness')::boolean, TRUE) AS analyze_loudness "
+                . "COALESCE((to_jsonb(cc_track_types) ->> 'analyze_loudness')::boolean, TRUE) AS analyze_loudness, "
+                . "COALESCE((to_jsonb(cc_track_types) ->> 'fixed_gain_db')::numeric, 0) AS fixed_gain_db "
                 . 'FROM cc_track_types WHERE visibility ORDER BY id',
                 [],
                 'all'
@@ -628,6 +630,8 @@ SQL;
                 // RASTATIME 2026-11-13 - false: imports of the type are not measured
                 'analyze_loudness' => !($row['analyze_loudness'] === false || $row['analyze_loudness'] === 'f'
                     || $row['analyze_loudness'] === 0 || $row['analyze_loudness'] === '0'),
+                // RASTATIME 2026-11-28 - the gain such a type plays with (on-air level cue rule)
+                'fixed_gain_db' => round((float) $row['fixed_gain_db'], 2),
             ];
         }
 
