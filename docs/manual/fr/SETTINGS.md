@@ -87,6 +87,14 @@ nom et la description de la station restent en haut, en dessous
 section ; une section qui contient une erreur de validation après
 **Enregistrer** s'ouvre d'elle-même.
 
+**Enregistrer** ne prend la page en compte que lorsqu'elle est
+entièrement chargée (depuis le 28/11/2026).  Un clic pendant que la page
+se charge encore, ou sur une page dont le chargement a été interrompu,
+n'enregistre rien et affiche *« Non enregistré : la page n'était pas
+encore entièrement chargée ... »* - rechargez la page (F5) et
+enregistrez à nouveau.  Auparavant, un tel enregistrement pouvait vider
+les champs situés plus bas (Live Text Info, Radioplayer Feed).
+
 ### En haut de la page
 
 | Champ | Notes |

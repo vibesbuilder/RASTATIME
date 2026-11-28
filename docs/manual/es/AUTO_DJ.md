@@ -52,6 +52,22 @@ Auto DJ cubre ambos con la misma playlist configurada.
 
 Configuración → **Auto DJ**.
 
+### Guardar (desde el 28/11/2026)
+
+**Guardar** solo guarda la página cuando se ha cargado por completo.  Un
+clic en **Guardar** mientras la página aún se carga, o en una página
+cuya carga se interrumpió, no guarda nada, y una nota roja indica: *«No
+se ha guardado: la página aún no había terminado de cargarse. Espere a
+que se cargue por completo y vuelva a guardar.»*  Recargue la página
+(F5) y guarde de nuevo.  Antes de esta protección, un guardado así
+devolvía a su valor por defecto cada campo que el navegador aún no había
+recibido; la pista de relleno, por ejemplo, se desactivaba sin que nadie
+lo notara.
+
+Cada guardado escribe una línea con los valores cambiados en
+`logs/legacy.log`, por ejemplo `Auto DJ settings saved: buffer_playlist
+715 -> none, buffer_end_mode fade -> cut`, o `no change`.
+
 ### Campos requeridos
 
 | Campo | Notas |

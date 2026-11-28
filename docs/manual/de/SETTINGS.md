@@ -85,6 +85,14 @@ Die Seite ist in **eingeklappte Abschnitte** gegliedert (seit
 öffnet den Abschnitt; ein Abschnitt mit einem Prüffehler nach
 **Speichern** öffnet sich von selbst.
 
+**Speichern** übernimmt die Seite nur, wenn sie vollständig geladen ist
+(seit 28.11.2026).  Ein Klick, während die Seite noch lädt, oder auf
+einer Seite, deren Laden abgebrochen wurde, speichert nichts und meldet
+*„Nicht gespeichert: Die Seite war noch nicht vollständig geladen ..."* -
+laden Sie die Seite neu (F5) und speichern Sie noch einmal.  Vorher
+konnte ein solches Speichern die weiter unten liegenden Felder leeren
+(Live Text Info, Radioplayer Feed).
+
 ### Oben auf der Seite
 
 | Feld | Hinweise |

@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.170
-Date: 2026-11-27
+Draft version: 0.171
+Date: 2026-11-28
 
 > **Revision history**
+> - **0.171 (2026-11-28)** - Settings -> Auto DJ and General save only a completely loaded
+>   form (`form_complete`); the Auto DJ logo preview loads from its own action (§23.139).
 > - **0.170 (2026-11-27)** - The local output gets a 1.0 s PortAudio device buffer, so a stall
 >   of Liquidsoap's threads no longer underflows MME and ends the engine (§23.138).
 > - **0.169 (2026-11-26)** - Downloaded podcast episodes get their cue points from the audio
@@ -12523,3 +12525,83 @@ device line, float literal, `default` omits it, index fallback, no value
 on the os-default stream, render/write pass-through, parser incl.
 clamping and NaN, machine setting with warning, `liquidsoap --check` of a
 render with `latency`); playout suite 1099 passed.
+
+### 23.139 Settings Forms Save Only When Complete - Auto DJ and General (2026-11-28)
+
+**Context.**  On 2026-11-27 two dead-air alerts (15:59, 17:00) came from
+leftover gaps of 21.4 s and 6.0 s inside the range of the Auto DJ buffer
+track (§23.107) - but `cc_pref auto_dj_buffer_playlist_id` was empty.  The
+daily backups show all four buffer keys at their defaults at once from
+2026-11-17 on (2026-11-16 03:30: 715 / fade / 60 / 3.0; 2026-11-17 03:30:
+empty / cut / 60 / 3.0); the last buffer track was queued on 2026-11-16
+14:30, followed by two saves of Settings -> Auto DJ (the second 5 s after a
+reload, an aborted page request before it).
+
+**Mechanism.**  `autoDjAction` stored the default for every POST field
+that was missing (`$values['auto_dj_buffer_playlist_id'] ?? ''` and so
+on).  The Save buttons (top and bottom, HTML5 `form=` attribute) are
+clickable while the page is still loading, and a browser keeps a page
+whose loading was cut off on screen with working buttons; the form then
+holds only the fields parsed so far.  The page was ~785 KB because the
+saved logo (PNG 397 KB) was inlined as a base64 data URI (~530 KB) right
+ahead of the Buffer Track fieldset.  Settings -> General has the same
+shape: its Save sits at the top of the form, and `indexAction` reads the
+Live Text, FTP and Radioplayer fields with `?? default` - a cut-off post
+would have emptied them before the first plainly read missing field
+(`$values['enable_tunein']`) raised an `ErrorException` (legacy error
+handler) and aborted the rest.  My Profile is safe: `cu_login` is a
+required element and the other fields are read with `isset()`.
+
+**Decision (A + B, Go 2026-11-28).**
+- (A) A hidden field `form_complete=1` is the last field of each form.  A
+  POST without it saves nothing, logs `post without form_complete (N
+  fields) - page not fully loaded, nothing saved` and shows a red note
+  (gettext, DE/FR/ES): "Not saved: the page had not finished loading.
+  Wait until it has loaded completely and save again."
+  - Auto DJ: `preference/auto-dj.phtml` after the Buffer Track fieldset.
+    With `form_complete` present, a missing select / number / text field
+    keeps its stored value (a tab opened before that field existed);
+    the checkboxes keep "missing = off".  Every accepted save logs one
+    line with the changed values (`Auto DJ settings saved:
+    buffer_playlist 715 -> none, buffer_end_mode fade -> cut`, the
+    description only as `show_description changed`, or `no change`),
+    from `PreferenceController::autoDjSettingsSnapshot()` before and
+    after.
+  - General: `form/preferences.phtml`, after the submit and inside THAT
+    form tag - `preference/index.phtml` wraps the ViewScript in a second
+    form tag; the browser ignores the nested start tag and the inner
+    `</form>` ends the form, so a field after `echo $this->form` would
+    never be sent.  The check runs before `$form->isValid()`.
+- (B) The logo preview loads from the new action
+  `preference/auto-dj-logo?v=<mtime>` (ACL: Program Manager, like the
+  other Auto DJ actions).  It takes no parameter, reads only the path in
+  `cc_pref auto_dj_logo_path`, answers 404 unless the file is a readable
+  image, and sends `Cache-Control: private, max-age=86400` and
+  `nosniff`.  The view script shrank from ~640 KB to 107 KB.
+
+**Probe 2026-11-28** (CLI, controller actions called directly, log to a
+scratch file, no front-controller dispatch).  Auto DJ: the rendered form
+ends with `form_complete`, no data URI, logo src = the new action; a post
+cut after the first fieldset is refused and changes nothing; a complete
+post from a page without the buffer fields (inside a rolled-back
+transaction) changed only the edited genre, the buffer settings stayed,
+the log line named exactly that change; the logo action answered 200,
+`image/png`, 396,699 bytes = the file.  General (in-memory session
+handler): `form_complete` is the last of 218 fields before the first
+`</form>`; a cut-off post is refused before validation, `cc_pref`
+unchanged (checksum).  Unauthenticated `curl` on the three routes: 302 to
+the login, no 500.
+
+**Limits.**  The guard only knows "complete or not": a complete post
+from a much older page version still saves the checkboxes it shows.
+Other pages with a plain POST were not changed (they are small or
+already validate required fields).
+
+**Risk.**  Low.  Worst case the hidden field gets moved out of its form
+later and every save of that page is refused - visible at once, nothing
+on air changes; the TEST_PLAN entry covers it.  PHP is live on save
+(OPcache off); the translations need an Apache restart (English until
+then).  Rollback: tag `live-2026-11-28` + `git revert`.
+
+**Checks.**  TEST_PLAN A2.15; the probes
+`C:/Temp/optd/form_guard/autodj_probe.php` and `general_probe.php`.

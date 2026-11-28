@@ -86,6 +86,22 @@ Einstellungen → **Auto DJ**.
    └──────────────────────────────────────────────────────────────┘
 ```
 
+### Speichern (seit 28.11.2026)
+
+**Speichern** übernimmt die Seite nur, wenn sie vollständig geladen ist.
+Ein Klick auf **Speichern**, während die Seite noch lädt, oder auf einer
+Seite, deren Laden abgebrochen wurde, speichert nichts; ein roter Hinweis
+meldet: *„Nicht gespeichert: Die Seite war noch nicht vollständig
+geladen. Warten Sie, bis sie ganz geladen ist, und speichern Sie
+erneut."*  Laden Sie die Seite neu (F5) und speichern Sie noch einmal.
+Vor diesem Schutz setzte ein solches Speichern jedes Feld, das der
+Browser noch nicht erhalten hatte, auf seinen Standardwert zurück - zum
+Beispiel wurde der Puffer-Track unbemerkt ausgeschaltet.
+
+Jedes Speichern schreibt eine Zeile mit den geänderten Werten nach
+`logs/legacy.log`, zum Beispiel `Auto DJ settings saved: buffer_playlist
+715 -> none, buffer_end_mode fade -> cut`, oder `no change`.
+
 ### Pflichtfelder
 
 | Feld | Hinweise |

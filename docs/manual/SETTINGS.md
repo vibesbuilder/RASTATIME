@@ -81,6 +81,13 @@ station name and description stay on top, below them *Station*,
 Settings* and *Dangerous Options*.  Click a heading to open it; a
 segment that holds a validation error after **Save** opens by itself.
 
+**Save** stores the page only when it has loaded completely (since
+2026-11-28).  A click while the page is still loading, or on a page
+whose loading was interrupted, stores nothing and shows *"Not saved: the
+page had not finished loading ..."* - reload the page (F5) and save
+again.  Before, such a save could empty the fields further down
+(Live Text Info, Radioplayer Feed).
+
 ### Top of the page
 
 | Field | Notes |

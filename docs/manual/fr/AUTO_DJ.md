@@ -54,6 +54,23 @@ Auto DJ couvre les deux avec la même playlist configurée.
 
 Paramètres → **Auto DJ**.
 
+### Enregistrer (depuis le 28/11/2026)
+
+**Enregistrer** ne prend la page en compte que lorsqu'elle est
+entièrement chargée.  Un clic sur **Enregistrer** pendant que la page se
+charge encore, ou sur une page dont le chargement a été interrompu,
+n'enregistre rien, et une note rouge indique : *« Non enregistré : la
+page n'était pas encore entièrement chargée. Attendez qu'elle soit
+complètement chargée, puis enregistrez à nouveau. »*  Rechargez la page
+(F5) et enregistrez à nouveau.  Avant cette protection, un tel
+enregistrement remettait à sa valeur par défaut chaque champ que le
+navigateur n'avait pas encore reçu - la piste tampon, par exemple, était
+désactivée sans que personne ne le remarque.
+
+Chaque enregistrement écrit une ligne avec les valeurs modifiées dans
+`logs/legacy.log`, par exemple `Auto DJ settings saved: buffer_playlist
+715 -> none, buffer_end_mode fade -> cut`, ou `no change`.
+
 ### Champs requis
 
 | Champ | Notes |

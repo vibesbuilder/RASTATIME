@@ -85,6 +85,14 @@ Info*, *TuneIn Settings* y *Dangerous Options*.  Un clic en un título
 abre la sección; una sección con un error de validación tras **Guardar**
 se abre sola.
 
+**Guardar** solo guarda la página cuando se ha cargado por completo
+(desde el 28/11/2026).  Un clic mientras la página aún se carga, o en
+una página cuya carga se interrumpió, no guarda nada y muestra *«No se
+ha guardado: la página aún no había terminado de cargarse ...»* -
+recargue la página (F5) y guarde de nuevo.  Antes, un guardado así
+podía vaciar los campos situados más abajo (Live Text Info, Radioplayer
+Feed).
+
 ### Arriba de la página
 
 | Campo | Notas |

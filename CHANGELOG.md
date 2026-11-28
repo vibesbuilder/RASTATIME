@@ -16,6 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Settings → Auto DJ und General speichern nur noch vollständig geladene Seiten (2026-11-28,
+  Go des Operators: A + B)** - Ein Klick auf Save, solange die Seite noch lud oder nachdem ihr
+  Laden abgebrochen war, schickte nur die bis dahin eingelesenen Felder, und die Auto-DJ-Seite
+  schrieb für jedes fehlende Feld den Standardwert.  So war die Puffer-Playlist seit 2026-11-16
+  leer (Dead Air 2026-11-27 15:59 und 17:00).  Jetzt ist `form_complete` das letzte Feld beider
+  Formulare; fehlt es, wird nichts gespeichert, ein roter Hinweis erscheint (DE/FR/ES) und
+  legacy.log notiert den Fall.  Auto DJ behält bei vollständigem Formular ein trotzdem fehlendes
+  Feld (Tab von vor einer Erweiterung) und schreibt bei jedem Speichern eine Zeile mit den
+  geänderten Werten ins legacy.log.  Bei General hätte ein halbes Formular die Live-Text-, FTP-
+  und Radioplayer-Felder geleert.  B: die Logo-Vorschau der Auto-DJ-Seite kommt über die neue
+  Action `preference/auto-dj-logo` statt als ~530-KB-Data-URI mitten im Formular.  Manual
+  AUTO_DJ + SETTINGS ×4, ARCHITECTURE 0.171 (§23.139), TEST_PLAN A2.15 (17664d94).
+  Die Übersetzung des Hinweises erscheint nach einem Apache-Neustart.
 - **Liquidsoap stirbt nicht mehr an einem PortAudio-Underflow am Main Output (2026-11-27, Go des
   Operators: A + C)** - Seit September beendete sich Liquidsoap sechsmal mit `Portaudio error in
   write_stream: Output underflowed` (viermal in elf Tagen), jedes Mal 10-15 s ohne Streams,

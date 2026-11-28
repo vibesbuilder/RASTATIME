@@ -82,6 +82,20 @@ Settings → **Auto DJ**.
    └──────────────────────────────────────────────────────────────┘
 ```
 
+### Saving (since 2026-11-28)
+
+**Save** stores the page only when it has loaded completely.  A click on
+**Save** while the page is still loading, or on a page whose loading was
+interrupted, stores nothing, and a red note says: *"Not saved: the page
+had not finished loading. Wait until it has loaded completely and save
+again."*  Reload the page (F5) and save again.  Before this guard such a
+save reset every field the browser had not received yet to its default -
+the buffer track, for example, was switched off without notice.
+
+Every save writes one line with the changed values to `logs/legacy.log`,
+for example `Auto DJ settings saved: buffer_playlist 715 -> none,
+buffer_end_mode fade -> cut`, or `no change`.
+
 ### Required fields
 
 | Field | Notes |
