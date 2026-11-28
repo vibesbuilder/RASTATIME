@@ -103,7 +103,7 @@ $ccAcl->allow('G', 'index')
     // RASTATIME 2026-10-25 (operator) - Program Managers run the Auto DJ and
     // the Show Templates page, and own the Widgets pages (hidden from Guests
     // and DJs; the public embeds live in the separate 'embed' controller)
-    ->allow('P', 'preference', ['auto-dj', 'auto-dj-upload-logo', 'auto-dj-remove-logo', 'show-templates'])
+    ->allow('P', 'preference', ['auto-dj', 'auto-dj-upload-logo', 'auto-dj-remove-logo', 'auto-dj-logo', 'show-templates'])  // 2026-11-28 auto-dj-logo (§23.139)
     ->allow('P', 'embeddablewidgets')
     ->allow('A', 'playouthistorytemplate')
     ->allow('A', 'user')

@@ -9238,3 +9238,7 @@ msgstr "Colores aplicados a %d programa(s)."
 #: RASTATIME 2026-11-24 show type colours, CBA link mail
 msgid "Give all %d show(s) of the type \"%s\" its colours? Their own colours are replaced."
 msgstr "¿Dar sus colores a los %d programa(s) del tipo «%s»? Sus propios colores se sustituyen."
+
+#: RASTATIME 2026-11-28 settings form guard (Auto DJ, General)
+msgid "Not saved: the page had not finished loading. Wait until it has loaded completely and save again."
+msgstr "No se ha guardado: la página aún no había terminado de cargarse. Espere a que se cargue por completo y vuelva a guardar."

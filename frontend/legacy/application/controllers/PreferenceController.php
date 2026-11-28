@@ -34,7 +34,18 @@ class PreferenceController extends Zend_Controller_Action
 
         if ($request->isPost()) {
             $values = $request->getPost();
-            if ($form->isValid($values)) {
+            // RASTATIME 2026-11-28 - Section 23.139: form_complete is the last
+            // field of the form (form/preferences.phtml).  Without it the page
+            // had not finished loading when Save was clicked: the live text,
+            // Radioplayer and FTP fields read with "?? default" would be
+            // emptied before the first missing plain field aborted the save.
+            if (empty($values['form_complete'])) {
+                Logging::warn('preferences: post without form_complete ('
+                    . count($values) . ' fields) - page not fully loaded, nothing saved');
+                $this->view->statusMsg = "<div class='errors' style='height: auto'>"
+                    . htmlspecialchars(_('Not saved: the page had not finished loading. Wait until it has loaded completely and save again.'), ENT_QUOTES, 'UTF-8')
+                    . '</div>';
+            } elseif ($form->isValid($values)) {
                 Application_Model_Preference::SetHeadTitle($values['stationName'], $this->view);
                 Application_Model_Preference::SetStationDescription($values['stationDescription']);
                 Application_Model_Preference::SetTrackTypeDefault($values['tracktypeDefault']);
@@ -1771,54 +1782,111 @@ class PreferenceController extends Zend_Controller_Action
 
         $request = $this->getRequest();
         $msg = '';
+        $msgIsError = false;
 
         if ($request->isPost()) {
             $values = $request->getPost();
-            try {
-                Application_Model_Preference::SetAutoDjEnabled(
-                    !empty($values['auto_dj_enabled'])
-                );
-                Application_Model_Preference::SetAutoDjShowName(
-                    trim((string) ($values['auto_dj_show_name'] ?? ''))
-                );
-                $plId = $values['auto_dj_playlist_id'] ?? '';
-                Application_Model_Preference::SetAutoDjPlaylistId(
-                    $plId === '' ? null : (int) $plId
-                );
-                Application_Model_Preference::SetAutoDjFillAnyShow(
-                    !empty($values['auto_dj_fill_any_show'])
-                );
-                // RASTATIME 2026-05-21 v2 — additional show-detail defaults
-                Application_Model_Preference::SetAutoDjShowUrl(
-                    trim((string) ($values['auto_dj_show_url'] ?? ''))
-                );
-                Application_Model_Preference::SetAutoDjShowGenre(
-                    trim((string) ($values['auto_dj_show_genre'] ?? ''))
-                );
-                Application_Model_Preference::SetAutoDjShowDescription(
-                    trim((string) ($values['auto_dj_show_description'] ?? ''))
-                );
-                // Colour fields are stored as 6-digit hex without #
-                // (matches the Show form's add_show_background_color /
-                // add_show_color conventions).  Strip a leading # and
-                // truncate to 6 chars defensively.
-                $bg = ltrim(trim((string) ($values['auto_dj_show_bg_color'] ?? '')), '#');
-                $fg = ltrim(trim((string) ($values['auto_dj_show_text_color'] ?? '')), '#');
-                Application_Model_Preference::SetAutoDjShowBgColor(substr($bg, 0, 6));
-                Application_Model_Preference::SetAutoDjShowTextColor(substr($fg, 0, 6));
-                // RASTATIME 2026-11-13 - buffer track (Section 23.107)
-                $bufId = $values['auto_dj_buffer_playlist_id'] ?? '';
-                Application_Model_Preference::SetAutoDjBufferPlaylistId($bufId === '' ? null : (int) $bufId);
-                Application_Model_Preference::SetAutoDjBufferMaxGap((int) ($values['auto_dj_buffer_max_gap'] ?? 60));
-                Application_Model_Preference::SetAutoDjBufferEndMode((string) ($values['auto_dj_buffer_end_mode'] ?? 'cut'));
-                Application_Model_Preference::SetAutoDjBufferFadeSeconds(
-                    (float) str_replace(',', '.', (string) ($values['auto_dj_buffer_fade_seconds'] ?? '3'))
-                );
-                Application_Service_AutoDjService::forgetBufferFileIds();
-                $msg = 'Auto DJ settings saved.';
-            } catch (Throwable $e) {
-                Logging::warn('autoDjAction save failed: ' . $e->getMessage());
-                $msg = 'Save failed: ' . $e->getMessage();
+            // RASTATIME 2026-11-28 - Section 23.139.  form_complete is the
+            // last field of the form.  A post without it comes from a page
+            // that had not finished loading or was cut off: the Save buttons
+            // are clickable early and the browser sends only the fields it
+            // has parsed so far.  The old code stored the default for every
+            // missing field - that is how the buffer playlist went empty on
+            // 2026-11-16.  Such a post saves nothing.
+            if (empty($values['form_complete'])) {
+                Logging::warn('autoDjAction: post without form_complete ('
+                    . count($values) . ' fields) - page not fully loaded, nothing saved');
+                $msg = _('Not saved: the page had not finished loading. Wait until it has loaded completely and save again.');
+                $msgIsError = true;
+            } else {
+                try {
+                    $before = self::autoDjSettingsSnapshot();
+                    // A field missing from a complete post belongs to a page
+                    // version older than this code (a tab opened before the
+                    // field existed): keep its stored value.  The checkboxes
+                    // keep "missing = off" - form_complete proves the form was
+                    // there in full.
+                    $has = static fn (string $key): bool => array_key_exists($key, $values);
+                    Application_Model_Preference::SetAutoDjEnabled(
+                        !empty($values['auto_dj_enabled'])
+                    );
+                    if ($has('auto_dj_show_name')) {
+                        Application_Model_Preference::SetAutoDjShowName(
+                            trim((string) $values['auto_dj_show_name'])
+                        );
+                    }
+                    if ($has('auto_dj_playlist_id')) {
+                        $plId = (string) $values['auto_dj_playlist_id'];
+                        Application_Model_Preference::SetAutoDjPlaylistId(
+                            $plId === '' ? null : (int) $plId
+                        );
+                    }
+                    Application_Model_Preference::SetAutoDjFillAnyShow(
+                        !empty($values['auto_dj_fill_any_show'])
+                    );
+                    // RASTATIME 2026-05-21 v2 — additional show-detail defaults
+                    if ($has('auto_dj_show_url')) {
+                        Application_Model_Preference::SetAutoDjShowUrl(
+                            trim((string) $values['auto_dj_show_url'])
+                        );
+                    }
+                    if ($has('auto_dj_show_genre')) {
+                        Application_Model_Preference::SetAutoDjShowGenre(
+                            trim((string) $values['auto_dj_show_genre'])
+                        );
+                    }
+                    if ($has('auto_dj_show_description')) {
+                        Application_Model_Preference::SetAutoDjShowDescription(
+                            trim((string) $values['auto_dj_show_description'])
+                        );
+                    }
+                    // Colour fields are stored as 6-digit hex without #
+                    // (matches the Show form's add_show_background_color /
+                    // add_show_color conventions).  Strip a leading # and
+                    // truncate to 6 chars defensively.
+                    if ($has('auto_dj_show_bg_color')) {
+                        $bg = ltrim(trim((string) $values['auto_dj_show_bg_color']), '#');
+                        Application_Model_Preference::SetAutoDjShowBgColor(substr($bg, 0, 6));
+                    }
+                    if ($has('auto_dj_show_text_color')) {
+                        $fg = ltrim(trim((string) $values['auto_dj_show_text_color']), '#');
+                        Application_Model_Preference::SetAutoDjShowTextColor(substr($fg, 0, 6));
+                    }
+                    // RASTATIME 2026-11-13 - buffer track (Section 23.107)
+                    if ($has('auto_dj_buffer_playlist_id')) {
+                        $bufId = (string) $values['auto_dj_buffer_playlist_id'];
+                        Application_Model_Preference::SetAutoDjBufferPlaylistId($bufId === '' ? null : (int) $bufId);
+                    }
+                    if ($has('auto_dj_buffer_max_gap')) {
+                        Application_Model_Preference::SetAutoDjBufferMaxGap((int) $values['auto_dj_buffer_max_gap']);
+                    }
+                    if ($has('auto_dj_buffer_end_mode')) {
+                        Application_Model_Preference::SetAutoDjBufferEndMode((string) $values['auto_dj_buffer_end_mode']);
+                    }
+                    if ($has('auto_dj_buffer_fade_seconds')) {
+                        Application_Model_Preference::SetAutoDjBufferFadeSeconds(
+                            (float) str_replace(',', '.', (string) $values['auto_dj_buffer_fade_seconds'])
+                        );
+                    }
+                    Application_Service_AutoDjService::forgetBufferFileIds();
+                    // One line per save with every changed value, so a
+                    // setting that changes unnoticed shows up in legacy.log
+                    $changes = [];
+                    foreach (self::autoDjSettingsSnapshot() as $key => $now) {
+                        if ($before[$key] !== $now) {
+                            $changes[] = $key === 'show_description'
+                                ? 'show_description changed'
+                                : "{$key} {$before[$key]} -> {$now}";
+                        }
+                    }
+                    Logging::info('Auto DJ settings saved: '
+                        . ($changes ? implode(', ', $changes) : 'no change'));
+                    $msg = 'Auto DJ settings saved.';
+                } catch (Throwable $e) {
+                    Logging::warn('autoDjAction save failed: ' . $e->getMessage());
+                    $msg = 'Save failed: ' . $e->getMessage();
+                    $msgIsError = true;
+                }
             }
         }
 
@@ -1833,7 +1901,8 @@ class PreferenceController extends Zend_Controller_Action
         }
 
         $this->view->statusMsg             = $msg;
-        $this->view->autoDjEnabled         = Application_Model_Preference::GetAutoDjEnabled();
+        $this->view->statusIsError         = $msgIsError;
+        $this->view->autoDjEnabled        = Application_Model_Preference::GetAutoDjEnabled();
         $this->view->autoDjShowName        = Application_Model_Preference::GetAutoDjShowName();
         $this->view->autoDjPlaylistId      = Application_Model_Preference::GetAutoDjPlaylistId();
         $this->view->autoDjFillAnyShow     = Application_Model_Preference::GetAutoDjFillAnyShow();
@@ -1898,22 +1967,69 @@ class PreferenceController extends Zend_Controller_Action
             }
         }
 
-        // RASTATIME 2026-05-21 v3 — embed the logo image as a
-        // data-URI so the operator gets a visual preview of the
-        // currently-saved logo (browser cannot read absolute file
-        // paths from the server FS).  Same pattern as
-        // ShowFormService::imagePathToDataUri().  Empty string when
-        // no logo is configured or the file is unreadable.
-        $this->view->autoDjLogoDataUri = '';
+        // RASTATIME 2026-05-21 v3 — preview of the currently-saved logo.
+        // RASTATIME 2026-11-28 - Section 23.139: loaded from
+        // autoDjLogoAction() instead of an inline base64 data URI, which
+        // made up ~530 KB of the ~785 KB page and sat ahead of the buffer
+        // track fields.  ?v= is the file's mtime, so a browser cache never
+        // shows an old logo.  Empty string when no logo is configured or
+        // the file is unreadable.
+        $this->view->autoDjLogoUrl = '';
         $logoPath = Application_Common_Storage::toAbsolute($this->view->autoDjLogoPath);
-        if (!empty($logoPath) && @is_readable($logoPath)) {
-            $bytes = @file_get_contents($logoPath);
-            if ($bytes !== false && $bytes !== '') {
-                $mime = @mime_content_type($logoPath) ?: 'image/jpeg';
-                $this->view->autoDjLogoDataUri =
-                    'data:' . $mime . ';base64,' . base64_encode($bytes);
-            }
+        if (!empty($logoPath) && @is_readable($logoPath) && @filesize($logoPath) > 0) {
+            $this->view->autoDjLogoUrl = Config::getBasePath() . 'preference/auto-dj-logo?v='
+                . (int) @filemtime($logoPath);
         }
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - Section 23.139.  The Auto DJ settings as
+     * strings, for the change line autoDjAction() writes to legacy.log.
+     */
+    private static function autoDjSettingsSnapshot(): array
+    {
+        $id = static fn ($v): string => ((int) $v) > 0 ? (string) (int) $v : 'none';
+
+        return [
+            'enabled'             => Application_Model_Preference::GetAutoDjEnabled() ? 'on' : 'off',
+            'playlist'            => $id(Application_Model_Preference::GetAutoDjPlaylistId()),
+            'fill_any_show'       => Application_Model_Preference::GetAutoDjFillAnyShow() ? 'on' : 'off',
+            'show_name'           => '"' . (string) Application_Model_Preference::GetAutoDjShowName() . '"',
+            'show_url'            => '"' . (string) Application_Model_Preference::GetAutoDjShowUrl() . '"',
+            'show_genre'          => '"' . (string) Application_Model_Preference::GetAutoDjShowGenre() . '"',
+            'show_description'    => (string) Application_Model_Preference::GetAutoDjShowDescription(),
+            'show_bg_color'       => (string) Application_Model_Preference::GetAutoDjShowBgColor(),
+            'show_text_color'     => (string) Application_Model_Preference::GetAutoDjShowTextColor(),
+            'buffer_playlist'     => $id(Application_Model_Preference::GetAutoDjBufferPlaylistId()),
+            'buffer_max_gap'      => (string) Application_Model_Preference::GetAutoDjBufferMaxGap(),
+            'buffer_end_mode'     => Application_Model_Preference::GetAutoDjBufferEndMode(),
+            'buffer_fade_seconds' => sprintf('%.1F', Application_Model_Preference::GetAutoDjBufferFadeSeconds()),
+        ];
+    }
+
+    /**
+     * RASTATIME 2026-11-28 - Section 23.139.  Serves the saved default
+     * logo for the preview on the Auto DJ settings page.  Takes no
+     * parameter: it only ever reads the path stored in cc_pref.
+     */
+    public function autoDjLogoAction()
+    {
+        $this->view->layout()->disableLayout();
+        $this->_helper->viewRenderer->setNoRender(true);
+        $response = $this->getResponse();
+
+        $path = Application_Common_Storage::toAbsolute(Application_Model_Preference::GetAutoDjLogoPath());
+        $bytes = (!empty($path) && @is_readable($path)) ? @file_get_contents($path) : false;
+        $mime = $bytes ? (string) @mime_content_type($path) : '';
+        if (!$bytes || strpos($mime, 'image/') !== 0) {
+            $response->setHttpResponseCode(404)->setBody('No logo');
+
+            return;
+        }
+        $response->setHeader('Content-Type', $mime, true)
+            ->setHeader('Cache-Control', 'private, max-age=86400', true)
+            ->setHeader('X-Content-Type-Options', 'nosniff', true)
+            ->setBody($bytes);
     }
 
     /**

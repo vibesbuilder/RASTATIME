@@ -9045,3 +9045,7 @@ msgstr "Farben auf %d Sendung(en) angewendet."
 #: RASTATIME 2026-11-24 show type colours, CBA link mail
 msgid "Give all %d show(s) of the type \"%s\" its colours? Their own colours are replaced."
 msgstr "Allen %d Sendung(en) des Typs „%s“ seine Farben geben? Ihre eigenen Farben werden ersetzt."
+
+#: RASTATIME 2026-11-28 settings form guard (Auto DJ, General)
+msgid "Not saved: the page had not finished loading. Wait until it has loaded completely and save again."
+msgstr "Nicht gespeichert: Die Seite war noch nicht vollständig geladen. Warten Sie, bis sie ganz geladen ist, und speichern Sie erneut."

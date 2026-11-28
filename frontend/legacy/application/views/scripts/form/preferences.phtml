@@ -31,4 +31,9 @@
 
     <?php echo $this->element->submit->render() ?>
 
+    <?php // RASTATIME 2026-11-28 - Section 23.139: must stay the LAST field of
+          // the form, and inside THIS form tag (preference/index.phtml wraps it
+          // in a second form tag; the browser ignores the outer one's nesting
+          // and ends the form here).  The server saves nothing without it. ?>
+    <input type="hidden" name="form_complete" value="1" />
 </form>
