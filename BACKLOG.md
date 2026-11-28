@@ -709,6 +709,32 @@ im Webstream-Slot gewinnen (Befund 2).  (2) **Abfolge-Formen in der Replik NICHT
 Pakete kommen an) - Mechanismus live-spezifisch, noch offen.  Ursache NICHT 4c7bcc39 (betrifft nur die
 Off-Air-Marke beim Wechsel auf den leeren Datei-Arm).
 
+### 💡 Abgelehnte DJ-Logins treiben Liquidsoaps Speicher hoch (Befund 2026-11-28)
+
+2026-11-28 meldete sich ein Encoder von außen von 19:03 bis 20:11 rund 3,5-mal pro Sekunde am Show-Mount an;
+dj-auth lehnte jeden Versuch ab (`not-host`: der Login war kein Host der laufenden Line-In-Sendung; um 13:45
+schon 180 Versuche).  In dieser Zeit stieg der Speicher der Liquidsoap-Hauptinstanz von 1.656 auf 3.046 MB
+(≈ 1.300 MB/h statt der üblichen ≈ 19 MB/h), grob 100 KB je abgelehnter Verbindung (~13.000 Versuche).  Seit
+der Login um 20:11 als Host angenommen wurde, ist der Speicher flach (3.046 → 3.052 MB in 25 min).  Banner
+„Liquidsoap uses 3051 MB (threshold 2816 MB)“.  Der Firewall-Wächter zählt diese Ablehnungen nicht (keine Sperre).
+Kein manueller Neustart: der harte Neustart (3.072 MB) bzw. der weiche im 04:00-Fenster (2.560 MB) kommt
+zwischen zwei Datei-Titeln, ohne den DJ zu trennen.
+
+**Risiko:** In einer langen Line-In- oder Webstream-Sendung gibt es keine Datei-Titelgrenze für den harten
+Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter aufblähen.
+
+**Ideen (keine Evaluierung, kein Go):**
+- (a) Probe an einer temporären Liquidsoap-Instanz: wie viel Speicher kostet eine abgelehnte harbor-Anmeldung
+  (auth-Callback false) unter Windows, und liegt es am harbor selbst oder an der Rückfrage beim Playout?
+  Bei einem echten Leck: Issue bei Liquidsoap (wie PortAudio-Punkt C).
+- (b) dj-auth bremst wiederholt abgelehnte Logins derselben Adresse (z. B. ab 20 Ablehnungen pro Minute
+  60 s sofort ablehnen) - hilft nur, wenn (a) das Leck in der Rückfrage findet.
+- (c) Firewall-Wächter zählt `not-host`-Ablehnungen ab einer hohen Rate doch (z. B. > 1.000 pro Stunde) -
+  Vorsicht: DJs vor ihrer Sendung dürfen nicht ausgesperrt werden (Lehre 2026-11-06 / 2026-11-21).
+- (d) Hinweis an den Operator (Preflight / Alarm), wenn in 10 min mehr als N DJ-Logins abgelehnt wurden.
+
+**Vorbedingung:** Probe (a), danach Sieben-Punkte-Evaluierung.
+
 ### 💡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23)
 
 **Status:** 💡 Operator-Vorgabe 2026-11-23, Punkt 3 der Liste „Als Nächstes“; keine Evaluierung, kein Go.
