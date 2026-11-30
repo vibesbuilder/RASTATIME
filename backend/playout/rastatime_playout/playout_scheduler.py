@@ -311,6 +311,9 @@ class PlayoutScheduler:
         # boundary; the reason text is kept for the log.  Attempts are
         # rate-limited so a failing restart is not hammered every poll.
         self._boundary_restart_pending: Optional[str] = None
+        # RASTATIME 2026-11-30 - a planned restart waits while a DJ is
+        # connected (_restart_waits_for_dj); logged once per wait.
+        self._restart_dj_wait_logged = False
         # RASTATIME 2026-09-16 - settings applied by the playout: the
         # fingerprint of the rendered settings (baseline = first refresh
         # after the start render); a change arms a planned restart.
@@ -915,6 +918,45 @@ class PlayoutScheduler:
                 return False, f"next item starts in {wait:.0f} s"
         return True, ""
 
+    def _dj_connected(self) -> bool:
+        """
+        RASTATIME 2026-11-30 - a master or show DJ holds a harbor
+        connection.  Deliberately not "a DJ is on air" (``_dj_on_air``): on
+        2026-11-28 22:00 the switcher was already back on the schedule at the
+        show end while the DJ stayed connected for another 1.5 s - the
+        planned restart ran in that moment and cut the connection.
+        """
+        switcher = self._switcher
+        if switcher is None:
+            return False
+        try:
+            return bool(switcher.is_master_connected() or switcher.is_show_connected())
+        except Exception:  # pylint: disable=broad-exception-caught
+            return False
+
+    def _restart_waits_for_dj(self, reason: str) -> bool:
+        """
+        RASTATIME 2026-11-30 - True while a DJ is connected: a planned
+        Liquidsoap restart (quiet moment or track boundary) would cut the DJ
+        off.  Since the schedule keeps running under a DJ (standard since
+        2026-11-30) file rows start under a DJ too, so the track boundary
+        alone no longer means "nobody live".  The restart follows at the
+        first quiet moment or file-to-file boundary after the DJ has
+        disconnected.  One log line per wait.
+        """
+        if not self._dj_connected():
+            self._restart_dj_wait_logged = False
+            return False
+        if not self._restart_dj_wait_logged:
+            self._restart_dj_wait_logged = True
+            logger.warning(
+                "Planned Liquidsoap restart (%s) waits: a DJ is connected - a "
+                "restart would cut the DJ off; it follows after the DJ has "
+                "disconnected.",
+                reason,
+            )
+        return True
+
     SETTINGS_RESTART_REASON = (
         "settings changed (24/7 recording, Main Output, crossfade or stream outputs)"
     )
@@ -961,15 +1003,17 @@ class PlayoutScheduler:
             and now_local - self._settings_restart_attempted_at < timedelta(minutes=30)
         ):
             return False
-        policy = self._nightly_restart
-        margin = policy.quiet_margin_seconds if policy is not None else 300.0
-        with self._lock:
-            quiet, why = self._quiet_for_restart_locked(margin)
         reason = (
             self.RENDER_RESTART_REASON
             if self._render_restart_pending
             else self.SETTINGS_RESTART_REASON
         )
+        if self._restart_waits_for_dj(reason):
+            return False  # not armed - re-checked on the next refresh
+        policy = self._nightly_restart
+        margin = policy.quiet_margin_seconds if policy is not None else 300.0
+        with self._lock:
+            quiet, why = self._quiet_for_restart_locked(margin)
         if quiet:
             self._settings_restart_attempted_at = now_local
             return self._perform_planned_restart(f"quiet moment: {reason}", now_local)
@@ -1015,6 +1059,8 @@ class PlayoutScheduler:
         )
         if reason is None:
             return False
+        if self._restart_waits_for_dj(reason):
+            return False  # not armed - re-checked on the next cycle
         with self._lock:
             quiet, why = self._quiet_for_restart_locked(policy.quiet_margin_seconds)
         if quiet:
@@ -1080,7 +1126,14 @@ class PlayoutScheduler:
     @staticmethod
     def _boundary_allows_restart(prev_event: object, next_event: object) -> bool:
         """A restart may sit between two FILE tracks (or at the very first
-        track); a webstream or line-in on either side keeps waiting."""
+        track); a webstream or line-in still running keeps waiting.
+
+        ``prev_event`` is None not only at the very first track: ``_on_stop``
+        clears ``_current_event`` when a row ends, so the first file after a
+        webstream or line-in row whose STOP came first counts as a boundary
+        too (2026-11-28 22:00).  Kept on purpose (evaluation 2026-11-30): the
+        live row is over, the gap is as good as file-to-file.  A connected DJ
+        is checked separately (``_restart_waits_for_dj``)."""
         if not isinstance(next_event, FileEvent):
             return False
         return prev_event is None or isinstance(prev_event, FileEvent)
@@ -3209,9 +3262,12 @@ class PlayoutScheduler:
         # is up within a few seconds, then this track starts.  Listeners
         # hear a short gap instead of a mid-track hole; Icecast keeps
         # them on the fallback mounts meanwhile (see icecast.xml).
-        if self._boundary_restart_pending and self._boundary_allows_restart(
-            self._current_event,
-            event,
+        # RASTATIME 2026-11-30 - never while a DJ is connected: files start
+        # under a DJ too since the schedule keeps running under a DJ.
+        if (
+            self._boundary_restart_pending
+            and self._boundary_allows_restart(self._current_event, event)
+            and not self._restart_waits_for_dj(self._boundary_restart_pending)
         ):
             reason = self._boundary_restart_pending
             self._boundary_restart_pending = None

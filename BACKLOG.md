@@ -19,7 +19,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 
 | # | Punkt | Stand |
 |---|-------|-------|
-| 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); 2026-11-30 dazu: Neustart 2026-11-28 22:00 an der Sendungsgrenze mit verbundenem DJ, 47 s ohne Ton (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“); Probe + Evaluierung 2026-11-30: A (Start nach STOP_PENDING) + B (warten, solange ein DJ verbunden ist) Go empfohlen | wartet auf Go |
+| 1 | ~~Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ~~ | ✅ A + B GEBAUT 2026-11-30 (Go des Operators, §23.141, ARCHITECTURE 0.174): Start nach STOP_PENDING + kein geplanter Neustart, solange ein DJ verbunden ist; wirksam nach dem PLAYOUT-Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“) | Abnahme beim nächsten geplanten Neustart |
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
@@ -745,10 +745,26 @@ Liquidsoap (Issue).  Produktion ≈ 100 KB je Versuch (anderer Encoder, längere
 
 **Vorbedingung:** Sieben-Punkte-Evaluierung von (c)/(d) und Issue-Text für Liquidsoap.
 
-### 💡 Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30)
+### ✅ Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30) - A + B GEBAUT 2026-11-30 (§23.141)
 
-**Status:** 💡 Befund aus der Auswertung der Probezeit „Sendeplan läuft unter dem DJ“ (2026-11-29) und dem
-24/7-Mitschnitt; Probe + Evaluierung 2026-11-30 (unten), Empfehlung A + B Go, wartet auf Go des Operators.
+**Status:** Befund aus der Auswertung der Probezeit „Sendeplan läuft unter dem DJ“ (2026-11-29) und dem
+24/7-Mitschnitt; Probe + Evaluierung 2026-11-30 (unten).  **A + B gebaut 2026-11-30** (Go des Operators;
+ARCHITECTURE 0.174 §23.141, TEST_PLAN A2.17, Manual LOCAL_MACHINE ×4, Tag `live-2026-11-30c` davor):
+- A: `restart_liquidsoap_service` liest nach einem gescheiterten `nssm restart` den Dienststatus
+  (`liquidsoap_service_status`); STOP_PENDING → alle 0,25 s bis STOPPED (höchstens 20 s), STOPPED →
+  `nssm start` (`_start_after_slow_stop`).  Andere Zustände, ein Stopp über 20 s oder ein gescheiterter
+  Start → Prüfung und Wiederholung wie bisher.  Log: „stopped … after nssm gave up on the stop - starting
+  it“, „started after the slow stop“.
+- B: `_restart_waits_for_dj` (Master oder Show verbunden, nicht nur „auf Sendung“) an drei Stellen:
+  Grenz-Neustart in `_on_file_start` bleibt scharf und wartet; `_maybe_nightly_restart` und
+  `_maybe_settings_restart` kehren ohne Neustart und ohne Scharfschalten zurück (eine DJ-Sendung ohne
+  Datei-Zeilen sah „ruhig“ aus und wäre sofort neu gestartet worden).  Log einmal je Wartezeit: „Planned
+  Liquidsoap restart (…) waits: a DJ is connected“.  Auch die harte Speichergrenze wartet.
+- C: nur der Docstring von `_boundary_allows_restart`; D nicht gebaut.
+- Tests: 21 neue (`test_liquidsoap_service.py`, `test_restart_waits_for_dj.py`), Suite 1.123.
+**Offen:** wirksam erst nach dem PLAYOUT-Neustart des Operators (Skript unverändert, kein
+Liquidsoap-Neustart); Abnahme beim nächsten geplanten Neustart (Log-Zeilen oben; ein echter
+STOP_PENDING-Fall nur bei der nächsten Gelegenheit oder mit einem Wegwerf-nssm-Dienst).
 
 **Befund 2026-11-28 22:00** (harter Speicher-Neustart, Folge des Eintrags oben):
 - 22:00:00,003 STOP der Line-In-Zeile, 22:00:00,019 PLAY der ersten Datei der nächsten Sendung,
@@ -9613,7 +9629,7 @@ evaluieren): die Sperre kürzer als die Restzeit bis zur vollen Stunde
 halten, oder der Cue-Sidecar führt den tatsächlichen Dateibeginn.
 Vorbedingung: Go.
 
-### 💡 Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ (Befund 2026-11-19, aus dem Code gelesen)
+### ✅ Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ (Befund 2026-11-19, aus dem Code gelesen) - GEBAUT 2026-11-30 als Teil B (§23.141)
 Beim Bau von "Sendeplan läuft unter dem DJ weiter" gesehen, nicht
 gebaut, nicht live beobachtet: wartet ein geplanter Neustart auf eine
 Datei-zu-Datei-Grenze (`_boundary_restart_pending`, 24/7-Programm oder
@@ -9623,7 +9639,9 @@ würde Liquidsoap neu starten und den DJ trennen.  Gilt mit und ohne
 Schalter.  Abhilfe: den Grenz-Neustart aufschieben, solange ein DJ auf
 Sendung ist (eine Bedingung + Test).  Vorbedingung: Go.
 **2026-11-30:** evaluiert als Teil B von „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“ (Go
-empfohlen); seit dem Sendeplan unter dem DJ als Standard dringlicher.
+empfohlen); seit dem Sendeplan unter dem DJ als Standard dringlicher.  **Gebaut 2026-11-30** (Go):
+der Neustart wartet, solange ein Master- oder Show-DJ verbunden ist - an der Titelgrenze und im ruhigen
+Moment (§23.141).
 
 ### ✅ Live-Zeile endet unter einem DJ - ihre Quelle bleibt offen - GEBAUT 2026-11-21 (Go 2026-11-21, §23.126, `3b1088b9`; in v1.8.0) (Befund 2026-11-19, aus dem Code gelesen)
 **Erledigt 2026-11-21:** eine Webstream- oder Line-In-Zeile, die unter einem DJ endet, gibt ihre Quelle frei wie ohne DJ (Gate zu, Quelle nach dem Nachlauf gestoppt); Datei-Zeilen, direkte Übergaben und zurückgehaltene Live-Zeilen unverändert.  Die Überschrift stand bis 2026-11-23 noch auf 💡.

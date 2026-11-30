@@ -17,6 +17,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alte Verhalten (Warnung im Playout-Log).  Das gerenderte Sendeskript ist unverändert, der
   PLAYOUT-Neustart startet Liquidsoap nicht neu.  Manual STREAMS ×4, ARCHITECTURE 0.173 (§23.122) (e2f45a34).
 
+### Fixed
+
+- **Geplanter Liquidsoap-Neustart: Start nach langsamem Beenden, kein Neustart unter einem verbundenen DJ
+  (2026-11-30, Go des Operators für A + B)** - Am 2026-11-28 um 22:00 war der Sender rund 47 s still.
+  Die alte Instanz hing beim Beenden in der Stereo-Tool-Bibliothek, `nssm restart` gab nach 2,85 s mit
+  SERVICE_STOP_PENDING auf und startete den Dienst nicht; das Playout wartete dann 30 s auf eine frische
+  Instanz plus 5 s Pause.  A: Scheitert `nssm restart` und stoppt der Dienst noch oder ist gestoppt,
+  wartet das Playout bis SERVICE_STOPPED (höchstens 20 s) und startet ihn selbst per `nssm start` -
+  am 28.11. etwa 8 s statt 47 s; alle anderen Fälle laufen wie bisher.  B: Ein geplanter Neustart
+  (Titelgrenze, ruhiger Moment, geänderte Einstellungen, harte Speichergrenze) wartet, solange ein
+  Master- oder Show-DJ verbunden ist - seit der Sendeplan unter dem DJ weiterläuft, starten Dateien auch
+  unter einem DJ, und am 28.11. war der DJ an der Sendungsgrenze noch verbunden.  Probe: Beenden wie
+  nssm dauert 0,3 s ohne / bis 1,6 s mit Stereo Tool, der verbundene DJ ist nicht die Ursache.
+  Skript unverändert, wirksam nach einem PLAYOUT-Neustart.  Manual LOCAL_MACHINE ×4, TEST_PLAN A2.17,
+  ARCHITECTURE 0.174 (§23.141).
+
 ## [1.12.0] - 2026-11-28
 
 ### Changed

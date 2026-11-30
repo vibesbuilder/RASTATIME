@@ -237,6 +237,15 @@ and the third warning since 2026-09-07):
   the track that follows the restart enters its audio by the few seconds
   the restart took, so the show keeps its times instead of running that
   much late to its end.
+  Since 2026-11-30 the restart waits while a DJ is connected to the
+  master or show source, also when the schedule keeps running under
+  the DJ or nothing else is on air, because a restart would cut the
+  DJ off; it follows after the DJ has disconnected. And when the old
+  engine takes longer to stop than the service manager's restart
+  command waits for (on 2026-11-28 the stop took three seconds and the
+  station was silent for 47 seconds), the playout waits until the stop
+  has finished and starts the engine itself: a few seconds later
+  instead of more than half a minute.
   Since 2026-09-09 the DJ sources report their connects and
   disconnects themselves, so the playout no longer polls the engine
   every five seconds; that poll was the main source of the growth.

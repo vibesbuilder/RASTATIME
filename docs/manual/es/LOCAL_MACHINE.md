@@ -210,7 +210,16 @@ el tercer aviso desde el 2026-09-07):
   del límite hace esperar al siguiente. Desde el 2026-10-02 la pista que
   sigue al reinicio entra en su audio los pocos segundos que duró el
   reinicio, para que el programa conserve sus horarios en lugar de
-  terminar con ese retraso. Desde el 2026-09-09 las
+  terminar con ese retraso. Desde el 2026-11-30 el reinicio espera
+  mientras un DJ está conectado a la fuente master o de programa,
+  también cuando la parrilla sigue bajo el DJ o no hay nada más en
+  antena, porque un reinicio desconectaría al DJ; sigue en cuanto el
+  DJ se ha desconectado. Y si el motor antiguo tarda en detenerse más
+  de lo que espera la orden de reinicio del gestor de servicios (el
+  2026-11-28 la parada duró tres segundos y la emisora estuvo en
+  silencio 47 segundos), la emisión espera a que termine la parada y
+  arranca el motor ella misma: tras unos segundos en lugar de más de
+  medio minuto. Desde el 2026-09-09 las
   fuentes DJ comunican ellas mismas sus conexiones y desconexiones,
   así que la emisión ya no consulta al motor cada cinco segundos; esa
   consulta era la causa principal del crecimiento. Si la memoria se

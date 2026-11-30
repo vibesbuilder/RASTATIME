@@ -85,6 +85,25 @@ RESTART_TIMEOUT_SECONDS = 60.0
 RESTART_ATTEMPTS = 3
 RESTART_RETRY_DELAY_SECONDS = 5.0
 
+#: RASTATIME 2026-11-30 - after ``nssm restart`` gave up on a slow stop
+#: (SERVICE_STOP_PENDING), wait this long at most for the service to reach
+#: SERVICE_STOPPED, polling every STOP_POLL_SECONDS, then start it.
+STOP_WAIT_SECONDS = 20.0
+STOP_POLL_SECONDS = 0.25
+#: Timeout of one ``nssm status`` / ``nssm start`` call in that path.
+STATUS_TIMEOUT_SECONDS = 10.0
+SERVICE_STOPPED = "SERVICE_STOPPED"
+SERVICE_STOP_PENDING = "SERVICE_STOP_PENDING"
+SERVICE_STATES = (
+    "SERVICE_STOPPED",
+    "SERVICE_START_PENDING",
+    "SERVICE_STOP_PENDING",
+    "SERVICE_RUNNING",
+    "SERVICE_CONTINUE_PENDING",
+    "SERVICE_PAUSE_PENDING",
+    "SERVICE_PAUSED",
+)
+
 
 def system_uptime_seconds() -> Optional[float]:
     """Seconds since the machine booted (Windows), ``None`` elsewhere."""
@@ -173,6 +192,108 @@ def liquidsoap_service_installed(
     return None
 
 
+def liquidsoap_service_status(
+    *,
+    nssm_exe: str = NSSM_EXE,
+    service: str = LIQUIDSOAP_SERVICE,
+    runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+) -> Optional[str]:
+    """
+    The service state ``nssm status`` reports (``SERVICE_RUNNING``,
+    ``SERVICE_STOP_PENDING``, ``SERVICE_STOPPED`` ...), or None when it
+    could not be read.  NSSM prints UTF-16 on some builds; NULs are dropped.
+    """
+    try:
+        proc = runner(
+            [nssm_exe, "status", service],
+            capture_output=True,
+            text=True,
+            timeout=STATUS_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        logger.debug("nssm status %s raised: %s", service, exc)
+        return None
+    if proc.returncode != 0:
+        return None
+    detail = ((proc.stdout or "") + (proc.stderr or "")).replace("\x00", "")
+    for state in SERVICE_STATES:
+        if state in detail:
+            return state
+    return None
+
+
+def _start_after_slow_stop(
+    reason: str,
+    *,
+    nssm_exe: str,
+    service: str,
+    runner: Callable[..., subprocess.CompletedProcess[str]],
+    sleep: Callable[[float], None],
+) -> bool:
+    """
+    RASTATIME 2026-11-30 - ``nssm restart`` gives up after about 2.85 s
+    when the service is still SERVICE_STOP_PENDING and then does not start
+    it.  On 2026-11-28 22:00 the old Liquidsoap hung in the Stereo Tool
+    library at exit, the NSSM service host killed it at 3.03 s, and nothing
+    started the service until the next attempt 40 s later (30 s waiting for
+    a fresh instance that nobody started, 5 s pause): 47 s without audio.
+
+    Called after a non-zero ``nssm restart``: when the service is stopping
+    or stopped, wait until it is stopped (at most STOP_WAIT_SECONDS) and
+    start it.  True when ``nssm start`` succeeded; False otherwise - also
+    for every other state (RUNNING, START_PENDING, PAUSED, unreadable), so
+    the caller's verification and retries run exactly as before.
+    """
+    state = liquidsoap_service_status(nssm_exe=nssm_exe, service=service, runner=runner)
+    if state not in (SERVICE_STOP_PENDING, SERVICE_STOPPED):
+        return False
+    polls = 0
+    max_polls = int(STOP_WAIT_SECONDS / STOP_POLL_SECONDS)
+    while state == SERVICE_STOP_PENDING and polls < max_polls:
+        sleep(STOP_POLL_SECONDS)
+        polls += 1
+        state = liquidsoap_service_status(nssm_exe=nssm_exe, service=service, runner=runner)
+    if state != SERVICE_STOPPED:
+        logger.error(
+            "%s did not reach SERVICE_STOPPED within %.0f s after the restart "
+            "(%s; last state %s) - falling back to the restart retries.",
+            service,
+            STOP_WAIT_SECONDS,
+            reason,
+            state or "unknown",
+        )
+        return False
+    logger.warning(
+        "%s stopped %.2f s after nssm gave up on the stop - starting it (%s).",
+        service,
+        polls * STOP_POLL_SECONDS,
+        reason,
+    )
+    try:
+        proc = runner(
+            [nssm_exe, "start", service],
+            capture_output=True,
+            text=True,
+            timeout=RESTART_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        logger.error("nssm start %s raised: %s", service, exc)
+        return False
+    if proc.returncode == 0:
+        logger.warning("%s started after the slow stop (%s).", service, reason)
+        return True
+    detail = ((proc.stdout or "") + (proc.stderr or "")).replace("\x00", "")
+    logger.error(
+        "nssm start %s exited %s: %s",
+        service,
+        proc.returncode,
+        detail.strip()[:300],
+    )
+    return False
+
+
 def restart_liquidsoap_service(
     reason: str,
     *,
@@ -200,6 +321,11 @@ def restart_liquidsoap_service(
     instance again.  So: on a non-zero exit, ask the caller's
     ``verify`` (telnet back, uptime small) before retrying; a retry is
     only for a restart that demonstrably did not happen.
+
+    RASTATIME 2026-11-30: before that verification, a service that is
+    still stopping or already stopped is started once it has stopped
+    (:func:`_start_after_slow_stop`) - ``nssm restart`` does not start it
+    after a stop that took longer than its own wait.
     """
     if not os.path.exists(nssm_exe):
         logger.error(
@@ -253,6 +379,14 @@ def restart_liquidsoap_service(
                 proc.returncode,
                 detail.replace("\x00", "").strip()[:300],
             )
+            if _start_after_slow_stop(
+                reason,
+                nssm_exe=nssm_exe,
+                service=service,
+                runner=runner,
+                sleep=sleep,
+            ):
+                return True
             if verify is not None:
                 try:
                     verified = bool(verify())

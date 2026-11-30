@@ -212,7 +212,16 @@ avertissements du tableau de bord le surveillent (depuis le
   suivante. Depuis le 2026-10-02, le titre qui suit le redémarrage
   entre dans son audio des quelques secondes qu'a pris le redémarrage,
   afin que l'émission garde ses horaires au lieu de finir en retard
-  d'autant. Depuis le 2026-09-09, les sources DJ signalent
+  d'autant. Depuis le 2026-11-30, le redémarrage attend tant qu'un DJ
+  est connecté à la source master ou émission, même quand la grille
+  continue sous le DJ ou que rien d'autre n'est à l'antenne, car un
+  redémarrage déconnecterait le DJ ; il suit dès que le DJ s'est
+  déconnecté. Et si l'ancien moteur met plus de temps à s'arrêter que
+  la commande de redémarrage du gestionnaire de services n'attend
+  (le 2026-11-28, l'arrêt a pris trois secondes et la station est
+  restée muette 47 secondes), la diffusion attend la fin de l'arrêt
+  et démarre le moteur elle-même : après quelques secondes au lieu de
+  plus d'une demi-minute. Depuis le 2026-09-09, les sources DJ signalent
   elles-mêmes leurs connexions et déconnexions ; la diffusion
   n'interroge donc plus le moteur toutes les cinq secondes, et cette
   interrogation était la principale cause de la croissance. Si la

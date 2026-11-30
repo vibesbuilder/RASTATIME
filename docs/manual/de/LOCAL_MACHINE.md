@@ -255,7 +255,16 @@ Sicherung und die dritte Warnung seit dem 2026-09-07):
   warten. Seit dem 2026-10-02 steigt der Titel nach dem Neustart um die
   paar Sekunden, die der Neustart gedauert hat, in sein Audio ein, damit
   die Sendung ihre Zeiten behält, statt bis zum Ende so viel zu spät zu
-  laufen. Seit dem 2026-09-09 melden die DJ-Quellen ihr Verbinden
+  laufen. Seit dem 2026-11-30 wartet der Neustart, solange ein DJ mit
+  der Master- oder Show-Quelle verbunden ist, auch wenn der Sendeplan
+  unter dem DJ weiterläuft oder sonst nichts auf Sendung ist, denn
+  ein Neustart würde den DJ trennen; er folgt, sobald der DJ getrennt
+  hat. Und braucht die alte Engine zum Beenden länger, als der
+  Neustart-Befehl des Dienstverwalters wartet (am 2026-11-28 dauerte
+  das Beenden drei Sekunden, und der Sender war 47 Sekunden still),
+  wartet das Playout, bis sie beendet ist, und startet die Engine
+  selbst: nach wenigen Sekunden statt nach mehr als einer halben
+  Minute. Seit dem 2026-09-09 melden die DJ-Quellen ihr Verbinden
   und Trennen selbst, das Playout fragt die Engine also nicht mehr
   alle fünf Sekunden ab; diese Abfrage war die Hauptursache des
   Wachstums. Bleibt der Speicher eine Woche lang flach, kann

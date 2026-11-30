@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.173
+Draft version: 0.174
 Date: 2026-11-30
 
 > **Revision history**
+> - **0.174 (2026-11-30)** - Planned Liquidsoap restart: after `nssm restart` gives up on a slow stop
+>   (SERVICE_STOP_PENDING) PLAYOUT waits for SERVICE_STOPPED and starts the service itself; the
+>   restart waits while a master or show DJ is connected (§23.141).
 > - **0.173 (2026-11-30)** - The schedule under a DJ is standard: trial accepted (11 DJ sessions,
 >   every hand-back in step); `RASTATIME_SCHEDULE_UNDER_DJ` stays only as an emergency off, the
 >   rendered script is unchanged (§23.122).
@@ -5275,6 +5278,8 @@ gone and back afterwards.  The standby service is never restarted on
 purpose (only when the stream outputs change) and, having no scheduler
 wake-ups, does not grow.  Remaining goal (BACKLOG "Option d"): remove
 the idle leak itself, after which the interval can be raised to weeks.
+Since 2026-11-30 (§23.141) a restart waits while a DJ is connected, and
+a stop that outlasts `nssm restart` is followed by `nssm start`.
 
 **Addendum 2026-09-09 b — the event-driven source switcher (option d).**
 The last periodic telnet consumer was the SourceSwitcher: two status
@@ -11478,7 +11483,8 @@ push; under the DJ nothing of the hidden chain reaches the bus.
 source to the next start, as before - finding in the backlog.  (3) A
 planned Liquidsoap restart that waits for a file-to-file boundary
 (§23.27) is not aware of a DJ, with or without the switch - finding in
-the backlog.
+the backlog; resolved 2026-11-30 (§23.141: the restart waits while a DJ
+is connected).
 
 **Risk.**  Medium.  The path runs at every live show.  Worst case: the
 programme after a DJ is wrong or late, as on 2026-11-18 10:00 - the
@@ -12729,3 +12735,97 @@ ANALYZER / API restart.
 **Checks.**  TEST_PLAN A2.16; `cue_levels_check.php`; the probes
 `C:/Temp/optd/fade_count/php_probe.php`, `twin_check.py`,
 `button_probe.php`.
+
+### 23.141 Planned Liquidsoap Restart - Start after a Slow Stop, Wait for a Connected DJ (2026-11-30)
+
+**Context.**  On 2026-11-28 22:00 the hard memory limit (§23.27) armed a
+planned restart, which ran at the show boundary between a line-in row
+and the first file of the next show.  The station was silent for about
+47 s.  Windows event log (nssm 1040/1011/1023) and the Liquidsoap log
+show the sequence.  Liquidsoap's own shutdown was complete at once
+(`>>> LOG END`).  The process then hung in the Stereo Tool library at
+exit ("Waining for instance 1 to enter Disabled state..."; once in nine
+exits since 2026-11-16).  The NSSM service host killed it after its
+default stop methods (Ctrl-C 1.5 s + WM_CLOSE 1.5 s) at 3.03 s.
+`nssm restart` had already given up at 2.85 s ("Unexpected status
+SERVICE_STOP_PENDING in response to STOP control") and starts nothing
+after such a stop.  `restart_liquidsoap_service` then waited 30 s for a
+fresh instance that nobody started (`_liquidsoap_restarted_recently`)
+and 5 s before attempt 2, which started the service at 22:00:43.  The
+DJ of the ending show was still connected (until 22:00:01.5); the
+switcher was already back on the schedule.  A probe (a private instance
+stopped the way NSSM stops it, `C:/Temp/optd/restart_gap/run_probe.py`)
+measured Ctrl-C to exit at 0.3 s without and up to 1.6 s with Stereo
+Tool, with or without a connected source client and after 1,000
+rejected logins: never killed.  The connected DJ was not the cause; the
+hang is rare, and Stereo Tool alone takes most of the 2.85 s window.
+
+**Decision A (operator Go 2026-11-30) - start after a slow stop.**  In
+`restart_liquidsoap_service`, only after a non-zero `nssm restart`:
+`_start_after_slow_stop` reads `nssm status`
+(`liquidsoap_service_status`, UTF-16 NULs dropped).
+- SERVICE_STOP_PENDING: poll every 0.25 s for at most 20 s until
+  SERVICE_STOPPED.
+- SERVICE_STOPPED (at once or after the poll): `nssm start`.  Exit 0 ends
+  the restart as a success, like a successful `nssm restart`.
+- Any other state (RUNNING, START_PENDING, PAUSED, unreadable), a stop
+  that does not finish within 20 s, or a failed start: the existing
+  verification (`verify`) and retries run unchanged.
+
+The normal path (exit 0) never reads the state.  The 2026-09-07 case
+(SERVICE_PAUSED after a start that did happen) still goes to the
+verification.  On 2026-11-28 the start would have followed at about
+3.1 s; with Liquidsoap's own start that is about 8 s instead of 47 s.
+
+**Decision B (operator Go 2026-11-30) - wait while a DJ is connected.**
+`PlayoutScheduler._restart_waits_for_dj(reason)` is True while the
+switcher reports a master or show DJ connected
+(`is_master_connected()` / `is_show_connected()`).  It deliberately
+does not check "a DJ is on air" (`_dj_on_air`), because on 2026-11-28 the
+switcher state was already SCHEDULED while the DJ was still connected.
+It is checked in three places:
+- `_on_file_start`: an armed `_boundary_restart_pending` stays armed and
+  waits for the next file-to-file boundary after the DJ has disconnected.
+  Since the schedule keeps running under a DJ (§23.122, standard since
+  2026-11-30), file rows start under a DJ too, so a track boundary alone
+  no longer means nobody is live.
+- `_maybe_nightly_restart` and `_maybe_settings_restart`: with a DJ
+  connected they return without restarting and without arming, and are
+  checked again on the next cycle.  A DJ show without file rows looks
+  quiet to `_quiet_for_restart_locked`, and the quiet-moment path would
+  otherwise restart at once and cut the DJ off.
+
+The warning "Planned Liquidsoap restart (...) waits: a DJ is connected"
+is logged once per wait.  The hard memory limit waits too.  Memory grows
+by about 19 MB/h on a music day; a flood of rejected logins ends once
+the DJ is accepted (BACKLOG); the machine has 15.4 GB.
+
+**Kept (C).**  `_on_stop` clears `_current_event` when a row ends, so the
+first file after a webstream or line-in row whose STOP came first counts
+as a boundary (`prev_event is None`).  The live row is over and the gap
+is as good as file-to-file, so the behaviour stays; only the docstring
+of `_boundary_allows_restart` now says so.  The NSSM stop times are not
+shortened (D, no-go): Stereo Tool needs up to 1.6 s for a normal exit,
+and a kill after 1.5 s would hit almost every stop.
+
+**Not changed.**  The rendered script, Liquidsoap, the standby source,
+the restart triggers, "Apply now" (an explicit operator action), the
+boot-window restart.  Live after a PLAYOUT restart only; Liquidsoap does
+not restart.
+
+**Risk.**  Low.  A only changes the failure branch, and its worst case is
+today's retry.  With B the restart comes later by the length of the DJ's
+connection.  A real SERVICE_STOP_PENDING cannot be produced without a
+throwaway NSSM service (administrator).  The acceptance is therefore the
+next real case: playout log "stopped ... after nssm gave up on the stop -
+starting it" and "started after the slow stop".  Rollback: tag
+`live-2026-11-30c` + `git revert`, PLAYOUT restart.
+
+**Checks.**  `tests/test_liquidsoap_service.py` (slow-stop cases: wait
+then start, already stopped, running -> verification, other states, stop
+that never finishes, failed start, success without a state read) and
+`tests/test_restart_waits_for_dj.py` (master/show/neither, connected but
+not on air, boundary waits and follows after the disconnect,
+quiet-moment and hard-limit paths not armed, settings path without the
+30-minute hold, one log line per wait), TEST_PLAN A2.17.  BACKLOG "Geplanter
+Liquidsoap-Neustart an der Sendungsgrenze".
