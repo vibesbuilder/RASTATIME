@@ -19,10 +19,10 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 
 | # | Punkt | Stand |
 |---|-------|-------|
-| 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); nächster Schritt Evaluierung |
+| 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); 2026-11-30 dazu: Neustart 2026-11-28 22:00 an der Sendungsgrenze mit verbundenem DJ, 47 s ohne Ton (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“); nächster Schritt Probe + Evaluierung |
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
-| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); Probezeit „Sendeplan läuft unter dem DJ“ (§23.122) auswerten ab So 2026-11-29 (Operator 2026-11-27: vom 26.11. verschoben), danach Schalter fest | Termin 29.11., Erinnerung 08:30 |
+| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); Probezeit „Sendeplan läuft unter dem DJ“ (§23.122) ausgewertet 2026-11-29: 11 Sitzungen, alle Rückgaben `in step` (Bedingungen 1+2 erfüllt) | offen: Höreindruck des Operators (Bedingung 3), danach Go für Schalter fest |
 
 ---
 
@@ -718,7 +718,10 @@ schon 180 Versuche).  In dieser Zeit stieg der Speicher der Liquidsoap-Hauptinst
 der Login um 20:11 als Host angenommen wurde, ist der Speicher flach (3.046 → 3.052 MB in 25 min).  Banner
 „Liquidsoap uses 3051 MB (threshold 2816 MB)“.  Der Firewall-Wächter zählt diese Ablehnungen nicht (keine Sperre).
 Kein manueller Neustart: der harte Neustart (3.072 MB) bzw. der weiche im 04:00-Fenster (2.560 MB) kommt
-zwischen zwei Datei-Titeln, ohne den DJ zu trennen.
+zwischen zwei Datei-Titeln, ohne den DJ zu trennen.  **Nachtrag 2026-11-30:** so war es nicht - der harte
+Neustart kam um 22:00:00 genau an der Sendungsgrenze Line-In → Datei, der DJ war noch verbunden, und er
+dauerte 47 s (nächster Eintrag).  Nach 22:00 kamen nur noch 5 Ablehnungen; die frische Instanz stand um
+22:08 bei 1.006 MB.
 
 **Risiko:** In einer langen Line-In- oder Webstream-Sendung gibt es keine Datei-Titelgrenze für den harten
 Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter aufblähen.
@@ -734,6 +737,42 @@ Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter
 - (d) Hinweis an den Operator (Preflight / Alarm), wenn in 10 min mehr als N DJ-Logins abgelehnt wurden.
 
 **Vorbedingung:** Probe (a), danach Sieben-Punkte-Evaluierung.
+
+### 💡 Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30)
+
+**Status:** 💡 Befund aus der Auswertung der Probezeit „Sendeplan läuft unter dem DJ“ (2026-11-29) und dem
+24/7-Mitschnitt; keine Evaluierung, kein Go.
+
+**Befund 2026-11-28 22:00** (harter Speicher-Neustart, Folge des Eintrags oben):
+- 22:00:00,003 STOP der Line-In-Zeile, 22:00:00,019 PLAY der ersten Datei der nächsten Sendung,
+  22:00:00,045 „Planned Liquidsoap restart (at the track boundary before …)“.  Der DJ der endenden Sendung
+  war noch verbunden; getrennt wurde er erst 22:00:01,5.
+- `nssm restart` endete nach 3 s mit `Unexpected status SERVICE_STOP_PENDING in response to STOP control`:
+  Liquidsoap brauchte zum Beenden länger, als nssm wartet, und nssm startete den Dienst danach nicht.
+- Die Prüfung `_liquidsoap_restarted_recently` wartete 30 s auf eine frische Instanz, die niemand startete,
+  dann 5 s Pause; erst Versuch 2 (22:00:43) startete den Dienst.  Liquidsoap war 22:00:44 zurück, der erste
+  Titel lief mit Catch-up ab +47,0 s.
+- 24/7-Mitschnitt: `22-00.mp3` der alten Instanz endet 22:00:00,4, `22-00.2.mp3` der neuen beginnt
+  ≈ 22:00:44 (Cue-Datei: erster Titel bei 47,04 s).  Rund 45 s ohne Ton auf allen Ausgängen; der
+  Dead-Air-Alarm war für den Neustart absichtlich 180 s stumm, es kam keine Meldung.
+- Die geplanten Neustarts davor (19.11., 22.11., 26.11., 27.11.) endeten alle mit „STOP: Der Vorgang wurde
+  erfolgreich beendet“ und waren nach 4-12 s zurück; STOP_PENDING ist neu.
+
+**Zwei Ursachen im Code (gelesen, nicht gebaut):**
+1. `restart_liquidsoap_service` (`liquidsoap_service.py`): auf STOP_PENDING folgt kein Start; die Prüfung
+   wartet 30 s, dann 5 s Pause.  Idee: bei STOP_PENDING den Dienststatus bis STOPPED abfragen (begrenzt,
+   z. B. 15 s; danach den Liquidsoap-Prozess per PID beenden) und sofort `nssm start`; die 30-s-Prüfung nur
+   nach einem echten Start.
+2. `_boundary_allows_restart` (`playout_scheduler.py`): `_on_stop` setzt `_current_event` auf None, bevor die
+   nächste Datei startet.  Die Prüfung hält die erste Datei nach einer Line-In- oder Webstream-Zeile darum
+   für den „allerersten Titel“ und erlaubt den Neustart - entgegen ihrer Absicht („a webstream or line-in on
+   either side keeps waiting“).  Idee: die Art des Vorgängers beim STOP merken; Neustart erst an der
+   nächsten echten Datei→Datei-Grenze.  Zu klären, ob der noch verbundene DJ (Harbor-Client) das langsame
+   Beenden verursacht hat.
+
+**Vorbedingung:** Probe an einer temporären Instanz (Dienst mit verbundenem Harbor-Client beenden, Dauer
+messen), danach Sieben-Punkte-Evaluierung; Umbau in einem ruhigen Sendefenster, PLAYOUT-Neustart genügt
+(Sendeskript unverändert).
 
 ### 💡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23)
 
@@ -9493,6 +9532,15 @@ Offen:
     ... re-inserted` zu erwarten (der Bus sieht die Kette nicht); das
     ist dann kein Verlust (so gesehen 14:36:59).  14:15:01 kam so die Titelangabe des ersten
     Elements eine Sekunde nach dem Sendungsende.
+- **Auswertung der Probezeit 2026-11-29** (Logs 2026-11-18 bis 2026-11-29 lückenlos): 11 DJ-Sitzungen
+  (5 Sendungsenden mit verbundenem DJ, 6 Rückgaben mitten in der Sendung, alle über die Show-Quelle),
+  jede Rückgabe `in step` bzw. `idle as expected`, keine Zeile `NOT in step`; größte Abweichung 0,9 s
+  (Toleranz 1,5 s).  Bedingungen 1 und 2 erfüllt, offen ist der Höreindruck des Operators (Bedingung 3).
+  Einschränkungen: 5 der 6 Rückgaben mitten in der Sendung kamen von Trennungen durch den
+  Firewall-Wächter (2026-11-21); die Abendsitzung 2026-11-28 lief unter einer Line-In-Zeile; Master Source
+  und der Rückfallweg `NOT in step` liefen nie live.  Die 47-s-Lücke 2026-11-28 22:00 kam nicht von
+  dieser Funktion, sondern vom geplanten Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der
+  Sendungsgrenze“).
 - Nach bestandener Probezeit: Schalter entfernen (immer an), die
   Rückfallwege behalten oder gesondert entscheiden.
 - 🟡 Stufe 2 (Line-In unter dem DJ offen halten) und Stufe 3 (Webstream
