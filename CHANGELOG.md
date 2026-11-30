@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mitten in der Sendung), jede Rückgabe `in step`, größte Abweichung 0,9 s, keine Klage beim Hören.
   Jetzt ist sie ohne Einstellung an; `RASTATIME_SCHEDULE_UNDER_DJ=0` bleibt als Notschalter für das
   alte Verhalten (Warnung im Playout-Log).  Das gerenderte Sendeskript ist unverändert, der
-  PLAYOUT-Neustart startet Liquidsoap nicht neu.  Manual STREAMS ×4, ARCHITECTURE 0.173 (§23.122).
+  PLAYOUT-Neustart startet Liquidsoap nicht neu.  Manual STREAMS ×4, ARCHITECTURE 0.173 (§23.122) (e2f45a34).
 
 ## [1.12.0] - 2026-11-28
 
