@@ -19,7 +19,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 
 | # | Punkt | Stand |
 |---|-------|-------|
-| 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); 2026-11-30 dazu: Neustart 2026-11-28 22:00 an der Sendungsgrenze mit verbundenem DJ, 47 s ohne Ton (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“); nächster Schritt Probe + Evaluierung |
+| 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); 2026-11-30 dazu: Neustart 2026-11-28 22:00 an der Sendungsgrenze mit verbundenem DJ, 47 s ohne Ton (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“); Probe + Evaluierung 2026-11-30: A (Start nach STOP_PENDING) + B (warten, solange ein DJ verbunden ist) Go empfohlen | wartet auf Go |
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
@@ -736,12 +736,19 @@ Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter
   Vorsicht: DJs vor ihrer Sendung dürfen nicht ausgesperrt werden (Lehre 2026-11-06 / 2026-11-21).
 - (d) Hinweis an den Operator (Preflight / Alarm), wenn in 10 min mehr als N DJ-Logins abgelehnt wurden.
 
-**Vorbedingung:** Probe (a), danach Sieben-Punkte-Evaluierung.
+**Probe (a) 2026-11-30** (temporäre Instanz, eigener Port, `C:/Temp/optd/restart_gap/run_probe.py`): das Leck
+ist nachgestellt - 300 bis 1.000 abgelehnte Icecast-Anmeldungen (PUT mit falschem Login) kosten 46-62 KB je
+Versuch, mit Auth-Rückfrage per http (wie dj-auth) 54 KB, mit `auth` = false ohne Rückfrage 62 KB.  Das Leck
+sitzt also im Harbor selbst, nicht in der Rückfrage beim Playout: Idee (b) (Bremse in dj-auth) hilft nicht;
+helfen kann nur, dass die Verbindungen Liquidsoap gar nicht erreichen (c, Firewall) oder ein Fix in
+Liquidsoap (Issue).  Produktion ≈ 100 KB je Versuch (anderer Encoder, längere Laufzeit).
+
+**Vorbedingung:** Sieben-Punkte-Evaluierung von (c)/(d) und Issue-Text für Liquidsoap.
 
 ### 💡 Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30)
 
 **Status:** 💡 Befund aus der Auswertung der Probezeit „Sendeplan läuft unter dem DJ“ (2026-11-29) und dem
-24/7-Mitschnitt; keine Evaluierung, kein Go.
+24/7-Mitschnitt; Probe + Evaluierung 2026-11-30 (unten), Empfehlung A + B Go, wartet auf Go des Operators.
 
 **Befund 2026-11-28 22:00** (harter Speicher-Neustart, Folge des Eintrags oben):
 - 22:00:00,003 STOP der Line-In-Zeile, 22:00:00,019 PLAY der ersten Datei der nächsten Sendung,
@@ -767,12 +774,57 @@ Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter
    nächste Datei startet.  Die Prüfung hält die erste Datei nach einer Line-In- oder Webstream-Zeile darum
    für den „allerersten Titel“ und erlaubt den Neustart - entgegen ihrer Absicht („a webstream or line-in on
    either side keeps waiting“).  Idee: die Art des Vorgängers beim STOP merken; Neustart erst an der
-   nächsten echten Datei→Datei-Grenze.  Zu klären, ob der noch verbundene DJ (Harbor-Client) das langsame
-   Beenden verursacht hat.
+   nächsten echten Datei→Datei-Grenze.  (Ob der noch verbundene DJ das langsame Beenden verursacht hat:
+   nein, siehe Probe.)
 
-**Vorbedingung:** Probe an einer temporären Instanz (Dienst mit verbundenem Harbor-Client beenden, Dauer
-messen), danach Sieben-Punkte-Evaluierung; Umbau in einem ruhigen Sendefenster, PLAYOUT-Neustart genügt
-(Sendeskript unverändert).
+**Was beim Beenden wirklich hing (Ereignisprotokoll + Liquidsoap-Log, 2026-11-30):** Liquidsoaps eigenes
+Herunterfahren war um 22:00:00 fertig (`>>> LOG END`, `show_dj: Feeding stopped` in derselben Sekunde).
+Danach hing der Prozess in der Stereo-Tool-Bibliothek (`Waining for instance 1 to enter Disabled state...`,
+im Log seit 16.11. nur dieses eine Mal bei 9 Beendigungen).  nssm (Ereignisse 1040/1011/1023): STOP
+22:00:00,418, Prozess per Kill beendet 22:00:03,452 (Strg+C 1,5 s + WM_CLOSE 1,5 s, Standard, keine
+AppStopMethod-Werte gesetzt).  `nssm restart` gab schon nach 2,85 s auf - 0,2 s zu früh -, und START kam
+erst 22:00:43,144.
+
+**Probe 2026-11-30** (temporäre Instanz ohne Soundkarte/Icecast, eigene Ports, beendet wie nssm: Strg+C in
+die Konsole, Kill nach 3 s; `C:/Temp/optd/restart_gap/run_probe.py`, Ergebnisse `results_*.txt`):
+
+| Variante | Strg+C → Prozessende |
+|---|---|
+| ohne Stereo Tool (6 Läufe) | 0,27-0,37 s |
+| mit Stereo Tool, ≈ 970 MB (4) | 0,77-1,57 s |
+| Stereo Tool + verbundener Client (3) | 0,49-1,54 s |
+| Stereo Tool + Client + 1.000 abgelehnte Logins (1) | 0,61 s |
+
+Nie gekillt, die Stereo-Tool-Meldung kam nie.  Der verbundene DJ ist also nicht die Ursache; der Hänger vom
+28.11. (Stereo Tool beim Entladen, nach 33 h und 3 GB) ist selten und kurz nicht nachstellbar.  Stereo Tool
+allein kostet bis 1,2 s beim Beenden - der Abstand zur 2,85-s-Grenze von `nssm restart` ist klein.
+Probe-Lehren: Prozesse aus dem Bash-Tool erben „Strg+C ignorieren“ (Launcher setzt es zurück); das
+venv-`python.exe` startet ein Kind (Liquidsoap per Name suchen); eine liegengebliebene Probe-Instanz hielt den
+Port und Windows ließ eine zweite Instanz denselben Port binden - Läufe ungültig, wiederholt mit Port-Prüfung.
+
+**Evaluierung 2026-11-30 (sechs Punkte + Risiko):**
+- **A - nach STOP_PENDING trotzdem starten** (`restart_liquidsoap_service`, nur der Fehlerzweig): bei Exit ≠ 0
+  den Dienststatus per `nssm status` abfragen; STOP_PENDING/STOPPED → bis STOPPED warten (alle 0,25 s, höchstens
+  20 s), dann `nssm start`, dann die bestehende Prüfung; RUNNING/START_PENDING → Prüfung wie heute.  Machbar
+  (`nssm status` nutzt der Code schon), ~60-80 Zeilen + ~8 Tests, kein Skript, keine Datenbank.  Wirkung
+  28.11.: ≈ 8 s statt 47 s.  Risiko gering: der Normalweg (Exit 0 oder Prüfung bestätigt) bleibt, nur der
+  Fehlerzweig ändert sich; schlimmster Fall wie heute (Wiederholung).  **Go empfohlen.**
+- **B - Grenz-Neustart wartet, solange ein DJ verbunden ist** (= Eintrag „… kennt keinen DJ“): seit der
+  Sendeplan unter dem DJ Standard ist (2026-11-30), starten Datei-Zeilen auch unter einem DJ - jeder
+  Grenz-Neustart in einer DJ-Sendung würde den DJ trennen.  Bedingung: Master oder Show-DJ verbunden
+  (`is_show_connected` / Master-Flag des Switchers, nicht nur „auf Sendung“ - am 28.11. stand der Switcher
+  schon auf Sendeplan, der DJ war noch 1,5 s verbunden) → weiter warten, einmal loggen.  ~15-25 Zeilen +
+  ~5 Tests.  Risiko gering: der Neustart verschiebt sich um die DJ-Zeit; Speicher wächst weiter (Normalfall
+  ≈ 19 MB/h; eine Login-Flut endet, sobald der DJ angenommen ist), 15,4 GB RAM.  **Go empfohlen.**
+- **C - Datei nach einer Line-In-/Webstream-Zeile als Grenze** (`_current_event` None): Verhalten lassen - die
+  Live-Zeile ist vorbei, die Grenze ist so gut wie Datei→Datei; mit B hätte der 28.11. ohnehin bis zum
+  nächsten Titelwechsel (22:02:45) gewartet.  Nur Docstring berichtigen.
+- **D - nssm-Stoppzeiten verkürzen** (AppStopMethodSkip / -Console, Dienst-Einstellung): **No-Go** - Stereo
+  Tool braucht beim normalen Beenden bis 1,6 s; ein Kill nach 1,5 s träfe fast jedes Beenden, A macht es
+  überflüssig.
+- **Dauer A + B:** ≈ 3-4 h mit Tests und Doku (ARCHITECTURE §23.27/§23.122, CHANGELOG, Manual ×4 wo der
+  geplante Neustart steht); live nur ein PLAYOUT-Neustart (Skript unverändert, kein Liquidsoap-Neustart).
+  Echte STOP_PENDING-Abnahme nur mit einem Wegwerf-nssm-Dienst (Admin, Operator) oder beim nächsten Fall.
 
 ### 💡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23)
 
@@ -9570,6 +9622,8 @@ DJ-Abfrage.  Startet eine Datei-Zeile, während ein DJ auf Sendung ist,
 würde Liquidsoap neu starten und den DJ trennen.  Gilt mit und ohne
 Schalter.  Abhilfe: den Grenz-Neustart aufschieben, solange ein DJ auf
 Sendung ist (eine Bedingung + Test).  Vorbedingung: Go.
+**2026-11-30:** evaluiert als Teil B von „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“ (Go
+empfohlen); seit dem Sendeplan unter dem DJ als Standard dringlicher.
 
 ### ✅ Live-Zeile endet unter einem DJ - ihre Quelle bleibt offen - GEBAUT 2026-11-21 (Go 2026-11-21, §23.126, `3b1088b9`; in v1.8.0) (Befund 2026-11-19, aus dem Code gelesen)
 **Erledigt 2026-11-21:** eine Webstream- oder Line-In-Zeile, die unter einem DJ endet, gibt ihre Quelle frei wie ohne DJ (Gate zu, Quelle nach dem Nachlauf gestoppt); Datei-Zeilen, direkte Übergaben und zurückgehaltene Live-Zeilen unverändert.  Die Überschrift stand bis 2026-11-23 noch auf 💡.
