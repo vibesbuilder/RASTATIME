@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unter einem DJ, und am 28.11. war der DJ an der Sendungsgrenze noch verbunden.  Probe: Beenden wie
   nssm dauert 0,3 s ohne / bis 1,6 s mit Stereo Tool, der verbundene DJ ist nicht die Ursache.
   Skript unverändert, wirksam nach einem PLAYOUT-Neustart.  Manual LOCAL_MACHINE ×4, TEST_PLAN A2.17,
-  ARCHITECTURE 0.174 (§23.141).
+  ARCHITECTURE 0.174 (§23.141) (535d751a).
 
 ## [1.12.0] - 2026-11-28
 
