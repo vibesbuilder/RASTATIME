@@ -818,7 +818,8 @@ LOCAL_OUTPUT_ADAPTIVE_ENV = "RASTATIME_LIQUIDSOAP_LOCAL_OUTPUT_ADAPTIVE"
 
 
 def _schedule_under_dj_enabled() -> bool:
-    """RASTATIME 2026-11-19 - trial switch RASTATIME_SCHEDULE_UNDER_DJ."""
+    """RASTATIME 2026-11-19 - schedule under a DJ; on by default since
+    2026-11-30, ``RASTATIME_SCHEDULE_UNDER_DJ=0`` is the emergency off."""
     from rastatime_playout.liquidsoap_config import (  # noqa: PLC0415
         schedule_under_dj_enabled,
     )
@@ -1150,12 +1151,19 @@ def _render_rastatime_liq_outcome(stream_outputs: list[dict]) -> RenderOutcome:
         "Live DJ inputs: automatic level %s (target -23 LUFS; Settings -> Streams).",
         "on" if dj_auto_level else "off",
     )
-    # RASTATIME 2026-11-19 - trial switch: the schedule keeps running under a DJ
+    # RASTATIME 2026-11-19 - the schedule keeps running under a DJ (on by
+    # default since 2026-11-30; RASTATIME_SCHEDULE_UNDER_DJ=0 = emergency off)
     under_dj = schedule_under_dj_enabled()
     if under_dj:
         logger.info(
-            "Schedule under a DJ: on (RASTATIME_SCHEDULE_UNDER_DJ) - a silent consumer "
-            "keeps the scheduled chain running while a DJ is on air."
+            "Schedule under a DJ: on - a silent consumer keeps the scheduled chain "
+            "running while a DJ is on air."
+        )
+    else:
+        logger.warning(
+            "Schedule under a DJ: OFF (emergency switch RASTATIME_SCHEDULE_UNDER_DJ=%s) - "
+            "the scheduled chain stands still while a DJ is on air and file rows are held back.",
+            os.environ.get("RASTATIME_SCHEDULE_UNDER_DJ", "").strip(),
         )
 
     try:
@@ -1572,8 +1580,8 @@ def main() -> None:
         linein_icecast_credentials=(
             _local_icecast_source_credentials(_read_stream_outputs()) if django_ok else None
         ),
-        # RASTATIME 2026-11-19 - trial switch: file rows are not held back
-        # under a DJ (the rendered script keeps the chain running)
+        # RASTATIME 2026-11-19 - file rows are not held back under a DJ (the
+        # rendered script keeps the chain running); on by default since 2026-11-30
         schedule_under_dj=_schedule_under_dj_enabled(),
     )
     logger.info(

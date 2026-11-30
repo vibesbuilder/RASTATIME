@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.172
-Date: 2026-11-28
+Draft version: 0.173
+Date: 2026-11-30
 
 > **Revision history**
+> - **0.173 (2026-11-30)** - The schedule under a DJ is standard: trial accepted (11 DJ sessions,
+>   every hand-back in step); `RASTATIME_SCHEDULE_UNDER_DJ` stays only as an emergency off, the
+>   rendered script is unchanged (§23.122).
 > - **0.172 (2026-11-28)** - Cue points at the on-air level: a long fade-out / fade-in under
 >   -50 dB RMS + gain is trimmed in the Library button, the bulk run, the analyzer import and
 >   the podcast download; PHP and Python twins share one set of cases (§23.140).
@@ -11486,6 +11489,22 @@ Liquidsoap restart (about 12 s).  Rollback: remove the variable and
 restart PLAYOUT (the script goes back to the byte-identical one,
 Liquidsoap restarts once more); code rollback `git revert`, tag
 `live-2026-11-19`.
+
+**Standard since 2026-11-30 (operator Go after the trial).**  Trial review
+2026-11-29 over the playout logs 2026-11-18..29: 11 DJ sessions (5 show ends
+with the DJ connected, 6 hand-backs in the middle of a show, all on the show
+source), every hand-back `in step` or `idle as expected`, largest offset 0.9 s
+(tolerance 1.5 s), no listening complaint.  `schedule_under_dj_enabled()` is
+now on unless the variable says "0" / "false" / "off" / "no": the variable
+stays as an emergency off with the behaviour before (the queue stands still,
+file rows are held back), and `__main__` logs a WARNING while it is off.  The
+rendered script did not change - the comment inside the rendered block still
+names the trial switch on purpose, so the PLAYOUT restart that loads the new
+code finds `rastatime.liq` up to date and does not restart Liquidsoap.  The
+fallback paths (`NOT in step`, paused-queue resume, `replace_paused`) stay.
+Still not exercised live: the master source under a DJ and the `NOT in step`
+fallback.  Rollback: `RASTATIME_SCHEDULE_UNDER_DJ=0` and a PLAYOUT restart
+(Liquidsoap restarts once); code `git revert`, tag `live-2026-11-30b`.
 
 ### 23.123 The Import Refuses Damaged or Cut-Short Files (2026-11-21)
 

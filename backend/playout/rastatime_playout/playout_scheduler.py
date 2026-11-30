@@ -203,8 +203,8 @@ PAUSED_FILLER_SECONDS = 10.0
 # more than this much left - below, the request is about to end by itself
 # and a skip could hit the track just pushed.
 PAUSED_LEFTOVER_SKIP_SECONDS = 1.0
-# RASTATIME 2026-11-19 - schedule under a DJ (trial switch
-# RASTATIME_SCHEDULE_UNDER_DJ): at a hand-back the queue's remaining audio
+# RASTATIME 2026-11-19 - schedule under a DJ (on by default since
+# 2026-11-30): at a hand-back the queue's remaining audio
 # must fit the rows within this many seconds, otherwise the chain did not
 # run under the DJ and the paused-queue paths take over.  The file chain
 # runs up to about a second off the rows (FILE_CHAIN_LAG, timers on whole
@@ -258,7 +258,8 @@ class PlayoutScheduler:
     ) -> None:
         self._engine = engine
         self._api_client = api_client
-        # RASTATIME 2026-11-19 - trial switch RASTATIME_SCHEDULE_UNDER_DJ: the
+        # RASTATIME 2026-11-19 - schedule under a DJ (on by default since
+        # 2026-11-30; RASTATIME_SCHEDULE_UNDER_DJ=0 = emergency off): the
         # rendered script keeps the scheduled chain running while a DJ is on
         # air, so file rows are no longer held back under a DJ (see
         # _dj_pauses_files, _file_chain_in_step).  Webstream and line-in rows
@@ -575,7 +576,7 @@ class PlayoutScheduler:
         if self._schedule_under_dj:
             logger.info(
                 "PlayoutScheduler: the schedule keeps running under a DJ "
-                "(RASTATIME_SCHEDULE_UNDER_DJ) - file rows are not held back."
+                "- file rows are not held back."
             )
 
     # ------------------------------------------------------------------
@@ -2183,10 +2184,10 @@ class PlayoutScheduler:
         """
         A DJ is on air AND the file chain stands still under it (the bus does
         not pull the scheduled arm): file rows are only book-kept and the
-        hand-back re-enters the programme.  False with the trial switch
-        RASTATIME_SCHEDULE_UNDER_DJ - the rendered script keeps the chain
-        running under a DJ, so file rows start, queue ahead, cross and stop
-        exactly as without a DJ, just unheard (2026-11-19).
+        hand-back re-enters the programme.  False with the schedule under a
+        DJ (2026-11-19, on by default since 2026-11-30) - the rendered script
+        keeps the chain running under a DJ, so file rows start, queue ahead,
+        cross and stop exactly as without a DJ, just unheard.
         """
         return self._dj_on_air() and not self._schedule_under_dj
 

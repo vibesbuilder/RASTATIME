@@ -15,6 +15,9 @@ the queue is where the rows say and falls back to the paused-queue paths when
 it is not.  Webstream and line-in rows are held back as before.
 
 Without the switch nothing changes - the rendered script is byte-identical.
+
+2026-11-30: trial accepted (11 DJ sessions, every hand-back in step) - on by
+default; ``RASTATIME_SCHEDULE_UNDER_DJ=0`` stays as an emergency off.
 """
 
 from __future__ import annotations
@@ -39,17 +42,20 @@ from rastatime_playout.source_switcher import REASON_SHOW_END, SourceState
 @pytest.mark.parametrize(
     ("value", "on"),
     [
-        (None, False),
-        ("", False),
-        ("0", False),
-        ("off", False),
+        (None, True),
+        ("", True),
         ("1", True),
         ("true", True),
         (" On ", True),
         ("yes", True),
+        ("0", False),
+        ("off", False),
+        (" OFF ", False),
+        ("false", False),
+        ("no", False),
     ],
 )
-def test_the_switch_is_off_unless_the_environment_says_so(monkeypatch, value, on):
+def test_on_by_default_and_off_only_by_the_emergency_switch(monkeypatch, value, on):
     if value is None:
         monkeypatch.delenv(lc.SCHEDULE_UNDER_DJ_ENV, raising=False)
     else:

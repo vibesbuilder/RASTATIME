@@ -2606,19 +2606,24 @@ def _render_crossfade_block(
     )
 
 
-#: RASTATIME 2026-11-19 - trial switch (environment of RASTATIME-PLAYOUT):
-#: the scheduled chain keeps running under a DJ.  A silent second consumer
-#: in the rendered script pulls it while a DJ arm holds the bus, and the
-#: scheduler no longer holds file rows back (PlayoutScheduler,
-#: ``schedule_under_dj``).  "1" / "true" / "on" / "yes" = on; unset = the
-#: behaviour before (the queue stands still under a DJ).  The switch goes
-#: away once the trial is accepted.
+#: RASTATIME 2026-11-19 - the scheduled chain keeps running under a DJ.  A
+#: silent second consumer in the rendered script pulls it while a DJ arm
+#: holds the bus, and the scheduler no longer holds file rows back
+#: (PlayoutScheduler, ``schedule_under_dj``).  Trial switch from 2026-11-19;
+#: on by default since 2026-11-30 (trial accepted: 11 DJ sessions, every
+#: hand-back in step).  The variable stays only as an emergency switch in
+#: the environment of RASTATIME-PLAYOUT: "0" / "false" / "off" / "no" = the
+#: behaviour before (the queue stands still under a DJ, file rows are held
+#: back); unset or any other value = on.
 SCHEDULE_UNDER_DJ_ENV = "RASTATIME_SCHEDULE_UNDER_DJ"
+SCHEDULE_UNDER_DJ_OFF_VALUES = ("0", "false", "off", "no")
 
 
 def schedule_under_dj_enabled() -> bool:
-    """The trial switch ``RASTATIME_SCHEDULE_UNDER_DJ`` (see above)."""
-    return os.environ.get(SCHEDULE_UNDER_DJ_ENV, "").strip().lower() in ("1", "true", "on", "yes")
+    """On unless the emergency switch ``RASTATIME_SCHEDULE_UNDER_DJ`` says
+    "0" / "false" / "off" / "no" (see above)."""
+    value = os.environ.get(SCHEDULE_UNDER_DJ_ENV, "").strip().lower()
+    return value not in SCHEDULE_UNDER_DJ_OFF_VALUES
 
 
 # RASTATIME 2026-11-21 - automatic level of the live DJ inputs (operator Go
@@ -2898,8 +2903,10 @@ def _render_bus_source_block(
         f"                        fade.out(duration={_format_crossfade_duration(dj_len)}, old)])\n"
         "end\n"
     )
-    # RASTATIME 2026-11-19 - the schedule keeps running under a DJ (trial
-    # switch RASTATIME_SCHEDULE_UNDER_DJ).  A switch does not pull an arm it
+    # RASTATIME 2026-11-19 - the schedule keeps running under a DJ (on by
+    # default since 2026-11-30; the rendered comment below still names the
+    # trial switch on purpose - changing it would change rastatime.liq and
+    # restart Liquidsoap for nothing).  A switch does not pull an arm it
     # has not selected, so under a DJ the request queue stood still: the
     # track from the take-over stayed paused, with the seconds the cross
     # operator had read ahead, and came back when the DJ left (acceptance

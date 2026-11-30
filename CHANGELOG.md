@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Der Sendeplan läuft unter einem DJ standardmäßig weiter (2026-11-30, Go des Operators nach der
+  Probezeit)** - Seit 2026-11-19 lief die Funktion hinter dem Probeschalter `RASTATIME_SCHEDULE_UNDER_DJ=1`.
+  Die Auswertung am 2026-11-29 fand 11 DJ-Sitzungen (5 Sendungsenden mit verbundenem DJ, 6 Rückgaben
+  mitten in der Sendung), jede Rückgabe `in step`, größte Abweichung 0,9 s, keine Klage beim Hören.
+  Jetzt ist sie ohne Einstellung an; `RASTATIME_SCHEDULE_UNDER_DJ=0` bleibt als Notschalter für das
+  alte Verhalten (Warnung im Playout-Log).  Das gerenderte Sendeskript ist unverändert, der
+  PLAYOUT-Neustart startet Liquidsoap nicht neu.  Manual STREAMS ×4, ARCHITECTURE 0.173 (§23.122).
+
 ## [1.12.0] - 2026-11-28
 
 ### Changed

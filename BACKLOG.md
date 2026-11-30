@@ -22,7 +22,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 1 | Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ | 💡 Befund 2026-11-19 (Eintrag unten); 2026-11-30 dazu: Neustart 2026-11-28 22:00 an der Sendungsgrenze mit verbundenem DJ, 47 s ohne Ton (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“); nächster Schritt Probe + Evaluierung |
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
-| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); Probezeit „Sendeplan läuft unter dem DJ“ (§23.122) ausgewertet 2026-11-29: 11 Sitzungen, alle Rückgaben `in step` (Bedingungen 1+2 erfüllt) | offen: Höreindruck des Operators (Bedingung 3), danach Go für Schalter fest |
+| 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
 
 ---
 
@@ -9407,7 +9407,7 @@ Vorbedingung: zweite Abnahme des Show-Source-Endes bestanden (erfüllt
 (Stufe 1) gebaut wird - dann steht kein Titel mehr in der
 Warteschlange.
 
-### 🟢 Sendeplan läuft unter dem DJ weiter - Stufe 1 GEBAUT 2026-11-19 (Go 2026-11-19, §23.122); eingeschaltet 2026-11-19 11:58; ABGENOMMEN 2026-11-19 (Sendungsende 14:15, Rückgabe mitten in der Sendung 14:38); Probezeit läuft, Schalter entfernen offen; Stufe 2 und 3 🟡 DEFER (Operator 2026-11-21)
+### 🟢 Sendeplan läuft unter dem DJ weiter - Stufe 1 GEBAUT 2026-11-19 (Go 2026-11-19, §23.122); eingeschaltet 2026-11-19 11:58; ABGENOMMEN 2026-11-19 (Sendungsende 14:15, Rückgabe mitten in der Sendung 14:38); Probezeit bestanden (Auswertung 2026-11-29), seit 2026-11-30 Standard (Go des Operators; Variable nur noch Notschalter `=0`); Stufe 2 und 3 🟡 DEFER (Operator 2026-11-21)
 Grundsätzlichere Variante: die Sendeplan-Kette auch unter einem DJ
 ziehen (stummer zweiter Abnehmer in Liquidsoap), sodass Titel,
 Vorab-Einreihen und Übergänge unhörbar im Takt der Zeilen
@@ -9541,8 +9541,10 @@ Offen:
   und der Rückfallweg `NOT in step` liefen nie live.  Die 47-s-Lücke 2026-11-28 22:00 kam nicht von
   dieser Funktion, sondern vom geplanten Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der
   Sendungsgrenze“).
-- Nach bestandener Probezeit: Schalter entfernen (immer an), die
-  Rückfallwege behalten oder gesondert entscheiden.
+- ✅ **2026-11-30 Standard** (Go des Operators, kein Höreinwand): `schedule_under_dj_enabled()` ist an, außer
+  die Variable sagt `0`/`false`/`off`/`no` (Notschalter, altes Verhalten, WARNING im Log).  Rückfallwege
+  bleiben.  Gerendertes Skript unverändert (Kommentar im Block nennt bewusst weiter den Probeschalter), der
+  PLAYOUT-Neustart startet Liquidsoap nicht neu.  ARCHITECTURE 0.173, Tag `live-2026-11-30b`.
 - 🟡 Stufe 2 (Line-In unter dem DJ offen halten) und Stufe 3 (Webstream
   unter dem DJ verbunden halten): Defer (bestätigt vom Operator 2026-11-21), je eigene Evaluierung.
   Vorbedingung: Stufe 1 abgenommen.
