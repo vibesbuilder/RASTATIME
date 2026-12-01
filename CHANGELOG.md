@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dj_login_rejections`: derselbe Login von derselben Adresse mindestens 15 min lang mit mindestens 100
   Versuchen abgelehnt (keine Pause über 5 min).  Banner und Alarm (E-Mail, Telegram) nennen Quelle und Login,
   nie die Adresse.  Schwellen aus den Logs seit Oktober: kurze Läufe 1-6 min, die beiden schädlichen 26 und
-  68 min.  ARCHITECTURE 0.175 (§23.142), Manual STREAMS x4, TEST_PLAN A2.18.
+  68 min.  ARCHITECTURE 0.175 (§23.142), Manual STREAMS x4, TEST_PLAN A2.18 (81b0856f).
 
 ### Changed
 
