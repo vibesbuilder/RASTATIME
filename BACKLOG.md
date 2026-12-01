@@ -743,6 +743,12 @@ sitzt also im Harbor selbst, nicht in der Rückfrage beim Playout: Idee (b) (Bre
 helfen kann nur, dass die Verbindungen Liquidsoap gar nicht erreichen (c, Firewall) oder ein Fix in
 Liquidsoap (Issue).  Produktion ≈ 100 KB je Versuch (anderer Encoder, längere Laufzeit).
 
+**Zweiter Fall 2026-12-01:** der Encoder einer Live-Sendung (09:45-10:00, früh angenommen 09:40) wählte
+schon ab 09:35 an (`not-host`) und nach dem Sendungsende ab 10:00 weiter, alle ≈ 2,1 s.  Gemessen in der
+Produktion 10:05-10:07: 39 Ablehnungen in 90 s, Liquidsoap +1,9 MB = **52 KB je Versuch** (≈ 80 MB/h bei
+dieser Rate, ≈ 19 MB/h Grundlast).  Muster wie am 28.11.: ein Encoder mit automatischem Neuverbinden, der
+nach der eigenen Sendung nicht abgeschaltet wird.  Ein Hinweis (d) hätte den Operator früh informiert.
+
 **Vorbedingung:** Sieben-Punkte-Evaluierung von (c)/(d) und Issue-Text für Liquidsoap.
 
 ### ✅ Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30) - A + B GEBAUT 2026-11-30 (§23.141)
