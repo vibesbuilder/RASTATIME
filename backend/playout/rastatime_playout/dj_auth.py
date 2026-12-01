@@ -30,6 +30,7 @@ from __future__ import annotations
 import ipaddress
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Optional
@@ -242,6 +243,93 @@ class AllowList:
         return any(ip in net for net in self._networks)
 
 
+#: RASTATIME 2026-12-01 - why a login was rejected, in words (preflight
+#: warning ``dj_login_rejections``).  The first three come from the legacy
+#: check (``X-Rastatime-Auth-Reason``), the last two from this module.
+REJECTION_REASONS = {
+    "not-host": "not a host of the show on air",
+    "no-show": "no show on air",
+    "bad-password": "wrong password",
+    "brake": "address blocked after wrong passwords",
+    "empty": "empty user or password",
+}
+
+
+class RejectionRuns:
+    """
+    RASTATIME 2026-12-01 - runs of rejected DJ logins per source, login and
+    address (BACKLOG "Abgelehnte DJ-Logins treiben Liquidsoaps Speicher
+    hoch", idea d).  Every rejected harbor login costs Liquidsoap memory it
+    never gives back (46-62 KB in the probe of 2026-11-30, 52 KB measured in
+    production on 2026-12-01), so an encoder that keeps reconnecting before
+    or after its show drives the memory up for as long as it runs.
+
+    A run ends after ``gap`` seconds without a rejection, or when the same
+    login from the same address is accepted.  The preflight scan turns long
+    runs into the warning ``dj_login_rejections`` (``sustained``); the
+    address only separates the runs and is never handed out.  In memory, per
+    playout process; recording never raises, so it cannot break a login
+    check.
+    """
+
+    def __init__(self, gap: float = 300.0, clock=None, wall=None) -> None:
+        self.gap = gap
+        self._clock = clock or time.monotonic
+        self._wall = wall or time.time
+        self._lock = threading.Lock()
+        # (source, login, address) -> {first, last, since, count, reason}
+        self._runs: dict[tuple[str, str, str], dict] = {}
+
+    def _prune(self, now: float) -> None:
+        for key in [k for k, run in self._runs.items() if now - run["last"] > self.gap]:
+            del self._runs[key]
+
+    def record(self, source: str, user: str, address: str, reason: str) -> None:
+        try:
+            now = self._clock()
+            key = (source or "", user or "", address or "")
+            with self._lock:
+                self._prune(now)
+                run = self._runs.get(key)
+                if run is None:
+                    run = {"first": now, "since": self._wall(), "count": 0}
+                    self._runs[key] = run
+                run["last"] = now
+                run["count"] += 1
+                run["reason"] = reason
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.debug("dj-auth: rejection bookkeeping failed: %s", exc)
+
+    def accepted(self, source: str, user: str, address: str) -> None:
+        try:
+            with self._lock:
+                self._runs.pop((source or "", user or "", address or ""), None)
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.debug("dj-auth: rejection bookkeeping failed: %s", exc)
+
+    def sustained(self, min_seconds: float, min_count: int) -> list[dict]:
+        """Runs still going on (last rejection within ``gap``) that lasted at
+        least ``min_seconds`` with at least ``min_count`` rejections, the
+        largest first: source, login, count, seconds, since (Unix time of
+        the first rejection), reason of the latest one.  No address."""
+        now = self._clock()
+        with self._lock:
+            self._prune(now)
+            rows = [
+                {
+                    "source": key[0],
+                    "login": key[1],
+                    "count": run["count"],
+                    "seconds": run["last"] - run["first"],
+                    "since": run["since"],
+                    "reason": run["reason"],
+                }
+                for key, run in self._runs.items()
+                if run["last"] - run["first"] >= min_seconds and run["count"] >= min_count
+            ]
+        return sorted(rows, key=lambda row: -row["count"])
+
+
 class DjAuthenticator:
     def __init__(
         self,
@@ -251,12 +339,20 @@ class DjAuthenticator:
         session: Optional[requests.Session] = None,
         throttle: Optional[RejectThrottle] = None,
         allow_list: Optional[AllowList] = None,
+        runs: Optional[RejectionRuns] = None,
     ) -> None:
         self._base = (base_url or "").rstrip("/")
         self._timeout = timeout
         self._session = session or requests.Session()
         self._throttle = throttle or RejectThrottle()
         self._allow_list = allow_list or AllowList()
+        self._runs = runs if runs is not None else RejectionRuns()
+
+    def _denied(self, source: str, user: str, address: str, reason: str) -> str:
+        """RASTATIME 2026-12-01 - every rejection of a known source joins its
+        run (preflight warning ``dj_login_rejections``)."""
+        self._runs.record(source, user, address, reason)
+        return "denied"
 
     @property
     def check_url(self) -> str:
@@ -273,7 +369,7 @@ class DjAuthenticator:
             return "error"
         if not user or not password:
             logger.info("dj-auth: %s rejected (empty user or password)", who)
-            return "denied"
+            return self._denied(source, user, address, "empty")
         # RASTATIME 2026-10-08 - an allowed address is never braked nor counted
         allowed = self._allow_list.allows(address)
         left = 0.0 if allowed else self._throttle.blocked_for(address)
@@ -283,7 +379,7 @@ class DjAuthenticator:
                 who,
                 left,
             )
-            return "denied"
+            return self._denied(source, user, address, "brake")
         try:
             resp = self._session.post(
                 self.check_url,
@@ -305,6 +401,7 @@ class DjAuthenticator:
         accepted = resp.status_code == 200 and resp.headers.get("icecast-auth-user") == "1"
         if accepted:
             self._throttle.accepted(address)
+            self._runs.accepted(source, user, address)
             # RASTATIME 2026-11-16 - early show login: the legacy check names
             # the start of the next show (Unix time) for a host who connects
             # up to 5 min early; Liquidsoap keeps the DJ off air until then.
@@ -312,7 +409,7 @@ class DjAuthenticator:
                 hold = hold_until_from(resp.headers.get("x-rastatime-hold-until"))
             except ValueError as exc:
                 logger.warning("dj-auth: %s refused - implausible early-login hold (%s)", who, exc)
-                return "denied"
+                return self._denied(source, user, address, "implausible-hold")
             # RASTATIME 2026-11-18 - the show source ends with the show: the
             # end (Unix time) and the episode it belongs to travel as
             # "ok <hold> <until> <instance>"; the listener keeps the episode
@@ -352,7 +449,7 @@ class DjAuthenticator:
         reason = (resp.headers.get("x-rastatime-auth-reason") or "bad-password").strip().lower()
         if reason != "bad-password":
             logger.info("dj-auth: %s rejected (%s, not counted)", who, reason)
-            return "denied"
+            return self._denied(source, user, address, reason)
         if allowed:
             logger.info("dj-auth: %s rejected (bad password; allowed address, not counted)", who)
         elif self._throttle.rejected(address):
@@ -365,8 +462,12 @@ class DjAuthenticator:
             )
         else:
             logger.info("dj-auth: %s rejected (bad password)", who)
-        return "denied"
+        return self._denied(source, user, address, "bad-password")
 
     @property
     def throttle(self) -> RejectThrottle:
         return self._throttle
+
+    @property
+    def runs(self) -> RejectionRuns:
+        return self._runs

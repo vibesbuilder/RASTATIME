@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional
@@ -50,6 +51,7 @@ from typing import Optional
 from rastatime_api_client.v2 import ApiClient
 
 from rastatime_playout import liquidsoap_health
+from rastatime_playout.dj_auth import REJECTION_REASONS, RejectionRuns
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +98,14 @@ class PreflightChecker:
     #: buffer track (§23.107), but its playlist is gone or holds no track
     #: that outlasts the maximum gap: those gaps would stay silent.
     WARNING_TYPE_AUTO_DJ_BUFFER = "auto_dj_buffer_unusable"
+    #: RASTATIME 2026-12-01 - the same DJ login from the same address has been
+    #: rejected for 15 min or longer: an encoder that keeps reconnecting before
+    #: or after its show, and every attempt costs Liquidsoap memory.  The log
+    #: since October: short runs (a DJ a few minutes early) lasted 1-6 min,
+    #: the two harmful ones 26 and 68 min.
+    WARNING_TYPE_DJ_LOGIN_REJECTIONS = "dj_login_rejections"
+    DJ_REJECTION_MIN_SECONDS = 15 * 60
+    DJ_REJECTION_MIN_COUNT = 100
     FAILED_IMPORT_MIN_AGE_SECS = 60 * 60  # a failure younger than this is still "being looked at"
     ORGANIZE_LEFTOVER_MIN_AGE_SECS = 24 * 60 * 60  # a pending import may sit here for a while
 
@@ -103,8 +113,13 @@ class PreflightChecker:
     # Construction & lifecycle
     # ------------------------------------------------------------------
 
-    def __init__(self, api_client: ApiClient) -> None:
+    def __init__(
+        self, api_client: ApiClient, rejection_runs: Optional[RejectionRuns] = None
+    ) -> None:
         self._api_client = api_client
+        # RASTATIME 2026-12-01 - the DJ login check's runs of rejections
+        # (shared with DjAuthenticator); None = no dj_login_rejections scan.
+        self._rejection_runs = rejection_runs
         self._timer: Optional[threading.Timer] = None
         self._stop_event = threading.Event()
         # Light caches to avoid hammering /shows and /show-instances
@@ -220,6 +235,57 @@ class PreflightChecker:
         self._scan_autoplaylist_missing()
         self._scan_imports_failed()
         self._scan_auto_dj_buffer()
+        self._scan_dj_login_rejections()
+
+    # ------------------------------------------------------------------
+    # Rejected DJ logins (RASTATIME 2026-12-01)
+    # ------------------------------------------------------------------
+
+    def _scan_dj_login_rejections(self) -> None:
+        """
+        ``dj_login_rejections``: a login rejected again and again from the
+        same address for DJ_REJECTION_MIN_SECONDS with at least
+        DJ_REJECTION_MIN_COUNT attempts, and still going on (no pause of 5
+        min).  The warning names the source and the login, never the
+        address: every logged-in role sees the banner, and the text goes out
+        by e-mail and Telegram.  It clears with the first scan after the run
+        has ended.
+        """
+        runs = self._rejection_runs
+        if runs is None:
+            return
+        warnings: list[dict] = []
+        for row in runs.sustained(self.DJ_REJECTION_MIN_SECONDS, self.DJ_REJECTION_MIN_COUNT):
+            minutes = int(row["seconds"] // 60)
+            since = time.strftime("%H:%M", time.localtime(row["since"]))
+            reason = REJECTION_REASONS.get(row["reason"], row["reason"] or "rejected")
+            source = "Master" if row["source"] == "master" else "Show"
+            # short enough for the alert text (its first 200 characters); the
+            # banner adds the start time from detail["since"]
+            message = (
+                f"{source} login '{row['login']}' rejected {row['count']} times in "
+                f"{minutes} min ({reason}): probably an encoder reconnecting; each "
+                "attempt costs Liquidsoap memory - ask the DJ to stop it."
+            )
+            logger.warning("preflight: %s", message)
+            warnings.append(
+                {
+                    "severity": "warning",
+                    "show_id": None,
+                    "show_instance_id": None,
+                    "starts_at": None,
+                    "detail": {
+                        "source": row["source"],
+                        "login": row["login"],
+                        "count": row["count"],
+                        "minutes": minutes,
+                        "since": since,
+                        "reason": row["reason"],
+                        "message": message,
+                    },
+                }
+            )
+        self._submit_warnings(self.WARNING_TYPE_DJ_LOGIN_REJECTIONS, str(uuid.uuid4()), warnings)
 
     # ------------------------------------------------------------------
     # Liquidsoap process health (RASTATIME 2026-09-05)

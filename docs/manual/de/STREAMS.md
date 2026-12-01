@@ -421,6 +421,28 @@ den Anfang der nächsten Sendung vom Sender fern.
 
 Siehe ARCHITECTURE §23.121.
 
+#### Warnung: ein DJ-Login wird immer wieder abgelehnt
+
+Seit dem 2026-12-01 warnt ein Banner, wenn **derselbe Login von derselben
+Adresse** mindestens **15 Minuten** lang mit mindestens **100 Versuchen**
+abgelehnt wurde, zum Beispiel *Show-Login 'name' seit 10:00 in 26 min
+680-mal abgelehnt (kein Host der laufenden Sendung)*.  Fast immer ist das
+eine Sendesoftware mit automatischem Neuverbinden, die vor oder nach der
+Sendung weiterläuft.  Jeder abgelehnte Versuch kostet die Audio-Engine
+Speicher, den sie erst beim nächsten Neustart zurückgibt.  Bitten Sie den
+DJ deshalb, die Software zu beenden.
+
+- Die Prüfung läuft alle 15 Minuten: Die Warnung erscheint 15 bis 30
+  Minuten nach der ersten Ablehnung und verschwindet spätestens 15 Minuten
+  nach der letzten.  Ein DJ, der sich ein paar Minuten zu früh meldet,
+  löst sie nicht aus.
+- Der Banner nennt die Quelle und den Login, nie die Adresse; die Adresse
+  steht im Playout-Log.
+- Ist unter Settings → Alerts **Pre-flight warnings** angehakt, geht die
+  Warnung auch per E-Mail und Telegram hinaus.
+
+Siehe ARCHITECTURE §23.142.
+
 #### Das Programm unter einem DJ
 
 Solange ein DJ auf Sendung ist, ist das geplante Programm nicht zu

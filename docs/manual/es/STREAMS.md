@@ -345,6 +345,29 @@ conectado dejaba fuera del aire el inicio del programa siguiente.
 
 Véase ARCHITECTURE §23.121.
 
+#### Aviso: un inicio de sesión de DJ rechazado una y otra vez
+
+Desde el 2026-12-01 un banner avisa cuando **el mismo inicio de sesión
+desde la misma dirección** se ha rechazado durante al menos **15 minutos**
+con al menos **100 intentos**, por ejemplo *Inicio de sesión de programa
+'nombre' rechazado 680 veces en 26 min desde las 10:00 (no es presentador
+del programa en antena)*.  Casi siempre se trata de un software de emisión
+con reconexión automática que sigue en marcha antes o después del
+programa.  Cada intento rechazado cuesta al motor de audio memoria que solo
+devuelve en su próximo reinicio; pida por ello al DJ que detenga el
+software.
+
+- La comprobación se hace cada 15 minutos: el aviso aparece entre 15 y 30
+  minutos después del primer rechazo y desaparece como mucho 15 minutos
+  después del último.  Un DJ que se conecta unos minutos antes de tiempo
+  no lo activa.
+- El banner nombra la fuente y el inicio de sesión, nunca la dirección; la
+  dirección figura en el registro del playout.
+- Con **Pre-flight warnings** marcado en Settings → Alerts, el aviso sale
+  también por correo electrónico y Telegram.
+
+Véase ARCHITECTURE §23.142.
+
 #### El programa bajo un DJ
 
 Mientras un DJ está en el aire, el programa planificado no se oye, pero

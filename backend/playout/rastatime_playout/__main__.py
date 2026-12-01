@@ -1683,9 +1683,13 @@ def main() -> None:
     # so we can hand it through as the /reload-schedule co-trigger —
     # PHP frontend save → both scheduler.refresh() AND a fresh preflight
     # scan, so dashboard warnings appear within seconds of a show edit.
+    from rastatime_playout.dj_auth import RejectionRuns  # noqa: PLC0415
     from rastatime_playout.preflight import PreflightChecker  # noqa: PLC0415
 
-    preflight = PreflightChecker(api_client=api_client)
+    # RASTATIME 2026-12-01 - runs of rejected DJ logins: DjAuthenticator
+    # records them, the preflight scan warns about long ones.
+    dj_rejection_runs = RejectionRuns()
+    preflight = PreflightChecker(api_client=api_client, rejection_runs=dj_rejection_runs)
 
     # RASTATIME 2026-11-03 - alerts stage 1 (dead air, services, pre-flight
     # warnings by e-mail and Telegram); the listener feeds /audio-event
@@ -1725,7 +1729,7 @@ def main() -> None:
         reconcile_interval_s=reconcile_interval_from_env(),
         # RASTATIME 2026-09-10 - /dj-auth: the harbors ask PLAYOUT, PLAYOUT
         # asks the web application (Settings / show Live Stream Input).
-        dj_auth=DjAuthenticator(_dj_auth_web_url()),
+        dj_auth=DjAuthenticator(_dj_auth_web_url(), runs=dj_rejection_runs),
         # RASTATIME 2026-09-28 - /live-text feeds the Live Text writer (must be
         # passed here: start_listener sets every handler attribute itself)
         live_text=live_text_writer,

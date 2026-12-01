@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Warnung bei einem immer wieder abgelehnten DJ-Login (2026-12-01, Go des Operators für Variante A)** -
+  Jede abgelehnte Harbor-Anmeldung kostet Liquidsoap Speicher, den es nicht zurückgibt (52 KB je Versuch,
+  in der Produktion gemessen).  Ein Encoder, der vor oder nach seiner Sendung weiter neu verbindet, blieb
+  bisher unbemerkt (2026-11-28: 68 min, +1,4 GB; 2026-11-24: 26 min).  Neue Preflight-Warnung
+  `dj_login_rejections`: derselbe Login von derselben Adresse mindestens 15 min lang mit mindestens 100
+  Versuchen abgelehnt (keine Pause über 5 min).  Banner und Alarm (E-Mail, Telegram) nennen Quelle und Login,
+  nie die Adresse.  Schwellen aus den Logs seit Oktober: kurze Läufe 1-6 min, die beiden schädlichen 26 und
+  68 min.  ARCHITECTURE 0.175 (§23.142), Manual STREAMS x4, TEST_PLAN A2.18.
+
 ### Changed
 
 - **Der Sendeplan läuft unter einem DJ standardmäßig weiter (2026-11-30, Go des Operators nach der

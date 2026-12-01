@@ -697,6 +697,32 @@ function loadPreflightWarnings() {
           if (typeof userType !== "undefined" && userType === "A") {
             $li.append($("<a></a>").attr("href", baseUrl + "preference/auto-dj").text($.i18n._("Open Settings → Auto DJ")));
           }
+        } else if (w.warning_type === "dj_login_rejections") {
+          // RASTATIME 2026-12-01: the same DJ login from the same address has
+          // been rejected for 15 min or longer - an encoder that keeps
+          // reconnecting before or after its show; every rejected attempt
+          // costs Liquidsoap memory.  The address is never shown.
+          var rejectReasons = {
+            "not-host": $.i18n._("not a host of the show on air"),
+            "no-show": $.i18n._("no show on air"),
+            "bad-password": $.i18n._("wrong password"),
+            "brake": $.i18n._("address blocked after wrong passwords"),
+            "empty": $.i18n._("empty user or password")
+          };
+          var rejectHead = (detail.source === "master"
+            ? $.i18n._("Master login %1 rejected %2 times in %3 min since %4")
+            : $.i18n._("Show login %1 rejected %2 times in %3 min since %4"))
+            .replace("%1", "'" + (detail.login || "?") + "'")
+            .replace("%2", detail.count || "?")
+            .replace("%3", detail.minutes || "?")
+            .replace("%4", detail.since || "?");
+          var rejectReason = rejectReasons[detail.reason] || detail.reason || "";
+          $li.append(
+            document.createTextNode(
+              " " + rejectHead + (rejectReason ? " (" + rejectReason + ")" : "") + ". "
+              + $.i18n._("Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder.")
+            )
+          );
         } else if (w.warning_type === "storage_root_unavailable") {
           // RASTATIME 2026-09-16: the media library root (Settings -> Local
           // Machine -> Media Library Location) is missing or read-only.

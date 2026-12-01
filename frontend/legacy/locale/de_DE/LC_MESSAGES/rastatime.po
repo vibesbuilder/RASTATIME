@@ -9049,3 +9049,35 @@ msgstr "Allen %d Sendung(en) des Typs „%s“ seine Farben geben? Ihre eigenen 
 #: RASTATIME 2026-11-28 settings form guard (Auto DJ, General)
 msgid "Not saved: the page had not finished loading. Wait until it has loaded completely and save again."
 msgstr "Nicht gespeichert: Die Seite war noch nicht vollständig geladen. Warten Sie, bis sie ganz geladen ist, und speichern Sie erneut."
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Show login %1 rejected %2 times in %3 min since %4"
+msgstr "Show-Login %1 seit %4 in %3 min %2-mal abgelehnt"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Master login %1 rejected %2 times in %3 min since %4"
+msgstr "Master-Login %1 seit %4 in %3 min %2-mal abgelehnt"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "not a host of the show on air"
+msgstr "kein Host der laufenden Sendung"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "no show on air"
+msgstr "keine Sendung läuft"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "wrong password"
+msgstr "falsches Passwort"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "address blocked after wrong passwords"
+msgstr "Adresse nach falschen Passwörtern gesperrt"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "empty user or password"
+msgstr "Benutzer oder Passwort leer"
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder."
+msgstr "Vermutlich verbindet sich ein Encoder immer wieder neu; jeder Versuch kostet die Audio-Engine Speicher. Bitten Sie den DJ, den Encoder zu beenden."

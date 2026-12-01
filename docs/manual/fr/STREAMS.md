@@ -374,6 +374,28 @@ suivante de passer à l'antenne.
 
 Voir ARCHITECTURE §23.121.
 
+#### Avertissement : un identifiant DJ refusé encore et encore
+
+Depuis le 2026-12-01, un bandeau avertit lorsque **le même identifiant
+depuis la même adresse** a été refusé pendant au moins **15 minutes** avec
+au moins **100 tentatives**, par exemple *Identifiant d'émission 'nom'
+refusé 680 fois en 26 min depuis 10:00 (pas animateur de l'émission à
+l'antenne)*.  Il s'agit presque toujours d'un logiciel de diffusion avec
+reconnexion automatique resté actif avant ou après l'émission.  Chaque
+tentative refusée coûte au moteur audio de la mémoire qu'il ne rend qu'à
+son prochain redémarrage ; demandez donc au DJ d'arrêter le logiciel.
+
+- La vérification a lieu toutes les 15 minutes : l'avertissement apparaît
+  15 à 30 minutes après le premier refus et disparaît au plus tard 15
+  minutes après le dernier.  Un DJ qui se connecte quelques minutes trop
+  tôt ne le déclenche pas.
+- Le bandeau indique la source et l'identifiant, jamais l'adresse ;
+  l'adresse figure dans le journal du playout.
+- Si **Pre-flight warnings** est coché sous Settings → Alerts,
+  l'avertissement part aussi par e-mail et Telegram.
+
+Voir ARCHITECTURE §23.142.
+
 #### Le programme sous un DJ
 
 Tant qu'un DJ est à l'antenne, le programme planifié n'est pas

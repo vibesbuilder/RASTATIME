@@ -709,7 +709,7 @@ im Webstream-Slot gewinnen (Befund 2).  (2) **Abfolge-Formen in der Replik NICHT
 Pakete kommen an) - Mechanismus live-spezifisch, noch offen.  Ursache NICHT 4c7bcc39 (betrifft nur die
 Off-Air-Marke beim Wechsel auf den leeren Datei-Arm).
 
-### 💡 Abgelehnte DJ-Logins treiben Liquidsoaps Speicher hoch (Befund 2026-11-28)
+### 💡 Abgelehnte DJ-Logins treiben Liquidsoaps Speicher hoch (Befund 2026-11-28) - (d) GEBAUT 2026-12-01 (§23.142)
 
 2026-11-28 meldete sich ein Encoder von außen von 19:03 bis 20:11 rund 3,5-mal pro Sekunde am Show-Mount an;
 dj-auth lehnte jeden Versuch ab (`not-host`: der Login war kein Host der laufenden Line-In-Sendung; um 13:45
@@ -735,6 +735,12 @@ Neustart; ein Encoder in der Dauerschleife könnte Liquidsoap stundenlang weiter
 - (c) Firewall-Wächter zählt `not-host`-Ablehnungen ab einer hohen Rate doch (z. B. > 1.000 pro Stunde) -
   Vorsicht: DJs vor ihrer Sendung dürfen nicht ausgesperrt werden (Lehre 2026-11-06 / 2026-11-21).
 - (d) Hinweis an den Operator (Preflight / Alarm), wenn in 10 min mehr als N DJ-Logins abgelehnt wurden.
+  **✅ GEBAUT 2026-12-01** (Go Variante A, ARCHITECTURE 0.175 §23.142, TEST_PLAN A2.18, Tag `live-2026-12-01`):
+  statt „N in 10 min“ die Dauer - derselbe Login von derselben Adresse ≥ 15 min mit ≥ 100 Versuchen, Lauf
+  endet nach 5 min Pause oder Annahme; Preflight-Warnung `dj_login_rejections` (Scan alle 15 min), Banner +
+  E-Mail/Telegram mit Quelle und Login, ohne Adresse (Banner sieht jede Rolle).  Auswertung der Logs seit
+  Oktober: 20 Läufe, kurze 1-6 min (≤ 185 Versuche), schädliche 26 und 68 min.  Wirksam nach PLAYOUT-Neustart,
+  de/fr/es-Texte nach Apache-Neustart.  Abnahme: der nächste echte Fall (Log `preflight: Show login ...`).
 
 **Probe (a) 2026-11-30** (temporäre Instanz, eigener Port, `C:/Temp/optd/restart_gap/run_probe.py`): das Leck
 ist nachgestellt - 300 bis 1.000 abgelehnte Icecast-Anmeldungen (PUT mit falschem Login) kosten 46-62 KB je
@@ -749,7 +755,7 @@ Produktion 10:05-10:07: 39 Ablehnungen in 90 s, Liquidsoap +1,9 MB = **52 KB je 
 dieser Rate, ≈ 19 MB/h Grundlast).  Muster wie am 28.11.: ein Encoder mit automatischem Neuverbinden, der
 nach der eigenen Sendung nicht abgeschaltet wird.  Ein Hinweis (d) hätte den Operator früh informiert.
 
-**Vorbedingung:** Sieben-Punkte-Evaluierung von (c)/(d) und Issue-Text für Liquidsoap.
+**Vorbedingung:** Sieben-Punkte-Evaluierung von (c) und Issue-Text für Liquidsoap ((d) gebaut 2026-12-01).
 
 ### ✅ Geplanter Liquidsoap-Neustart an der Sendungsgrenze: 47 s ohne Ton (Befund 2026-11-30) - A + B GEBAUT 2026-11-30 (§23.141)
 

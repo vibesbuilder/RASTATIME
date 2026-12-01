@@ -183,6 +183,15 @@ final class LocaleController extends Zend_Controller_Action
             'Podcast download failed:' => _('Podcast download failed:'),
             '%s attempt(s), last %s' => _('%s attempt(s), last %s'),
             "Check the feed and the episode's download address under Library → Podcasts." => _("Check the feed and the episode's download address under Library → Podcasts."),
+            // RASTATIME 2026-12-01 - preflight warning: a DJ login rejected again and again
+            'Show login %1 rejected %2 times in %3 min since %4' => _('Show login %1 rejected %2 times in %3 min since %4'),
+            'Master login %1 rejected %2 times in %3 min since %4' => _('Master login %1 rejected %2 times in %3 min since %4'),
+            'not a host of the show on air' => _('not a host of the show on air'),
+            'no show on air' => _('no show on air'),
+            'wrong password' => _('wrong password'),
+            'address blocked after wrong passwords' => _('address blocked after wrong passwords'),
+            'empty user or password' => _('empty user or password'),
+            'Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder.' => _('Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder.'),
             // RASTATIME 2026-10-08 - bulk metadata editor
             'Edit metadata of the selected tracks' => _('Edit metadata of the selected tracks'),
             'Apply' => _('Apply'),

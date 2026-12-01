@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.174
-Date: 2026-11-30
+Draft version: 0.175
+Date: 2026-12-01
 
 > **Revision history**
+> - **0.175 (2026-12-01)** - Preflight warning `dj_login_rejections`: the same DJ login from the
+>   same address rejected for 15 min with at least 100 attempts (an encoder that keeps
+>   reconnecting; every rejected harbor login costs Liquidsoap memory); source and login, never
+>   the address (§23.142).
 > - **0.174 (2026-11-30)** - Planned Liquidsoap restart: after `nssm restart` gives up on a slow stop
 >   (SERVICE_STOP_PENDING) PLAYOUT waits for SERVICE_STOPPED and starts the service itself; the
 >   restart waits while a master or show DJ is connected (§23.141).
@@ -12829,3 +12833,70 @@ not on air, boundary waits and follows after the disconnect,
 quiet-moment and hard-limit paths not armed, settings path without the
 30-minute hold, one log line per wait), TEST_PLAN A2.17.  BACKLOG "Geplanter
 Liquidsoap-Neustart an der Sendungsgrenze".
+
+### 23.142 Warning about a DJ Login Rejected Again and Again (2026-12-01)
+
+**Context.**  Every rejected harbor login costs Liquidsoap memory that it
+never gives back: 46-62 KB in the probe of 2026-11-30 (BACKLOG "Abgelehnte
+DJ-Logins treiben Liquidsoaps Speicher hoch", probe (a)), 52 KB measured in
+production on 2026-12-01.  The leak sits in the harbor itself, not in the
+round trip to PLAYOUT.  An encoder with automatic reconnect that is left
+running before or after its show dials in every 2-3 s for as long as
+nobody stops it.  On 2026-11-28 one did so for 68 min (3,846 attempts, +1.4
+GB, the hard limit restart of §23.141 followed); on 2026-11-24 another one
+for 26 min after the end of its show.  Nobody noticed: the rejections are
+refusals without a password check (`not-host`, `no-show`), so the
+brute-force brake rightly ignores them, and the memory warning only comes
+at its threshold, without the cause.  The Liquidsoap log since October
+holds 20 runs: the short ones (a DJ a few minutes early, a typo) lasted 1-6
+min with up to 185 attempts; only the two harmful ones lasted longer (26
+and 68 min).
+
+**Decision (variant A of the evaluation, operator Go 2026-12-01).**
+- `dj_auth.RejectionRuns` keeps, in memory, one run per source, login and
+  address: first and last rejection, count, the reason of the latest one.
+  A run ends after 5 min without a rejection or when the same login from
+  the same address is accepted.  `DjAuthenticator` records every rejection
+  of a known source (`not-host`, `no-show`, wrong password also from an
+  allowed address, an address under the brake, an empty user or password,
+  an implausible early-login hold); an unreachable web application
+  (`error`) is no rejection.  Recording never raises.
+- The preflight scan (every 15 min, `_scan_dj_login_rejections`) turns
+  every run that is still going on and lasted at least 15 min with at least
+  100 attempts into one warning `dj_login_rejections` (severity warning):
+  source, login, count, minutes, start time, reason and a message for the
+  alerts.  The first scan after the end of the run clears it.  The object
+  is created once in `__main__` and handed to both.
+- The warning **never names the address**: the banner is shown to every
+  logged-in role (ACL `api` for Guest), and the message goes out by e-mail
+  and Telegram.  The address stays in the playout log (`dj-auth: ... from
+  ...`).  The message is kept under 200 characters, the part of a
+  preflight warning the alert text quotes.
+- Banner (`common.js`) and alert title ("DJ login rejected again and
+  again") as for the other types; the banner strings are in the legacy
+  catalogue (de/fr/es).
+
+**Thresholds.**  15 min and 100 attempts, chosen from the runs in the log:
+no short run reaches them, both harmful ones do.  With the 15-minute scan
+the warning comes 15-30 min after the start of a run; a run that ends by
+itself within 15 min stays silent (2026-12-01: 11 min after the show,
+296 attempts).
+
+**Not changed.**  The brake, the allow list, the firewall watch, the
+harbor and the rendered script.  The leak itself stays (a fix belongs in
+Liquidsoap; keeping the connections away from the harbor is idea (c) of
+the BACKLOG entry).  Live after a PLAYOUT restart (Liquidsoap does not
+restart); the German, French and Spanish banner texts after an Apache
+restart (gettext keeps the catalogue per process).
+
+**Risk.**  Low.  The recording sits in the login check, but only in memory,
+under a lock and without exceptions.  A DJ who dials in more than 20 min
+before the show also gets a warning - that costs memory too.  The
+thresholds rest on 20 runs.  Rollback: tag `live-2026-12-01` + `git
+revert`, PLAYOUT restart.
+
+**Checks.**  `tests/test_dj_login_rejections.py` (runs: long, short, few
+attempts, pause, ended, accepted, kept apart, order, never raises;
+recording at every rejection, not for `error` or an unknown source; scan:
+warning without the address, master source and unknown reason, clearing,
+no runs, alert text <= 200 characters, alert title), TEST_PLAN A2.18.

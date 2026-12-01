@@ -47,6 +47,7 @@ PREFLIGHT_TITLES: dict[str, str] = {
     "autoplaylist_missing": "Autoloading playlist missing",
     "imports_failed": "Imports failed",
     "auto_dj_buffer_unusable": "Auto DJ buffer track unusable",
+    "dj_login_rejections": "DJ login rejected again and again",
 }
 
 SERVICE_TITLES: dict[str, str] = {

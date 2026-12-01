@@ -398,6 +398,27 @@ connected kept the next show's opening off air.
 
 See ARCHITECTURE §23.121.
 
+#### Warning: a DJ login refused again and again
+
+Since 2026-12-01 a banner warns when the **same login from the same
+address** has been refused for at least **15 minutes** with at least
+**100 attempts**, for example *Show login 'name' rejected 680 times in
+26 min since 10:00 (not a host of the show on air)*.  This is almost
+always a broadcasting software with automatic reconnect that was left
+running before or after the show.  Every refused attempt costs the audio
+engine memory that it only gives back at its next restart, so ask the DJ
+to stop the software.
+
+- The check runs every 15 minutes: the warning appears 15 to 30 minutes
+  after the first refusal and disappears within 15 minutes after the last
+  one.  A DJ who dials in a few minutes too early does not trigger it.
+- The banner names the source and the login, never the address; the
+  address is in the playout log.
+- With **Pre-flight warnings** ticked under Settings → Alerts the warning
+  also goes out by e-mail and Telegram.
+
+See ARCHITECTURE §23.142.
+
 #### The programme under a DJ
 
 While a DJ is on air the scheduled programme is not heard, but it

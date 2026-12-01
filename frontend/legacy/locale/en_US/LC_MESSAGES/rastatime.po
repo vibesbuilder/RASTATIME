@@ -1649,3 +1649,35 @@ msgstr ""
 #, c-format
 msgid "criterion \"musical_key\": \"%s\" is not a key such as 8A or Am"
 msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Show login %1 rejected %2 times in %3 min since %4"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Master login %1 rejected %2 times in %3 min since %4"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "not a host of the show on air"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "no show on air"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "wrong password"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "address blocked after wrong passwords"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "empty user or password"
+msgstr ""
+
+#: RASTATIME 2026-12-01 preflight warning dj_login_rejections
+msgid "Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder."
+msgstr ""
