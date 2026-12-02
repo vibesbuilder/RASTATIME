@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nur Admin / PM, Hosts sehen sie schreibgeschützt; die Gäste bleiben bei Admin / PM / Hosts.  Die
   Werte gehören zur Sendung: eine Änderung gilt für alle Episoden und die Berichte aller Jahre.
   Alle Werte werden vor dem Schreiben geprüft.  Keine Migration.  ARCHITECTURE 0.176 (§23.143),
-  Manual CALENDAR x4, TEST_PLAN A2.19.
+  Manual CALENDAR x4, TEST_PLAN A2.19 (f359be19).
 
 ## [1.13.0] - 2026-12-01
 
