@@ -9274,3 +9274,23 @@ msgstr "usuario o contraseña vacíos"
 #: RASTATIME 2026-12-01 preflight warning dj_login_rejections
 msgid "Probably an encoder that keeps reconnecting; each attempt costs the audio engine memory. Ask the DJ to stop the encoder."
 msgstr "Probablemente un codificador que se reconecta una y otra vez; cada intento cuesta memoria al motor de audio. Pida al DJ que detenga el codificador."
+
+#: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
+msgid "Free text with suggestions from the categories in use. The category belongs to the show: a change applies to all its episodes, also past ones, and to Analytics → Programme Minutes of every year."
+msgstr "Texto libre con sugerencias de las categorías en uso. La categoría pertenece al programa: un cambio se aplica a todos sus episodios, también a los pasados, y a Estadísticas → Minutos de programa de cada año."
+
+#: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
+msgid "The show (all episodes)"
+msgstr "El programa (todos los episodios)"
+
+#: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
+msgid "This episode"
+msgstr "Este episodio"
+
+#: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
+msgid "These values belong to the show: a change applies to all its episodes, also past ones, and to the reports of every year."
+msgstr "Estos valores pertenecen al programa: un cambio se aplica a todos sus episodios, también a los pasados, y a los informes de cada año."
+
+#: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
+msgid "Only administrators and program managers can change the values of the show."
+msgstr "Solo los administradores y los responsables de programación pueden cambiar los valores del programa."

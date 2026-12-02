@@ -410,6 +410,54 @@ function buildPeopleDialog(json) {
   dialog.dialog("open");
 }
 
+// RASTATIME 2026-12-02 - the "Category" dialog (schedule/category-dialog,
+// calendar → Extras, admins and program managers, §23.143): the category of
+// the episode's show, also after the show ended; the view's inline script
+// saves on "rt-category-save".
+function buildCategoryDialog(json) {
+  if (typeof json === "string") {
+    try {
+      json = JSON.parse(json);
+    } catch (e) {
+      alert("Category: unexpected response - " + json.substring(0, 160));
+      return;
+    }
+  }
+  if (!json || json.show_error == true) {
+    alertShowErrorAndReload();
+    return;
+  }
+  var dialog = $(json.dialog);
+
+  dialog.dialog({
+    autoOpen: false,
+    title: $.i18n._("Category") + " '" + json.showTitle + "' " + (json.startsLocal || ""),
+    width: Math.min(420, (findViewportDimensions().width * 9) / 10),
+    height: "auto",
+    modal: true,
+    classes: { "ui-dialog": "schedule-tracks-dialog" },
+    open: markScheduleDialogOverlay,
+    close: closeDialogCalendar,
+    buttons: [
+      {
+        text: $.i18n._("Save"),
+        class: "btn btn-new",
+        click: function () {
+          dialog.trigger("rt-category-save");
+        },
+      },
+      {
+        text: $.i18n._("Close"),
+        class: "btn",
+        click: function () {
+          dialog.remove();
+        },
+      },
+    ],
+  });
+  dialog.dialog("open");
+}
+
 function buildContentDialog(json) {
   var dialog = $(json.dialog),
     viewport = findViewportDimensions(),
@@ -651,6 +699,20 @@ $(document).ready(function () {
             );
           };
           extras.people.callback = callback;
+        }
+
+        // RASTATIME 2026-12-02 - "Category" dialog (the show's category, §23.143)
+        if (extras.category !== undefined) {
+          callback = function () {
+            $.get(
+              extras.category.url,
+              { format: "json", id: data.id },
+              function (json) {
+                buildCategoryDialog(json);
+              },
+            );
+          };
+          extras.category.callback = callback;
         }
 
         //define a cancel recorded show callback.

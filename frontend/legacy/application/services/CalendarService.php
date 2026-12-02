@@ -230,10 +230,14 @@ class Application_Service_CalendarService
      *    legacy rebroadcast instances (they repeat another instance).
      *  - People Involved (2026-11-10): the guests of this episode (moved
      *    out of Archive Online) - same people and instances as Archive
-     *    Online.
+     *    Online.  Since 2026-12-02 also the values of the show (own
+     *    production, host names, hosts involved), changed by admins and
+     *    program managers only, read by hosts (§23.143).
+     *  - Category (2026-12-02, §23.143): the category of the show, also
+     *    after it ended - admins and program managers (operator).
      *
-     * The keys of the sub-items stay "teasers" / "episode" / "people" (schedule.js).
-     * No sub-item allowed -> no "Extras" entry.
+     * The keys of the sub-items stay "teasers" / "episode" / "people" /
+     * "category" (schedule.js).  No sub-item allowed -> no "Extras" entry.
      */
     private function addExtrasItem(array &$menu, $baseUrl, $mayTeasers, $mayEpisode)
     {
@@ -255,6 +259,14 @@ class Application_Service_CalendarService
                 'name' => _('People Involved'),
                 'icon' => 'people',
                 'url' => $baseUrl . 'schedule/people-dialog',
+            ];
+        }
+        // $mayTeasers = admin or program manager (makeContextMenu)
+        if ($mayTeasers && Application_Service_YearlyReportService::categoryReady()) {
+            $items['category'] = [
+                'name' => _('Category'),
+                'icon' => 'category',
+                'url' => $baseUrl . 'schedule/category-dialog',
             ];
         }
         if ($items === []) {

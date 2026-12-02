@@ -1,0 +1,78 @@
+<?php
+// RASTATIME 2026-12-02 - the "Category" dialog (calendar context menu →
+// Extras, admins and program managers, §23.143).  The category of the
+// episode's show, also after the show ended: Edit Show is only offered on
+// episodes that have not ended.  It belongs to the show, so the change
+// applies to all its episodes.  The Save button of the dialog (schedule.js
+// buildCategoryDialog) fires "rt-category-save".
+$h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES);
+$baseUrl = Config::getBasePath();
+$tip = function ($text) use ($h) {
+    return '<span class="help_icon" data-rt-tip="' . $h($text) . '"></span>';
+};
+?>
+<div id="category_dialog" class="rt-episode-dialog" data-id="<?php echo (int) $this->instanceId; ?>"
+     data-csrf="<?php echo $h($this->csrf); ?>" data-can-edit="1">
+    <div id="category_form">
+        <label for="category_value"><?php echo _("Category"); ?><?php echo $tip(_("Free text with suggestions from the categories in use. The category belongs to the show: a change applies to all its episodes, also past ones, and to Analytics → Programme Minutes of every year.")); ?></label>
+        <input type="text" id="category_value" class="input_text" maxlength="255" autocomplete="off"
+               value="<?php echo $h($this->category); ?>"
+               data-rt-suggest="<?php echo $h(json_encode($this->suggestions, JSON_UNESCAPED_UNICODE)); ?>" />
+        <p id="category_msg" class="rt-episode-msg"></p>
+    </div>
+<script>
+(function ($) {
+  var $d = $("#category_dialog").last();
+  var id = $d.data("id"), csrf = $d.data("csrf");
+  var base = "<?php echo $h($baseUrl); ?>";
+  var saved = <?php echo json_encode(_('Saved.'), JSON_UNESCAPED_UNICODE); ?>;
+  var $in = $d.find("#category_value");
+  function msg(text, ok) {
+    $d.find("#category_msg").text(text).css("color", ok ? "#5cb85c" : "#d9534f");
+  }
+  function fail(json) {
+    var e = json && json.error;
+    msg(e && !/^[a-z-]+$/.test(e) ? e : $.i18n._("Could not save."), false);
+  }
+  $d.find("[data-rt-tip]").each(function () {
+    $(this).rtTooltip({
+      content: { text: $("<div>").text($(this).attr("data-rt-tip")).html() },
+      placement: "right",
+      interactive: true,
+    });
+  });
+  // the categories in use as a datalist, free text stays possible (as in Edit Show)
+  var list = [];
+  try {
+    list = JSON.parse($in.attr("data-rt-suggest") || "[]");
+  } catch (e) {
+    list = [];
+  }
+  if (list.length) {
+    var $dl = $("<datalist>").attr("id", "category_value_suggest");
+    $.each(list, function (i, v) {
+      $dl.append($("<option>").attr("value", v));
+    });
+    $("#category_value_suggest").remove();
+    $in.attr("list", "category_value_suggest").after($dl);
+  }
+  $d.on("rt-category-save", function () {
+    $.post(base + "schedule/category-save", {
+      csrf_token: csrf,
+      id: id,
+      category: $.trim($in.val()),
+    }, function (json) {
+      if (json && json.ok) {
+        $in.val(json.category);
+        msg(saved, true);
+      } else {
+        fail(json);
+      }
+    }, "json").fail(function (xhr) { fail(xhr.responseJSON); });
+  });
+  $in.on("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); $d.trigger("rt-category-save"); }
+  });
+})(jQuery);
+</script>
+</div>

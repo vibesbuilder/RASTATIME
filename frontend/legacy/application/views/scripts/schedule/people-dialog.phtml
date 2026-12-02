@@ -1,31 +1,61 @@
 <?php
 // RASTATIME 2026-11-10 - the "People Involved" dialog of an episode
 // (calendar context menu → Extras).  The guests of this one episode, on top
-// of the show's hosts (Edit Show → What → "Hosts involved"); moved here from
-// the "Archive Online" dialog (operator).  Counted in Analytics → People
-// Involved and in the Yearly Report.  The Save button of the dialog
-// (schedule.js buildPeopleDialog) fires "rt-people-save".
+// of the show's hosts; moved here from the "Archive Online" dialog
+// (operator).  Counted in Analytics → People Involved and in the Yearly
+// Report.  The Save button of the dialog (schedule.js buildPeopleDialog)
+// fires "rt-people-save".
+//
+// 2026-12-02 (§23.143) - above the guests the values of the show: own
+// production, host names, hosts involved - also after the show ended (Edit
+// Show is only offered on episodes that have not ended).  Admins and
+// program managers change them, hosts read them; the guests stay with
+// admins, program managers and hosts.  The name chips are add-show.js
+// setupHostNames with the dialog's own elements.
 $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES);
 $baseUrl = Config::getBasePath();
 $e = $this->episode;
 $dis = $this->canEdit ? '' : ' disabled';
+$showDis = $this->canEditShow ? '' : ' disabled';
 $tip = function ($text) use ($h) {
     return '<span class="help_icon" data-rt-tip="' . $h($text) . '"></span>';
 };
 ?>
 <div id="people_dialog" class="rt-episode-dialog" data-id="<?php echo (int) $e['instance_id']; ?>"
-     data-csrf="<?php echo $h($this->csrf); ?>" data-can-edit="<?php echo $this->canEdit ? '1' : '0'; ?>">
+     data-csrf="<?php echo $h($this->csrf); ?>" data-can-edit="<?php echo $this->canEdit ? '1' : '0'; ?>"
+     data-can-edit-show="<?php echo $this->canEditShow ? '1' : '0'; ?>">
 <?php if (!$this->ready): ?>
     <p class="rt-episode-note"><?php echo _("The archiving tables are missing - run the database migrations 0074 and 0075 first."); ?></p>
 <?php else: ?>
     <div id="people_form">
+        <p class="rt-people-section"><?php echo _("The show (all episodes)"); ?></p>
+        <?php if ($this->ownReady): ?>
+            <label class="rt-people-check" for="people_own"><input type="checkbox" id="people_own"<?php echo $this->ownProduction ? ' checked' : ''; ?><?php echo $showDis; ?> /><?php echo _("Own production:"); ?><?php echo $tip(_('The station makes this show itself. Its aired minutes count in Analytics → Programme Minutes, its people in Analytics → People Involved.')); ?></label>
+        <?php endif; ?>
+        <div id="people_show_hosts">
+            <?php if ($this->peopleReady): ?>
+                <label for="people_names_input"><?php echo _("Host names:"); ?><?php echo $tip(_('The names of the hosts who take part in every episode. Pick a name from the suggestions or type a new one and press Enter. A person who hosts several shows then counts only once in Analytics → People Involved. With names, "Hosts involved" is their number. The list of all names: Analytics → People Involved → Host Names.')); ?></label>
+                <input type="hidden" id="people_names" class="rt-people-value"
+                       value="<?php echo $h(json_encode(array_values($e['show_people']), JSON_UNESCAPED_UNICODE)); ?>"
+                       data-rt-people="<?php echo $h(json_encode($this->allNames, JSON_UNESCAPED_UNICODE)); ?>"<?php echo $this->canEditShow ? '' : ' data-readonly="1"'; ?> />
+                <span class="rt-people-list"></span>
+                <?php if ($this->canEditShow): ?>
+                    <input type="text" id="people_names_input" class="input_text rt-people-input" maxlength="128" autocomplete="off"
+                           placeholder="<?php echo $h(_('Add a name')); ?>" />
+                <?php endif; ?>
+            <?php endif; ?>
+            <label for="people_hosts"><?php echo _("Hosts involved:"); ?><?php echo $tip(_('How many hosts take part in every episode. Counted once per year in Analytics → People Involved, however many episodes aired. Guests of a single episode: Extras → People Involved in the calendar.')); ?></label>
+            <input type="text" id="people_hosts" class="input_text rt-episode-short" maxlength="3"
+                   value="<?php echo $e['show_participants'] === null ? '' : (int) $e['show_participants']; ?>"<?php echo $showDis; ?> />
+        </div>
+        <p class="rt-people-show-note"><?php echo $this->canEditShow
+            ? _("These values belong to the show: a change applies to all its episodes, also past ones, and to the reports of every year.")
+            : _("Only administrators and program managers can change the values of the show."); ?></p>
+
+        <p class="rt-people-section"><?php echo _("This episode"); ?></p>
         <label for="people_guests"><?php echo _("Guests involved"); ?><?php echo $tip(_("Guests of this episode only, on top of the show's hosts. Every episode adds its guests in Analytics → People Involved (own productions); the hosts count once per year.")); ?></label>
         <input type="text" id="people_guests" class="input_text rt-episode-short" maxlength="3" value="<?php echo $e['participants'] === null ? '' : (int) $e['participants']; ?>"
                placeholder="0"<?php echo $dis; ?> />
-        <span class="rt-episode-hint"><?php echo $e['show_participants'] === null
-            ? _("The show has no hosts value yet.")
-            : sprintf(_("Hosts of the show: %s"), (int) $e['show_participants'])
-                . (empty($e['show_people']) ? '' : ' (' . $h(implode(', ', $e['show_people'])) . ')'); ?></span>
         <p id="people_msg" class="rt-episode-msg"></p>
     </div>
 <?php endif; ?>
@@ -33,8 +63,10 @@ $tip = function ($text) use ($h) {
 (function ($) {
   var $d = $("#people_dialog").last();
   var id = $d.data("id"), csrf = $d.data("csrf");
+  var canEditShow = $d.data("can-edit-show") == 1;
   var base = "<?php echo $h($baseUrl); ?>";
   var saved = <?php echo json_encode(_('Saved.'), JSON_UNESCAPED_UNICODE); ?>;
+  var $own = $d.find("#people_own"), $hosts = $d.find("#people_hosts"), $names = $d.find("#people_names");
   function msg(text, ok) {
     $d.find("#people_msg").text(text).css("color", ok ? "#5cb85c" : "#d9534f");
   }
@@ -49,12 +81,44 @@ $tip = function ($text) use ($h) {
       interactive: true,
     });
   });
+  // the hosts count for own productions only: shown while the box is
+  // ticked, a hidden value is kept (as in Edit Show, syncOwnProduction)
+  function syncOwn() {
+    if ($own.length) {
+      $d.find("#people_show_hosts").toggle($own.prop("checked"));
+    }
+  }
+  $own.on("change", syncOwn);
+  syncOwn();
+  if (typeof setupHostNames === "function") {
+    setupHostNames($d, {
+      value: "#people_names",
+      list: ".rt-people-list",
+      input: "#people_names_input",
+      count: "#people_hosts",
+    });
+  }
   $d.on("rt-people-save", function () {
-    $.post(base + "schedule/people-save", {
+    var data = {
       csrf_token: csrf,
       id: id,
       participants: $.trim($d.find("#people_guests").val()),
-    }, function (json) {
+    };
+    if (canEditShow) {
+      // a typed name that was not confirmed yet still counts
+      if ($d.data("rtPeopleFlush")) {
+        $d.data("rtPeopleFlush")();
+      }
+      data.show_fields = 1;
+      data.hosts = $.trim($hosts.val());
+      if ($own.length) {
+        data.own_production = $own.prop("checked") ? 1 : 0;
+      }
+      if ($names.length) {
+        data.host_names = $names.val();
+      }
+    }
+    $.post(base + "schedule/people-save", data, function (json) {
       if (json && json.ok) {
         msg(saved, true);
       } else {
@@ -62,7 +126,7 @@ $tip = function ($text) use ($h) {
       }
     }, "json").fail(function (xhr) { fail(xhr.responseJSON); });
   });
-  $d.find("#people_guests").on("keydown", function (ev) {
+  $d.find("#people_guests, #people_hosts").on("keydown", function (ev) {
     if (ev.key === "Enter") { ev.preventDefault(); $d.trigger("rt-people-save"); }
   });
 })(jQuery);

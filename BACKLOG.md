@@ -23,6 +23,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
+| 5 | Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02) | 🟡 Defer, Operator 2026-12-02: „nach Teil 1“ (Teil 1 = Show-Werte nach Sendungsende, gebaut 2026-12-02, §23.143); Eintrag „Externe Mountpoints in der Hörerstatistik“ |
 
 ---
 
@@ -93,6 +94,49 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 ---
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
+
+### ✅ Show-Werte nach Sendungsende: Category, Own production, Hosts involved - GEBAUT 2026-12-02 (§23.143)
+
+Evaluierung 2026-12-02 (Teil 1), Go des Operators am selben Tag: Kategorie, Eigenproduktion,
+Namen der Moderierenden und Hosts involved auch nach dem Ende einer Sendung bearbeiten (Edit Show
+gibt es nur bei Episoden, die noch nicht zu Ende sind).
+- Kalender → Extras → **Category** (neu): Dialog mit der Kategorie der Sendung, Vorschläge wie in
+  Edit Show.  Nur Admin / PM.
+- Kalender → Extras → **People Involved**: oben „The show (all episodes)“ mit Own production,
+  Host names, Hosts involved, darunter wie bisher die Gäste der Episode.  Werte der Sendung nur
+  Admin / PM, Hosts sehen sie schreibgeschützt (403 beim Speicherversuch); Gäste weiter Admin / PM
+  / Hosts.
+- Rechte laut Operator: Archive Online Admin / PM / Hosts, Teasers und Category Admin / PM.
+- Werte gehören zur Sendung: eine Änderung gilt für alle Episoden und die Berichte aller Jahre.
+- Keine Migration; Probe `C:/Temp/optd/show_values_probe.php` (36/36), TEST_PLAN A2.19.
+- Offen: Apache-Neustart (Übersetzungen de/fr/es) und Blick im Browser durch den Operator.
+
+### 🟡 Externe Mountpoints in der Hörerstatistik - Defer (Operator 2026-12-02: „nach Teil 1“)
+
+**Befund 2026-12-02 (lesend):** Der Sammler im PLAYOUT (`history/stats.py`, alle 120 s) fragt nur
+die Streams aus Settings → Streams per `/admin/stats.xml` ab.  Mount `rastatime` in den letzten 30
+Tagen: Mittel 1,67 Hörer, höchstens 8, 82 % der Messungen ≤ 1 - die eine Verbindung ist fast immer
+das Relay des Anbieters (AzuraCast).  Die eigentlichen Hörer hängen am Anbieter-Server und fehlen
+in Listener Stats und Show Listener Stats.
+
+**Evaluierung (Teil 2):** machbar ohne Migration - `cc_mount_name` nimmt beliebige Namen, die
+Grafik zeigt eine Linie je Mount, Show Listener Stats addiert alle Mounts.
+- Settings → Streams: neue Liste „External mount points“ (Bezeichnung, Typ, Adresse, Mount, an/aus;
+  JSON in `cc_pref`, nicht im Repo).
+- Sammler: Abfrage je Typ ohne Passwort - Icecast `status-json.xsl`, AzuraCast „Now Playing“-API,
+  Shoutcast v2 JSON; Timeout 10 s, nach den lokalen Mounts; Status je Eintrag im Statusfeld der
+  Listener-Stats-Seite.  Admin-Zugänge fremder Server nur, wenn es keinen öffentlichen Weg gibt.
+- Optional: „ist Relay von Stream N“ zieht die Relay-Verbindung beim lokalen Mount ab (sonst zählt
+  Show Listener Stats sie doppelt).
+- Aufwand ~600-700 Zeilen (Hälfte Tests), ~1,5 Tage; wirksam nach PLAYOUT- (Liquidsoap bleibt) und
+  Apache-Neustart.  Risiko niedrig bis mittel, nur Statistik; Summen springen ab dem Starttag.
+
+**Vorbedingungen:**
+- Teil 1 (Show-Werte nach Sendungsende) abgeschlossen und abgenommen.
+- Operator nennt den externen Server und den Typ (vermutlich AzuraCast beim Anbieter) und ob die
+  „Now Playing“-API der Station öffentlich ist; ein einzelner lesender Probeaufruf an den Anbieter
+  nur mit seinem OK (Stationsname in der Adresse).
+- Entscheidung Relay-Abzug ja / nein.
 
 ### 🟡 Gäste mit Namen je Episode (People Involved) - Defer (Operator 2026-11-24)
 
@@ -5469,6 +5513,14 @@ Sowohl Menü-Ebene als auch Einzelfeld-Ebene gewünscht.
 ---
 
 ## 💡 Future Feature Ideas (nicht evaluiert, nur notiert)
+
+### 💡 Show-Werte je Jahr bzw. je Episode (notiert 2026-12-02)
+
+Category, Own production und Hosts involved gehören heute zur Sendung (`cc_show`,
+`cc_show_archiving`, `cc_show_person`); die Berichte lesen immer den aktuellen Wert, eine Änderung
+wirkt also auch auf frühere Jahre (§23.143).  Soll ein Bericht für ein abgeschlossenes Jahr stabil
+bleiben, bräuchte es Werte je Jahr oder je Episode (Schnappschuss beim Senden oder beim
+Jahresabschluss).  Größeres Datenmodell; bei der Evaluierung 2026-12-02 ausdrücklich nicht empfohlen.
 
 ### ✅ Bibliotheks-Knopf „Tags und Cover aus Datei neu einlesen" (notiert 2026-10-08) — als „Re-read Tags" gebaut 2026-10-21 (`08a4b9f`, §23.69)
 

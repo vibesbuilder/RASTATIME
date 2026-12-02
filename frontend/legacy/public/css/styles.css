@@ -5804,6 +5804,39 @@ div.dt-button-collection .dt-button > span {
     min-height: 1.2em;
     margin: 10px 0 0;
 }
+/* RASTATIME 2026-12-02 - People Involved: the values of the show above the
+   guests of the episode (§23.143); the name chips share add-show.css */
+.rt-episode-dialog .rt-people-section {
+    margin: 14px 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid #444;
+    color: #e0e0e0;
+    font-weight: bold;
+}
+.rt-episode-dialog .rt-people-section:first-child {
+    margin-top: 0;
+}
+.rt-episode-dialog label.rt-people-check {
+    display: inline-block;
+}
+.rt-episode-dialog label.rt-people-check input {
+    margin: 0 6px 0 0;
+    vertical-align: middle;
+}
+.rt-episode-dialog .rt-people-list {
+    display: inline;
+}
+.rt-episode-dialog input.rt-people-input {
+    width: 12em;
+}
+.rt-episode-dialog input.rt-people-counted {
+    opacity: 0.6;
+}
+.rt-episode-dialog .rt-people-show-note {
+    margin: 8px 0 0;
+    color: #999;
+    font-size: 12px;
+}
 /* RASTATIME 2026-11-03 - Settings -> Editorial Team and Analytics ->
    Participants (archiving stage 1) */
 .rt-editors-note,

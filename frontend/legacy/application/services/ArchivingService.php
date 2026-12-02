@@ -681,6 +681,63 @@ class Application_Service_ArchivingService
         return null;
     }
 
+    /**
+     * RASTATIME 2026-12-02 - the People Involved dialog (§23.143): the guests
+     * of the episode and, from admins and program managers, the values of
+     * its show - own production, hosts involved, host names - also after the
+     * show ended (Edit Show is only offered on episodes that have not
+     * ended).  They belong to the show: a change applies to all its
+     * episodes.  Everything is checked before anything is written.
+     *
+     * @param ?array $show null = only the guests; otherwise "hosts" (string,
+     *                     empty = no value), optional "own_production" (bool)
+     *                     and "host_names" (JSON list, null = leave alone)
+     */
+    public static function saveEpisodePeople(int $instanceId, string $guests, ?array $show): ?string
+    {
+        if (!self::tablesReady()) {
+            return _('The archiving tables are missing - run the database migrations 0074 and 0075 first.');
+        }
+        $guests = trim($guests);
+        if ($guests !== '' && (!ctype_digit($guests) || (int) $guests > 999)) {
+            return _('Guests involved') . ': ' . _('Please enter a whole number between 0 and 999.');
+        }
+        $showId = (int) (self::query('SELECT show_id FROM cc_show_instances WHERE id = ?', [$instanceId])[0]['show_id'] ?? 0);
+        if (!$showId) {
+            return _('The episode does not exist any more.');
+        }
+        if ($show !== null) {
+            $hosts = trim((string) ($show['hosts'] ?? ''));
+            if ($hosts !== '' && !preg_match('/^\d{1,3}$/', $hosts)) {
+                return _('Hosts involved:') . ' ' . _('Please enter a whole number between 0 and 999.');
+            }
+            $names = $show['host_names'] ?? null;
+            $withNames = $names !== null && self::peopleReady();
+            if ($withNames && ($error = self::parseNames($names)[1]) !== null) {
+                return $error;
+            }
+            if (array_key_exists('own_production', $show)) {
+                Application_Service_YearlyReportService::setOwnProduction($showId, (bool) $show['own_production']);
+            }
+            // the same order as Edit Show (ScheduleController::saveArchiving):
+            // with names, "Hosts involved" becomes their count
+            self::saveParticipants($showId, $hosts);
+            if ($withNames) {
+                self::saveShowPeople($showId, $names);
+            }
+            Logging::info(sprintf(
+                'People Involved: show %d set from episode %d - own production %s, hosts involved %s, %s',
+                $showId,
+                $instanceId,
+                array_key_exists('own_production', $show) ? ($show['own_production'] ? 'yes' : 'no') : 'unchanged',
+                $hosts === '' ? 'none' : $hosts,
+                $withNames ? count(self::showPeople($showId)) . ' host names' : 'host names unchanged'
+            ));
+        }
+
+        return self::saveEpisodeGuests($instanceId, $guests);
+    }
+
     /** Absolute path of the episode image, null when there is none (or the file is gone). */
     public static function episodeImageFile(int $instanceId): ?string
     {

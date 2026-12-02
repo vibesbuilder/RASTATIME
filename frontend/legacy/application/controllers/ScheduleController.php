@@ -22,6 +22,7 @@ class ScheduleController extends Zend_Controller_Action
             // RASTATIME 2026-11-03 - archiving stage 1
             ->addActionContext('episode-dialog', 'json')
             ->addActionContext('people-dialog', 'json')
+            ->addActionContext('category-dialog', 'json')
             ->addActionContext('clear-show', 'json')
             ->addActionContext('get-current-playlist', 'json')
             ->addActionContext('remove-group', 'json')
@@ -621,20 +622,128 @@ class ScheduleController extends Zend_Controller_Action
         $this->view->episode = $episode;
         $this->view->canEdit = $this->episodeMayEdit($episode['show_id']);
         $this->view->ready = Application_Service_ArchivingService::tablesReady();
+        // RASTATIME 2026-12-02 (§23.143) - the values of the show above the
+        // guests: own production, host names, hosts involved.  Admins and
+        // program managers change them (as in Edit Show), hosts read them.
+        $this->view->canEditShow = Application_Model_User::getCurrentUser()->isAdminOrPM();
+        $this->view->ownReady = Application_Service_YearlyReportService::columnReady();
+        $this->view->ownProduction = Application_Service_YearlyReportService::ownProduction($episode['show_id']);
+        $this->view->peopleReady = Application_Service_ArchivingService::peopleReady();
+        $this->view->allNames = $this->view->canEditShow && $this->view->peopleReady
+            ? Application_Service_ArchivingService::allPeopleNames() : [];
         $this->view->dialog = $this->view->render('schedule/people-dialog.phtml');
         $this->view->showTitle = $episode['show_name'];   // plain text, see showContentDialogAction
         $this->view->startsLocal = $episode['starts_local'];
-        unset($this->view->episode);
+        unset($this->view->episode, $this->view->canEditShow, $this->view->ownReady, $this->view->ownProduction,
+            $this->view->peopleReady, $this->view->allNames);
     }
 
-    /** POST id + participants (guests, empty = none). */
+    /**
+     * POST id + participants (guests, empty = none).  Since 2026-12-02
+     * (§23.143) with show_fields=1 also the values of the show: hosts,
+     * own_production (0/1), host_names (JSON list) - admins and program
+     * managers only, a host gets 403.
+     */
     public function peopleSaveAction()
     {
         if (!($instanceId = $this->episodeMutationAllowed())) {
             return;
         }
-        $error = Application_Service_ArchivingService::saveEpisodeGuests($instanceId, (string) $this->_getParam('participants', ''));
+        $show = null;
+        if ((string) $this->_getParam('show_fields', '') === '1') {
+            if (!Application_Model_User::getCurrentUser()->isAdminOrPM()) {
+                $this->getResponse()->setHttpResponseCode(403);
+                $this->_helper->json->sendJson(['ok' => false, 'error' => 'forbidden']);
+
+                return;
+            }
+            $show = [
+                'hosts' => (string) $this->_getParam('hosts', ''),
+                'host_names' => $this->_getParam('host_names', null),
+            ];
+            if ($this->_getParam('own_production', null) !== null) {
+                $show['own_production'] = (string) $this->_getParam('own_production') === '1';
+            }
+        }
+        $error = Application_Service_ArchivingService::saveEpisodePeople(
+            $instanceId,
+            (string) $this->_getParam('participants', ''),
+            $show
+        );
         $this->_helper->json->sendJson(['ok' => $error === null, 'error' => $error]);
+    }
+
+    /**
+     * RASTATIME 2026-12-02 - the "Category" dialog (GET id, calendar →
+     * Extras, §23.143): the category of the episode's show, also after the
+     * show ended (Edit Show is only offered on episodes that have not
+     * ended).  Admins and program managers only.
+     */
+    public function categoryDialogAction()
+    {
+        $row = $this->categoryInstance((int) $this->_getParam('id'));
+        if ($row === null) {
+            $this->view->show_error = true;
+
+            return;
+        }
+        $ns = new Zend_Session_Namespace('csrf_namespace');
+        if (empty($ns->authtoken)) {
+            $ns->authtoken = sha1(uniqid((string) mt_rand(), true));
+        }
+        $this->view->csrf = $ns->authtoken;
+        $this->view->instanceId = (int) $row['id'];
+        $this->view->category = Application_Service_YearlyReportService::category($row['show_id']);
+        $this->view->suggestions = Application_Service_YearlyReportService::suggestions('category');
+        $this->view->dialog = $this->view->render('schedule/category-dialog.phtml');
+        $this->view->showTitle = (string) $row['name'];   // plain text, see showContentDialogAction
+        $this->view->startsLocal = Application_Service_ArchivingService::utcToLocal($row['starts']);
+        unset($this->view->csrf, $this->view->instanceId, $this->view->category, $this->view->suggestions);
+    }
+
+    /** POST id + category (empty = none); admins and program managers. */
+    public function categorySaveAction()
+    {
+        if (!($instanceId = $this->episodeMutationAllowed())) {
+            return;
+        }
+        $row = $this->categoryInstance($instanceId);
+        if ($row === null) {
+            $this->getResponse()->setHttpResponseCode(403);
+            $this->_helper->json->sendJson(['ok' => false, 'error' => 'forbidden']);
+
+            return;
+        }
+        $showId = (int) $row['show_id'];
+        $before = Application_Service_YearlyReportService::category($showId);
+        Application_Service_YearlyReportService::setCategory($showId, (string) $this->_getParam('category', ''));
+        $after = Application_Service_YearlyReportService::category($showId);
+        if ($after !== $before) {
+            Logging::info(sprintf('Category: show %d set from episode %d: "%s" -> "%s"', $showId, $instanceId, $before, $after));
+        }
+        $this->_helper->json->sendJson(['ok' => true, 'error' => null, 'category' => $after]);
+    }
+
+    /**
+     * The episode row (id, show_id, starts, show name) for the Category
+     * dialog; null when it does not exist, the user is no admin or program
+     * manager or the category column is missing (migration 0082).
+     */
+    private function categoryInstance(int $instanceId): ?array
+    {
+        if (!Application_Model_User::getCurrentUser()->isAdminOrPM()
+            || !Application_Service_YearlyReportService::categoryReady()) {
+            return null;
+        }
+        $row = Application_Common_Database::prepareAndExecute(
+            'SELECT si.id, si.show_id, si.starts, s.name
+               FROM cc_show_instances si JOIN cc_show s ON s.id = si.show_id
+              WHERE si.id = :id',
+            [':id' => $instanceId],
+            Application_Common_Database::SINGLE
+        );
+
+        return $row ?: null;
     }
 
     private function episodeMayEdit($showId)

@@ -164,6 +164,9 @@ final class LocaleController extends Zend_Controller_Action
             'No jingle announces this show yet.' => _('No jingle announces this show yet.'),
             // RASTATIME 2026-11-03 - archiving stage 1 (calendar "Archive Online" dialog)
             'Archive Online' => _('Archive Online'),
+            // RASTATIME 2026-12-02 - dialog titles of calendar → Extras (§23.143)
+            'People Involved' => _('People Involved'),
+            'Category' => _('Category'),
             'Saved.' => _('Saved.'),
             'Uploading...' => _('Uploading...'),
             // RASTATIME 2026-11-03 - archiving stage 3 (preflight warning archive_failed)

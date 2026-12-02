@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Kategorie, Eigenproduktion und Moderierende auch nach dem Ende einer Sendung bearbeiten
+  (2026-12-02, Go des Operators)** - Edit Show gibt es im Kalender nur bei Episoden, die noch nicht
+  zu Ende sind; eine Einzelsendung oder eine beendete Reihe ließ sich für die Berichte nicht mehr
+  korrigieren.  Neu unter Extras: **Category** (Kategorie der Sendung, Vorschläge wie in Edit Show;
+  nur Admin / PM).  **People Involved** zeigt über den Gästen der Episode die Werte der Sendung: Own
+  production, Host names (dieselben Namens-Chips wie in Edit Show) und Hosts involved.  Diese ändern
+  nur Admin / PM, Hosts sehen sie schreibgeschützt; die Gäste bleiben bei Admin / PM / Hosts.  Die
+  Werte gehören zur Sendung: eine Änderung gilt für alle Episoden und die Berichte aller Jahre.
+  Alle Werte werden vor dem Schreiben geprüft.  Keine Migration.  ARCHITECTURE 0.176 (§23.143),
+  Manual CALENDAR x4, TEST_PLAN A2.19.
+
 ## [1.13.0] - 2026-12-01
 
 ### Added

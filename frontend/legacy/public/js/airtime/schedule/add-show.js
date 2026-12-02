@@ -1623,15 +1623,25 @@ function syncOwnProduction(form) {
  * taken in its stored spelling.  With names, "Hosts involved" shows their
  * number and is read-only (the server stores the same count).  Templates
  * set the list through form.data("rtPeopleSet").
+ *
+ * 2026-12-02 (§23.143) - "ids" lets the People Involved dialog of the
+ * calendar use the same chips with its own elements (value, list, input,
+ * count); without it the Edit Show elements are used.
  */
-function setupHostNames(form) {
-  var $val = form.find("#add_show_people");
+function setupHostNames(form, ids) {
+  ids = ids || {
+    value: "#add_show_people",
+    list: "#add_show_people-element .rt-people-list",
+    input: "#add_show_people_input",
+    count: "#add_show_participants",
+  };
+  var $val = form.find(ids.value);
   if ($val.length === 0) {
     return;
   }
-  var $list = form.find("#add_show_people-element .rt-people-list");
-  var $in = form.find("#add_show_people_input");
-  var $count = form.find("#add_show_participants");
+  var $list = form.find(ids.list);
+  var $in = form.find(ids.input);
+  var $count = form.find(ids.count);
   var readonly = $val.is("[data-readonly]");
   var countLocked = !!$count.prop("readonly"); // Edit Episode: read-only anyway
   var all = [];

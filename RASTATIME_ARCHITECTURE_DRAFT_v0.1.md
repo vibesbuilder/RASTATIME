@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.175
-Date: 2026-12-01
+Draft version: 0.176
+Date: 2026-12-02
 
 > **Revision history**
+> - **0.176 (2026-12-02)** - Calendar → Extras: the category, own production, host names and
+>   hosts involved of a show also after it ended (new Extras item Category, People Involved shows
+>   the values of the show above the guests); show values for admins / program managers, hosts
+>   read them (§23.143).
 > - **0.175 (2026-12-01)** - Preflight warning `dj_login_rejections`: the same DJ login from the
 >   same address rejected for 15 min with at least 100 attempts (an encoder that keeps
 >   reconnecting; every rejected harbor login costs Liquidsoap memory); source and login, never
@@ -12900,3 +12904,54 @@ attempts, pause, ended, accepted, kept apart, order, never raises;
 recording at every rejection, not for `error` or an unknown source; scan:
 warning without the address, master source and unknown reason, clearing,
 no runs, alert text <= 200 characters, alert title), TEST_PLAN A2.18.
+
+### 23.143 Show Values after the Show Ended: Category, Own Production, Hosts (2026-12-02)
+
+**Context.**  Category (§23.105), Own production (§23.83), Host names
+(§23.133) and Hosts involved (§23.97) are edited in Edit Show → What.  The
+calendar context menu offers Edit Show only on episodes that have not ended
+(`CalendarService::makeContextMenu`); an ended episode gets View and Extras.
+A show with future episodes could still be corrected through one of them,
+a one-off show or an ended series not at all - but the reports (Programme
+Minutes per category, People Involved) are mostly completed afterwards.
+
+**Decision (operator Go 2026-12-02).**
+- **Extras → Category** (new, admins and program managers): a small dialog
+  with the category of the episode's show, free text with the categories in
+  use as suggestions (as in Edit Show).  Actions `schedule/category-dialog`
+  and `schedule/category-save` (POST, CSRF, admin / PM, else 403); stored
+  with `YearlyReportService::setCategory`.
+- **Extras → People Involved** gets the values of the show above the guests:
+  Own production, Host names (the chips of Edit Show: `add-show.js
+  setupHostNames` takes the elements as a second argument now) and Hosts
+  involved, shown while Own production is ticked as in Edit Show.
+  `people-save` with `show_fields=1` writes them through
+  `ArchivingService::saveEpisodePeople`, which checks every value (hosts
+  0-999, names, guests) before it writes anything and keeps the order of
+  Edit Show (with names, Hosts involved becomes their number).
+- **Rights (operator):** the values of the show are changed by admins and
+  program managers only (as in Edit Show); hosts see them read-only and a
+  post of them by a host gets 403.  The guests stay with admins, program
+  managers and hosts; Archive Online stays with admins, program managers and
+  hosts; Teasers and Category with admins and program managers.
+- The values belong to the show: a change from any episode applies to all
+  its episodes and, since the reports read the current values, to the
+  reports of every year.  The dialogs say so.  Values per year or per
+  episode would be a different data model (BACKLOG idea).
+- Not chosen: offering Edit Show on ended episodes.  The form always posts
+  times and repeats too, and `ShowService` lays out the episodes again - for
+  a show in the past that endangers its history.
+
+**Not changed.**  The database (no migration), Edit Show, Edit Episode,
+the reports.  Live with the next page load; the German, French and Spanish
+texts after an Apache restart.
+
+**Risk.**  Low.  Writes only the four values (plus the guests as before),
+behind CSRF and the role check.  The one shared piece is the host-name chip
+code of Edit Show; its call without the second argument is unchanged.
+Rollback: tag `live-2026-12-02` + `git revert`.
+
+**Checks.**  `C:/Temp/optd/show_values_probe.php <show> <host user>` (36
+checks: Extras per role, both dialogs for admin and host, saves, refusals,
+403 for a host, nothing written on a refused value, all writes in a
+rolled-back transaction); TEST_PLAN A2.19.
