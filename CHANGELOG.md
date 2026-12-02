@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Verbindungen, deren User-Agent einen der eingetragenen Texte enthält (Relays, Überwachungsgeräte),
   zählen am eigenen Mount nicht mehr; das Playout-Log nennt sie.  Statuszeile je externem Mount.
   Keine Migration; Zahlen vor dem 2026-12-02 sind nicht direkt vergleichbar.  ARCHITECTURE 0.177
-  (§23.144), Manual ANALYTICS x4, TEST_PLAN A2.20.
+  (§23.144), Manual ANALYTICS x4, TEST_PLAN A2.20 (bbeda130).
 
 - **Kategorie, Eigenproduktion und Moderierende auch nach dem Ende einer Sendung bearbeiten
   (2026-12-02, Go des Operators)** - Edit Show gibt es im Kalender nur bei Episoden, die noch nicht
