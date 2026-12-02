@@ -131,6 +131,44 @@ Admin Password says that no statistics are collected for it.
 3. You are looking at a range before stats collection started —
    data only accumulates from the moment the collector first ran.
 
+### External mount points and relays (since 2026-12-02)
+
+Many stations hand their stream to a provider who relays it to the
+listeners.  The provider's server pulls the stream once (one connection
+here) and the listeners connect *there*, so they did not show up in this
+chart.  The box **External Mount Points** below the chart
+(administrators only) adds such mount points:
+
+- One row per mount point: **Type** (AzuraCast, Icecast or Shoutcast),
+  the **Listen address** as the listeners use it, and **Active**.  An
+  AzuraCast address looks like
+  `https://radio.example.org/listen/station/mount`; RASTATIME reads the
+  station's public now-playing API, one request for all its mount
+  points.  Icecast is read from `status-json.xsl`, Shoutcast from
+  `statistics?json=1`.  No password is needed or stored.
+- Every two minutes, together with the station's own streams, each
+  active mount point becomes its own line in the chart, named after
+  server and mount (e.g. `radio.example.org/live`).  With more than one
+  mount the chart also shows a line **Total**, the sum of all mount
+  points.
+- **Not counted on the local mount points (user agent contains):** the
+  provider's relay connections on the station's own mount points would
+  otherwise count twice - here and as the provider's listeners.
+  Connections whose user agent contains one of these texts are left out
+  (one per line, upper and lower case do not matter; suggested:
+  `Liquidsoap`).  Monitoring devices that keep a connection open can be
+  left out the same way.  `logs/playout-stdout.log` names what is left
+  out whenever it changes (`listener stats: /mount - 2 connection(s)
+  not counted (...)`).
+- The status box gets one line per active external mount point: **OK**,
+  or since when the server is not reachable, does not answer in time,
+  sends no readable statistics or no longer lists the mount point.
+- Show Listener Stats adds the external mount points as well.  Numbers
+  from before 2026-12-02 contain the relays and lack the provider's
+  listeners, so compare only from then on.
+
+**Save** applies from the next query, within two minutes.
+
 ---
 
 ## 4. Show Listener Stats

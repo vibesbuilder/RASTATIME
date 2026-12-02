@@ -273,6 +273,33 @@ def _stereotool_fingerprint(settings) -> list:
     return [settings.enabled, settings.library_file, settings.preset_file, key]
 
 
+def _read_listener_stats_extras():
+    """
+    RASTATIME 2026-12-02 (§23.144) - Analytics -> Listener Stats: the
+    external mount points (``listener_stats_external``) and the user agents
+    not counted on the local mount points (``listener_stats_relay_agents``),
+    read on every poll so a change applies within two minutes.
+    """
+    from rastatime_api.core.models import Preference  # type: ignore[import-untyped]
+
+    from rastatime_playout.history.stats import (  # noqa: PLC0415
+        EXTERNAL_PREF_KEY,
+        RELAY_AGENTS_PREF_KEY,
+        external_mounts_from_pref,
+        relay_agents_from_pref,
+    )
+
+    values = dict(
+        Preference.site.filter(key__in=[EXTERNAL_PREF_KEY, RELAY_AGENTS_PREF_KEY]).values_list(
+            "key", "value"
+        )
+    )
+    return (
+        external_mounts_from_pref(values.get(EXTERNAL_PREF_KEY)),
+        relay_agents_from_pref(values.get(RELAY_AGENTS_PREF_KEY)),
+    )
+
+
 def _read_pref_seconds(key: str) -> Optional[float]:
     try:
         from rastatime_api.core.models import Preference  # type: ignore[import-untyped]
@@ -1509,6 +1536,8 @@ def main() -> None:
             outputs_provider=lambda: outputs_from_stream_settings(
                 _read_stream_outputs(numbered=True)
             ),
+            # 2026-12-02 - external mount points + relay user agents (§23.144)
+            extras_provider=_read_listener_stats_extras,
         )
         stats_thread.start()
         logger.info("Listener-stats collector started (poll every 120 s).")

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.176
+Draft version: 0.177
 Date: 2026-12-02
 
 > **Revision history**
+> - **0.177 (2026-12-02)** - Listener statistics: external mount points (AzuraCast / Icecast /
+>   Shoutcast public statistics, a line per mount and a Total line) and relay connections left out
+>   of the local mount points by user agent; settings on Analytics -> Listener Stats (§23.144).
 > - **0.176 (2026-12-02)** - Calendar → Extras: the category, own production, host names and
 >   hosts involved of a show also after it ended (new Extras item Category, People Involved shows
 >   the values of the show above the guests); show values for admins / program managers, hosts
@@ -12955,3 +12958,72 @@ Rollback: tag `live-2026-12-02` + `git revert`.
 checks: Extras per role, both dialogs for admin and host, saves, refusals,
 403 for a host, nothing written on a refused value, all writes in a
 rolled-back transaction); TEST_PLAN A2.19.
+
+### 23.144 External Mount Points in the Listener Statistics (2026-12-02)
+
+**Context.**  The collector of the playout (`history/stats.py`, every
+120 s) polled only the station's own Icecast mounts (`/admin/stats.xml`,
+Settings -> Streams).  On the reference machine the stream is relayed
+by a provider (AzuraCast): its server pulls the local mount, the
+listeners connect there.  Measured on 2026-12-02: the local mount had 6
+connections - two provider relays and four monitoring clients, all
+behind the HTTPS proxy with the address 127.0.0.1 - and not one
+listener; the provider's mounts had 9.  Over the 30 days before, the
+local mount averaged 1.67 "listeners" (82 % of the samples <= 1).
+
+**Decision (operator Go 2026-12-02, part 2 of the evaluation).**
+- **Settings on Analytics -> Listener Stats**, box "External Mount
+  Points" (Super Admin / Admin).  Not on Settings -> Streams: every save
+  there re-renders the playout script.  Two cc_pref values, no
+  migration: `listener_stats_external` (JSON list of {url, type,
+  enabled}) and `listener_stats_relay_agents` (one per line).  Action
+  `listenerstat/external-save` (POST, CSRF, admin, else 403) checks
+  every address against its type, refuses duplicates, at most 10 mounts
+  and 20 user agents of up to 100 characters.
+- **External statistics without passwords:** AzuraCast through the
+  station's public now-playing API (`https://server/listen/<station>/
+  <mount>` -> `/api/nowplaying/<station>`, `station.mounts[].listeners.
+  current` = connections like Icecast, not unique addresses), Icecast
+  through `status-json.xsl`, Shoutcast through `statistics?json=1`.  One
+  request per statistics page per poll, 10 s timeout, after the local
+  mounts.  The name in `cc_mount_name` is server[:port] + mount
+  (`external_mount()`, PHP twin `ListenerStat::externalName()`).
+- **Relays left out by user agent** (operator choice): behind the proxy
+  the address cannot tell a relay from a listener, so the collector reads
+  `/admin/listclients` of each local Icecast mount (same admin login as
+  `stats.xml`) and subtracts the connections whose user agent contains
+  one of the patterns (case-insensitive; Icecast 2.4 `UserAgent`, 2.5
+  `useragent`), never below 0.  A missing relay subtracts nothing.  The
+  playout log names the left-out connections whenever they change.  An
+  unreadable client list keeps the raw count (warning).  The suggestion
+  before the first save is `Liquidsoap`; provider and device names are
+  entered by the operator, never in the repository.
+- **Status:** each external mount reports `ext<position>` into the
+  existing `stream_stats_status:*` rows (`OK`, or `kind|UTC|detail`
+  with the new kind `missing` = the server no longer lists the mount);
+  the status box shows one line per active external mount.
+- **Total line** (operator): with more than one mount in the range,
+  `ListenerStat::getDataPointsWithinRange` adds "Total", the sum per poll
+  (the collector pushes every mount of a poll with the same timestamp).
+  Show Listener Stats already summed all mounts.
+
+**Not changed.**  Settings -> Streams, the stream outputs, Liquidsoap,
+the database.  Numbers before 2026-12-02 keep the relays and lack the
+provider's listeners - not comparable with later ones.  Live after a
+PLAYOUT restart (Liquidsoap does not restart) and, for the translations,
+an Apache restart; the box itself is live with the next page load.
+
+**Risk.**  Low to medium, statistics only.  The collector thread is
+outside the audio path; every request is caught.  A slow provider costs
+at most 10 s per poll after the local mounts.  The provider can change
+its API - the status line then shows it.  One extra local request per
+mount and poll (`listclients`).
+
+**Checks.**  `pytest backend/playout/tests/history/external_stats_test.py`
+(23: addresses, prefs, answers of the three types, relays in both
+Icecast spellings, unreadable client list, never below 0, one request
+for several mounts, server down, no JSON, other shape, missing mount,
+status once per change); `C:/Temp/optd/external_mounts_probe.php
+<host user>` (41: name twin, save and refusals, page for admin and host,
+save action, status lines, Total = sum per poll, all writes rolled back);
+TEST_PLAN A2.20.

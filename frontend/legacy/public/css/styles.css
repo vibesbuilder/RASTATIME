@@ -5837,6 +5837,70 @@ div.dt-button-collection .dt-button > span {
     color: #999;
     font-size: 12px;
 }
+/* RASTATIME 2026-12-02 - Analytics -> Listener Stats: "External Mount
+   Points" box (admins, §23.144) */
+#listenerstat_content .rt-external-mounts {
+    max-width: 760px;
+    margin-top: 18px;
+    color: #cccccc;
+}
+#listenerstat_content .rt-external-mounts h3 .help_icon {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+#listenerstat_content .rt-external-table {
+    width: 100%;
+    margin-bottom: 8px;
+    border-collapse: collapse;
+}
+#listenerstat_content .rt-external-table th {
+    padding: 2px 6px 4px 0;
+    text-align: left;
+    font-weight: normal;
+    color: #aaa;
+}
+#listenerstat_content .rt-external-table td {
+    padding: 2px 6px 2px 0;
+    vertical-align: middle;
+}
+#listenerstat_content .rt-external-table td:nth-child(2) {
+    width: 100%;
+}
+#listenerstat_content .rt-external-url {
+    width: 100%;
+    box-sizing: border-box;
+}
+#listenerstat_content .rt-external-remove {
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #bbb;
+    font-size: 16px;
+    line-height: 16px;
+    cursor: pointer;
+}
+#listenerstat_content .rt-external-remove:hover {
+    color: #ff5d1a;
+}
+#listenerstat_content .rt-external-agents-label {
+    display: block;
+    margin: 14px 0 4px;
+}
+#listenerstat_content .rt-external-agents-label .help_icon {
+    margin-left: 6px;
+    vertical-align: middle;
+}
+#listenerstat_content #relay_agents {
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+}
+#listenerstat_content .rt-external-actions {
+    margin-top: 10px;
+}
+#listenerstat_content .rt-external-msg {
+    margin-left: 10px;
+}
 /* RASTATIME 2026-11-03 - Settings -> Editorial Team and Analytics ->
    Participants (archiving stage 1) */
 .rt-editors-note,

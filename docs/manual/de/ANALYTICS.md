@@ -145,6 +145,49 @@ ihn keine Statistik erfasst wird.
 3. Sie betrachten einen Zeitraum vor Beginn der Statistik-Erfassung
    — Daten sammeln sich erst ab dem ersten Lauf des Collectors an.
 
+### Externe Mountpoints und Relays (seit 2026-12-02)
+
+Viele Sender geben ihren Stream an einen Anbieter, der ihn an die Hörer
+weiterverteilt.  Der Server des Anbieters holt den Stream einmal ab
+(eine Verbindung hier), und die Hörer verbinden sich *dort* - in dieser
+Grafik tauchten sie deshalb nicht auf.  Das Feld **External Mount
+Points** (Externe Mountpoints) unter der Grafik (nur Administratoren)
+fügt solche Mountpoints hinzu:
+
+- Eine Zeile je Mountpoint: **Type** (AzuraCast, Icecast oder
+  Shoutcast), die **Listen address** (Hör-Adresse), wie die Hörer sie
+  benutzen, und **Active**.  Eine AzuraCast-Adresse sieht so aus:
+  `https://radio.example.org/listen/station/mount`; RASTATIME liest die
+  öffentliche Now-Playing-API der Station, eine Abfrage für alle ihre
+  Mountpoints.  Icecast wird aus `status-json.xsl` gelesen, Shoutcast
+  aus `statistics?json=1`.  Ein Passwort wird weder gebraucht noch
+  gespeichert.
+- Alle zwei Minuten, zusammen mit den eigenen Streams, wird jeder aktive
+  Mountpoint eine eigene Linie in der Grafik, benannt nach Server und
+  Mount (z. B. `radio.example.org/live`).  Bei mehr als einem Mount
+  zeigt die Grafik zusätzlich eine Linie **Total** (Summe), die Summe
+  aller Mountpoints.
+- **Not counted on the local mount points (user agent contains)** (bei
+  den eigenen Mountpoints nicht mitgezählt): Die Relay-Verbindungen des
+  Anbieters an den eigenen Mountpoints würden sonst doppelt zählen - hier
+  und als Hörer beim Anbieter.  Verbindungen, deren User-Agent einen
+  dieser Texte enthält, werden weggelassen (einer pro Zeile, Groß- und
+  Kleinschreibung spielt keine Rolle; vorgeschlagen: `Liquidsoap`).
+  Überwachungsgeräte, die eine Verbindung offen halten, lassen sich
+  genauso weglassen.  `logs/playout-stdout.log` nennt bei jeder Änderung,
+  was weggelassen wird (`listener stats: /mount - 2 connection(s) not
+  counted (...)`).
+- Das Statusfeld bekommt je aktivem externem Mountpoint eine Zeile:
+  **OK**, oder seit wann der Server nicht erreichbar ist, nicht
+  rechtzeitig antwortet, keine lesbare Statistik liefert oder den
+  Mountpoint nicht mehr führt.
+- Show Listener Stats zählt die externen Mountpoints ebenfalls mit.
+  Zahlen von vor dem 2026-12-02 enthalten die Relays und nicht die Hörer
+  des Anbieters; vergleichen Sie deshalb erst ab diesem Tag.
+
+**Save** (Speichern) wirkt ab der nächsten Abfrage, innerhalb von zwei
+Minuten.
+
 ---
 
 ## 4. Show Listener Stats

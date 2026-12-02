@@ -23,7 +23,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
-| 5 | Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02) | 🟡 Defer, Operator 2026-12-02: „nach Teil 1“ (Teil 1 = Show-Werte nach Sendungsende, gebaut und abgenommen 2026-12-02, §23.143); Eintrag „Externe Mountpoints in der Hörerstatistik“ |
+| 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); wirksam nach PLAYOUT-Neustart, Eintragen der Adressen + Abnahme durch den Operator offen |
 
 ---
 
@@ -112,7 +112,23 @@ gibt es nur bei Episoden, die noch nicht zu Ende sind).
 - Abgenommen 2026-12-02: Apache neu gestartet, Category und People Involved vom Operator im Browser
   erfolgreich getestet (legacy.log: Category gesetzt, People Involved mit Own production, Hosts, Namen).
 
-### 🟡 Externe Mountpoints in der Hörerstatistik - Defer (Operator 2026-12-02: „nach Teil 1“)
+### ✅ Externe Mountpoints in der Hörerstatistik - GEBAUT 2026-12-02 (§23.144)
+
+Go des Operators am 2026-12-02 mit den Entscheidungen: Einstellung unter Analytics → Listener Stats
+(nicht Settings → Streams), Relays am User-Agent erkennen und abziehen, die vier
+Überwachungs-Clients ebenfalls nicht mitzählen, Linie „Total“ in der Grafik.
+- Ein Probeaufruf der öffentlichen Now-Playing-API des Anbieters (mit OK des Operators): beide
+  Mounts mit Hörern je Mount; lokal 6 Verbindungen = 2 Relays + 4 Überwachungs-Clients, 0 Hörer.
+- Sammler: AzuraCast-API / Icecast `status-json.xsl` / Shoutcast `statistics?json=1`, eine Abfrage
+  je Statistikseite, Timeout 10 s; Relays über `/admin/listclients` am User-Agent abgezogen.
+- Seite: Feld „External Mount Points“ (Super Admin / Admin), Statuszeile je externem Mount, Linie
+  „Total“.  Anbieter- und Gerätenamen trägt der Operator ein (nicht im Repo; Vorschlag nur
+  `Liquidsoap`).
+- Tests 23 (pytest) + Probe 41 (`C:/Temp/optd/external_mounts_probe.php`), TEST_PLAN A2.20.
+- **Offen:** PLAYOUT- und Apache-Neustart, dann Operator trägt die beiden Adressen und die drei
+  User-Agents ein und speichert; Abnahme nach 2-4 min (Statuszeilen OK, Linien, Playout-Log).
+
+**Ursprünglicher Eintrag (Defer 2026-12-02):**
 
 **Befund 2026-12-02 (lesend):** Der Sammler im PLAYOUT (`history/stats.py`, alle 120 s) fragt nur
 die Streams aus Settings → Streams per `/admin/stats.xml` ab.  Mount `rastatime` in den letzten 30

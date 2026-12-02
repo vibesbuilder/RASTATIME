@@ -9294,3 +9294,83 @@ msgstr "Estos valores pertenecen al programa: un cambio se aplica a todos sus ep
 #: RASTATIME 2026-12-02 calendar Extras: Category, People Involved show values
 msgid "Only administrators and program managers can change the values of the show."
 msgstr "Solo los administradores y los responsables de programación pueden cambiar los valores del programa."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "External mount point %d: please choose a type."
+msgstr "Punto de montaje externo %d: elija un tipo."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "External mount point %d: the address does not fit the type (AzuraCast: https://server/listen/station/mount; Icecast: http://server:port/mount; Shoutcast: http://server:port/)."
+msgstr "Punto de montaje externo %d: la dirección no corresponde al tipo (AzuraCast: https://server/listen/station/mount; Icecast: http://server:port/mount; Shoutcast: http://server:port/)."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "External mount point %d is listed twice."
+msgstr "El punto de montaje externo %d aparece dos veces en la lista."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "At most %d external mount points."
+msgstr "Como máximo %d puntos de montaje externos."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "At most %d user agents of up to %d characters each."
+msgstr "Como máximo %d agentes de usuario de hasta %d caracteres cada uno."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "External: %s"
+msgstr "Externo: %s"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The address does not fit its type: not collected."
+msgstr "La dirección no corresponde a su tipo: no se recoge."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has not listed this mount point since %s."
+msgstr "El servidor no incluye este punto de montaje desde %s."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has not been reachable since %s."
+msgstr "El servidor no está accesible desde %s."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has not answered in time since %s."
+msgstr "El servidor no responde a tiempo desde %s."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has sent no readable statistics since %s."
+msgstr "El servidor no envía estadísticas legibles desde %s."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has refused the statistics since %s."
+msgstr "El servidor rechaza las estadísticas desde %s."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "The server has answered with an error since %s: %s"
+msgstr "El servidor responde con un error desde %s: %s"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Saved. The listener statistics use it from the next query (within two minutes)."
+msgstr "Guardado. Las estadísticas de oyentes lo usan desde la próxima consulta (en menos de dos minutos)."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "External Mount Points"
+msgstr "Puntos de montaje externos"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Mount points on other servers whose listeners are added to the statistics, for example a provider that relays this station's stream. Their numbers are read every two minutes from the server's public statistics: AzuraCast from its now-playing API (address https://server/listen/station/mount), Icecast from status-json.xsl (http://server:port/mount), Shoutcast from statistics?json=1 (http://server:port/). Each one is its own line in the chart."
+msgstr "Puntos de montaje en otros servidores cuyos oyentes se suman a las estadísticas, por ejemplo un proveedor que redistribuye el stream de esta emisora. Sus cifras se leen cada dos minutos de las estadísticas públicas del servidor: AzuraCast de su API now-playing (dirección https://server/listen/station/mount), Icecast de status-json.xsl (http://server:port/mount), Shoutcast de statistics?json=1 (http://server:port/). Cada uno es una línea propia en el gráfico."
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Listen address"
+msgstr "Dirección de escucha"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Add mount point"
+msgstr "Añadir punto de montaje"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Not counted on the local mount points (user agent contains):"
+msgstr "No contados en los puntos de montaje locales (el agente de usuario contiene):"
+
+#: RASTATIME 2026-12-02 Listener Stats external mount points
+msgid "Connections whose user agent contains one of these texts do not count as listeners of this station's own mount points: the relays of an external server that pull the stream (they would count twice, here and on the external server) and monitoring devices. One per line; upper and lower case do not matter. The playout log names the connections it leaves out."
+msgstr "Las conexiones cuyo agente de usuario contiene uno de estos textos no cuentan como oyentes de los puntos de montaje propios de la emisora: los relés de un servidor externo que recogen el stream (contarían dos veces, aquí y en el servidor externo) y los equipos de monitorización. Uno por línea; mayúsculas y minúsculas dan igual. El registro del playout nombra las conexiones que deja fuera."

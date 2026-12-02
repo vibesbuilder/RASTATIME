@@ -231,3 +231,111 @@ function plot(datasets) {
 
   buildLegend(draw());
 }
+
+/**
+ * RASTATIME 2026-12-02 (§23.144) - the "External Mount Points" box (admins):
+ * one row per external mount point (type, listen address, active), the user
+ * agents not counted on the local mount points, saved together to
+ * listenerstat/external-save.  The server checks every address.
+ */
+$(document).ready(function () {
+  var $box = $("#external_mounts");
+  if ($box.length === 0) {
+    return;
+  }
+  var types = $box.data("types") || {};
+  var $rows = $box.find("#external_rows");
+
+  function message(text, ok) {
+    $box
+      .find("#external_msg")
+      .text(text)
+      .css("color", ok ? "#5cb85c" : "#d9534f");
+  }
+
+  function addRow(entry) {
+    var $type = $("<select/>").addClass("input_select rt-external-type");
+    $.each(types, function (key, label) {
+      $type.append($("<option/>").val(key).text(label));
+    });
+    $type.val(entry.type || "azuracast");
+    var $url = $("<input type='text'/>")
+      .addClass("input_text rt-external-url")
+      .attr({ maxlength: 500, placeholder: "https://server/listen/station/mount" })
+      .val(entry.url || "");
+    var $active = $("<input type='checkbox'/>")
+      .addClass("rt-external-active")
+      .prop("checked", entry.enabled !== false);
+    var $tr = $("<tr/>").addClass("rt-external-row");
+    var $remove = $("<button type='button'/>")
+      .addClass("rt-external-remove")
+      .attr("title", $.i18n._("Remove"))
+      .text(String.fromCharCode(215)) // the multiplication sign, as in the host-name chips
+      .on("click", function () {
+        $tr.remove();
+      });
+    $tr.append(
+      $("<td/>").append($type),
+      $("<td/>").append($url),
+      $("<td/>").append($active),
+      $("<td/>").append($remove),
+    );
+    $rows.append($tr);
+    return $tr;
+  }
+
+  $.each($box.data("entries") || [], function (i, entry) {
+    addRow(entry);
+  });
+  if ($rows.children().length === 0) {
+    addRow({});
+  }
+
+  $box.find("#external_add").on("click", function () {
+    addRow({}).find(".rt-external-url").trigger("focus");
+  });
+
+  $box.find("[data-rt-tip]").each(function () {
+    $(this).rtTooltip({
+      content: { text: $("<div>").text($(this).attr("data-rt-tip")).html() },
+      placement: "right",
+      interactive: true,
+    });
+  });
+
+  $box.find("#external_save").on("click", function () {
+    var list = [];
+    $rows.find("tr.rt-external-row").each(function () {
+      var url = $.trim($(this).find(".rt-external-url").val());
+      if (url !== "") {
+        list.push({
+          url: url,
+          type: $(this).find(".rt-external-type").val(),
+          enabled: $(this).find(".rt-external-active").prop("checked"),
+        });
+      }
+    });
+    function fail(json) {
+      var e = json && json.error;
+      message(e && !/^[a-z-]+$/.test(e) ? e : $.i18n._("Could not save."), false);
+    }
+    $.post(
+      baseUrl + "listenerstat/external-save",
+      {
+        csrf_token: $box.data("csrf"),
+        external: JSON.stringify(list),
+        relay_agents: $box.find("#relay_agents").val(),
+      },
+      function (json) {
+        if (json && json.ok) {
+          message($box.data("saved"), true);
+        } else {
+          fail(json);
+        }
+      },
+      "json",
+    ).fail(function (xhr) {
+      fail(xhr.responseJSON);
+    });
+  });
+});

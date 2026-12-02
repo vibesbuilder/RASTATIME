@@ -149,6 +149,51 @@ Admin Password indique qu'aucune statistique n'est collectée pour lui.
    les données ne s'accumulent qu'à partir du premier passage du
    collecteur.
 
+### Points de montage externes et relais (depuis le 2026-12-02)
+
+De nombreuses stations confient leur flux à un fournisseur qui le relaie
+aux auditeurs.  Le serveur du fournisseur récupère le flux une fois (une
+connexion ici) et les auditeurs se connectent *là-bas* ; ils
+n'apparaissaient donc pas dans ce graphique.  Le cadre **External Mount
+Points** (points de montage externes) sous le graphique
+(administrateurs seulement) ajoute de tels points de montage :
+
+- Une ligne par point de montage : **Type** (AzuraCast, Icecast ou
+  Shoutcast), la **Listen address** (adresse d'écoute) telle que les
+  auditeurs l'utilisent, et **Active**.  Une adresse AzuraCast ressemble
+  à `https://radio.example.org/listen/station/mount` ; RASTATIME lit
+  l'API now-playing publique de la station, une requête pour tous ses
+  points de montage.  Icecast est lu depuis `status-json.xsl`,
+  Shoutcast depuis `statistics?json=1`.  Aucun mot de passe n'est
+  nécessaire ni enregistré.
+- Toutes les deux minutes, avec les flux propres à la station, chaque
+  point de montage actif devient une ligne à part dans le graphique,
+  nommée d'après le serveur et le point de montage (p. ex.
+  `radio.example.org/live`).  Avec plus d'un point de montage, le
+  graphique montre aussi une ligne **Total**, la somme de tous les points
+  de montage.
+- **Not counted on the local mount points (user agent contains)** (non
+  comptés sur les points de montage locaux) : les connexions de relais du
+  fournisseur sur les points de montage propres à la station
+  compteraient sinon deux fois - ici et comme auditeurs du fournisseur.
+  Les connexions dont l'agent utilisateur contient l'un de ces textes
+  sont laissées de côté (un par ligne, majuscules et minuscules
+  indifférentes ; suggéré : `Liquidsoap`).  Les appareils de
+  surveillance qui gardent une connexion ouverte peuvent être écartés de
+  la même façon.  `logs/playout-stdout.log` indique à chaque changement
+  ce qui est laissé de côté (`listener stats: /mount - 2 connection(s)
+  not counted (...)`).
+- Le cadre d'état reçoit une ligne par point de montage externe actif :
+  **OK**, ou depuis quand le serveur est injoignable, ne répond pas à
+  temps, n'envoie pas de statistiques lisibles ou ne répertorie plus le
+  point de montage.
+- Show Listener Stats compte aussi les points de montage externes.  Les
+  chiffres d'avant le 2026-12-02 contiennent les relais et non les
+  auditeurs du fournisseur ; ne comparez donc qu'à partir de cette date.
+
+**Save** (enregistrer) s'applique dès la prochaine requête, dans les
+deux minutes.
+
 ---
 
 ## 4. Show Listener Stats

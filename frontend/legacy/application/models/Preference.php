@@ -3413,6 +3413,30 @@ SQL;
         self::setValue("stream_stats_status:{$stream_id}", $value);
     }
 
+    /**
+     * RASTATIME 2026-12-02 (§23.144) - Analytics -> Listener Stats: the
+     * external mount points (JSON list of {url, type, enabled}; '' = never
+     * saved) and the user agents not counted on the local mount points (one
+     * per line).  Read by the playout's listener statistics
+     * (history/stats.py, keys listener_stats_external /
+     * listener_stats_relay_agents); see Application_Model_ListenerStat.
+     */
+    public static function GetListenerStatsExternal(): string
+    {
+        return (string) self::getValue('listener_stats_external');
+    }
+
+    public static function GetListenerStatsRelayAgents(): string
+    {
+        return (string) self::getValue('listener_stats_relay_agents');
+    }
+
+    public static function SetListenerStatsExternal(string $json, string $agents): void
+    {
+        self::setValue('listener_stats_external', $json);
+        self::setValue('listener_stats_relay_agents', $agents);
+    }
+
     // -------------------------------------------------------------------------
     // RASTATIME: Icecast Output Stream settings stored in cc_pref as JSON.
     // Keys: stream_output_1, stream_output_2, stream_output_3

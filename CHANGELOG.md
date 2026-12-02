@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Externe Mountpoints in der Hörerstatistik, Relays werden nicht mitgezählt (2026-12-02, Go des
+  Operators)** - Die Hörerstatistik kannte nur die eigenen Icecast-Mounts.  Wird der Stream von
+  einem Anbieter weiterverteilt, hängen die Hörer dort; am eigenen Mount sah man nur die
+  Relay-Verbindungen des Anbieters und Überwachungsgeräte (Messung 2026-12-02: 6 Verbindungen, kein
+  einziger Hörer; der Anbieter hatte 9).  Neu unter Analytics → Listener Stats das Feld **External
+  Mount Points** (Super Admin / Admin): externe Mountpoints (AzuraCast über die öffentliche
+  Now-Playing-API, Icecast über `status-json.xsl`, Shoutcast über `statistics?json=1`, ohne
+  Passwort) werden alle zwei Minuten mitgezählt, jeder als eigene Linie, dazu eine Linie **Total**.
+  Verbindungen, deren User-Agent einen der eingetragenen Texte enthält (Relays, Überwachungsgeräte),
+  zählen am eigenen Mount nicht mehr; das Playout-Log nennt sie.  Statuszeile je externem Mount.
+  Keine Migration; Zahlen vor dem 2026-12-02 sind nicht direkt vergleichbar.  ARCHITECTURE 0.177
+  (§23.144), Manual ANALYTICS x4, TEST_PLAN A2.20.
+
 - **Kategorie, Eigenproduktion und Moderierende auch nach dem Ende einer Sendung bearbeiten
   (2026-12-02, Go des Operators)** - Edit Show gibt es im Kalender nur bei Episoden, die noch nicht
   zu Ende sind; eine Einzelsendung oder eine beendete Reihe ließ sich für die Berichte nicht mehr

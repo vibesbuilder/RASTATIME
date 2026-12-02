@@ -146,6 +146,49 @@ estadísticas para él.
    los datos solo se acumulan desde la primera pasada del
    colector.
 
+### Puntos de montaje externos y relés (desde el 2026-12-02)
+
+Muchas emisoras entregan su stream a un proveedor que lo redistribuye a
+los oyentes.  El servidor del proveedor recoge el stream una vez (una
+conexión aquí) y los oyentes se conectan *allí*, por lo que no aparecían
+en este gráfico.  El cuadro **External Mount Points** (puntos de montaje
+externos) bajo el gráfico (solo administradores) añade esos puntos de
+montaje:
+
+- Una fila por punto de montaje: **Type** (AzuraCast, Icecast o
+  Shoutcast), la **Listen address** (dirección de escucha) tal como la
+  usan los oyentes, y **Active**.  Una dirección de AzuraCast tiene esta
+  forma: `https://radio.example.org/listen/station/mount`; RASTATIME lee
+  la API now-playing pública de la estación, una consulta para todos sus
+  puntos de montaje.  Icecast se lee de `status-json.xsl`, Shoutcast de
+  `statistics?json=1`.  No se necesita ni se guarda ninguna contraseña.
+- Cada dos minutos, junto con los streams propios de la emisora, cada
+  punto de montaje activo pasa a ser una línea propia en el gráfico, con
+  el nombre del servidor y del punto de montaje (p. ej.
+  `radio.example.org/live`).  Con más de un punto de montaje, el gráfico
+  muestra además una línea **Total**, la suma de todos los puntos de
+  montaje.
+- **Not counted on the local mount points (user agent contains)** (no
+  contados en los puntos de montaje locales): las conexiones de relé del
+  proveedor en los puntos de montaje propios contarían si no dos veces,
+  aquí y como oyentes del proveedor.  Las conexiones cuyo agente de
+  usuario contiene uno de estos textos se dejan fuera (uno por línea,
+  mayúsculas y minúsculas dan igual; sugerido: `Liquidsoap`).  Los
+  equipos de monitorización que mantienen una conexión abierta pueden
+  dejarse fuera del mismo modo.  `logs/playout-stdout.log` indica en cada
+  cambio lo que se deja fuera (`listener stats: /mount - 2 connection(s)
+  not counted (...)`).
+- El cuadro de estado recibe una línea por punto de montaje externo
+  activo: **OK**, o desde cuándo el servidor no está accesible, no
+  responde a tiempo, no envía estadísticas legibles o ya no incluye el
+  punto de montaje.
+- Show Listener Stats suma también los puntos de montaje externos.  Las
+  cifras anteriores al 2026-12-02 contienen los relés y no los oyentes
+  del proveedor; por eso compare solo a partir de esa fecha.
+
+**Save** (guardar) se aplica desde la próxima consulta, en menos de dos
+minutos.
+
 ---
 
 ## 4. Show Listener Stats
