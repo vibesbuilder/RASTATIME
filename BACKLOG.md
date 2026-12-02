@@ -23,7 +23,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
-| 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); wirksam nach PLAYOUT-Neustart, Eintragen der Adressen + Abnahme durch den Operator offen |
+| 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); in Betrieb seit 2026-12-02 14:35 (Relays abgezogen, beide externen Mounts OK) |
 
 ---
 
@@ -125,8 +125,10 @@ Go des Operators am 2026-12-02 mit den Entscheidungen: Einstellung unter Analyti
   „Total“.  Anbieter- und Gerätenamen trägt der Operator ein (nicht im Repo; Vorschlag nur
   `Liquidsoap`).
 - Tests 23 (pytest) + Probe 41 (`C:/Temp/optd/external_mounts_probe.php`), TEST_PLAN A2.20.
-- **Offen:** PLAYOUT- und Apache-Neustart, dann Operator trägt die beiden Adressen und die drei
-  User-Agents ein und speichert; Abnahme nach 2-4 min (Statuszeilen OK, Linien, Playout-Log).
+- **In Betrieb seit 2026-12-02 14:35:50:** PLAYOUT + Apache neu gestartet, Operator hat 2 Adressen und 3
+  User-Agents gespeichert (14:34:49).  Erste Abfrage: Playout-Log „6 connection(s) not counted
+  (Liquidsoap 1, Relay 1, Überwachung 4)“, lokaler Mount 0 statt 6, extern 6 + 1, Total 7; Status
+  ext1/ext2 OK.  Offen nur noch der Blick des Operators auf die Seite (Linien, Statuszeilen).
 
 **Ursprünglicher Eintrag (Defer 2026-12-02):**
 
