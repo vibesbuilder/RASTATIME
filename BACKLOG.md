@@ -23,7 +23,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
-| 5 | Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02) | 🟡 Defer, Operator 2026-12-02: „nach Teil 1“ (Teil 1 = Show-Werte nach Sendungsende, gebaut 2026-12-02, §23.143); Eintrag „Externe Mountpoints in der Hörerstatistik“ |
+| 5 | Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02) | 🟡 Defer, Operator 2026-12-02: „nach Teil 1“ (Teil 1 = Show-Werte nach Sendungsende, gebaut und abgenommen 2026-12-02, §23.143); Eintrag „Externe Mountpoints in der Hörerstatistik“ |
 
 ---
 
@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ Show-Werte nach Sendungsende: Category, Own production, Hosts involved - GEBAUT 2026-12-02 (§23.143)
+### ✅ Show-Werte nach Sendungsende: Category, Own production, Hosts involved - GEBAUT + ABGENOMMEN 2026-12-02 (§23.143, f359be19)
 
 Evaluierung 2026-12-02 (Teil 1), Go des Operators am selben Tag: Kategorie, Eigenproduktion,
 Namen der Moderierenden und Hosts involved auch nach dem Ende einer Sendung bearbeiten (Edit Show
@@ -109,7 +109,8 @@ gibt es nur bei Episoden, die noch nicht zu Ende sind).
 - Rechte laut Operator: Archive Online Admin / PM / Hosts, Teasers und Category Admin / PM.
 - Werte gehören zur Sendung: eine Änderung gilt für alle Episoden und die Berichte aller Jahre.
 - Keine Migration; Probe `C:/Temp/optd/show_values_probe.php` (36/36), TEST_PLAN A2.19.
-- Offen: Apache-Neustart (Übersetzungen de/fr/es) und Blick im Browser durch den Operator.
+- Abgenommen 2026-12-02: Apache neu gestartet, Category und People Involved vom Operator im Browser
+  erfolgreich getestet (legacy.log: Category gesetzt, People Involved mit Own production, Hosts, Namen).
 
 ### 🟡 Externe Mountpoints in der Hörerstatistik - Defer (Operator 2026-12-02: „nach Teil 1“)
 
@@ -132,7 +133,7 @@ Grafik zeigt eine Linie je Mount, Show Listener Stats addiert alle Mounts.
   Apache-Neustart.  Risiko niedrig bis mittel, nur Statistik; Summen springen ab dem Starttag.
 
 **Vorbedingungen:**
-- Teil 1 (Show-Werte nach Sendungsende) abgeschlossen und abgenommen.
+- ~~Teil 1 (Show-Werte nach Sendungsende) abgeschlossen und abgenommen.~~ ✅ 2026-12-02
 - Operator nennt den externen Server und den Typ (vermutlich AzuraCast beim Anbieter) und ob die
   „Now Playing“-API der Station öffentlich ist; ein einzelner lesender Probeaufruf an den Anbieter
   nur mit seinem OK (Stationsname in der Adresse).
