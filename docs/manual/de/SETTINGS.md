@@ -411,6 +411,14 @@ und meldendem Dienst, `STILL OPEN` für Erinnerungen und `OK` für die
 Entwarnung.  Geplante Neustarts der Audio-Engine (nächtlich,
 Einstellungen) unterdrücken neue Alarme drei Minuten lang.
 
+
+Seit 2026-12-03 nennen der Dead-Air-Alarm und seine Entwarnung auch,
+was zu Beginn der Stille lief: die Sendung im Kalender mit ihrer Zeit
+(`Show on air: Name (10:00-11:00).` bzw. `No show in the calendar.`)
+und einen verbundenen DJ (`Show DJ 'login' connected.`,
+`Master DJ 'login' connected.`).  Die Sendung kommt aus dem Kalender,
+deshalb wird auch eine Episode ohne Inhalt genannt.
+
 Noch nicht abgedeckt: ein toter Uplink (kein Kanal verlässt das
 Studio), eine langsame statt ausgefallene Weboberfläche sowie Signal,
 WhatsApp oder SMS (siehe BACKLOG).

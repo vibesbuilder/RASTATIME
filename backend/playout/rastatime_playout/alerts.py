@@ -150,6 +150,13 @@ class PlayoutAlerts:
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
         self.dead_air_since: Optional[float] = None
+        # RASTATIME 2026-12-03 (§23.145) - what was on air when the silence
+        # began: called with the Unix time of its start, returns a sentence
+        # or two (the show in the calendar, a connected DJ) for the dead-air
+        # alert and its all-clear.  Set by __main__ once the source switcher
+        # exists; None = the plain text as before.
+        self.context_provider: Optional[Callable[[float], str]] = None
+        self.dead_air_context: str = ""
 
     # -- settings ------------------------------------------------------
 
@@ -175,17 +182,34 @@ class PlayoutAlerts:
         if state == "blank":
             self.dead_air_since = self._clock()
             secs = self.settings().dead_air_seconds
-            return self.manager.raise_alert(
-                "dead_air",
-                "Dead air",
-                f"No audio on the broadcast bus for {secs} s.",
-            )
+            # blank.detect reports after `secs` of silence: the show and DJ
+            # of the moment the silence began
+            self.dead_air_context = self._dead_air_context(self.dead_air_since - secs)
+            detail = f"No audio on the broadcast bus for {secs} s."
+            if self.dead_air_context:
+                detail += " " + self.dead_air_context
+            return self.manager.raise_alert("dead_air", "Dead air", detail)
         if state == "noise":
             since = self.dead_air_since
             self.dead_air_since = None
+            context, self.dead_air_context = self.dead_air_context, ""
             lasted = f" (after {int(self._clock() - since)} s)" if since else ""
-            return self.manager.clear_alert("dead_air", f"Audio is back{lasted}.")
+            detail = f"Audio is back{lasted}."
+            if context:
+                detail += " " + context
+            return self.manager.clear_alert("dead_air", detail)
         return False
+
+    def _dead_air_context(self, started: float) -> str:
+        """The context sentence, '' without a provider or when it fails (the
+        alert must go out in any case)."""
+        if self.context_provider is None:
+            return ""
+        try:
+            return (self.context_provider(started) or "").strip()
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("dead-air alert: show / DJ not determined: %s", exc)
+            return ""
 
     def suppress(self, seconds: float) -> None:
         self.manager.suppress(seconds)

@@ -54,6 +54,7 @@ import logging
 import os
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple, Optional
 from urllib.parse import urlparse
@@ -271,6 +272,74 @@ def _stereotool_fingerprint(settings) -> list:
         else ""
     )  # noqa: S324
     return [settings.enabled, settings.library_file, settings.preset_file, key]
+
+
+def _calendar_episode_at(when: datetime):
+    """The (show name, start, end) of the episode in the calendar at
+    ``when`` (aware UTC), or None.  Deleted episodes do not count."""
+    from rastatime_api.schedule.models import ShowInstance  # type: ignore[import-untyped]
+
+    row = (
+        ShowInstance.objects.filter(starts_at__lte=when, ends_at__gt=when, modified=False)
+        .select_related("show")
+        .order_by("-starts_at")
+        .first()
+    )
+    return None if row is None else (row.show.name, row.starts_at, row.ends_at)
+
+
+def _show_on_air_text(started: float, finder=_calendar_episode_at) -> str:
+    """
+    RASTATIME 2026-12-03 (§23.145) - the episode in the calendar at Unix
+    time ``started`` as a sentence for the dead-air alert, from the
+    calendar rather than the schedule: an episode without content (a
+    common cause of dead air) counts too.  Times in station time.
+    """
+    episode = finder(datetime.fromtimestamp(started, tz=UTC))
+    if episode is None:
+        return "No show in the calendar."
+    name, start, end = episode
+
+    def local(moment: datetime) -> datetime:
+        # the ORM gives aware UTC; a naive value is UTC as well
+        return (moment if moment.tzinfo else moment.replace(tzinfo=UTC)).astimezone()
+
+    return f"Show on air: {name} ({local(start):%H:%M}-{local(end):%H:%M})."
+
+
+def _connected_dj_text(switcher, dj_authenticator) -> str:
+    """RASTATIME 2026-12-03 (§23.145) - a connected Master / Show DJ with the
+    login last accepted for that source; '' when no DJ is connected."""
+    parts = []
+    for source, label, connected in (
+        ("master", "Master DJ", switcher.is_master_connected()),
+        ("show", "Show DJ", switcher.is_show_connected()),
+    ):
+        if not connected:
+            continue
+        login = dj_authenticator.last_accepted(source)
+        parts.append(f"{label} '{login}' connected." if login else f"A {label} is connected.")
+    return " ".join(parts)
+
+
+def _dead_air_context_provider(switcher, dj_authenticator):
+    """RASTATIME 2026-12-03 (§23.145) - PlayoutAlerts.context_provider: the
+    show at the start of the silence and the DJ connected now; each part is
+    left out on its own when it cannot be determined."""
+
+    def provide(started: float) -> str:
+        parts = []
+        try:
+            parts.append(_show_on_air_text(started))
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("dead-air alert: show not determined: %s", exc)
+        try:
+            parts.append(_connected_dj_text(switcher, dj_authenticator))
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("dead-air alert: DJ state not determined: %s", exc)
+        return " ".join(p for p in parts if p)
+
+    return provide
 
 
 def _read_listener_stats_extras():
@@ -1746,6 +1815,10 @@ def main() -> None:
         show_end_callback=lambda: scheduler.kick_dj_source("show"),
     )
     scheduler.set_source_switcher(switcher)
+    dj_authenticator = DjAuthenticator(_dj_auth_web_url(), runs=dj_rejection_runs)
+    # RASTATIME 2026-12-03 (§23.145) - the dead-air alert and its all-clear
+    # name the show in the calendar and a connected DJ
+    alerts.context_provider = _dead_air_context_provider(switcher, dj_authenticator)
     switcher_server = start_listener(
         switcher,
         scheduler=scheduler,  # /reload-schedule needs the scheduler too
@@ -1758,7 +1831,7 @@ def main() -> None:
         reconcile_interval_s=reconcile_interval_from_env(),
         # RASTATIME 2026-09-10 - /dj-auth: the harbors ask PLAYOUT, PLAYOUT
         # asks the web application (Settings / show Live Stream Input).
-        dj_auth=DjAuthenticator(_dj_auth_web_url(), runs=dj_rejection_runs),
+        dj_auth=dj_authenticator,
         # RASTATIME 2026-09-28 - /live-text feeds the Live Text writer (must be
         # passed here: start_listener sets every handler attribute itself)
         live_text=live_text_writer,

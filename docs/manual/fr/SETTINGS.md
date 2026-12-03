@@ -419,6 +419,14 @@ détail et le service émetteur, `STILL OPEN` pour les rappels et `OK`
 pour la levée d'alerte.  Les redémarrages planifiés du moteur audio
 (nuit, réglages) suspendent les nouvelles alertes pendant trois minutes.
 
+
+Depuis le 2026-12-03, l'alerte de silence et sa levée indiquent aussi
+ce qui était à l'antenne au début du silence : l'émission du calendrier
+avec son horaire (`Show on air: Name (10:00-11:00).` ou `No show in
+the calendar.`) et un DJ connecté (`Show DJ 'login' connected.`,
+`Master DJ 'login' connected.`).  L'émission vient du calendrier ; un
+épisode sans contenu est donc nommé lui aussi.
+
 Pas encore couvert : une liaison montante morte (aucun canal ne quitte
 le studio), une interface web lente plutôt qu'arrêtée, et Signal,
 WhatsApp ou SMS (voir BACKLOG).

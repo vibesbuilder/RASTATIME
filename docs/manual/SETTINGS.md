@@ -390,6 +390,14 @@ detail and the reporting service, `STILL OPEN` for reminders and `OK`
 for the all-clear.  Planned restarts of the audio engine (nightly,
 settings) suppress new alerts for three minutes.
 
+
+Since 2026-12-03 the dead-air alert and its all-clear also name what
+was on air when the silence began: the show in the calendar with its
+time (`Show on air: Name (10:00-11:00).`, or `No show in the
+calendar.`) and a connected DJ (`Show DJ 'login' connected.`,
+`Master DJ 'login' connected.`).  The show comes from the calendar,
+so an episode without content is named too.
+
 What is not covered yet: a dead uplink (no channel can leave the
 studio), the web interface being slow rather than down, and Signal,
 WhatsApp or SMS (see BACKLOG).

@@ -347,6 +347,17 @@ class DjAuthenticator:
         self._throttle = throttle or RejectThrottle()
         self._allow_list = allow_list or AllowList()
         self._runs = runs if runs is not None else RejectionRuns()
+        # RASTATIME 2026-12-03 (§23.145) - the login last accepted per source,
+        # named in the dead-air alert while that source is connected (the
+        # Show Source takes one client at a time, so the last accepted login
+        # is the connected one)
+        self._accepted_lock = threading.Lock()
+        self._last_accepted: dict[str, str] = {}
+
+    def last_accepted(self, source: str) -> Optional[str]:
+        """The login last accepted for ``source`` (master / show), or None."""
+        with self._accepted_lock:
+            return self._last_accepted.get(source)
 
     def _denied(self, source: str, user: str, address: str, reason: str) -> str:
         """RASTATIME 2026-12-01 - every rejection of a known source joins its
@@ -402,6 +413,8 @@ class DjAuthenticator:
         if accepted:
             self._throttle.accepted(address)
             self._runs.accepted(source, user, address)
+            with self._accepted_lock:
+                self._last_accepted[source] = user
             # RASTATIME 2026-11-16 - early show login: the legacy check names
             # the start of the next show (Unix time) for a host who connects
             # up to 5 min early; Liquidsoap keeps the DJ off air until then.

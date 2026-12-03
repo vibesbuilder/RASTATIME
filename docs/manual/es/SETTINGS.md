@@ -415,6 +415,14 @@ el detalle y el servicio que informa, `STILL OPEN` para recordatorios y
 `OK` para el fin de la alerta.  Los reinicios planificados del motor de
 audio (nocturno, ajustes) suspenden las alertas nuevas tres minutos.
 
+
+Desde el 2026-12-03 la alerta de silencio y su fin también indican lo
+que estaba en antena al empezar el silencio: el programa del calendario
+con su horario (`Show on air: Name (10:00-11:00).` o `No show in the
+calendar.`) y un DJ conectado (`Show DJ 'login' connected.`,
+`Master DJ 'login' connected.`).  El programa sale del calendario, así
+que también se nombra un episodio sin contenido.
+
 Aún no cubierto: un enlace caído (ningún canal sale del estudio), una
 interfaz web lenta en vez de caída, y Signal, WhatsApp o SMS (véase
 BACKLOG).
