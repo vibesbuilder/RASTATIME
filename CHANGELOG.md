@@ -15,12 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   („Show on air: Name (10:00-11:00).“ bzw. „No show in the calendar.“) und ein verbundener DJ mit dem
   zuletzt angenommenen Login („Show DJ '…' connected.“, Master ebenso).  Aus dem Kalender, nicht aus dem
   Sendeplan: auch eine Episode ohne Inhalt wird genannt.  Schlägt eine Angabe fehl, geht der Alarm ohne
-  sie hinaus.  ARCHITECTURE 0.178 (§23.145), Manual SETTINGS x4, TEST_PLAN A2.21.
+  sie hinaus.  ARCHITECTURE 0.178 (§23.145), Manual SETTINGS x4, TEST_PLAN A2.21 (cebb680f).
 - **Webstreams und Line Inputs duplizieren (2026-12-03, Go des Operators)** - Library-Kontextmenü
   „Duplicate Webstream“ / „Duplicate Line Input“: Kopie „Copy of …“ mit allen Einstellungen (Webstream:
   Adresse, Beschreibung, Länge, MIME, Eingangspegel, Puffer; Line Input über die API: Gerät, Kanäle,
   Eingangspegel, Länge, Beschreibung).  Rechte wie „Edit...“.  §23.146, Manual LIBRARY / LINE_IN /
-  WEBSTREAMS x4, TEST_PLAN A2.22.
+  WEBSTREAMS x4, TEST_PLAN A2.22 (6bdcec37).
 
 ### Security
 
@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   anlegen dürfen).  Jetzt nur noch POST und mit den Rechten von „Edit...“ (Admin / PM oder wer das
   Original angelegt hat); ein fehlendes Original gibt 404 statt eines Fehlers, das Kontextmenü zeigt die
   Ablehnung an.  Dazu die deutsche Übersetzung von „Duplicate Playlist“ und die spanische von
-  „Duplicate Smartblock“ korrigiert (Partizip statt Aktion).  §23.146.
+  „Duplicate Smartblock“ korrigiert (Partizip statt Aktion).  §23.146 (6bdcec37).
 
 ## [1.14.0] - 2026-12-02
 
