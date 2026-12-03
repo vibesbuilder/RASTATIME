@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ Dead-Air-Alarm mit Sendung und DJ + Webstreams / Line Inputs duplizieren - GEBAUT 2026-12-03 (§23.145, §23.146)
+### ✅ Dead-Air-Alarm mit Sendung und DJ + Webstreams / Line Inputs duplizieren - GEBAUT 2026-12-03 (§23.145, §23.146), Duplikat ABGENOMMEN
 
 Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwarnung und DJ-Info“.
 - Dead-Air-Alarm + Entwarnung: Sendung im Kalender zu Beginn der Stille + verbundener DJ mit Login.
@@ -104,7 +104,8 @@ Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwar
 - Tests 14 (pytest) + Probe 27 (`C:/Temp/optd/duplicate_probe.php`), TEST_PLAN A2.21/A2.22.
 - PLAYOUT (12:13, Liquidsoap blieb) + Apache (12:14) neu gestartet 2026-12-03; PLAYOUT-Log sauber
   (Alarm-Monitor läuft, Sendungsgrenze 12:15 regulär), Duplikat-Routen ohne Login 302 wie alle Library-Aktionen.
-- **Offen:** Abnahme: Duplikat im Browser (Line Input + Webstream), Dead-Air-Text beim nächsten Fall.
+- Duplikat im Browser (Line Input + Webstream) vom Operator ABGENOMMEN 2026-12-03.
+- **Offen:** Dead-Air-Text beim nächsten Fall prüfen.
 
 ### 🟡 „Description“ als Feld der erweiterten Library-Suche - Defer (Operator 2026-12-03: erst Variante A testen)
 
