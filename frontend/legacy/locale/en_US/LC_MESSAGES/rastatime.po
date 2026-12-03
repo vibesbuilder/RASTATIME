@@ -1781,3 +1781,23 @@ msgstr ""
 #: RASTATIME 2026-12-02 Listener Stats external mount points
 msgid "Connections whose user agent contains one of these texts do not count as listeners of this station's own mount points: the relays of an external server that pull the stream (they would count twice, here and on the external server) and monitoring devices. One per line; upper and lower case do not matter. The playout log names the connections it leaves out."
 msgstr ""
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Webstream"
+msgstr ""
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Line Input"
+msgstr ""
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "This item does not exist any more."
+msgstr ""
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "You don't have permission to duplicate this item."
+msgstr ""
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "The line input could not be duplicated: %s"
+msgstr ""

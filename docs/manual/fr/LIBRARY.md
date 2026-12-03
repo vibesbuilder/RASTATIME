@@ -791,6 +791,22 @@ spécificités (format d'URL, authentification, probing de
 périphérique, etc.). Le point d'entrée Bibliothèque est
 le même que pour tout autre item.
 
+
+### Dupliquer (depuis le 2026-12-03)
+
+Le menu contextuel propose **Duplicate** (dupliquer) pour les listes de
+lecture, les blocs intelligents, les webstreams et (depuis le
+2026-12-03) les entrées ligne.  La copie s'appelle *Copy of …*, vous
+appartient et reprend tous les réglages de l'original : un webstream
+garde son adresse, sa description, sa durée par défaut, son gain
+d'entrée et son tampon ; une entrée ligne son périphérique, ses canaux,
+son gain d'entrée, sa durée par défaut et sa description.  Depuis le
+2026-12-03, l'entrée demande les droits de **Edit...** : administrateurs
+et responsables de programme pour tout élément, les autres pour les
+listes de lecture, blocs intelligents et webstreams qu'ils ont créés ;
+seuls les administrateurs et les responsables de programme dupliquent
+les entrées ligne.
+
 ---
 
 ## 6. Actions en masse

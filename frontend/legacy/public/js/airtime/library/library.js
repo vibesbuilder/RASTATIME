@@ -2569,6 +2569,11 @@ var AIRTIME = (function (AIRTIME) {
                 callback = function () {
                   $.post(url, { format: "json", id: data.id }, function (json) {
                     oTable.fnStandingRedraw();
+                  }).fail(function (xhr) {
+                    // RASTATIME 2026-12-03 (§23.146) - the server names a
+                    // refusal (rights, gone, line-in API)
+                    var e = xhr.responseJSON && xhr.responseJSON.error;
+                    alert(e && !/^[a-z-]+$/.test(e) ? e : $.i18n._("Could not save."));
                   });
                 };
                 oItems.duplicate.callback = callback;

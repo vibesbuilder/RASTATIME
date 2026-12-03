@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Dead-Air-Alarm nennt Sendung und DJ (2026-12-03, Go des Operators)** - Der Alarm sagte nur „No audio
+  on the broadcast bus for N s.“; wer ihn bekam, musste erst im Kalender nachsehen, wen er anrufen soll.
+  Jetzt hängen Alarm und Entwarnung an, was zu Beginn der Stille lief: die Sendung im Kalender mit Zeit
+  („Show on air: Name (10:00-11:00).“ bzw. „No show in the calendar.“) und ein verbundener DJ mit dem
+  zuletzt angenommenen Login („Show DJ '…' connected.“, Master ebenso).  Aus dem Kalender, nicht aus dem
+  Sendeplan: auch eine Episode ohne Inhalt wird genannt.  Schlägt eine Angabe fehl, geht der Alarm ohne
+  sie hinaus.  ARCHITECTURE 0.178 (§23.145), Manual SETTINGS x4, TEST_PLAN A2.21.
+- **Webstreams und Line Inputs duplizieren (2026-12-03, Go des Operators)** - Library-Kontextmenü
+  „Duplicate Webstream“ / „Duplicate Line Input“: Kopie „Copy of …“ mit allen Einstellungen (Webstream:
+  Adresse, Beschreibung, Länge, MIME, Eingangspegel, Puffer; Line Input über die API: Gerät, Kanäle,
+  Eingangspegel, Länge, Beschreibung).  Rechte wie „Edit...“.  §23.146, Manual LIBRARY / LINE_IN /
+  WEBSTREAMS x4, TEST_PLAN A2.22.
+
+### Security
+
+- **Duplizieren von Playlists und Smart Blocks abgesichert (2026-12-03)** - Die beiden Aktionen nahmen
+  jede Anfrage jedes angemeldeten Benutzers an (auch per GET, auch von Gästen, die sonst keine Playlists
+  anlegen dürfen).  Jetzt nur noch POST und mit den Rechten von „Edit...“ (Admin / PM oder wer das
+  Original angelegt hat); ein fehlendes Original gibt 404 statt eines Fehlers, das Kontextmenü zeigt die
+  Ablehnung an.  Dazu die deutsche Übersetzung von „Duplicate Playlist“ und die spanische von
+  „Duplicate Smartblock“ korrigiert (Partizip statt Aktion).  §23.146.
+
 ## [1.14.0] - 2026-12-02
 
 ### Added

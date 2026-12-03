@@ -673,6 +673,21 @@ Tanto [Webstreams](./WEBSTREAMS.md) como
 [Line-Ins](./LINE_IN.md) aparecen en la biblioteca y se
 comportan como pistas cuando se planifican.
 
+
+### Duplicar (desde el 2026-12-03)
+
+El menú contextual ofrece **Duplicate** (duplicar) para listas de
+reproducción, bloques inteligentes, webstreams y (desde el 2026-12-03)
+entradas de línea.  La copia se llama *Copy of …*, le pertenece y
+conserva todos los ajustes del original: un webstream su dirección,
+descripción, duración por defecto, ganancia de entrada y búfer; una
+entrada de línea su dispositivo, canales, ganancia de entrada, duración
+por defecto y descripción.  Desde el 2026-12-03 la entrada requiere los
+permisos de **Edit...**: administradores y responsables de programación
+para cualquier elemento, los demás para las listas, bloques inteligentes
+y webstreams que hayan creado; las entradas de línea solo las duplican
+administradores y responsables de programación.
+
 ---
 
 ## 6. Acciones masivas

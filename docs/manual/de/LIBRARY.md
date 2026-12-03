@@ -777,6 +777,20 @@ Ihre Feature-spezifischen Kapitel behandeln die Spezifika
 Bibliotheks-Einstiegspunkt ist derselbe wie für jedes andere
 Item.
 
+
+### Duplizieren (seit 2026-12-03)
+
+Das Kontextmenü bietet **Duplicate** (Duplizieren) für Playlists, Smart
+Blocks, Webstreams und (seit 2026-12-03) Line Inputs.  Die Kopie heißt
+*Copy of …*, gehört Ihnen und übernimmt alle Einstellungen des
+Originals: ein Webstream Adresse, Beschreibung, Standardlänge,
+Eingangspegel und Puffer; ein Line Input Gerät, Kanäle, Eingangspegel,
+Standardlänge und Beschreibung.  Seit 2026-12-03 braucht der Eintrag
+die Rechte von **Edit...**: Administratoren und Programm-Manager für
+jeden Eintrag, andere für die Playlists, Smart Blocks und Webstreams,
+die sie angelegt haben; Line Inputs duplizieren nur Administratoren und
+Programm-Manager.
+
 ---
 
 ## 6. Massenaktionen

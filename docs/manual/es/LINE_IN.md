@@ -322,6 +322,15 @@ ganancia de entrada. **Guardar**.
   ya programados; un Line-In en antena mantiene su nivel hasta
   el final de su slot.
 
+### Duplicar
+
+Menú contextual de la fila → **Duplicate Line Input** (desde el
+2026-12-03, administradores y responsables de programación).  La copia
+*Copy of …* conserva dispositivo, canales, ganancia de entrada,
+duración por defecto y descripción: útil para una segunda variante de
+la misma entrada de estudio.  Dos entradas de línea en el mismo
+dispositivo solo pueden estar en antena una tras otra (§8).
+
 ### Eliminar
 
 Menú contextual de fila → **Eliminar**. Confirme. El

@@ -387,6 +387,14 @@ Effekte:
   Schedule-Items, die bereits in kommenden Sendungen sind; ein
   Line-In auf Sendung behält seinen Pegel bis zum Slot-Ende.
 
+### Duplizieren
+
+Kontextmenü der Zeile → **Duplicate Line Input** (seit 2026-12-03,
+Administratoren und Programm-Manager).  Die Kopie *Copy of …* behält
+Gerät, Kanäle, Eingangspegel, Standardlänge und Beschreibung - praktisch
+für eine zweite Variante desselben Studio-Eingangs.  Zwei Line Inputs
+auf demselben Gerät können nur nacheinander auf Sendung sein (§8).
+
 ### Löschen
 
 Zeilen-Kontextmenü → **Löschen**. Bestätigen. Der Line-In

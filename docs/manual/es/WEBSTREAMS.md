@@ -199,6 +199,13 @@ webstream planificado quedó en silencio.
 | **Editar** | Abrir el diálogo. Los guardados se propagan a *todos* los usos planificados futuros. |
 | **Eliminar** | Retirar el webstream. Todas las filas `cc_playlistcontents` y `cc_schedule` se retiran (CASCADE). |
 
+
+**Duplicate Webstream** en el menú contextual de la fila (desde el
+2026-12-03) crea *Copy of …* con la misma dirección, descripción,
+duración por defecto, ganancia de entrada y búfer; para
+administradores, responsables de programación y quien creó el
+webstream.
+
 ---
 
 ## 6. Ganancia de stream (ganancia de entrada por-stream)

@@ -9538,3 +9538,23 @@ msgstr "Non comptés sur les points de montage locaux (l'agent utilisateur conti
 #: RASTATIME 2026-12-02 Listener Stats external mount points
 msgid "Connections whose user agent contains one of these texts do not count as listeners of this station's own mount points: the relays of an external server that pull the stream (they would count twice, here and on the external server) and monitoring devices. One per line; upper and lower case do not matter. The playout log names the connections it leaves out."
 msgstr "Les connexions dont l'agent utilisateur contient l'un de ces textes ne comptent pas comme auditeurs des points de montage propres à la station : les relais d'un serveur externe qui récupèrent le flux (ils compteraient deux fois, ici et sur le serveur externe) et les appareils de surveillance. Un par ligne ; majuscules et minuscules sont indifférentes. Le journal du playout nomme les connexions qu'il laisse de côté."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Webstream"
+msgstr "Dupliquer le webstream"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Line Input"
+msgstr "Dupliquer l'entrée ligne"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "This item does not exist any more."
+msgstr "Cet élément n'existe plus."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "You don't have permission to duplicate this item."
+msgstr "Vous n'avez pas le droit de dupliquer cet élément."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "The line input could not be duplicated: %s"
+msgstr "L'entrée ligne n'a pas pu être dupliquée : %s"

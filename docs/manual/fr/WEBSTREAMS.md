@@ -244,6 +244,13 @@ webstream planifié est resté silencieux.
 | **Modifier** | Ouvrir le dialogue. Les enregistrements se propagent à *toutes* les utilisations planifiées futures. |
 | **Supprimer** | Retirer le webstream. Toutes les lignes `cc_playlistcontents` et `cc_schedule` qui le référencent sont retirées (CASCADE). |
 
+
+**Duplicate Webstream** dans le menu contextuel de la ligne (depuis le
+2026-12-03) crée *Copy of …* avec la même adresse, la même
+description, la même durée par défaut, le même gain d'entrée et le même
+tampon ; pour les administrateurs, les responsables de programme et le
+créateur du webstream.
+
 ---
 
 ## 6. Gain de stream (gain d'entrée par-stream)

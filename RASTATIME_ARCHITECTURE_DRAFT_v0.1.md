@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.177
-Date: 2026-12-02
+Draft version: 0.178
+Date: 2026-12-03
 
 > **Revision history**
+> - **0.178 (2026-12-03)** - The dead-air alert and its all-clear name the show in the calendar
+>   and a connected DJ (§23.145); Library: Duplicate for webstreams and line inputs, every
+>   duplicate action POST-only with the rights of Edit (§23.146).
 > - **0.177 (2026-12-02)** - Listener statistics: external mount points (AzuraCast / Icecast /
 >   Shoutcast public statistics, a line per mount and a Total line) and relay connections left out
 >   of the local mount points by user agent; settings on Analytics -> Listener Stats (§23.144).
@@ -13027,3 +13030,87 @@ status once per change); `C:/Temp/optd/external_mounts_probe.php
 <host user>` (41: name twin, save and refusals, page for admin and host,
 save action, status lines, Total = sum per poll, all writes rolled back);
 TEST_PLAN A2.20.
+
+### 23.145 Show and DJ in the Dead-Air Alert (2026-12-03)
+
+**Context.**  The dead-air alert (§23.84) said only "No audio on the
+broadcast bus for N s."; whoever received it had to open the calendar
+to find out which show (and whom) to call.
+
+**Decision (operator Go 2026-12-03).**  `PlayoutAlerts.context_provider`
+(set in `__main__` once the source switcher exists) is called with the
+Unix time the silence began (the time of the `blank` event minus the
+threshold) and returns one or two sentences that are appended to the
+alert and, unchanged, to its all-clear:
+- **the show in the calendar**: the episode of `cc_show_instances`
+  covering that moment (not deleted, `modified_instance = false`),
+  `Show on air: Name (HH:MM-HH:MM).` in station time, or `No show in the
+  calendar.`  From the calendar, not from the schedule: an episode
+  without content - a common cause of dead air - is named too (the
+  `bus_show` of the scheduler knows only episodes with items);
+- **a connected DJ** (operator): `Master DJ 'login' connected.` /
+  `Show DJ 'login' connected.` while the source switcher reports the
+  source connected.  The login is the one `DjAuthenticator` accepted last
+  for that source (`last_accepted()`, new); the Show Source takes one
+  client at a time.  Without a known login: `A Show DJ is connected.`
+
+Each part is left out on its own when it cannot be determined (logged);
+the alert goes out in any case.  The DJ login appears in alerts as with
+§23.142; show names and logins go only to the station's own channels and
+never into the repository.
+
+**Not changed.**  Detection (blank.detect in rastatime.liq), threshold,
+suppression, the other alerts.  Live after a PLAYOUT restart (Liquidsoap
+does not restart).
+
+**Risk.**  Low.  One small database query when an alert is raised, in
+the listener thread, behind try/except.
+
+**Checks.**  `tests/test_dead_air_context.py` (14: texts of alert and
+all-clear, the moment asked, no provider, failing provider, next silence,
+station time, naive times, no show, DJ states and logins, refused login
+not remembered, parts left out); read-only check against the calendar
+(2026-11-25 23:25 named the right episode); TEST_PLAN A2.21.
+
+### 23.146 Duplicate Webstreams and Line Inputs (2026-12-03)
+
+**Context.**  The library offered Duplicate for playlists and smart
+blocks only.  The two existing actions accepted any request of any
+logged-in user (no method or rights check; a Guest could create
+playlists that way) and did not catch a missing original.
+
+**Decision (operator Go 2026-12-03, with the hardening).**
+- **Duplicate Webstream** (`library/duplicate-webstream`): Propel
+  `copy()` of `cc_webstream` under "Copy of …" (255 characters), owned by
+  the current user, fresh utime / mtime, no lptime; the columns Propel
+  does not know (`input_gain_db`, `bridge_seconds`,
+  `bridge_max_seconds`) copied by SQL from the original (the buffer
+  tolerated before migration 0079, as `Application_Model_Webstream::save`).
+- **Duplicate Line Input** (`library/duplicate-linein`):
+  `Application_Model_Linein::duplicate()` reads the line-in from the
+  API (`GET /api/v2/audio/linein/<pk or uuid>`) and creates the copy there
+  (`POST`, as the edit dialog does): device, device name, channels, input
+  gain, default length, description, enabled, priority; "Copy of …" (128
+  characters).  A copy is an ordinary new row - nothing changes for the
+  playout until it is scheduled.
+- **Rights = Edit** (operator): webstream, playlist and smart block for
+  admins / program managers or the creator, line inputs for admins and
+  program managers.  The context menu shows the entry only then, and
+  every duplicate action - the two old ones included - answers only POST
+  (405), 404 for a missing original and 403 without the rights.  The
+  context menu shows the server's message on a refusal.
+- The German "Duplicate Playlist" and the Spanish "Duplicate Smartblock"
+  were translated as participles; corrected.
+
+**Not changed.**  The copy logic of playlists and smart blocks (a
+static smart block's fixed tracks are still not copied - no static block
+exists on the reference machine; BACKLOG).
+
+**Risk.**  Low.  New rows only; the playlist / smart block copies are
+now refused for users who could create them before without the rights of
+Edit.
+
+**Checks.**  `C:/Temp/optd/duplicate_probe.php <host user>` (27: menu
+per role, 403 / 405 / 404 for all four actions without writing, the
+webstream copy with every column in a rolled-back transaction, the
+line-in read through the API); TEST_PLAN A2.22.

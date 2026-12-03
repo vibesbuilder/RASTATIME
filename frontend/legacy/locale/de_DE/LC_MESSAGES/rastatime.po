@@ -924,7 +924,7 @@ msgstr "Herunterladen"
 
 #: application/controllers/LibraryController.php:130
 msgid "Duplicate Playlist"
-msgstr "Duplizierte Playlist"
+msgstr "Playlist duplizieren"
 
 #: application/controllers/LibraryController.php:133
 msgid "Duplicate Smartblock"
@@ -9181,3 +9181,23 @@ msgstr "Bei den eigenen Mountpoints nicht mitgezählt (User-Agent enthält):"
 #: RASTATIME 2026-12-02 Listener Stats external mount points
 msgid "Connections whose user agent contains one of these texts do not count as listeners of this station's own mount points: the relays of an external server that pull the stream (they would count twice, here and on the external server) and monitoring devices. One per line; upper and lower case do not matter. The playout log names the connections it leaves out."
 msgstr "Verbindungen, deren User-Agent einen dieser Texte enthält, zählen nicht als Hörer der eigenen Mountpoints des Senders: die Relays eines externen Servers, die den Stream abholen (sie würden doppelt zählen, hier und auf dem externen Server), und Überwachungsgeräte. Einer pro Zeile; Groß- und Kleinschreibung spielt keine Rolle. Das Playout-Log nennt die Verbindungen, die es weglässt."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Webstream"
+msgstr "Webstream duplizieren"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Line Input"
+msgstr "Line Input duplizieren"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "This item does not exist any more."
+msgstr "Dieser Eintrag existiert nicht mehr."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "You don't have permission to duplicate this item."
+msgstr "Sie haben keine Berechtigung, diesen Eintrag zu duplizieren."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "The line input could not be duplicated: %s"
+msgstr "Der Line Input konnte nicht dupliziert werden: %s"

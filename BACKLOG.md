@@ -95,6 +95,24 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### ✅ Dead-Air-Alarm mit Sendung und DJ + Webstreams / Line Inputs duplizieren - GEBAUT 2026-12-03 (§23.145, §23.146)
+
+Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwarnung und DJ-Info“.
+- Dead-Air-Alarm + Entwarnung: Sendung im Kalender zu Beginn der Stille + verbundener DJ mit Login.
+- Library: Duplicate Webstream / Duplicate Line Input; alle Duplikat-Aktionen nur POST und mit
+  Edit-Rechten (vorher ohne Prüfung).  Übersetzungen DE/ES der alten Einträge korrigiert.
+- Tests 14 (pytest) + Probe 27 (`C:/Temp/optd/duplicate_probe.php`), TEST_PLAN A2.21/A2.22.
+- **Offen:** PLAYOUT- + Apache-Neustart; Abnahme: Duplikat im Browser, Dead-Air-Text beim nächsten Fall.
+
+### 🟡 „Description“ als Feld der erweiterten Library-Suche - Defer (Operator 2026-12-03: erst Variante A testen)
+
+Befund 2026-12-03: Die erweiterte Suche zeigt je sichtbarer Spalte ein Feld (`library.js
+setColumnFilter`); *Description* ist bei Tracks nur ausgeblendet (21.802 von 25.202 Tracks haben eine
+Beschreibung).  **Variante A** (ohne Code): Spalte über „Show / hide columns“ einblenden, dann erscheint
+das Feld.  **Variante B** (~15-20 Zeilen JS + Manual ×4): das Feld steht immer in der erweiterten Suche,
+auch bei ausgeblendeter Spalte.
+**Vorbedingung für B:** Operator hat A probiert und will die Spalte nicht in der Tabelle.
+
 ### ✅ Show-Werte nach Sendungsende: Category, Own production, Hosts involved - GEBAUT + ABGENOMMEN 2026-12-02 (§23.143, f359be19)
 
 Evaluierung 2026-12-02 (Teil 1), Go des Operators am selben Tag: Kategorie, Eigenproduktion,
@@ -5904,6 +5922,13 @@ Sortierung der bereits-gespielten + nächsten Tracks freezable.
 ---
 
 ## 🐞 Known Issues / Bug Backlog
+
+### 🐞 Duplicate eines statischen Smart Blocks kopiert keine Titel (notiert 2026-12-03)
+
+`LibraryController::duplicateBlockAction` kopiert Typ, Beschreibung und Kriterien, aber nicht die festen
+Titel (`cc_blockcontents`) eines statischen Blocks - die Kopie wäre leer.  Auf der Referenzmaschine gibt
+es derzeit keinen statischen Block (186 dynamische), deshalb ohne Auswirkung.  Behebung bei Bedarf:
+Inhalte mit Position, Cue- und Fade-Werten mitkopieren.
 
 ### ✅ Line-In-Zombie: Wächter-Schleife start+stop alle 2 s, 404-Flut nach Feeder-Stopp (Befund 2026-11-01) - behoben 2026-11-01 (Operator-Go)
 

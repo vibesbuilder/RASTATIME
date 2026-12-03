@@ -718,6 +718,20 @@ Their per-feature chapters cover the specifics (URL format,
 authentication, device probing, etc.). The Library entry-point
 is the same as for any other item.
 
+
+### Duplicating (since 2026-12-03)
+
+The context menu offers **Duplicate** for playlists, smart blocks,
+webstreams and (since 2026-12-03) line inputs.  The copy is called
+*Copy of …*, belongs to you and starts with every setting of the
+original: a webstream keeps its address, description, default length,
+input gain and buffer; a line input its device, channels, input gain,
+default length and description.  Since 2026-12-03 the entry needs the
+rights of **Edit...**: administrators and program managers for every
+item, others for the playlists, smart blocks and webstreams they
+created; line inputs are copied by administrators and program
+managers only.
+
 ---
 
 ## 6. Bulk actions

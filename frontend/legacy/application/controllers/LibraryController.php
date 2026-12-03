@@ -19,6 +19,9 @@ class LibraryController extends Zend_Controller_Action
             ->addActionContext('playlist-usage', 'json')
             ->addActionContext('duplicate', 'json')
             ->addActionContext('duplicate-block', 'json')
+            // RASTATIME 2026-12-03 (§23.146)
+            ->addActionContext('duplicate-webstream', 'json')
+            ->addActionContext('duplicate-linein', 'json')
             ->addActionContext('delete-group', 'json')
             ->addActionContext('context-menu', 'json')
             ->addActionContext('get-file-metadata', 'html')
@@ -142,13 +145,20 @@ class LibraryController extends Zend_Controller_Action
             $url = $baseUrl . "api/get-media/file/{$id}/download/true";
             $menu['download'] = ['name' => _('Download'), 'icon' => 'download', 'url' => $url];
         } elseif ($type === 'playlist' || $type === 'block') {
+            // RASTATIME 2026-12-03 (§23.146, operator) - Duplicate only with
+            // the rights of "Edit..." (admins / program managers, or the
+            // creator); the actions check the same
             if ($type === 'playlist') {
                 $obj = new Application_Model_Playlist($id);
                 // RASTATIME 2026-11-21 - own icon (two sheets with a plus) instead of the Edit pencil
-                $menu['duplicate'] = ['name' => _('Duplicate Playlist'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate'];
+                if ($isAdminOrPM || $obj->getCreatorId() == $user->getId()) {
+                    $menu['duplicate'] = ['name' => _('Duplicate Playlist'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate'];
+                }
             } elseif ($type === 'block') {
                 $obj = new Application_Model_Block($id);
-                $menu['duplicate'] = ['name' => _('Duplicate Smartblock'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate-block'];
+                if ($isAdminOrPM || $obj->getCreatorId() == $user->getId()) {
+                    $menu['duplicate'] = ['name' => _('Duplicate Smartblock'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate-block'];
+                }
                 if (!$obj->isStatic()) {
                     unset($menu['play']);
                 }
@@ -191,6 +201,8 @@ class LibraryController extends Zend_Controller_Action
                 // RASTATIME 2026-10-21 - on every screen, like playlists above
                 // (the JS opens webstream/edit; the url is not used)
                 $menu['edit'] = ['name' => _('Edit...'), 'icon' => 'edit'];
+                // RASTATIME 2026-12-03 (§23.146) - same rights as Edit
+                $menu['duplicate'] = ['name' => _('Duplicate Webstream'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate-webstream'];
                 $menu['del'] = ['name' => _('Delete'), 'icon' => 'delete', 'url' => $baseUrl . 'library/delete'];
             }
         } elseif ($type == 'linein') {
@@ -222,6 +234,8 @@ class LibraryController extends Zend_Controller_Action
 
             if ($isAdminOrPM) {
                 $menu['edit'] = ['name' => _('Edit...'), 'icon' => 'edit'];
+                // RASTATIME 2026-12-03 (§23.146) - same rights as Edit
+                $menu['duplicate'] = ['name' => _('Duplicate Line Input'), 'icon' => 'duplicate', 'url' => $baseUrl . 'library/duplicate-linein'];
                 $menu['del']  = ['name' => _('Delete'), 'icon' => 'delete', 'url' => $baseUrl . 'library/delete'];
             }
         }
@@ -711,14 +725,58 @@ class LibraryController extends Zend_Controller_Action
         $this->view->message = implode(' ', $parts);
     }
 
+    /**
+     * RASTATIME 2026-12-03 (§23.146, operator) - the duplicate actions answer
+     * only POST (the library's context menu posts) and only with the rights
+     * of "Edit...".  Sends the refusal as JSON and returns false.
+     */
+    private function duplicateRequestAllowed(): bool
+    {
+        if ($this->getRequest()->isPost()) {
+            return true;
+        }
+        $this->getResponse()->setHttpResponseCode(405);
+        $this->view->error = 'method-not-allowed';
+
+        return false;
+    }
+
+    private function duplicateRefused(int $code, string $error): void
+    {
+        $this->getResponse()->setHttpResponseCode($code);
+        $this->view->error = $error;
+    }
+
+    /** Admins and program managers, or the creator of the original. */
+    private static function mayDuplicate($creatorId): bool
+    {
+        $user = Application_Model_User::getCurrentUser();
+
+        return $user->isUserType([UTYPE_SUPERADMIN, UTYPE_ADMIN, UTYPE_PROGRAM_MANAGER])
+            || ($creatorId !== null && (int) $creatorId === (int) $user->getId());
+    }
+
     // duplicate playlist
     public function duplicateAction()
     {
-        $params = $this->getRequest()->getParams();
-        $id = $params['id'];
-        Logging::info($params);
+        if (!$this->duplicateRequestAllowed()) {
+            return;
+        }
+        $id = (int) $this->getRequest()->getParam('id');
 
-        $originalPl = new Application_Model_Playlist($id);
+        try {
+            $originalPl = new Application_Model_Playlist($id);
+        } catch (Exception $e) {
+            $this->duplicateRefused(404, _('This item does not exist any more.'));
+
+            return;
+        }
+        if (!self::mayDuplicate($originalPl->getCreatorId())) {
+            $this->duplicateRefused(403, _("You don't have permission to duplicate this item."));
+
+            return;
+        }
+        Logging::info(sprintf('Library: playlist %d duplicated by user %d', $id, Application_Model_User::getCurrentUser()->getId()));
         $newPl = new Application_Model_Playlist();
 
         $contents = $originalPl->getContents();
@@ -753,12 +811,24 @@ class LibraryController extends Zend_Controller_Action
     // duplicate smartblock
     public function duplicateBlockAction()
     {
-        Logging::info('duplicate smartblock functionality not yet implemented');
-        $params = $this->getRequest()->getParams();
-        $id = $params['id'];
-        Logging::info($params);
+        if (!$this->duplicateRequestAllowed()) {
+            return;
+        }
+        $id = (int) $this->getRequest()->getParam('id');
 
-        $originalBl = new Application_Model_Block($id);
+        try {
+            $originalBl = new Application_Model_Block($id);
+        } catch (Exception $e) {
+            $this->duplicateRefused(404, _('This item does not exist any more.'));
+
+            return;
+        }
+        if (!self::mayDuplicate($originalBl->getCreatorId())) {
+            $this->duplicateRefused(403, _("You don't have permission to duplicate this item."));
+
+            return;
+        }
+        Logging::info(sprintf('Library: smart block %d duplicated by user %d', $id, Application_Model_User::getCurrentUser()->getId()));
         $newBl = new Application_Model_Block();
         $newBl->setCreator(Application_Model_User::getCurrentUser()->getId());
         $newBl->setDescription($originalBl->getDescription());
@@ -783,6 +853,87 @@ class LibraryController extends Zend_Controller_Action
             $row->save();
         }
         $newBl->setName(sprintf(_('Copy of %s'), $originalBl->getName()));
+    }
+
+    /**
+     * RASTATIME 2026-12-03 (§23.146) - duplicate a webstream: every setting
+     * (address, description, default length, MIME type, input gain, buffer)
+     * under the name "Copy of …", owned by the current user.  Admins /
+     * program managers or the creator, as Edit.
+     */
+    public function duplicateWebstreamAction()
+    {
+        if (!$this->duplicateRequestAllowed()) {
+            return;
+        }
+        $id = (int) $this->getRequest()->getParam('id');
+        $original = CcWebstreamQuery::create()->findPk($id);
+        if ($original === null) {
+            $this->duplicateRefused(404, _('This item does not exist any more.'));
+
+            return;
+        }
+        if (!self::mayDuplicate($original->getDbCreatorId())) {
+            $this->duplicateRefused(403, _("You don't have permission to duplicate this item."));
+
+            return;
+        }
+        $user = Application_Model_User::getCurrentUser();
+        $now = new DateTime('now', new DateTimeZone('UTC'));
+        $copy = $original->copy();
+        $copy->setDbName(mb_substr(sprintf(_('Copy of %s'), $original->getDbName()), 0, 255));
+        $copy->setDbCreatorId($user->getId());
+        $copy->setDbUtime($now);
+        $copy->setDbMtime($now);
+        $copy->setDbLPtime(null);
+        $copy->save();
+        $newId = (int) $copy->getDbId();
+        // the columns Propel does not know (input gain since 2026-05-16, the
+        // buffer since 2026-11-05, migration 0079), as Application_Model_Webstream::save
+        $con = Propel::getConnection();
+        $con->prepare('UPDATE cc_webstream c SET input_gain_db = o.input_gain_db FROM cc_webstream o WHERE c.id = :new AND o.id = :old')
+            ->execute([':new' => $newId, ':old' => $id]);
+        try {
+            $con->prepare('UPDATE cc_webstream c SET bridge_seconds = o.bridge_seconds, bridge_max_seconds = o.bridge_max_seconds
+                             FROM cc_webstream o WHERE c.id = :new AND o.id = :old')
+                ->execute([':new' => $newId, ':old' => $id]);
+        } catch (Exception $e) {
+            Logging::warn('webstream ' . $newId . ': buffer not copied (migration 0079 pending?): ' . $e->getMessage());
+        }
+        Logging::info(sprintf('Library: webstream %d duplicated as %d by user %d', $id, $newId, $user->getId()));
+        $this->view->id = $newId;
+    }
+
+    /**
+     * RASTATIME 2026-12-03 (§23.146) - duplicate a line input: device,
+     * channels, input gain, default length and description under the name
+     * "Copy of …" (Application_Model_Linein::duplicate, through the API).
+     * Admins and program managers, as Edit.
+     */
+    public function duplicateLineinAction()
+    {
+        if (!$this->duplicateRequestAllowed()) {
+            return;
+        }
+        if (!Application_Model_User::getCurrentUser()->isUserType([UTYPE_SUPERADMIN, UTYPE_ADMIN, UTYPE_PROGRAM_MANAGER])) {
+            $this->duplicateRefused(403, _("You don't have permission to duplicate this item."));
+
+            return;
+        }
+        $id = trim((string) $this->getRequest()->getParam('id', ''));
+        if ($id === '' || !preg_match('/^[0-9A-Za-z-]{1,36}$/', $id)) {
+            $this->duplicateRefused(404, _('This item does not exist any more.'));
+
+            return;
+        }
+        $result = Application_Model_Linein::duplicate($id);
+        if (!$result['ok']) {
+            $this->duplicateRefused($result['status'], (string) $result['error']);
+
+            return;
+        }
+        Logging::info(sprintf('Library: line input %s duplicated as %s by user %d', $id, $result['id'], Application_Model_User::getCurrentUser()->getId()));
+        $this->view->id = $result['id'];
     }
 
     public function contentsFeedAction()

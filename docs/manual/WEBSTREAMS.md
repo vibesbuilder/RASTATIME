@@ -278,6 +278,12 @@ Same actions as any library item:
 | **Edit** | Open the dialog. Saves propagate to *all* future scheduled uses (the URL change takes effect on the next play). Existing playlist references keep their Default Length unless the operator edits the playlist too. |
 | **Delete** | Remove the webstream. All `cc_playlistcontents` and `cc_schedule` rows referencing it are removed (CASCADE). |
 
+
+**Duplicate Webstream** in the row's context menu (since 2026-12-03)
+makes *Copy of …* with the same address, description, default length,
+input gain and buffer; for administrators, program managers and the
+webstream's creator.
+
 ---
 
 ## 6. Stream gain (per-stream input gain)

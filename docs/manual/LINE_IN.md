@@ -360,6 +360,14 @@ Effects:
   including schedule items already in upcoming shows; a Line-In
   on air keeps its level until its slot ends.
 
+### Duplicate
+
+Row context menu → **Duplicate Line Input** (since 2026-12-03,
+administrators and program managers).  The copy *Copy of …* keeps
+device, channels, input gain, default length and description - handy
+for a second variant of the same studio input.  Two line inputs on the
+same device can only be on air one at a time (§8).
+
 ### Delete
 
 Row context menu → **Delete**. Confirm. The Line-In is

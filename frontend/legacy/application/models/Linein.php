@@ -113,4 +113,64 @@ class Application_Model_Linein
         return is_numeric($g) ? (float) $g : 0.0;
     }
 
+    /** The Django REST API on localhost (same as LineinController::API_BASE). */
+    private const API_BASE = 'http://localhost:8765/';
+
+    /**
+     * RASTATIME 2026-12-03 (§23.146) - Library → Duplicate Line Input: a new
+     * line-in with every setting of ``$id`` (the library row's pk or the
+     * UUID) under the name "Copy of …".  Through the same API as the edit
+     * dialog (LineinController::saveAction).
+     *
+     * @return array{ok: bool, id: string, name: string, error: ?string, status: int}
+     */
+    public static function duplicate(string $id): array
+    {
+        [$status, $src] = self::apiRequest('GET', 'api/v2/audio/linein/' . rawurlencode($id));
+        if ($status === 404) {
+            return ['ok' => false, 'id' => '', 'name' => '', 'error' => _('This item does not exist any more.'), 'status' => 404];
+        }
+        if ($status !== 200 || !is_array($src) || empty($src['device_id'])) {
+            return ['ok' => false, 'id' => '', 'name' => '', 'error' => sprintf(_('The line input could not be duplicated: %s'), $src['error'] ?? "HTTP {$status}"), 'status' => 502];
+        }
+        $name = mb_substr(sprintf(_('Copy of %s'), (string) ($src['name'] ?? '')), 0, 128);
+        $payload = [
+            'name'            => $name,
+            'device_id'       => (string) $src['device_id'],
+            'device_name'     => (string) ($src['device_name'] ?? ''),
+            'description'     => (string) ($src['description'] ?? ''),
+            'length_seconds'  => isset($src['length_seconds']) && is_int($src['length_seconds']) ? $src['length_seconds'] : null,
+            'channel_mapping' => is_array($src['channel_mapping'] ?? null) ? array_values($src['channel_mapping']) : [0, 1],
+            'input_gain_db'   => is_numeric($src['input_gain_db'] ?? null) ? (float) $src['input_gain_db'] : 0.0,
+            'enabled'         => (bool) ($src['enabled'] ?? true),
+            'priority'        => (int) ($src['priority'] ?? 0),
+        ];
+        [$status, $created] = self::apiRequest('POST', 'api/v2/audio/linein', $payload);
+        if ($status >= 400 || !is_array($created) || empty($created['id'])) {
+            return ['ok' => false, 'id' => '', 'name' => '', 'error' => sprintf(_('The line input could not be duplicated: %s'), $created['error'] ?? "HTTP {$status}"), 'status' => 502];
+        }
+
+        return ['ok' => true, 'id' => (string) $created['id'], 'name' => $name, 'error' => null, 'status' => 200];
+    }
+
+    /** @return array{0: int, 1: mixed} HTTP status and the decoded body */
+    private static function apiRequest(string $method, string $path, ?array $payload = null): array
+    {
+        $curl = curl_init(self::API_BASE . $path);
+        $options = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST  => $method,
+            CURLOPT_TIMEOUT        => 10,
+        ];
+        if ($payload !== null) {
+            $options[CURLOPT_POSTFIELDS] = json_encode($payload);
+            $options[CURLOPT_HTTPHEADER] = ['Content-Type: application/json'];
+        }
+        curl_setopt_array($curl, $options);
+        $body = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+
+        return [$status, json_decode($body ?: 'null', true)];
+    }
 }

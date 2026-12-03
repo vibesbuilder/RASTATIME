@@ -300,6 +300,12 @@ Gleiche Aktionen wie jedes Bibliotheks-Item:
 | **Bearbeiten** | Den Dialog öffnen. Speichern propagiert auf *alle* zukünftigen geplanten Verwendungen (die URL-Änderung greift beim nächsten Spielen). Bestehende Playlist-Referenzen behalten ihre Standardlänge, es sei denn, der Operator bearbeitet die Playlist auch. |
 | **Löschen** | Den Webstream entfernen. Alle `cc_playlistcontents`- und `cc_schedule`-Zeilen, die ihn referenzieren, werden entfernt (CASCADE). |
 
+
+**Duplicate Webstream** im Kontextmenü der Zeile (seit 2026-12-03)
+erzeugt *Copy of …* mit derselben Adresse, Beschreibung,
+Standardlänge, demselben Eingangspegel und Puffer; für
+Administratoren, Programm-Manager und wer den Webstream angelegt hat.
+
 ---
 
 ## 6. Stream-Gain (pro-Stream-Eingangsverstärkung)

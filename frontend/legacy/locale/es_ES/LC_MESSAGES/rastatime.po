@@ -936,7 +936,7 @@ msgstr "Duplicar lista de reproducción"
 
 #: application/controllers/LibraryController.php:133
 msgid "Duplicate Smartblock"
-msgstr "Bloque inteligente duplicado"
+msgstr "Duplicar bloque inteligente"
 
 #: application/controllers/LibraryController.php:175
 msgid "No action available"
@@ -9374,3 +9374,23 @@ msgstr "No contados en los puntos de montaje locales (el agente de usuario conti
 #: RASTATIME 2026-12-02 Listener Stats external mount points
 msgid "Connections whose user agent contains one of these texts do not count as listeners of this station's own mount points: the relays of an external server that pull the stream (they would count twice, here and on the external server) and monitoring devices. One per line; upper and lower case do not matter. The playout log names the connections it leaves out."
 msgstr "Las conexiones cuyo agente de usuario contiene uno de estos textos no cuentan como oyentes de los puntos de montaje propios de la emisora: los relés de un servidor externo que recogen el stream (contarían dos veces, aquí y en el servidor externo) y los equipos de monitorización. Uno por línea; mayúsculas y minúsculas dan igual. El registro del playout nombra las conexiones que deja fuera."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Webstream"
+msgstr "Duplicar webstream"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "Duplicate Line Input"
+msgstr "Duplicar entrada de línea"
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "This item does not exist any more."
+msgstr "Este elemento ya no existe."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "You don't have permission to duplicate this item."
+msgstr "No tiene permiso para duplicar este elemento."
+
+#: RASTATIME 2026-12-03 library duplicate webstream / line input
+msgid "The line input could not be duplicated: %s"
+msgstr "No se pudo duplicar la entrada de línea: %s"

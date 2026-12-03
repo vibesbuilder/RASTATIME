@@ -337,6 +337,15 @@ gain d'entrée. **Enregistrer**.
   un Line-In à l'antenne garde son niveau jusqu'à la fin de son
   créneau.
 
+### Dupliquer
+
+Menu contextuel de la ligne → **Duplicate Line Input** (depuis le
+2026-12-03, administrateurs et responsables de programme).  La copie
+*Copy of …* garde le périphérique, les canaux, le gain d'entrée, la
+durée par défaut et la description - pratique pour une deuxième
+variante de la même entrée de studio.  Deux entrées ligne sur le même
+périphérique ne peuvent être à l'antenne que l'une après l'autre (§8).
+
 ### Supprimer
 
 Menu contextuel ligne → **Supprimer**. Confirmez. Le
