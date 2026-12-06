@@ -8787,7 +8787,7 @@ der Catch-up-Player als Abnehmer ist seit 2026-11-23 verworfen.
 eigenen Podcast-Feed sind nicht gebaut - bei Bedarf als neuer Punkt.
 Siehe auch "Record-per-Hour (Vorstufe fuer 7-Tage-Catchup)" oben.
 
-### 🟡 CBA-Beiträge mit Sendezeit in UTC (Befund 2026-12-06) - Fix GEBAUT 2026-12-06 (§23.152), Korrektur der Test-Beiträge: Entscheidung des Operators offen
+### ✅ CBA-Beiträge mit Sendezeit in UTC (Befund 2026-12-06) - Fix GEBAUT 2026-12-06 (§23.152, 94dc735d), Test-Beiträge bleiben (Operator 2026-12-06)
 
 Befund: `archive_jobs.station_timezone()` las eine cc_pref-Zeile `timezone`, die es nie gab (die
 Stationszeitzone steht in rastatime.conf, `general.timezone`) - jeder Upload schickte `broadcast_date` in
@@ -8797,8 +8797,11 @@ Betroffen sind nur die vier Beiträge der Abnahme vom 2026-11-03 (Testsendungen;
 Produktionsdatum stimmen.  Die CBA-API hat keinen Update-Endpunkt: Korrektur nur von Hand auf cba.media.
 Evaluierung 2026-12-06: kein Code, Empfehlung No-Go für eine Korrektur per RASTATIME; der Operator
 entscheidet, ob er die Sendezeit der vier Test-Beiträge von Hand berichtigt, sie löscht oder sie lässt.
-**Vorbedingung zum Schließen:** Operator-Entscheidung; beim ersten echten Upload (Abnahme A2.25) die
-Sendezeit auf cba.media mit dem Kalender vergleichen.
+**Entscheidung 2026-12-06 (Operator):** die vier Test-Beiträge bleiben, wie sie sind.  Fix auf master
+und gepusht 2026-12-06.
+**Offen:** Neustart von RASTATIME-WORKER, sobald der RASTAREWIND-Stand im Arbeitsbaum committet und
+lauffähig ist (der Neustart lädt dessen `__main__.py` mit); beim ersten echten Upload (Abnahme A2.25)
+die Sendezeit auf cba.media mit dem Kalender vergleichen.
 
 ## Operator-Punkte 2026-11-03 (Jahresbericht, Alarme, Instanz-Autoloading)
 

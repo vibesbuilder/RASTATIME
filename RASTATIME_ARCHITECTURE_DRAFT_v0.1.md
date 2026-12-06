@@ -13427,9 +13427,8 @@ upload has run since.
 settings) or an unknown name still falls back to UTC, the latter with a
 warning in the worker log.  No other backend code reads a cc_pref
 `timezone` key.  The CBA API has no update endpoint, so posts already on
-cba.media are not touched; whether the test posts are corrected by hand
-is an operator decision (BACKLOG).  Takes effect after restarting
-RASTATIME-WORKER.
+cba.media are not touched; the operator keeps the four test posts as they
+are (2026-12-06).  Takes effect after restarting RASTATIME-WORKER.
 
 **Checks.**  `tests/unit/worker/test_archive_timezone.py` 6 (zone from
 the config without a cc_pref read, unknown name and missing config ->
