@@ -225,7 +225,9 @@ et au flux podcast ; le lecteur sur cba.media garde l'épisode entier.
   règle la licence habituelle : *Tous droits réservés* pour la
   musique, la licence de l'émission pour la parole.
 * **⏱** à côté d'une heure reprend la position du lecteur, **▶** lit
-  la section depuis son début, **✕** la supprime.
+  la section depuis son début, **✕** la supprime (une section
+  musicale de l'historique cesse seulement d'être un chapitre, voir
+  plus bas).
 * **Ajouter une section** en ajoute une d'une minute après la dernière
   section (ou à la position du lecteur).
 * **Remplir depuis l'historique de diffusion** remplit la liste avec ce
@@ -267,6 +269,45 @@ lecteur.
 > section.  Les sections de parole sous la licence *Tous droits
 > réservés* sont coupées aussi ; la boîte de dialogue avertit quand il
 > y en a.
+
+**Les sections musicales sont des entrées de l'historique de diffusion**
+
+Depuis la migration de base de données 0093 (2026-12-06), les sections
+musicales ne sont plus une copie : elles *sont* les entrées de
+l'historique de diffusion (Playout History) à l'intérieur de
+l'enregistrement.  Une ligne au-dessus de la liste le rappelle.  Ce que
+vous modifiez dans la boîte de dialogue modifie l'historique, et ce qui
+est modifié dans l'historique apparaît dans la boîte de dialogue.  Les
+heures tiennent compte du **Début d'enregistrement** (Paramètres →
+Machine locale).
+
+* Chaque section musicale indique sa provenance : *fichier de la
+  bibliothèque*, *saisi à la main*, *épisode précédent ou suivant* (un
+  titre qui déborde sur cet enregistrement).
+* Les **heures** se modifient pour les entrées de cet épisode.  Le
+  **titre et l'auteur** seulement pour les entrées saisies à la main ;
+  ceux d'un fichier de la bibliothèque se modifient dans la
+  bibliothèque.  L'historique accepte 128 caractères pour le titre et
+  pour l'auteur.
+* **✕** sur une section musicale en fait *pas un chapitre* : elle
+  devient grise et ne part pas sur cba.media, mais l'entrée reste dans
+  l'historique.  **En refaire un chapitre** annule cela.  Un titre que
+  le suivant recouvre presque entièrement (fondu enchaîné) devient
+  gris lui aussi.
+* Une nouvelle section de type *Musique* devient une nouvelle entrée de
+  l'historique lorsque vous cliquez sur **Sauvegarder** - saisissez son
+  titre ; elle ne doit pas se situer dans le futur.
+* Les sections de parole, la licence et la description restent
+  attachées à la section, comme avant.  **Remplir depuis l'historique
+  de diffusion** ne remplace que les sections de parole ; la musique
+  est déjà dans la liste.
+* Si quelqu'un a modifié l'historique de l'épisode pendant que la boîte
+  de dialogue était ouverte, **Sauvegarder** refuse et demande de la
+  rouvrir.
+
+Si l'enregistrement ne couvre pas toute l'émission, les heures de
+l'historique ne lui correspondent pas : les sections restent libres
+(non liées), comme décrit plus haut.
 
 ---
 
@@ -546,6 +587,14 @@ l'historique ne sait rien (§4, *Ce que donne l'historique de
 diffusion*).  Saisissez les sections à la main avec le lecteur.  Le
 message *l'API n'a pas répondu* signifie que le service RASTATIME-API
 n'est pas joignable ; réessayez plus tard.
+
+### « Sauvegarder indique que l'historique de diffusion a été modifié entre-temps. »
+
+Les sections musicales sont des entrées de l'historique de diffusion
+(§4).  Pendant que la boîte de dialogue était ouverte, quelqu'un en a
+modifié ou supprimé une dans Playout History, ou le **Début
+d'enregistrement** a été modifié.  Fermez la boîte de dialogue,
+rouvrez-la et refaites votre modification ; rien n'a été enregistré.
 
 ### « Où sont Équipe de rédaction et Comptes CBA ? »
 

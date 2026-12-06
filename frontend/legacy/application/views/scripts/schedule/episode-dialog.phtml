@@ -14,7 +14,9 @@
 // what the automatic archiving does with the episode (autoState()).
 // 2026-12-06 (§23.149): sections (chapters) of the episode with a player of
 // the recording, saved with Save and sent as CBA "regions"; the show's hosts
-// archive too.
+// archive too.  P3 B (§23.153): the music sections are the rows of the
+// broadcast log - shown from it, changes written back into it, a removed one
+// only marked "not a chapter"; the list comes from the API ($this->sections).
 $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES);
 $baseUrl = Config::getBasePath();
 $e = $this->episode;
@@ -83,6 +85,21 @@ $T = [
     'regDescription' => _('Description'),
     'regChoose' => _('(choose a licence)'),
     'regRecording' => _('Recording: %s'),
+    // P3 B (§23.153) - music sections = rows of the broadcast log
+    'regLinked' => _('Music sections are entries of the broadcast log: what you change here changes the broadcast log, and changes in the broadcast log show up here.'),
+    'regUnlinked' => _('The recording does not cover the whole show - the sections are not matched with the broadcast log here.'),
+    'regApiLoad' => _('The sections could not be read (the API did not answer) - please try again later.'),
+    'regFromLibrary' => _('Broadcast log, library file'),
+    'regFromHand' => _('Broadcast log, typed in'),
+    'regOtherEpisode' => _('Broadcast log of the episode before or after'),
+    'regHidden' => _('Not a chapter - the entry stays in the broadcast log.'),
+    'regOverlapped' => _('Overlapped by the next title - not a chapter.'),
+    'regRestore' => _('Make it a chapter again'),
+    'regHide' => _('Not a chapter (the entry stays in the broadcast log)'),
+    'regNewLog' => _('Becomes an entry of the broadcast log when you click Save.'),
+    'regLibraryText' => _('Title and creator come from the library file.'),
+    'regReplaceWords' => _('Replace the %s spoken-word sections in the list with those of the broadcast log?'),
+    'regFilledWords' => _('%s spoken-word section(s) from the broadcast log - check them, then click Save.'),
 ];
 $regionLicenses = $this->licenses;
 unset($regionLicenses['']);
@@ -168,6 +185,7 @@ unset($regionLicenses['']);
     <div class="rt-episode-regions" id="episode_regions_block">
         <h4><?php echo _("Sections (chapters on cba.media)"); ?><?php echo $tip(_("Music titles and spoken-word parts of the episode with their times in the recording. cba.media shows them as chapters; with the box below it can also cut the copyrighted music out of the download and the podcast feed. Saved with Save, sent with the upload - afterwards they can only be changed on cba.media.")); ?></h4>
         <p id="episode_regions_state" class="rt-episode-hint"></p>
+        <p id="episode_regions_link" class="rt-episode-hint" style="display:none"></p>
         <?php if ($e['recording_file_id']): ?>
             <div class="rt-episode-regions-player">
                 <audio id="episode_regions_player" controls preload="none"
@@ -231,8 +249,7 @@ unset($regionLicenses['']);
   var timer = null;
   // §23.149 - sections
   var reg = <?php echo json_encode($this->regionsReady ? [
-      'rows' => $e['regions'],
-      'saved' => $e['regions_saved'],
+      'model' => $this->sections,   // P3 B: from the API, null = it did not answer
       'logRegions' => (bool) $show['log_regions'],
       'showLicense' => (string) $show['license'],
       'recordingSecs' => $e['recording_secs'],
@@ -241,6 +258,18 @@ unset($regionLicenses['']);
       'licenses' => $regionLicenses,
   ] : null, JSON_UNESCAPED_UNICODE); ?>;
   var regDirty = false, regForget = false;
+  // P3 B - the list as the API computes it; every row keeps what it was
+  // loaded with (orig) so Save sends only what changed in the broadcast log
+  function setModel(m) {
+    reg.model = m;
+    reg.linked = !!(m && m.linked);
+    reg.saved = !!(m && m.saved);
+    reg.offset = m ? m.offset : 0;
+    reg.rows = $.map(m ? m.sections : [], function (r) {
+      return $.extend({}, r, { orig: r.history_id === null ? null : $.extend({}, r) });
+    });
+  }
+  if (reg) { setModel(reg.model); }
   function msg(text, ok) {
     $d.find("#episode_msg").text(text).css("color", ok ? "#5cb85c" : "#d9534f");
   }
@@ -425,7 +454,7 @@ unset($regionLicenses['']);
     return secs;
   }
   function readOnly() {
-    return !reg.canEdit || !!(state && state.post_id);
+    return !reg.canEdit || !reg.model || !!(state && state.post_id);
   }
   function player() {
     return $d.find("#episode_regions_player")[0] || null;
@@ -439,31 +468,49 @@ unset($regionLicenses['']);
     $.each(options, function (k, label) { $s.append($("<option></option>").attr("value", k).text(label)); });
     return $s.val(value);
   }
+  function isLog(r) { return r.history_id !== null && r.history_id !== undefined; }
+  function inactive(r) { return isLog(r) && (r.hidden || r.overlapped); }
   function rowEl(r, n) {
-    var ro = readOnly(), $r = $("<div class='rt-episode-region'></div>");
+    var ro = readOnly(), log = isLog(r), off = log && !!r.hidden;
+    var timesRo = ro || off || (log && !r.own);
+    var textRo = ro || off || (log && !(r.own && r.origin === "hand"));
+    var $r = $("<div class='rt-episode-region'></div>").toggleClass("rt-episode-region-off", inactive(r));
     var $l1 = $("<div class='rt-episode-region-line'></div>").appendTo($r);
     $l1.append($("<span class='rt-episode-region-n'></span>").text(n + "."));
     $.each(["start", "end"], function (i, key) {
       $l1.append($("<input type='text' class='input_text rt-episode-region-time'>").addClass("rt-r-" + key)
-        .val(clock(r[key])).prop("disabled", ro));
-      if (player() && !ro) {
+        .val(clock(r[key])).prop("disabled", timesRo));
+      if (player() && !timesRo) {
         $l1.append($("<button type='button' class='btn rt-episode-region-now'>&#9201;</button>")
           .attr("title", T.regNow).attr("data-key", key));
       }
       if (i === 0) { $l1.append(document.createTextNode(" \u2013 ")); }
     });
-    $l1.append(select("rt-r-type", reg.types, r.type).prop("disabled", ro));
-    $l1.append(select("rt-r-license", reg.licenses, r.license, T.regChoose).prop("disabled", ro));
+    $l1.append(select("rt-r-type", reg.types, r.type).prop("disabled", ro || log));
+    $l1.append(select("rt-r-license", reg.licenses, r.license, T.regChoose).prop("disabled", ro || off));
     if (player()) {
       $l1.append($("<button type='button' class='btn rt-episode-region-play'>&#9654;</button>").attr("title", T.regPlay));
     }
-    if (!ro) {
-      $l1.append($("<a href='#' class='rt-episode-region-del'>&#10005;</a>").attr("title", T.regDelete));
+    if (!ro && log && r.hidden) {
+      $l1.append($("<a href='#' class='rt-episode-region-restore'></a>").text(T.regRestore));
+    } else if (!ro) {
+      $l1.append($("<a href='#' class='rt-episode-region-del'>&#10005;</a>").attr("title", log ? T.regHide : T.regDelete));
     }
     var $l2 = $("<div class='rt-episode-region-line'></div>").appendTo($r);
-    $l2.append($("<input type='text' class='input_text rt-r-title' maxlength='255'>").attr("placeholder", T.regTitle).val(r.title).prop("disabled", ro));
-    $l2.append($("<input type='text' class='input_text rt-r-author' maxlength='255'>").attr("placeholder", T.regAuthor).val(r.author).prop("disabled", ro));
-    $l2.append($("<input type='text' class='input_text rt-r-description' maxlength='1000'>").attr("placeholder", T.regDescription).val(r.description).prop("disabled", ro));
+    var textTip = log && r.origin === "library" ? T.regLibraryText : "";
+    $l2.append($("<input type='text' class='input_text rt-r-title'>").attr("maxlength", log || r.type === "music" ? 128 : 255)
+      .attr("placeholder", T.regTitle).attr("title", textTip).val(r.title).prop("disabled", textRo));
+    $l2.append($("<input type='text' class='input_text rt-r-author'>").attr("maxlength", log || r.type === "music" ? 128 : 255)
+      .attr("placeholder", T.regAuthor).attr("title", textTip).val(r.author).prop("disabled", textRo));
+    $l2.append($("<input type='text' class='input_text rt-r-description' maxlength='1000'>").attr("placeholder", T.regDescription).val(r.description).prop("disabled", ro || off));
+    var note = "";
+    if (log) {
+      note = r.hidden ? T.regHidden : (r.overlapped ? T.regOverlapped
+        : (!r.own ? T.regOtherEpisode : (r.origin === "hand" ? T.regFromHand : T.regFromLibrary)));
+    } else if (reg.linked && r.type === "music" && !ro) {
+      note = T.regNewLog;
+    }
+    if (note) { $r.append($("<div class='rt-episode-hint rt-episode-region-note'></div>").text(note)); }
     return $r;
   }
   function renderRegions() {
@@ -473,44 +520,66 @@ unset($regionLicenses['']);
     $d.find("#episode_regions_add, #episode_regions_fill").prop("disabled", ro);
     $d.find("#episode_regions_forget").toggle(!ro && reg.saved && !regForget);
     $d.find("#episode_remove_copyright").prop("disabled", ro);
+    var link = !reg.model ? T.regApiLoad
+      : (reg.linked ? T.regLinked : (reg.model.reason === "partial-recording" ? T.regUnlinked : ""));
+    $d.find("#episode_regions_link").text(link).toggle(link !== "");
     renderRegionState();
   }
-  // the rows as typed (times as text); collect() checks them
+  // the rows as typed (times as text) on top of what they were loaded with;
+  // collect() checks them
   function readRows() {
     var out = [];
-    $d.find("#episode_regions_rows .rt-episode-region").each(function () {
+    $d.find("#episode_regions_rows .rt-episode-region").each(function (i) {
       var $r = $(this);
-      out.push({
+      out.push($.extend({}, reg.rows[i], {
         startText: $r.find(".rt-r-start").val(), endText: $r.find(".rt-r-end").val(),
         start: parseClock($r.find(".rt-r-start").val()), end: parseClock($r.find(".rt-r-end").val()),
         type: $r.find(".rt-r-type").val(), license: $r.find(".rt-r-license").val() || "",
         title: $r.find(".rt-r-title").val(), author: $r.find(".rt-r-author").val(),
         description: $r.find(".rt-r-description").val(),
-      });
+      }));
     });
     return out;
   }
   function collect() {
-    var rows = readRows();
+    var rows = readRows(), out = [];
     for (var i = 0; i < rows.length; i++) {
-      if (isNaN(rows[i].start) || isNaN(rows[i].end)) { return { error: fmt(T.regBadTime, i + 1) }; }
-      if (rows[i].end <= rows[i].start) { return { error: fmt(T.regOrder, i + 1) }; }
+      var r = rows[i], o = r.orig;
+      if (!isLog(r)) {
+        if (isNaN(r.start) || isNaN(r.end)) { return { error: fmt(T.regBadTime, i + 1) }; }
+        if (r.end <= r.start) { return { error: fmt(T.regOrder, i + 1) }; }
+        out.push({ history_id: null, start: r.start, end: r.end, type: r.type, license: r.license,
+          title: r.title, author: r.author, description: r.description });
+        continue;
+      }
+      // a row of the broadcast log: what changed goes back into it
+      var timesChanged = r.startText !== clock(o.start) || r.endText !== clock(o.end);
+      var textChanged = r.title !== o.title || r.author !== o.author;
+      if (timesChanged && (isNaN(r.start) || isNaN(r.end))) { return { error: fmt(T.regBadTime, i + 1) }; }
+      if (timesChanged && r.end <= r.start) { return { error: fmt(T.regOrder, i + 1) }; }
+      out.push({ history_id: r.history_id, start: timesChanged ? r.start : o.start, end: timesChanged ? r.end : o.end,
+        type: "music", license: r.license, title: r.title, author: r.author, description: r.description,
+        hidden: !!r.hidden, times_changed: timesChanged ? 1 : 0, text_changed: textChanged ? 1 : 0,
+        orig: { raw_start: o.raw_start, raw_end: o.raw_end, title: o.title, author: o.author } });
     }
-    return { rows: $.map(rows, function (r) {
-      return { start: r.start, end: r.end, type: r.type, license: r.license, title: r.title, author: r.author, description: r.description };
-    }) };
+    return { rows: out };
+  }
+  function chapters() {
+    return $.grep(reg.rows, function (r) { return !inactive(r); }).length;
   }
   function renderRegionState() {
     var text, j = state && state.job;
     if (state && state.post_id) {
       text = T.regArchived;
       if (j && j.regions_sent) { text += " " + fmt(j.regions_source === "log" ? T.regSentLog : T.regSent, j.regions_sent); }
+    } else if (!reg.model) {
+      text = "";
     } else if (regForget) {
       text = T.regForget;
     } else if (regDirty) {
       text = T.regDirty;
     } else if (reg.saved) {
-      text = reg.rows.length ? fmt(T.regSaved, reg.rows.length) : T.regSavedNone;
+      text = chapters() ? fmt(T.regSaved, chapters()) : T.regSavedNone;
     } else {
       text = reg.logRegions ? T.regLog : T.regNone;
     }
@@ -534,6 +603,11 @@ unset($regionLicenses['']);
       var $r = $(this).closest(".rt-episode-region"), $lic = $r.find(".rt-r-license");
       var other = $(this).val() === "music" ? defaultLicense("spokenword") : "copyright";
       if (!$lic.val() || $lic.val() === other) { $lic.val(defaultLicense($(this).val())); }
+      if (reg.linked) {   // a new music section becomes an entry of the broadcast log: say so
+        reg.rows = readRows();
+        renderRegions();
+        changed();
+      }
     });
     $d.on("change", "#episode_remove_copyright", renderRegionState);
     $d.on("click", ".rt-episode-region-now", function () {
@@ -547,10 +621,16 @@ unset($regionLicenses['']);
       p.currentTime = t;
       p.play();
     });
-    $d.on("click", ".rt-episode-region-del", function (ev) {
+    // a free section goes; a row of the broadcast log only stops being a chapter
+    $d.on("click", ".rt-episode-region-del, .rt-episode-region-restore", function (ev) {
       ev.preventDefault();
+      var i = $(this).closest(".rt-episode-region").index();
       reg.rows = readRows();
-      reg.rows.splice($(this).closest(".rt-episode-region").index(), 1);
+      if (isLog(reg.rows[i])) {
+        reg.rows[i].hidden = $(this).hasClass("rt-episode-region-del");
+      } else {
+        reg.rows.splice(i, 1);
+      }
       renderRegions();
       changed();
     });
@@ -558,7 +638,7 @@ unset($regionLicenses['']);
       var rows = readRows(), p = player(), last = rows.length ? rows[rows.length - 1] : null;
       var start = last && !isNaN(last.end) ? last.end : (p && p.currentTime ? p.currentTime : 0);
       var max = reg.recordingSecs || start + 60;
-      rows.push({ start: start, end: Math.min(start + 60, max > start ? max : start + 60), type: "spokenword",
+      rows.push({ history_id: null, start: start, end: Math.min(start + 60, max > start ? max : start + 60), type: "spokenword",
         license: defaultLicense("spokenword"), title: "", author: "", description: "" });
       reg.rows = rows;
       renderRegions();
@@ -569,13 +649,25 @@ unset($regionLicenses['']);
         if (!json || !json.ok) { msg(T.regApi, false); return; }
         var reasons = { "no-recording": T.regNoRecording, "partial-recording": T.regPartial, "no-episode": T.regApi };
         if (json.reason) { msg(reasons[json.reason] || T.regApi, false); return; }
-        if (!json.regions.length) { msg(T.regEmpty, false); return; }
-        var have = readRows().length;
-        if (have && !window.confirm(fmt(T.regReplace, have))) { return; }
-        reg.rows = json.regions;
+        var rows = readRows(), fill = $.map(json.regions, function (r) { return $.extend({}, r, { history_id: null }); });
+        if (reg.linked) {
+          // the music rows are in the list already; the log gives the spoken word between them
+          var words = $.grep(rows, function (r) { return !isLog(r); });
+          if (words.length && !window.confirm(fmt(T.regReplaceWords, words.length))) { return; }
+          rows = $.grep(rows, isLog).concat(fill);
+          rows.sort(function (a, b) { return (a.start - b.start) || (a.end - b.end); });
+          reg.rows = rows;
+          renderRegions();
+          changed();
+          msg(fmt(T.regFilledWords, fill.length), true);
+          return;
+        }
+        if (!fill.length) { msg(T.regEmpty, false); return; }
+        if (rows.length && !window.confirm(fmt(T.regReplace, rows.length))) { return; }
+        reg.rows = fill;
         renderRegions();
         changed();
-        msg(fmt(T.regFilled, json.regions.length), true);
+        msg(fmt(T.regFilled, fill.length), true);
       }).fail(function (xhr) { fail(xhr.responseJSON); });
     });
     $d.find("#episode_regions_forget").on("click", function (ev) {
@@ -611,15 +703,17 @@ unset($regionLicenses['']);
         if (c.error) { msg(c.error, false); return; }
         data.regions_dirty = 1;
         data.regions = JSON.stringify(c.rows);
+        // P3 B - checked against the broadcast log of the moment
+        data.regions_linked = reg.linked ? 1 : "";
+        data.regions_offset = reg.offset;
       }
     }
     $.post(base + "schedule/episode-save", data, function (json) {
       if (json && json.ok) {
         msg(T.saved, true);
         if (json.state) { state = json.state; }
-        if (reg && json.regions) {
-          reg.rows = json.regions;
-          reg.saved = !!json.regions_saved;
+        if (reg && json.sections) {
+          setModel(json.sections);
           regDirty = false;
           regForget = false;
           renderRegions();

@@ -57,6 +57,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Abschnitte und Sendeverlauf bleiben synchron (2026-12-06, Go des Operators für P3 B)** - Bisher
+  kopierte „Fill from the broadcast log“ die Musiktitel einmal in eine eigene Abschnittsliste; danach liefen
+  Kopie und Sendeverlauf auseinander.  Jetzt SIND die Musik-Abschnitte im Dialog „Archive Online“ die
+  Einträge des Sendeverlaufs: Zeiten, Titel und Interpret kommen aus dem Sendeverlauf, Änderungen im Dialog
+  werden dorthin zurückgeschrieben, und Änderungen im Sendeverlauf erscheinen im Dialog.  Zeiten lassen sich
+  bei Einträgen der eigenen Episode ändern, Titel und Interpret nur bei von Hand erfassten Einträgen (Texte
+  einer Library-Datei werden in der Library geändert).  ✕ macht aus einem Musiktitel „kein Kapitel“ - der
+  Eintrag bleibt im Sendeverlauf, „Make it a chapter again“ nimmt das zurück.  Ein neuer Abschnitt vom
+  Typ Musik wird beim Speichern ein neuer Eintrag im Sendeverlauf.  Wortabschnitte, Lizenz und
+  Beschreibung bleiben beim Abschnitt.  „Record Start“ ist in allen Zeiten berücksichtigt.  Hat jemand
+  den Sendeverlauf inzwischen geändert, verweigert Save und bittet, den Dialog neu zu öffnen.  Rechte
+  unverändert; nach dem Upload
+  erreicht keine Änderung mehr cba.media.  Bei einer Teilaufnahme bleibt es bei freien Abschnitten.
+  Einträge, die der Playout-History-Editor neu anlegt, gelten als von Hand erfasst.  Braucht die
+  Migration 0093, gleich danach einen Neustart von RASTATIME-API, dann RASTATIME-WORKER und Apache
+  (Übersetzungen).  ARCHITECTURE 0.185 (§23.153), Manual ARCHIVING x4, TEST_PLAN A2.28.
+
 - **Vertipptes DJ-Passwort: Wiederholung zählt einmal, Firewall-Sperre 1 h statt 24 h (2026-12-06, Go des
   Operators für (c) + (d))** - Am 2026-11-21 schickte der Encoder eines DJs ein falsches Passwort und wählte
   sofort neu (fünf Ablehnungen in rund 2 s, zweimal); PLAYOUT-Bremse und Firewall-Wächter sperrten die

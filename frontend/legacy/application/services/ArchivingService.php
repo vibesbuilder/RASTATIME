@@ -691,6 +691,365 @@ class Application_Service_ArchivingService
         }
     }
 
+    // ------------------------------------------------------------------
+    // P3 B (§23.153, operator Go 2026-12-06): the music sections ARE the
+    // rows of the broadcast log; cc_episode_region keeps the spoken-word
+    // sections and, per history row, what the log has no field for.
+    // ------------------------------------------------------------------
+
+    private static $historyLinkReady;
+
+    /** Migration 0093: history_id / hidden on the sections, by_hand on the history rows. */
+    public static function historyLinkReady(): bool
+    {
+        if (self::$historyLinkReady === null) {
+            $n = self::regionsReady() ? Propel::getConnection()->query(
+                "SELECT count(*) FROM information_schema.columns
+                  WHERE table_schema = current_schema()
+                    AND ((table_name = 'cc_episode_region' AND column_name = 'history_id')
+                      OR (table_name = 'cc_episode_region' AND column_name = 'hidden')
+                      OR (table_name = 'cc_playout_history' AND column_name = 'by_hand'))"
+            )->fetchColumn() : 0;
+            self::$historyLinkReady = ((int) $n === 3);
+        }
+
+        return self::$historyLinkReady;
+    }
+
+    /** The broadcast log keeps title and creator in 128 characters (cc_playout_history_metadata.value). */
+    public const HISTORY_TEXT_MAX = 128;
+
+    /**
+     * The sections block of the dialog as the API computes it
+     * (rastatime_api.archiving_regions.episode_sections - the code the
+     * upload runs): reason, linked, offset, length, saved, sections,
+     * log_words.  Null when the API did not answer.
+     */
+    public static function episodeSections(int $instanceId): ?array
+    {
+        $curl = curl_init(self::API_BASE . 'api/v2/archiving/episodes/' . $instanceId . '/sections');
+        curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+        $body = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+        $json = json_decode($body ?: 'null', true);
+        if (!is_array($json) || !isset($json['sections']) || ($status !== 200 && $status !== 404)) {
+            if (!self::historyLinkReady()) {
+                // before migration 0093 (or before the API knows the route):
+                // the free sections as in §23.149, read here
+                return self::unlinkedSections($instanceId);
+            }
+            Logging::warn(sprintf('archiving: sections of episode %d - API answered %d', $instanceId, $status));
+
+            return null;
+        }
+
+        return $json;
+    }
+
+    /** The saved free sections in the shape of episodeSections() (nothing linked to the log). */
+    private static function unlinkedSections(int $instanceId): ?array
+    {
+        $ep = self::episode($instanceId);
+        if ($ep === null) {
+            return null;
+        }
+        $sections = array_map(static fn ($r) => $r + [
+            'history_id' => null, 'hidden' => false, 'overlapped' => false,
+            'raw_start' => null, 'raw_end' => null, 'origin' => '', 'own' => false,
+        ], $ep['regions']);
+
+        return [
+            'reason' => $ep['recording_file_id'] === null ? 'no-recording' : '',
+            'linked' => false,
+            'offset' => 0.0,
+            'starts_utc' => $ep['starts_utc'],
+            'length' => $ep['recording_secs'] ?? $ep['slot_secs'],
+            'saved' => $ep['regions_saved'],
+            'sections' => $sections,
+            'log_words' => [],
+        ];
+    }
+
+    /**
+     * Check the sections of a linked episode as the dialog posts them
+     * against the log of the moment ($model = episodeSections()).  A row:
+     * history_id (null = a free section), start, end, type, license, title,
+     * author, description, hidden; a row of the log also times_changed,
+     * text_changed and orig (raw_start, raw_end, title, author as the
+     * dialog loaded them - a difference means someone changed the log in
+     * the meantime).
+     *
+     * @param array $client ['offset' => float, 'linked' => bool] the dialog loaded
+     *
+     * @return array [array clean rows, null|string error]
+     */
+    public static function validateSections($rows, array $model, array $client, ?DateTime $now = null): array
+    {
+        $reload = _('The broadcast log of this episode was changed in the meantime - please close the dialog and open it again.');
+        if (!is_array($rows)) {
+            return [[], _('The sections could not be read - please reload the dialog.')];
+        }
+        if (count($rows) > self::REGIONS_MAX) {
+            return [[], sprintf(_('At most %s sections.'), self::REGIONS_MAX)];
+        }
+        if (empty($model['linked']) || empty($client['linked'])
+            || abs((float) $model['offset'] - (float) ($client['offset'] ?? 0)) > 0.0005) {
+            return [[], $reload];
+        }
+        $now = $now ?? new DateTime('now', new DateTimeZone('UTC'));
+        $origin = self::sectionOrigin($model);
+        $length = (float) $model['length'];
+        $current = [];
+        foreach ($model['sections'] as $s) {
+            if ($s['history_id'] !== null) {
+                $current[(int) $s['history_id']] = $s;
+            }
+        }
+        $licenses = self::licenseOptions();
+        unset($licenses['']);
+        $clean = [];
+        $seen = [];
+        foreach (array_values($rows) as $i => $r) {
+            $n = $i + 1;
+            if (!is_array($r) || !is_numeric($r['start'] ?? null) || !is_numeric($r['end'] ?? null)) {
+                return [[], sprintf(_('Section %s: please enter start and end as minutes:seconds.'), $n)];
+            }
+            $hid = isset($r['history_id']) && $r['history_id'] !== null && $r['history_id'] !== '' ? (int) $r['history_id'] : null;
+            $license = (string) ($r['license'] ?? '');
+            if (!array_key_exists($license, $licenses)) {
+                return [[], sprintf(_('Section %s: please choose a licence.'), $n)];
+            }
+            $description = trim((string) ($r['description'] ?? ''));
+            if (mb_strlen($description) > 1000) {
+                return [[], sprintf(_('Section %s: the description takes 1000 characters at most.'), $n)];
+            }
+            $title = trim((string) ($r['title'] ?? ''));
+            $author = trim((string) ($r['author'] ?? ''));
+            $start = round((float) $r['start'], 3);
+            $end = round((float) $r['end'], 3);
+
+            if ($hid !== null) {
+                // a row of the broadcast log
+                $cur = $current[$hid] ?? null;
+                $orig = is_array($r['orig'] ?? null) ? $r['orig'] : [];
+                if ($cur === null || isset($seen[$hid])
+                    || !is_numeric($orig['raw_start'] ?? null) || !is_numeric($orig['raw_end'] ?? null)
+                    || abs((float) $orig['raw_start'] - (float) $cur['raw_start']) > 0.0005
+                    || abs((float) $orig['raw_end'] - (float) $cur['raw_end']) > 0.0005
+                    || (string) ($orig['title'] ?? '') !== (string) $cur['title']
+                    || (string) ($orig['author'] ?? '') !== (string) $cur['author']) {
+                    return [[], $reload];
+                }
+                $seen[$hid] = true;
+                $timesChanged = !empty($r['times_changed']);
+                $textChanged = !empty($r['text_changed']);
+                $hidden = !empty($r['hidden']);
+                if ($timesChanged) {
+                    if (empty($cur['own'])) {
+                        return [[], sprintf(_('Section %s is an entry of another episode in the broadcast log - change its times there.'), $n)];
+                    }
+                    if ($start < 0 || $end <= $start) {
+                        return [[], sprintf(_('Section %s: the end must come after the start.'), $n)];
+                    }
+                    if ($end > $length + 1) {
+                        return [[], sprintf(_('Section %s ends after the recording.'), $n)];
+                    }
+                } else {
+                    $start = (float) $cur['start'];
+                    $end = (float) $cur['end'];
+                }
+                if ($textChanged) {
+                    if (empty($cur['own']) || ($cur['origin'] ?? '') !== 'hand') {
+                        return [[], sprintf(_('Section %s: title and creator come from the library file - change them in the library.'), $n)];
+                    }
+                    if ($title === '') {
+                        return [[], sprintf(_('Section %s: a music section is an entry of the broadcast log - please enter its title.'), $n)];
+                    }
+                    if (mb_strlen($title) > self::HISTORY_TEXT_MAX || mb_strlen($author) > self::HISTORY_TEXT_MAX) {
+                        return [[], sprintf(_('Section %s: the broadcast log takes title and creator in %s characters at most.'), $n, self::HISTORY_TEXT_MAX)];
+                    }
+                } else {
+                    $title = (string) $cur['title'];
+                    $author = (string) $cur['author'];
+                }
+                $clean[] = [
+                    'history_id' => $hid, 'start' => $start, 'end' => $end, 'type' => 'music', 'license' => $license,
+                    'title' => $title, 'author' => $author, 'description' => $description, 'hidden' => $hidden,
+                    'times_changed' => $timesChanged, 'text_changed' => $textChanged,
+                    // a title the next one overlaps almost completely is no chapter (and keeps its times)
+                    'skip_overlap' => $hidden || (!$timesChanged && !empty($cur['overlapped'])),
+                ];
+
+                continue;
+            }
+
+            // a free section; a new music section becomes an entry of the broadcast log
+            $type = (string) ($r['type'] ?? '');
+            if (!array_key_exists($type, self::regionTypeOptions())) {
+                return [[], sprintf(_('Section %s: unknown type.'), $n)];
+            }
+            if ($start < 0 || $end <= $start) {
+                return [[], sprintf(_('Section %s: the end must come after the start.'), $n)];
+            }
+            if ($end > $length + 1) {
+                return [[], sprintf(_('Section %s ends after the recording.'), $n)];
+            }
+            if ($type === 'music') {
+                if ($title === '') {
+                    return [[], sprintf(_('Section %s: a music section is an entry of the broadcast log - please enter its title.'), $n)];
+                }
+                if (mb_strlen($title) > self::HISTORY_TEXT_MAX || mb_strlen($author) > self::HISTORY_TEXT_MAX) {
+                    return [[], sprintf(_('Section %s: the broadcast log takes title and creator in %s characters at most.'), $n, self::HISTORY_TEXT_MAX)];
+                }
+                if (self::sectionTime($origin, $start) > $now) {
+                    return [[], sprintf(_('Section %s lies in the future - a music section becomes an entry of the broadcast log once it was played.'), $n)];
+                }
+            } elseif (mb_strlen($title) > 255 || mb_strlen($author) > 255) {
+                return [[], sprintf(_('Section %s: title and creator take 255 characters at most.'), $n)];
+            }
+            $clean[] = [
+                'history_id' => null, 'start' => $start, 'end' => $end, 'type' => $type, 'license' => $license,
+                'title' => $title, 'author' => $author, 'description' => $description, 'hidden' => false,
+                'times_changed' => false, 'text_changed' => false, 'skip_overlap' => false,
+            ];
+        }
+        $visible = array_values(array_filter($clean, static fn ($c) => !$c['skip_overlap']));
+        usort($visible, static fn ($a, $b) => [$a['start'], $a['end']] <=> [$b['start'], $b['end']]);
+        for ($i = 1; $i < count($visible); ++$i) {
+            if ($visible[$i]['start'] < $visible[$i - 1]['end'] - 0.0005) {
+                return [[], sprintf(_('Sections overlap at %s.'), self::clock($visible[$i]['start']))];
+            }
+        }
+
+        return [$clean, null];
+    }
+
+    /** UTC time of second 0 of the recording: the show's start plus "Record Start". */
+    private static function sectionOrigin(array $model): DateTime
+    {
+        $d = new DateTime((string) $model['starts_utc'], new DateTimeZone('UTC'));
+        $ms = (int) round((float) $model['offset'] * 1000);
+        if ($ms !== 0) {
+            $d->modify(($ms > 0 ? '+' : '-') . abs($ms) . ' milliseconds');
+        }
+
+        return $d;
+    }
+
+    private static function sectionTime(DateTime $origin, float $secs): DateTime
+    {
+        $d = clone $origin;
+        $ms = (int) round($secs * 1000);
+        if ($ms !== 0) {
+            $d->modify(($ms > 0 ? '+' : '-') . abs($ms) . ' milliseconds');
+        }
+
+        return $d;
+    }
+
+    /**
+     * Store checked sections of a linked episode (validateSections()) in one
+     * transaction: changed times and texts into the rows of the broadcast
+     * log, a new music section as a new log entry of this episode (typed in
+     * by hand), the spoken-word sections and the marks of the log rows into
+     * cc_episode_region.  A removed music section only gets the mark
+     * "hidden" - its log entry stays.
+     *
+     * @return array [null|string error, array counts (times, texts, added)]
+     */
+    public static function saveEpisodeSections(int $instanceId, array $clean, array $model): array
+    {
+        $counts = ['times' => 0, 'texts' => 0, 'added' => 0];
+        if (!self::historyLinkReady()) {
+            return [_('The sections need the database migration 0093 first.'), $counts];
+        }
+        $origin = self::sectionOrigin($model);
+        $fmt = static fn (DateTime $d) => $d->format('Y-m-d H:i:s.v');
+        $con = Propel::getConnection();
+        $con->beginTransaction();
+
+        try {
+            if (!self::query('SELECT 1 FROM cc_show_instances WHERE id = ?', [$instanceId])) {
+                $con->rollBack();
+
+                return [_('The episode does not exist any more.'), $counts];
+            }
+            $overrides = [];
+            $free = [];
+            foreach ($clean as $r) {
+                $hid = $r['history_id'];
+                if ($hid !== null) {
+                    if ($r['times_changed']) {
+                        self::exec(
+                            'UPDATE cc_playout_history SET starts = ?, ends = ? WHERE id = ? AND instance_id = ?',
+                            [$fmt(self::sectionTime($origin, $r['start'])), $fmt(self::sectionTime($origin, $r['end'])), $hid, $instanceId]
+                        );
+                        ++$counts['times'];
+                    }
+                    if ($r['text_changed']) {
+                        self::setHistoryText($hid, $r['title'], $r['author']);
+                        ++$counts['texts'];
+                    }
+                } elseif ($r['type'] === 'music') {
+                    $hid = (int) self::query(
+                        'INSERT INTO cc_playout_history (starts, ends, instance_id, by_hand) VALUES (?, ?, ?, TRUE) RETURNING id',
+                        [$fmt(self::sectionTime($origin, $r['start'])), $fmt(self::sectionTime($origin, $r['end'])), $instanceId]
+                    )[0]['id'];
+                    self::setHistoryText($hid, $r['title'], $r['author']);
+                    ++$counts['added'];
+                } else {
+                    $free[] = $r;
+
+                    continue;
+                }
+                if ($r['hidden'] || $r['license'] !== 'copyright' || $r['description'] !== '') {
+                    $overrides[$hid] = $r;
+                }
+            }
+            self::exec('DELETE FROM cc_episode_region WHERE instance_id = ?', [$instanceId]);
+            $pos = 0;
+            usort($free, static fn ($a, $b) => [$a['start'], $a['end']] <=> [$b['start'], $b['end']]);
+            foreach ($free as $r) {
+                self::exec(
+                    'INSERT INTO cc_episode_region (instance_id, position, start_sec, end_sec, type, license, title, author, description)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$instanceId, $pos++, $r['start'], $r['end'], $r['type'], $r['license'], $r['title'], $r['author'], $r['description']]
+                );
+            }
+            foreach ($overrides as $hid => $r) {
+                self::exec(
+                    'INSERT INTO cc_episode_region (instance_id, position, history_id, hidden, type, license, description)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    [$instanceId, $pos++, $hid, $r['hidden'] ? 't' : 'f', 'music', $r['license'], $r['description']]
+                );
+            }
+            self::exec(
+                'INSERT INTO cc_episode (instance_id, regions_saved_at, updated_at) VALUES (?, now(), now())
+                 ON CONFLICT (instance_id) DO UPDATE SET regions_saved_at = now(), updated_at = now()',
+                [$instanceId]
+            );
+            $con->commit();
+        } catch (Exception $e) {
+            $con->rollBack();
+
+            throw $e;
+        }
+
+        return [null, $counts];
+    }
+
+    /** Title and creator of a log row without a file (cc_playout_history_metadata), as the history editor keeps them. */
+    private static function setHistoryText(int $historyId, string $title, string $author): void
+    {
+        foreach (['track_title' => $title, 'artist_name' => $author] as $key => $value) {
+            $value = mb_substr($value, 0, self::HISTORY_TEXT_MAX);
+            if (!self::exec('UPDATE cc_playout_history_metadata SET value = ? WHERE history_id = ? AND key = ?', [$value, $historyId, $key])) {
+                self::exec('INSERT INTO cc_playout_history_metadata (history_id, key, value) VALUES (?, ?, ?)', [$historyId, $key, $value]);
+            }
+        }
+    }
+
     /** The Django API on this machine (as Application_Model_Linein). */
     private const API_BASE = 'http://localhost:8765/';
 

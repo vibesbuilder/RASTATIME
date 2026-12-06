@@ -261,6 +261,11 @@ def episode_regions(
     episode's own recording (the dialog's player and the log time the
     recording, not another library file).  Returns (regions, source,
     remove_copyright).
+
+    P3 B (§23.153): "saved" is the dialog's view of the moment - the music
+    rows of the broadcast log with their marks, the saved spoken-word
+    sections cut around them (rastatime_api.archiving_regions, the same
+    code the dialog shows).
     """
     if not regions_ready():
         return [], "", False
@@ -271,32 +276,18 @@ def episode_regions(
     remove = bool(ep and ep[0]["remove_copyright"])
     if file_id is None or recording_file_id is None or int(file_id) != int(recording_file_id):
         return [], "", remove
+    from rastatime_api.archiving_regions import (  # noqa: PLC0415
+        episode_sections,
+        regions_from_log,
+        upload_regions,
+    )
+
     if ep and ep[0]["regions_saved_at"] is not None:
-        saved = _rows(
-            "SELECT start_sec, end_sec, type, license, title, author, description"
-            " FROM cc_episode_region WHERE instance_id = %s ORDER BY position, start_sec, id",
-            [instance_id],
-        )
-        return (
-            [
-                {
-                    "start": float(x["start_sec"]),
-                    "end": float(x["end_sec"]),
-                    "type": x["type"],
-                    "license": x["license"],
-                    "title": x["title"] or "",
-                    "author": x["author"] or "",
-                    "description": x["description"] or "",
-                }
-                for x in saved
-            ],
-            "saved",
-            remove,
-        )
+        model = episode_sections(instance_id)
+        return upload_regions(model["sections"]), "saved", remove
     show = _rows("SELECT log_regions FROM cc_show_archiving WHERE show_id = %s", [show_id])
     if not (show and show[0]["log_regions"]):
         return [], "", remove
-    from rastatime_api.archiving_regions import regions_from_log  # noqa: PLC0415
 
     regions, reason = regions_from_log(instance_id)
     if reason:

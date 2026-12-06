@@ -6178,6 +6178,17 @@ ul.rt-people-several li {
     margin-left: 4px;
     text-decoration: none;
 }
+/* P3 B (§23.153) - a row of the broadcast log that is no chapter */
+.rt-episode-dialog .rt-episode-region-off .rt-episode-region-line {
+    opacity: 0.55;
+}
+.rt-episode-dialog .rt-episode-region-restore {
+    margin-left: 4px;
+}
+.rt-episode-dialog .rt-episode-region-note {
+    margin: 2px 0 0 2em;
+    font-size: 11px;
+}
 .rt-episode-dialog .rt-episode-regions-actions {
     display: flex;
     flex-wrap: wrap;

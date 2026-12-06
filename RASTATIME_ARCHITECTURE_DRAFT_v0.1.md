@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.184
+Draft version: 0.185
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.185 (2026-12-06)** - Sections in step with the broadcast log: the music sections of the
+>   Archive Online dialog are the history rows, edits go back into the log, removing one only
+>   marks it "not a chapter"; spoken word and per-row extras stay in `cc_episode_region`
+>   (§23.153, migration 0093).
 > - **0.184 (2026-12-06)** - Catch-up export: the worker sends the finished 24/7 hours (audio,
 >   meta file, reduced cue file) and a data extract to RASTAREWIND by SFTP, window today + N days
 >   (setting, default 7), pinned host key, key pair from the settings page; the 24/7 delete waits
@@ -13570,3 +13574,137 @@ UTC -> 00:30 the next day with broadcast date, production date, fallback
 title and today in the station zone, a UTC station unchanged); worker
 suite 181 passed.  Read-only check on the live database: no cc_pref
 `timezone` row, config zone Europe/Berlin, five upload jobs, four posts.
+
+### 23.153 Sections in Step with the Broadcast Log (P3 B, 2026-12-06)
+
+**Context.**  §23.149 stores the sections of an episode as a list of their
+own: "Fill from the broadcast log" copies the music titles once, and from
+then on the copy and the broadcast log (`cc_playout_history`, also the
+source of Playout History, the yearly report and the RASTAREWIND extract
+§23.151) drift apart - a title corrected in one place stays wrong in the
+other.  P3 option B of the 24/7 / segments evaluation (operator Go
+2026-12-06, "P1, P2, P3 B in this order"): one truth for the music.
+
+**Decision.**
+- *The music sections ARE the history rows.*  The dialog reads every
+  music row of the log inside the recording and writes changes back into
+  it.  `cc_episode_region` keeps only what the log has no field for:
+  the spoken-word sections (`history_id` NULL, with their own times as
+  before) and, per history row, an *extra* row (`history_id` set, no
+  times) with `hidden`, the licence and the description.  An extra row is
+  stored only when it carries something (hidden, a licence other than
+  `copyright`, a description).
+- *Removing a music section only marks it* "not a chapter" (`hidden`);
+  the history row stays (operator: as proposed).  "Make it a chapter
+  again" takes the mark back.
+- *Record Start* (§23.109) is part of every time: second 0 of the
+  recording is the show's start plus the offset, in the dialog, the
+  upload and the times written back.
+- *Rights unchanged* (§23.149): Admins, Program Managers and the show's
+  hosts.  After the CBA upload the block is read-only as before - cba.media
+  has no update endpoint, so later changes in the log do not reach it.
+
+**Storage (migration 0093, `lock_timeout` 5 s).**
+`cc_playout_history.by_hand` BOOLEAN NOT NULL DEFAULT FALSE (an entry
+typed in by hand: Playout History editor or the dialog);
+`cc_episode_region.history_id` (FK ON DELETE CASCADE) and `hidden`;
+`start_sec` / `end_sec` nullable with a new CHECK (free row: both set,
+0 ≤ start < end; extra row: both NULL); partial unique index
+(`history_id`, `instance_id`); indexes on `cc_playout_history.starts` and
+`cc_playout_history_metadata.history_id` (the window query of the
+dialog).  Existing history rows get `by_hand` FALSE - on the reference
+machine all 1,162 rows without a file were written by the playout (live,
+line-in, webstream).  `historyLinkReady()` (PHP) and
+`history_link_ready()` (Python) check the three columns; before 0093
+everything works as in §23.149.
+
+**Classification** (`archiving_regions.kind_of`): a library file of track
+type `music`, or a row without a file and `by_hand` → music (origin
+*library* / *hand*); rows of the playout without a file stay *unknown*
+(§23.149), word types stay spoken word.
+
+**The model** (`episode_sections()`, internal-only
+`GET /api/v2/archiving/episodes/<id>/sections`, one source for the dialog
+and the worker).  *Linked* when 0093 is in and the recording matches the
+slot within 5 s (or there is no recording yet: slot length); a partial
+recording stays *unlinked* (free sections as in §23.149).  Linked: each
+music row clipped to the recording, a visible row shortened where the
+next visible one starts (the crossfade), less than 1 s left =
+*overlapped* (shown greyed, not a chapter); extras merged in by
+`history_id`; spoken word = the saved free rows, or - never saved - the
+gaps the log leaves (≥ 20 s), as the upload of an unsaved episode would
+send them.  Every row carries `raw_start` / `raw_end` (its own unclipped
+times), `origin` and `own` (the row belongs to this episode; a title of
+the episode before or after that reaches into the recording is shown but
+not editable).  The answer also carries `offset`, `starts_utc`,
+`length`, `saved` and `log_words` (what "Fill from the broadcast log"
+offers: in linked mode only the spoken word, the music is in the list
+already).
+
+**Dialog.**  A line says the music sections are entries of the broadcast
+log; each log row has a note (library file / typed in / other episode /
+not a chapter / overlapped).  Times editable for rows of this episode,
+title and creator only for rows typed in by hand (a library file's texts
+are changed in the library; 128 characters, the size of
+`cc_playout_history_metadata.value`), type fixed to music, ✕ = hide.  A
+free section typed as music becomes a new log entry on Save (note
+"becomes an entry of the broadcast log").  When the API does not answer
+the block is read-only with a hint; before 0093 the legacy frontend builds
+the unlinked model itself (`unlinkedSections()`), so the API restart is
+not needed for the old behaviour.
+
+**Save** (legacy `schedule/episode-save`, `regions_linked` = 1).  The
+dialog sends every log row with `orig` (raw times, title, creator as
+loaded), `times_changed`, `text_changed`, `hidden`, plus the `offset` it
+used.  The server fetches the model again and refuses with "changed in
+the meantime - open the dialog again" when a row is gone, sent twice or
+its `orig` differs, when the offset changed or the episode is no longer
+linked (optimistic concurrency; the log is also written by the playout and
+the history editor).  Checks: times only for own rows (end > start ≥ 0,
+end ≤ recording + 1 s), texts only for own hand rows (title required),
+a new music section needs a title and must not lie in the future, no
+overlap among visible rows (a row left overlapped and unchanged is not
+checked), the §23.149 limits.  One transaction: changed times → UPDATE
+`cc_playout_history` (`WHERE id AND instance_id`), changed texts → the
+metadata rows `track_title` / `artist_name`, new music → INSERT history
+row (`by_hand` TRUE, `instance_id` = the episode) + metadata, then the
+region rows of the episode replaced (free rows, extras) and
+`regions_saved_at` set.  The legacy log line counts times, texts and new
+entries.  The history editor marks rows it creates `by_hand` (after 0093).
+
+**Upload** (worker `archive_jobs.episode_regions`).  A saved episode:
+`upload_regions(episode_sections()["sections"])` - visible, not
+overlapped music from the log of the moment, then every free section cut
+around it (music the log gained after saving wins; pieces under 1 s are
+dropped), sorted, without overlaps.  Not saved: the log mode of §23.149
+unchanged.  `cba.build_regions` now also refuses overlapping regions (a
+safety net, listed like a missing field).
+
+**Rollout order.**  Code first (works before and after 0093), then the
+migration, then **RASTATIME-API at once** (with 0093 in and the old API
+running, the dialog finds no `/sections` route and shows the block
+read-only), then RASTATIME-WORKER (upload) and Apache (.mo, 21 strings
+DE / FR / ES).
+
+**Not changed.**  The rights, the upload start and its conditions, the
+automatic run, Playout History itself, sections of unlinked episodes.
+
+**Risk.**  Medium: the dialog now writes into the broadcast log.  Guards:
+writes only rows of the episode (`instance_id` in the WHERE), library
+texts never, every write checked against a fresh model in one
+transaction, hide instead of delete.  A wrong time typed in moves the log
+row (visible in Playout History; correct it there or in the dialog).
+
+**Checks.**  `tests/unit/worker/test_archive_regions.py` 41 (13 new:
+by_hand, history ids, merge saved / unsaved / hidden / overlapped /
+outside, upload cuts and pieces, overlap refused), worker suite 229,
+migration baseline (117 nodes, legacy 92); `C:/Temp/optd/p3b_probe.py`
+30 + 6 (the real 0093 SQL on TEMP copies of the three tables -
+`search_path = pg_temp` - classification, merge, offset, upload) and
+`p3b_probe.php` 45 (validation incl. every refusal, save with time / text
+/ new entry / hide / restore, by_hand from the history editor,
+unlinked fallback, live tables untouched); the dialog rendered from the
+CLI in three modes (unlinked, linked, API down) and run in a browser
+harness with stubbed requests: locks per row, hide / restore, new music
+row, payload of Save, answer and error, Fill replacing only spoken word;
+TEST_PLAN A2.28.

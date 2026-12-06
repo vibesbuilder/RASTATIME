@@ -9890,12 +9890,15 @@ bleibt.  Vor einer Änderung zuerst in Logs prüfen, ob der Fall je
 vorkam (Webstream bis zur vollen Stunde, Live-Sendung ab der vollen
 Stunde).  Gehört zu Stufe 2/3.
 
-## 🟢 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Go des Operators für P1, P2, P3 B in dieser Reihenfolge; P1 + P2 gebaut 2026-12-06
+## 🟢 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Go des Operators für P1, P2, P3 B in dieser Reihenfolge; P1 + P2 + P3 B gebaut 2026-12-06
 
 **Stand 2026-12-06:** Go für P1 → P2 → P3 B.  „7 Tage zurück“ = der laufende Tag plus die sieben ganzen Tage davor (Sonntag: der ganze Sonntag der Vorwoche ist noch da).  **P1 gebaut** (§23.150, ARCHITECTURE 0.182): Feld „Copy finished hours to“ samt Statuszeile, „Delete the original after the copy“ für beide Arten (Standard aus), jede Kopie per SHA-256 zurückgelesen; Löschen nur nach geprüfter Kopie, unveränderter Datei, 10 min nach dem Ende und bei Sendungen erst nach dem Library-Import.  Der Halt „erst nach dem RASTAREWIND-Upload“ für 24/7 kommt mit P2.  Abnahme TEST_PLAN A2.26 (Zielordner setzen, zwei Stunden abwarten).
 
 **P2 gebaut 2026-12-06** (§23.151, ARCHITECTURE 0.184, Migration 0092): Wunsch des Operators „Zeitfenster in den Einstellungen, eventuell 30 Tage“ = Feld „Window (days)“ (heute + 1-60 Tage, Standard 7).  Sektion Settings → Local Machine → „Catch-up Export (RASTAREWIND)“, Thread im RASTATIME-WORKER (jede Minute, `sftp.exe`, gepinnter Host-Key, Schlüsselpaar per Knopf in `config\rewind\`), Ledger `cc_rewind_upload`, Halt für das 24/7-Löschen, Vertrag angepasst (Fenster einstellbar, Stunden ohne Cue-Datei = Stunde ohne Wechsel).  Tests mit dem echten `sftp.exe` gegen einen Fake-SFTP-Server.
 **Offen P2:** Migration 0092 einspielen, RASTATIME-WORKER und Apache neu starten (Operator); Schlüsselpaar erzeugen, öffentlichen Schlüssel an die RASTAREWIND-Seite; von dort Host, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck; Vertrag von beiden Seiten bestätigen; Abnahme TEST_PLAN A2.27.  Für ein Fenster von 30 Tagen „Delete after (days)“ der 24/7-Aufnahme von 10 auf mindestens 31 stellen (Speicher: ≈ 1,4 GB/Tag im Studio und auf dem VPS ≈ 43 GB).
+
+**P3 B gebaut 2026-12-06** (§23.153, ARCHITECTURE 0.185, Migration 0093): die Musik-Abschnitte im Dialog „Archive Online“ SIND die Zeilen von `cc_playout_history`; Zeiten (eigene Episode) und Titel/Interpret (nur von Hand erfasste Zeilen, 128 Zeichen) werden in den Sendeverlauf zurückgeschrieben, ein neuer Musik-Abschnitt wird eine neue Verlaufszeile (`by_hand`), ✕ = „kein Kapitel“ (Markierung, die Zeile bleibt - Vorschlag übernommen), „Record Start“ in allen Zeiten.  `cc_episode_region` hält nur noch Wort-Abschnitte und je Verlaufszeile hidden/Lizenz/Beschreibung (`history_id`).  Save prüft gegen den Sendeverlauf des Moments (`orig` je Zeile) und verweigert bei Zwischenänderung.  Teilaufnahme = freie Abschnitte wie §23.149.  Rechte unverändert; nach dem Upload kommt nichts mehr bei cba.media an.  Der Playout-History-Editor markiert neue Zeilen als `by_hand`.
+**Offen P3 B:** Migration 0093 einspielen, **gleich danach RASTATIME-API** neu starten (sonst ist der Abschnitts-Block schreibgeschützt), dann RASTATIME-WORKER und Apache (Übersetzungen); Abnahme TEST_PLAN A2.28.  Danach P4 (Segmente im Datenauszug) nur auf eigenes Wort des Operators.
 
 **Wünsche des Operators 2026-12-06:**
 1. „Copy finished recordings to" auch für die 24/7-Aufnahme.
@@ -9936,8 +9939,8 @@ macht der VPS).  SFTP-Konto auf dem VPS nur mit Sicht auf den Eingangsordner (Sa
   Seiten; Abweichung von „wie im Studio“: die Cue-Datei geht ohne Webstream-`uri` und ohne Line-In-`name`).
 - **P3 Segmente = Sendeverlauf:** Option B (Musik-Abschnitte SIND Verlaufszeilen, Wort-Abschnitte und
   Zusatzangaben in `cc_episode_region` mit `history_id`); A = Hinweis + Abgleich-Knopf; C = zwei Kopien
-  synchronisieren (nicht empfohlen).  ~2-3 Tage (B).
-- **P4 Segmente im Datenauszug:** nach P2 + P3, ~0,5 Tage.
+  synchronisieren (nicht empfohlen).  ~2-3 Tage (B).  **Gebaut 2026-12-06 (B, §23.153).**
+- **P4 Segmente im Datenauszug:** nach P2 + P3, ~0,5 Tage.  🟡 wartet auf ein eigenes Go des Operators.
 
 **Vorbedingungen P2:** SFTP-Konto auf dem VPS (Host, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck);
 Schlüsselpaar auf der Studiomaschine (öffentlicher Teil an die VPS-Seite); Vertragsdokument von beiden

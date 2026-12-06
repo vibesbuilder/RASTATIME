@@ -219,7 +219,9 @@ reproductor de cba.media conserva el episodio entero.
   tipo se fija la licencia habitual: *Todos los derechos reservados*
   para la música, la licencia del programa para la palabra.
 * **⏱** junto a un tiempo toma la posición del reproductor, **▶**
-  reproduce la sección desde su inicio, **✕** la quita.
+  reproduce la sección desde su inicio, **✕** la quita (una sección
+  de música del historial solo deja de ser un capítulo, véase más
+  abajo).
 * **Añadir sección** añade una después de la última sección (o en la
   posición del reproductor), de un minuto de duración.
 * **Rellenar desde el historial de emisión** rellena la lista con lo que
@@ -258,6 +260,40 @@ Introdúzcalas a mano con el reproductor.
 > Marque la casilla solo si cada pieza de música de terceros es una
 > sección.  Las secciones de palabra con la licencia *Todos los derechos
 > reservados* también se cortan; el diálogo avisa cuando las hay.
+
+**Las secciones de música son entradas del historial de emisión**
+
+Desde la migración de base de datos 0093 (2026-12-06) las secciones de
+música ya no son una copia: *son* las entradas del historial de emisión
+(Playout History) dentro de la grabación.  Una línea encima de la lista
+lo indica.  Lo que cambie en el diálogo cambia el historial, y lo que
+se cambie en el historial aparece en el diálogo.  Los tiempos tienen en
+cuenta el **Inicio de grabación** (Ajustes → Máquina local).
+
+* Cada sección de música muestra de dónde viene: *archivo de la
+  biblioteca*, *introducido a mano*, *episodio anterior o siguiente* (un
+  título que entra en esta grabación).
+* Los **tiempos** se pueden cambiar en las entradas de este episodio.
+  El **título y el autor**, solo en las entradas introducidas a mano;
+  los de un archivo de la biblioteca se cambian en la biblioteca.  El
+  historial admite 128 caracteres para el título y para el autor.
+* **✕** en una sección de música la convierte en *no es un capítulo*:
+  se vuelve gris y no va a cba.media, pero la entrada permanece en el
+  historial.  **Volver a hacerlo capítulo** lo deshace.  Un título que
+  el siguiente cubre casi por completo (fundido) también se vuelve
+  gris.
+* Una sección nueva del tipo *Música* se convierte en una entrada nueva
+  del historial al hacer clic en **Guardar**: introduzca su título; no
+  puede estar en el futuro.
+* Las secciones de palabra, la licencia y la descripción siguen en la
+  sección, como antes.  **Rellenar desde el historial de emisión** solo
+  sustituye las secciones de palabra; la música ya está en la lista.
+* Si alguien cambió el historial del episodio mientras el diálogo
+  estaba abierto, **Guardar** se niega y pide volver a abrirlo.
+
+Si la grabación no cubre todo el programa, los tiempos del historial no
+encajan con ella: las secciones siguen siendo libres (no vinculadas),
+como se describe arriba.
 
 ---
 
@@ -528,6 +564,13 @@ preproducido: partes de las que el historial no sabe nada (§4, *Qué da
 el historial de emisión*).  Introduzca las secciones a mano con el
 reproductor.  *La API no respondió* significa que el servicio
 RASTATIME-API no está accesible; inténtelo de nuevo más tarde.
+
+### «Guardar dice que el historial de emisión se ha cambiado entretanto.»
+
+Las secciones de música son entradas del historial de emisión (§4).
+Mientras el diálogo estaba abierto, alguien cambió o borró una de ellas
+en Playout History, o se cambió el **Inicio de grabación**.  Cierre el
+diálogo, vuelva a abrirlo y repita su cambio; no se guardó nada.
 
 ### «¿Dónde están Equipo de redacción y Cuentas de CBA?»
 

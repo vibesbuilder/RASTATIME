@@ -598,11 +598,15 @@ class ScheduleController extends Zend_Controller_Action
         // §23.149 - sections (chapters) of the episode
         $this->view->regionsReady = $this->view->ready && Application_Service_ArchivingService::regionsReady();
         $this->view->regionTypes = Application_Service_ArchivingService::regionTypeOptions();
+        // P3 B (§23.153) - the sections as the API computes them (music =
+        // rows of the broadcast log); null when the API did not answer
+        $this->view->sections = $this->view->regionsReady
+            ? Application_Service_ArchivingService::episodeSections($instanceId) : null;
         $this->view->dialog = $this->view->render('schedule/episode-dialog.phtml');
         $this->view->showTitle = $episode['show_name'];   // plain text, see showContentDialogAction
         $this->view->startsLocal = $episode['starts_local'];
         unset($this->view->episode, $this->view->licenses, $this->view->hasImage, $this->view->archiveState,
-            $this->view->regionsReady, $this->view->regionTypes);
+            $this->view->regionsReady, $this->view->regionTypes, $this->view->sections);
     }
 
     /**
@@ -619,6 +623,16 @@ class ScheduleController extends Zend_Controller_Action
         if (!$showId || !$this->episodeMayEdit($showId)) {
             $this->getResponse()->setHttpResponseCode($showId ? 403 : 404);
             $this->_helper->json->sendJson(['ok' => false, 'error' => $showId ? 'forbidden' : 'not-found']);
+
+            return;
+        }
+        // P3 B (§23.153) - linked: the music rows are in the list already,
+        // the log gives the spoken-word sections between them
+        $model = Application_Service_ArchivingService::historyLinkReady()
+            ? Application_Service_ArchivingService::episodeSections($instanceId) : null;
+        if ($model !== null && !empty($model['linked'])) {
+            $reason = (string) $model['reason'];
+            $this->_helper->json->sendJson(['ok' => true, 'regions' => $reason === '' ? $model['log_words'] : [], 'reason' => $reason]);
 
             return;
         }
@@ -824,6 +838,7 @@ class ScheduleController extends Zend_Controller_Action
         // §23.149 - the sections come along only when they were changed in
         // the dialog (regions_dirty); checked before anything is stored
         $regions = null;
+        $model = null;   // P3 B: set when the sections are linked to the broadcast log
         $forget = (string) $this->_getParam('regions_forget', '') === '1';
         if (!$forget && (string) $this->_getParam('regions_dirty', '') === '1') {
             $ep = Application_Service_ArchivingService::episode($instanceId);
@@ -832,11 +847,28 @@ class ScheduleController extends Zend_Controller_Action
 
                 return;
             }
-            $max = $ep['recording_secs'] ?? null;
-            [$regions, $error] = Application_Service_ArchivingService::validateRegions(
-                json_decode((string) $this->_getParam('regions', ''), true),
-                $max !== null ? (float) $max : ($ep !== null ? (float) $ep['slot_secs'] : null)
-            );
+            $posted = json_decode((string) $this->_getParam('regions', ''), true);
+            if ((string) $this->_getParam('regions_linked', '') === '1') {
+                // P3 B (§23.153) - checked against the broadcast log of the moment
+                $model = Application_Service_ArchivingService::historyLinkReady()
+                    ? Application_Service_ArchivingService::episodeSections($instanceId) : null;
+                if ($model === null) {
+                    $this->_helper->json->sendJson(['ok' => false, 'error' => _('The broadcast log could not be read (the API did not answer) - please try again.')]);
+
+                    return;
+                }
+                [$regions, $error] = Application_Service_ArchivingService::validateSections(
+                    $posted,
+                    $model,
+                    ['linked' => true, 'offset' => (float) $this->_getParam('regions_offset', 0)]
+                );
+            } else {
+                $max = $ep['recording_secs'] ?? null;
+                [$regions, $error] = Application_Service_ArchivingService::validateRegions(
+                    $posted,
+                    $max !== null ? (float) $max : ($ep !== null ? (float) $ep['slot_secs'] : null)
+                );
+            }
             if ($error !== null) {
                 $this->_helper->json->sendJson(['ok' => false, 'error' => $error]);
 
@@ -858,16 +890,30 @@ class ScheduleController extends Zend_Controller_Action
         $error = Application_Service_ArchivingService::saveEpisode($instanceId, $fields);
         if ($error === null && $forget) {
             Application_Service_ArchivingService::forgetEpisodeRegions($instanceId);
+        } elseif ($error === null && $regions !== null && $model !== null) {
+            [$error, $counts] = Application_Service_ArchivingService::saveEpisodeSections($instanceId, $regions, $model);
+            if ($error === null) {
+                // no titles in the log, only what changed in the broadcast log
+                Logging::info(sprintf(
+                    'archiving: sections of episode %d saved by user %d - broadcast log: %d time(s) and %d text(s) changed, %d entr(y/ies) added',
+                    $instanceId,
+                    Application_Model_User::getCurrentUser()->getId(),
+                    $counts['times'],
+                    $counts['texts'],
+                    $counts['added']
+                ));
+            }
         } elseif ($error === null && $regions !== null) {
             $error = Application_Service_ArchivingService::saveEpisodeRegions($instanceId, $regions);
         }
+        $regionsReady = Application_Service_ArchivingService::regionsReady();
         $this->_helper->json->sendJson([
             'ok' => $error === null,
             'error' => $error,
             // the missing items of the archive block may have changed
             'state' => $error === null ? $this->archiveState($instanceId) : null,
-            'regions' => $error === null ? Application_Service_ArchivingService::episodeRegions($instanceId) : null,
-            'regions_saved' => $error === null ? Application_Service_ArchivingService::episode($instanceId)['regions_saved'] : null,
+            // P3 B - the sections as the dialog shows them, fresh from the API
+            'sections' => $error === null && $regionsReady ? Application_Service_ArchivingService::episodeSections($instanceId) : null,
         ]);
     }
 

@@ -233,3 +233,208 @@ def test_log_regions_pass_the_meta_check(tmp_path):
     meta, missing = cba.build_meta(_episode(tmp_path, regions=tuple(regions)))
     assert missing == []
     assert len(meta["regions"]) == 4
+
+
+# ---------------------------------------------------------------------------
+# P3 B (§23.153) - music sections are history rows
+# ---------------------------------------------------------------------------
+
+
+def _row(hid, start, end, title="Song", author="Band", origin="library", own=True, kind=None):
+    return LogRow(start, end, kind or ar.MUSIC, title, author, hid, origin, own)
+
+
+def test_kind_of_rows_typed_in_by_hand_are_music():
+    assert ar.kind_of(None, None, by_hand=True) == ar.MUSIC
+    assert ar.kind_of(None, None, by_hand=False) == ar.UNKNOWN
+    # a file keeps its track type, whoever wrote the row
+    assert ar.kind_of(1, "jngl", by_hand=True) == ar.WORD
+
+
+def test_log_regions_carry_the_history_row():
+    regions = ar.build_regions([_row(7, 0, 100), _row(8, 100, 200)], 230.0, "cc by")
+    assert [r["history_id"] for r in regions] == [7, 8, None]
+
+
+def test_merge_unsaved_shows_music_rows_and_the_log_gaps():
+    rows = [
+        LogRow(0, 30, ar.WORD),  # jingle
+        _row(11, 30, 203, "A", "X"),
+        _row(12, 200, 400, "B", "Y", origin="hand", own=False),  # 3 s crossfade
+    ]
+    s = ar.merge_sections(rows, 430.0, "cc by", saved=False, overrides={}, free=[])
+    assert [(x["start"], x["end"], x["type"], x["history_id"]) for x in s] == [
+        (0.0, 30.0, "spokenword", None),
+        (30.0, 200.0, "music", 11),  # shortened where B begins
+        (200.0, 400.0, "music", 12),
+        (400.0, 430.0, "spokenword", None),
+    ]
+    a, b = s[1], s[2]
+    assert a["raw_end"] == 203.0 and a["license"] == "copyright" and a["own"] is True
+    assert b["origin"] == "hand" and b["own"] is False
+    assert s[0]["license"] == "cc by" and s[0]["hidden"] is False
+
+
+def test_merge_saved_uses_the_saved_words_and_the_overrides():
+    rows = [_row(11, 0, 100), _row(12, 100, 200), _row(13, 200, 300)]
+    free = [
+        {
+            "start": 300,
+            "end": 360,
+            "type": "spokenword",
+            "license": "cc by-nc",
+            "title": "Talk",
+            "author": "",
+            "description": "",
+        }
+    ]
+    overrides = {
+        12: {"hidden": True, "license": "copyright", "description": ""},
+        13: {"hidden": False, "license": "cc by", "description": "CC music"},
+    }
+    s = ar.merge_sections(rows, 400.0, "cc by", saved=True, overrides=overrides, free=free)
+    assert [(x["start"], x["end"], x["history_id"], x["hidden"]) for x in s] == [
+        (0.0, 100.0, 11, False),
+        (100.0, 200.0, 12, True),
+        (200.0, 300.0, 13, False),
+        (300.0, 360.0, None, False),
+    ]
+    assert s[2]["license"] == "cc by" and s[2]["description"] == "CC music"
+    assert s[3]["title"] == "Talk"
+
+
+def test_merge_hidden_rows_do_not_shorten_visible_ones():
+    rows = [_row(11, 0, 105), _row(12, 100, 200)]
+    hidden = {12: {"hidden": True, "license": "", "description": ""}}
+    s = ar.merge_sections(rows, 300.0, "", saved=True, overrides=hidden, free=[])
+    assert (s[0]["start"], s[0]["end"]) == (0.0, 105.0)
+    shown = ar.merge_sections(rows, 300.0, "", saved=True, overrides={}, free=[])
+    assert (shown[0]["start"], shown[0]["end"]) == (0.0, 100.0)
+
+
+def test_merge_marks_a_title_the_next_one_overlaps_almost_completely():
+    rows = [_row(11, 100, 100.4, "glitch"), _row(12, 100.3, 300)]
+    s = ar.merge_sections(rows, 300.0, "", saved=True, overrides={}, free=[])
+    assert [x["overlapped"] for x in s] == [True, False]
+    assert [r["title"] for r in ar.upload_regions(s)] == ["Song"]
+
+
+def test_merge_leaves_out_rows_outside_the_recording():
+    rows = [_row(11, -200, -10), _row(12, -10, 50), _row(13, 590, 700)]
+    s = ar.merge_sections(rows, 600.0, "", saved=True, overrides={}, free=[])
+    assert [(x["history_id"], x["start"], x["end"]) for x in s] == [
+        (12, 0.0, 50.0),
+        (13, 590.0, 600.0),
+    ]
+    assert s[0]["raw_start"] == -10.0
+
+
+def test_upload_cuts_saved_words_around_music_the_log_gained():
+    rows = [_row(11, 100, 160)]  # typed into the history editor after saving
+    free = [
+        {
+            "start": 0,
+            "end": 300,
+            "type": "spokenword",
+            "license": "cc by",
+            "title": "Interview",
+            "author": "",
+            "description": "",
+        }
+    ]
+    s = ar.merge_sections(rows, 300.0, "", saved=True, overrides={}, free=free)
+    regions = ar.upload_regions(s)
+    assert [(r["start"], r["end"], r["type"], r["title"]) for r in regions] == [
+        (0.0, 100.0, "spokenword", "Interview"),
+        (100.0, 160.0, "music", "Song"),
+        (160.0, 300.0, "spokenword", "Interview"),
+    ]
+    assert "history_id" not in regions[0] and "hidden" not in regions[1]
+
+
+def test_upload_leaves_hidden_music_out_and_keeps_words_over_it():
+    rows = [_row(11, 0, 100), _row(12, 100, 200)]
+    free = [
+        {
+            "start": 100,
+            "end": 200,
+            "type": "spokenword",
+            "license": "cc by",
+            "title": "",
+            "author": "",
+            "description": "",
+        }
+    ]
+    s = ar.merge_sections(rows, 200.0, "", saved=True, overrides={12: {"hidden": True}}, free=free)
+    regions = ar.upload_regions(s)
+    assert [(r["start"], r["end"], r["type"]) for r in regions] == [
+        (0.0, 100.0, "music"),
+        (100.0, 200.0, "spokenword"),
+    ]
+
+
+def test_upload_drops_word_pieces_below_a_second():
+    rows = [_row(11, 0.5, 100)]
+    free = [
+        {
+            "start": 0,
+            "end": 120,
+            "type": "spokenword",
+            "license": "cc by",
+            "title": "",
+            "author": "",
+            "description": "",
+        }
+    ]
+    s = ar.merge_sections(rows, 200.0, "", saved=True, overrides={}, free=free)
+    assert [(r["start"], r["end"]) for r in ar.upload_regions(s)] == [(0.5, 100.0), (100.0, 120.0)]
+
+
+def test_upload_of_unlinked_free_sections_keeps_them():
+    free = [
+        {
+            "start": 0,
+            "end": 60,
+            "type": "music",
+            "license": "copyright",
+            "title": "T",
+            "author": "A",
+            "description": "",
+        },
+        {
+            "start": 60,
+            "end": 90,
+            "type": "spokenword",
+            "license": "cc by",
+            "title": "",
+            "author": "",
+            "description": "",
+        },
+    ]
+    s = ar.merge_sections([], 90.0, "", saved=True, overrides={}, free=free)
+    assert [(r["start"], r["end"], r["type"]) for r in ar.upload_regions(s)] == [
+        (0.0, 60.0, "music"),
+        (60.0, 90.0, "spokenword"),
+    ]
+
+
+def test_merged_upload_passes_the_meta_check(tmp_path):
+    rows = [
+        LogRow(0, 25, ar.WORD),
+        _row(11, 25, 203),
+        _row(12, 200, 400),
+        LogRow(400, 430, ar.UNKNOWN),
+    ]
+    s = ar.merge_sections(rows, 460.0, "cc by-nc", saved=False, overrides={}, free=[])
+    meta, missing = cba.build_meta(_episode(tmp_path, regions=tuple(ar.upload_regions(s))))
+    assert missing == []
+    # the 30 s after the line-in are left over: spoken word
+    assert [r["type"] for r in meta["regions"]] == ["spokenword", "music", "music", "spokenword"]
+
+
+def test_meta_refuses_overlapping_regions(tmp_path):
+    a = {"start": 0, "end": 60, "type": "music", "license": "copyright"}
+    b = {"start": 50, "end": 90, "type": "spokenword", "license": "cc by"}
+    meta, missing = cba.build_meta(_episode(tmp_path, regions=(a, b)))
+    # a problem keeps the job from starting (listed like a missing field)
+    assert any("overlap" in m for m in missing), missing

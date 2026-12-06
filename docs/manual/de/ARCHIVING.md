@@ -222,7 +222,9 @@ die ganze Episode.
   übliche Lizenz: *Alle Rechte vorbehalten* für Musik, die Lizenz der
   Sendung für Wort.
 * **⏱** neben einer Zeit übernimmt die Position des Players, **▶**
-  spielt den Abschnitt ab seinem Beginn, **✕** entfernt ihn.
+  spielt den Abschnitt ab seinem Beginn, **✕** entfernt ihn (ein
+  Musik-Abschnitt aus dem Sendeverlauf ist danach nur kein Kapitel
+  mehr, siehe unten).
 * **Abschnitt hinzufügen** fügt einen nach dem letzten Abschnitt (oder
   an der Position des Players) an, eine Minute lang.
 * **Aus dem Sendeverlauf füllen** füllt die Liste mit dem, was gesendet
@@ -263,6 +265,42 @@ Sendeverlauf.  Tragen Sie sie von Hand mit dem Player ein.
 > Stück fremder Musik ein Abschnitt ist.  Wort-Abschnitte mit der Lizenz
 > *Alle Rechte vorbehalten* werden ebenfalls herausgeschnitten; der
 > Dialog warnt, wenn es welche gibt.
+
+**Musik-Abschnitte sind Einträge im Sendeverlauf**
+
+Seit der Datenbank-Migration 0093 (2026-12-06) sind die
+Musik-Abschnitte keine Kopie mehr: Sie *sind* die Einträge des
+Sendeverlaufs (Playout History) innerhalb der Aufnahme.  Eine Zeile
+über der Liste sagt das.  Was Sie im Dialog ändern, ändert den
+Sendeverlauf, und was im Sendeverlauf geändert wird, erscheint im
+Dialog.  Die Zeiten berücksichtigen den **Aufnahmestart**
+(Einstellungen → Lokaler Rechner).
+
+* Jeder Musik-Abschnitt zeigt, woher er kommt: *Library-Datei*, *von
+  Hand eingetragen*, *Episode davor oder danach* (ein Titel, der in
+  diese Aufnahme hineinreicht).
+* **Zeiten** lassen sich bei Einträgen dieser Episode ändern.  **Titel
+  und Interpret** nur bei von Hand eingetragenen Einträgen; die einer
+  Library-Datei ändern Sie in der Library.  Der Sendeverlauf nimmt für
+  Titel und Interpret je 128 Zeichen.
+* **✕** an einem Musik-Abschnitt macht ihn zu *kein Kapitel*: Er wird
+  grau und geht nicht an cba.media, der Eintrag bleibt aber im
+  Sendeverlauf.  **Wieder zum Kapitel machen** nimmt das zurück.  Ein
+  Titel, den der nächste fast ganz überdeckt (Überblendung), wird
+  ebenfalls grau.
+* Ein neuer Abschnitt der Art *Musik* wird beim Klick auf **Speichern**
+  ein neuer Eintrag im Sendeverlauf - tragen Sie seinen Titel ein; er
+  darf nicht in der Zukunft liegen.
+* Wort-Abschnitte, Lizenz und Beschreibung bleiben wie bisher beim
+  Abschnitt.  **Aus dem Sendeverlauf füllen** ersetzt nur die
+  Wort-Abschnitte; die Musik steht schon in der Liste.
+* Hat jemand den Sendeverlauf der Episode geändert, während der Dialog
+  offen war, verweigert **Speichern** und bittet, den Dialog neu zu
+  öffnen.
+
+Deckt die Aufnahme nicht die ganze Sendung ab, passen die Zeiten des
+Sendeverlaufs nicht zu ihr: Die Abschnitte bleiben frei (nicht
+verknüpft), wie oben beschrieben.
 
 ---
 
@@ -533,6 +571,14 @@ Datei - Teile, von denen der Sendeverlauf nichts weiß (§4, *Was der
 Sendeverlauf ergibt*).  Tragen Sie die Abschnitte von Hand mit dem
 Player ein.  Meldet der Dialog *die API hat nicht geantwortet*, ist der
 Dienst RASTATIME-API nicht erreichbar; versuchen Sie es später erneut.
+
+### „Speichern meldet, der Sendeverlauf sei inzwischen geändert worden."
+
+Die Musik-Abschnitte sind Einträge im Sendeverlauf (§4).  Während der
+Dialog offen war, hat jemand einen davon in der Playout History
+geändert oder gelöscht, oder der **Aufnahmestart** wurde geändert.
+Schließen Sie den Dialog, öffnen Sie ihn erneut und wiederholen Sie
+Ihre Änderung; gespeichert wurde nichts.
 
 ### „Wo sind Redaktionsteam und CBA-Konten?"
 

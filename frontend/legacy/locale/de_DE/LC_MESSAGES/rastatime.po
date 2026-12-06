@@ -9601,3 +9601,87 @@ msgstr "Erledigt - den öffentlichen Schlüssel an den Betreiber von RASTAREWIND
 #: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
 msgid "The 24/7 recording is kept for only %1$d days (\"Delete after (days)\" above) - for this window set it to at least %2$d, or 0, so that hours missed during an outage can still be sent."
 msgstr "Die 24/7-Aufnahme wird nur %1$d Tage aufbewahrt (\"Löschen nach (Tagen)\" oben) - für dieses Zeitfenster bitte mindestens %2$d oder 0 einstellen, damit während eines Ausfalls verpasste Stunden noch gesendet werden können."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "The broadcast log of this episode was changed in the meantime - please close the dialog and open it again."
+msgstr "Der Sendeverlauf dieser Episode wurde inzwischen geändert - bitte schließen Sie den Dialog und öffnen Sie ihn erneut."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Section %s is an entry of another episode in the broadcast log - change its times there."
+msgstr "Abschnitt %s ist ein Eintrag einer anderen Episode im Sendeverlauf - ändern Sie seine Zeiten dort."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Section %s: title and creator come from the library file - change them in the library."
+msgstr "Abschnitt %s: Titel und Interpret stammen aus der Library-Datei - ändern Sie sie in der Library."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Section %s: a music section is an entry of the broadcast log - please enter its title."
+msgstr "Abschnitt %s: Ein Musik-Abschnitt ist ein Eintrag im Sendeverlauf - bitte geben Sie seinen Titel ein."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Section %s: the broadcast log takes title and creator in %s characters at most."
+msgstr "Abschnitt %s: Der Sendeverlauf nimmt Titel und Interpret mit höchstens %s Zeichen auf."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Section %s lies in the future - a music section becomes an entry of the broadcast log once it was played."
+msgstr "Abschnitt %s liegt in der Zukunft - ein Musik-Abschnitt wird erst nach dem Abspielen ein Eintrag im Sendeverlauf."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "The sections need the database migration 0093 first."
+msgstr "Die Abschnitte brauchen zuerst die Datenbank-Migration 0093."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Music sections are entries of the broadcast log: what you change here changes the broadcast log, and changes in the broadcast log show up here."
+msgstr "Musik-Abschnitte sind Einträge im Sendeverlauf: Was Sie hier ändern, ändert den Sendeverlauf, und Änderungen im Sendeverlauf erscheinen hier."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "The recording does not cover the whole show - the sections are not matched with the broadcast log here."
+msgstr "Die Aufnahme deckt nicht die ganze Sendung ab - die Abschnitte werden hier nicht mit dem Sendeverlauf abgeglichen."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "The sections could not be read (the API did not answer) - please try again later."
+msgstr "Die Abschnitte konnten nicht gelesen werden (die API hat nicht geantwortet) - bitte versuchen Sie es später erneut."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Broadcast log, library file"
+msgstr "Sendeverlauf, Library-Datei"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Broadcast log, typed in"
+msgstr "Sendeverlauf, von Hand eingetragen"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Broadcast log of the episode before or after"
+msgstr "Sendeverlauf der Episode davor oder danach"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Not a chapter - the entry stays in the broadcast log."
+msgstr "Kein Kapitel - der Eintrag bleibt im Sendeverlauf."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Overlapped by the next title - not a chapter."
+msgstr "Vom nächsten Titel überdeckt - kein Kapitel."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Make it a chapter again"
+msgstr "Wieder zum Kapitel machen"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Not a chapter (the entry stays in the broadcast log)"
+msgstr "Kein Kapitel (der Eintrag bleibt im Sendeverlauf)"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Becomes an entry of the broadcast log when you click Save."
+msgstr "Wird beim Klick auf Speichern ein Eintrag im Sendeverlauf."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Title and creator come from the library file."
+msgstr "Titel und Interpret stammen aus der Library-Datei."
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "Replace the %s spoken-word sections in the list with those of the broadcast log?"
+msgstr "Die %s Wort-Abschnitte der Liste durch die des Sendeverlaufs ersetzen?"
+
+#: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
+msgid "%s spoken-word section(s) from the broadcast log - check them, then click Save."
+msgstr "%s Wort-Abschnitt(e) aus dem Sendeverlauf - prüfen Sie sie und klicken Sie dann auf Speichern."

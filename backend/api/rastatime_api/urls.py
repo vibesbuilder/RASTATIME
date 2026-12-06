@@ -9,7 +9,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.permissions import IsAuthenticated
 
-from .archiving_regions_api import episode_log_regions
+from .archiving_regions_api import episode_log_regions, episode_sections_view
 from .audio_devices import audio_devices
 from .auto_dj_api import auto_dj_buffer_status
 from .core.router import urls as core_urls
@@ -65,6 +65,12 @@ urlpatterns = [
         "api/v2/archiving/episodes/<int:instance_id>/log-regions",
         episode_log_regions,
         name="archiving-episode-log-regions",
+    ),
+    # RASTATIME 2026-12-06 - P3 B: the dialog's sections, music = history rows (§23.153)
+    path(
+        "api/v2/archiving/episodes/<int:instance_id>/sections",
+        episode_sections_view,
+        name="archiving-episode-sections",
     ),
     # RASTATIME 2026-11-13 - Auto DJ buffer status for the preflight scan (§23.107)
     path("api/v2/auto-dj/buffer", auto_dj_buffer_status, name="auto-dj-buffer"),

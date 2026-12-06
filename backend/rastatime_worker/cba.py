@@ -204,6 +204,12 @@ def build_regions(regions: Any) -> tuple[list[dict[str, Any]], list[str]]:
                 item[key] = text[:limit]
         out.append(item)
     out.sort(key=lambda x: (x["start"], x["end"]))
+    # P3 B (§23.153): the sections are built without overlaps; a list that
+    # has one anyway is not sent half-right
+    for a, b in zip(out, out[1:], strict=False):
+        if b["start"] < a["end"] - 0.0005:
+            problems.append(f"sections overlap at {b['start']:.1f} s")
+            break
     return out, problems
 
 

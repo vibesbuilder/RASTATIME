@@ -208,7 +208,8 @@ podcast feed; the player on cba.media keeps the whole episode.
   the usual licence: *All rights reserved* for music, the show's licence
   for spoken word.
 * **⏱** next to a time takes the position of the player, **▶** plays
-  the section from its start, **✕** removes it.
+  the section from its start, **✕** removes it (a music section from
+  the broadcast log only stops being a chapter, see below).
 * **Add section** adds one after the last section (or at the player
   position), one minute long.
 * **Fill from the broadcast log** fills the list from what aired (see
@@ -245,6 +246,39 @@ player.
 > piece of third-party music is a section.  Spoken-word sections with
 > the licence *All rights reserved* are cut out as well; the dialog
 > warns when there are any.
+
+**Music sections are entries of the broadcast log**
+
+Since the database migration 0093 (2026-12-06) the music sections are
+no longer a copy: they *are* the entries of the broadcast log (Playout
+History) inside the recording.  A line above the list says so.  What
+you change in the dialog changes the broadcast log, and what is changed
+in the broadcast log shows up in the dialog.  The times take **Record
+Start** (Settings → Local Machine) into account.
+
+* Each music section shows where it comes from: *library file*, *typed
+  in* (by hand), *the episode before or after* (a title that reaches
+  into this recording).
+* **Times** can be changed for entries of this episode.  **Title and
+  creator** can be changed only for entries typed in by hand; those of a
+  library file are changed in the library.  The broadcast log takes 128
+  characters for title and creator.
+* **✕** on a music section makes it *not a chapter*: it is greyed out
+  and does not go to cba.media, but the entry stays in the broadcast
+  log.  **Make it a chapter again** takes that back.  A title that
+  the next one overlaps almost completely (crossfade) is greyed out as
+  well.
+* A new section of type *Music* becomes a new entry of the broadcast log
+  when you click **Save** - enter its title; it must not lie in the
+  future.
+* Spoken-word sections, the licence and the description stay with the
+  section, as before.  **Fill from the broadcast log** only replaces the
+  spoken-word sections; the music is in the list already.
+* If someone changed the broadcast log of the episode while the dialog
+  was open, **Save** refuses and asks you to open the dialog again.
+
+When the recording does not cover the whole show, the times of the log
+do not fit it: the sections stay free (not linked) as described above.
 
 ---
 
@@ -493,6 +527,14 @@ a webstream or one pre-produced file - parts the log knows nothing
 about (§4, *What the broadcast log gives*).  Enter the sections by hand
 with the player.  *The API did not answer* means the RASTATIME-API
 service is not reachable; try again later.
+
+### "Save says the broadcast log was changed in the meantime."
+
+The music sections are entries of the broadcast log (§4).  While the
+dialog was open, someone changed or deleted one of them in Playout
+History, or **Record Start** was changed.
+Close the dialog, open it again and repeat your change; nothing was
+saved.
 
 ### "Where are Editorial Team and CBA Accounts?"
 

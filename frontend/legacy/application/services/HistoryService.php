@@ -1335,6 +1335,14 @@ class Application_Service_HistoryService
             }
 
             $historyRecord->save($this->con);
+            // RASTATIME 2026-12-06 (P3 B, §23.153) - an entry typed in here
+            // is marked: without a file it counts as music in the sections
+            // of the episode (a playout row without a file is live, line-in
+            // or webstream).  Propel does not know the column (migration 0093).
+            if (!isset($id) && Application_Service_ArchivingService::historyLinkReady()) {
+                $st = $this->con->prepare('UPDATE cc_playout_history SET by_hand = TRUE WHERE id = ?');
+                $st->execute([$historyRecord->getDbId()]);
+            }
             $this->con->commit();
         } catch (Exception $e) {
             $this->con->rollback();
