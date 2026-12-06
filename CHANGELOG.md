@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   haben keine Prüfsumme und werden nie gelöscht; am Ziel wird nie etwas gelöscht.  Aufnahmen sind nicht im
   Backup: mit Löschen bleibt nur die Kopie.  Kein Neustart nötig (PHP sofort, die Aufgabe startet das
   Kommando alle zwei Minuten neu).  ARCHITECTURE 0.182 (§23.150), Manual LOCAL_MACHINE x4, RECORD_PER_SHOW
-  x4 und RECORD_PER_HOUR x4, TEST_PLAN A2.26.
+  x4 und RECORD_PER_HOUR x4, TEST_PLAN A2.26 (40a7ac3c).
 
 - **Abschnitte (Kapitel) beim Archivieren auf cba.media, Hosts archivieren selbst (2026-12-06, Go des
   Operators für Option B)** - cba.media nimmt beim Upload Abschnitte entgegen (Musik / Wort mit Zeit,
