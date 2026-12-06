@@ -230,7 +230,9 @@ la médiathèque dès que son fichier d'enregistrement est fermé :
 
 - C'est une **copie** qui est importée ; le fichier du dossier
   d'enregistrement reste exactement où il est (votre archive n'est
-  pas touchée).
+  pas touchée) - sauf si **Supprimer l'original après la copie** est
+  activé, voir
+  [section 4](#supprimer-loriginal-après-la-copie-depuis-le-2026-12-06).
 - La copie reçoit le type de piste **Recordings** (créé à la première
   utilisation), le titre `<nom de l'émission> <AAAA-MM-JJ HH:MM>`, le
   nom de l'émission comme artiste et l'album `Show Recordings`, pour
@@ -282,7 +284,9 @@ Environ deux minutes après une émission, son enregistrement s'y trouve :
   du même nom reste, la copie reçoit ` (2)` ;
 - un enregistrement encore en cours d'écriture est laissé de côté, et
   la copie arrive d'abord sous un nom provisoire (`.part`), pour que
-  personne ne récupère un demi-fichier.
+  personne ne récupère un demi-fichier ; depuis le 2026-12-06, elle est
+  relue et comparée à l'original par somme de contrôle (SHA-256) avant
+  de recevoir son vrai nom.
 
 Saisissez le dossier comme **chemin réseau**
 (`\\serveur\partage\dossier`).  Une lettre de lecteur connecté (`S:`)
@@ -308,6 +312,41 @@ dernière exécution, le dernier fichier copié ou l'erreur (destination
 inaccessible).  Elle passe au rouge quand la tâche ne s'est pas
 exécutée depuis dix minutes.  Les fichiers copiés et les erreurs
 figurent aussi dans `logs\recording-copy.log`.
+
+La même tâche copie aussi les heures terminées de
+l'[enregistrement 24/7](./RECORD_PER_HOUR.md) lorsque **Copier les
+heures terminées vers** y est renseigné (depuis le 2026-12-06) ; ses
+lignes de journal commencent par `24/7:`.
+
+### Supprimer l'original après la copie *(depuis le 2026-12-06)*
+
+**Supprimer l'original après la copie** (sous le dossier de copie,
+désactivé par défaut) supprime un enregistrement du dossier
+d'enregistrement dès que
+
+- sa copie a été relue et comparée à l'original par somme de contrôle
+  (SHA-256) lors de sa création,
+- l'enregistrement n'a pas changé depuis (même taille et même
+  horodatage),
+- l'émission s'est terminée il y a au moins dix minutes, et
+- avec **Copier les enregistrements d'émission dans la bibliothèque**
+  activé : sa copie dans la bibliothèque existe (l'épisode qui commence
+  à l'heure indiquée dans le nom de fichier est lié à un fichier
+  importé dans la bibliothèque).
+
+Un enregistrement dont la copie dans la bibliothèque manque - par
+exemple un enregistrement écourté par un redémarrage du playout -
+reste ; la ligne sous le dossier de copie compte ces originaux comme
+« conservés pour l'instant ».  Un enregistrement copié avant le
+2026-12-06 ne porte pas de somme de contrôle et n'est jamais supprimé.
+La tâche ne supprime rien à destination, et rien du tout tant que le
+dossier de copie n'est pas renseigné.
+
+> **Les enregistrements ne font pas partie de la
+> [sauvegarde](./BACKUP.md).**  Avec cette option activée, la copie
+> du dossier de copie (et la copie dans la bibliothèque) sont tout ce
+> qui reste - faites pointer le dossier de copie vers un lecteur
+> lui-même sauvegardé ou redondant.
 
 ### Depuis le système de fichiers
 

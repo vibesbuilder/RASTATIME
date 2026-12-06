@@ -84,6 +84,8 @@ sección justo encima de «Show Recording Folder»):
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Predet. **MP3**. |
 | **Bitrate** | 96–320 kbps. Predet. **192** (calidad de archivo, ~la mitad del disco de 320). |
 | **Delete after (days)** | Ventana de limpieza automática. `0` = conservar para siempre. |
+| **Copy finished hours to** | *(desde 2026-12-06)* Segunda carpeta que recibe una copia de cada hora terminada, véase [§6.5](#65-copiar-las-horas-terminadas-a-una-segunda-carpeta-desde-2026-12-06). Vacío = desactivado. No hace falta reiniciar el playout. |
+| **Delete the original after the copy** | *(desde 2026-12-06)* Desactivado por defecto; elimina una hora de la carpeta 24/7 en cuanto su copia está verificada, véase [§6.5](#65-copiar-las-horas-terminadas-a-una-segunda-carpeta-desde-2026-12-06). |
 
 Pulse **Save**, luego **reinicie el servicio de playout** para
 aplicar (véase [§5](#5-aplicar-los-cambios)). La línea de estado
@@ -214,6 +216,57 @@ Solo toca carpetas diarias con nombre `YYYY-MM-DD` **dentro de
 la carpeta 24/7** — su Show Recording Folder y cualquier otro
 archivo nunca se ven afectados. `0` desactiva la limpieza
 (conservar para siempre).
+
+---
+
+## 6.5 Copiar las horas terminadas a una segunda carpeta *(desde 2026-12-06)*
+
+**Copy finished hours to** indica una segunda carpeta, normalmente
+en una unidad de red.  Unos dos minutos después de que termine una
+hora, su archivo de audio (más una segunda parte `… .2.<ext>` si el
+grabador la empezó) y su archivo de marcas aparecen allí:
+
+- en la misma carpeta del día que en la carpeta 24/7
+  (`<carpeta>\<YYYY-MM-DD>\…`), nombres de archivo sin cambios; el
+  archivo de marcas llega después de su audio;
+- cada archivo **una vez**: un archivo que alguien haya movido no se
+  vuelve a poner;
+- solo las horas terminadas después de fijar (o cambiar) la carpeta,
+  y ninguna de más de 14 días;
+- en el destino nunca se borra ni se sobrescribe nada:
+  **Delete after (days)** solo se aplica a la carpeta 24/7; otro
+  archivo con el mismo nombre se queda, la copia recibe ` (2)`;
+- la copia llega primero con un nombre provisional (`.part`), se
+  relee y se compara con el original mediante suma de comprobación
+  (SHA-256), y solo entonces recibe su nombre definitivo.
+
+Introduzca la carpeta como **ruta de red**
+(`\\servidor\recurso\carpeta`); la página rechaza una letra de unidad
+conectada y una carpeta dentro de la carpeta 24/7.  La copia la hace
+la misma tarea de Windows **RASTATIME-RecordingCopy** que para las
+grabaciones de programas; véase
+[Grabación por programa, sección 4](./RECORD_PER_SHOW.md#desde-la-carpeta-de-copia-desde-2026-11-14)
+para el registro único.  La línea bajo el campo muestra el último
+informe de la tarea; las líneas de la copia 24/7 en
+`logs\recording-copy.log` empiezan por `24/7:`.
+
+**Delete the original after the copy** (desactivado por defecto)
+elimina una hora (audio y archivo de marcas) de la carpeta 24/7 en
+cuanto
+
+- su copia se releyó y resultó idéntica al hacerla,
+- el archivo no ha cambiado desde entonces (mismo tamaño y misma hora
+  de modificación), y
+- la hora terminó hace al menos diez minutos.
+
+Un archivo copiado antes de 2026-12-06 no lleva suma de comprobación
+y nunca se elimina.  La línea bajo la carpeta de copia cuenta también
+los originales eliminados.
+
+> **Las grabaciones no forman parte de la [copia de seguridad](./BACKUP.md).**
+> Con la eliminación activada, la copia es el único archivo que queda:
+> dirija la carpeta de copia a una unidad que tenga su propia copia de
+> seguridad o sea redundante.
 
 ---
 

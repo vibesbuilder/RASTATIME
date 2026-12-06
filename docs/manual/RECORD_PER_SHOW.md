@@ -227,7 +227,9 @@ recorded show is imported into the media library as soon as its
 recording file is closed:
 
 - A **copy** is imported; the file in the recording folder stays
-  exactly where it is (your archive is untouched).
+  exactly where it is (your archive is untouched) - unless
+  **Delete the original after the copy** is on, see
+  [section 4](#deleting-the-original-after-the-copy-since-2026-12-06).
 - The copy gets the track type **Recordings** (created on first
   use), the title `<show name> <YYYY-MM-DD HH:MM>`, the show name
   as artist and the album `Show Recordings`, so it is easy to find
@@ -276,7 +278,8 @@ show, its recording appears there:
   file of the same name stays, the copy gets ` (2)`;
 - a recording that is still being written is left alone, and the copy
   arrives under a temporary name (`.part`) first, so nobody picks up
-  half a file.
+  half a file; since 2026-12-06 it is read back and compared with the
+  original by checksum (SHA-256) before it gets its real name.
 
 Enter the folder as a **network path** (`\\server\share\folder`).  A
 mapped drive letter (`S:`) belongs to a logged-on user and is not
@@ -298,6 +301,34 @@ The line under the field shows the task's last report: the last run,
 the last copied file, or the error (target not reachable).  It turns
 red when the task has not run for ten minutes.  Copied files and errors
 are also listed in `logs\recording-copy.log`.
+
+The same task also copies the finished hours of the
+[24/7 Recording](./RECORD_PER_HOUR.md) when **Copy finished hours to**
+is set there (since 2026-12-06); its log lines start with `24/7:`.
+
+### Deleting the original after the copy *(since 2026-12-06)*
+
+**Delete the original after the copy** (under the copy folder, off by
+default) removes a recording from the recording folder once
+
+- its copy was read back and compared with the original by checksum
+  (SHA-256) when it was made,
+- the recording has not changed since (same size and time),
+- the show ended at least ten minutes ago, and
+- with **Copy Show Recordings into Library** on: its library copy
+  exists (the episode that starts at the time in the file name is
+  linked to an imported library file).
+
+A recording whose library copy is missing - for example one cut short
+by a playout restart - stays; the line under the copy folder counts such
+originals as "kept for now".  A recording copied before 2026-12-06
+carries no checksum and is never deleted.  The task deletes nothing at
+the target, and nothing at all while the copy folder is empty.
+
+> **Recordings are not part of the [backup](./BACKUP.md).**  With this
+> switched on, the copy in the copy folder (and the library copy) are
+> all that is left - point the copy folder at a drive that is itself
+> backed up or redundant.
 
 ### From the file system
 

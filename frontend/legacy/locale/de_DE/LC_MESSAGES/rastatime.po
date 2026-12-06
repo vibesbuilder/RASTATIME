@@ -9393,3 +9393,35 @@ msgstr "Geschützte Musik aus Download und Podcast-Feed entfernen"
 #: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
 msgid "cba.media cuts every section licensed \"All rights reserved\" out of a second file for the download and the podcast feed; the player on cba.media keeps the whole episode. Music without a section stays in that file - only tick this when every piece of third-party music is a section."
 msgstr "cba.media schneidet jeden Abschnitt mit der Lizenz \"Alle Rechte vorbehalten\" aus einer zweiten Datei für Download und Podcast-Feed heraus; der Player auf cba.media behält die ganze Episode. Musik ohne Abschnitt bleibt in dieser Datei - kreuzen Sie das nur an, wenn jedes Stück fremder Musik ein Abschnitt ist."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Copy finished hours to"
+msgstr "Fertige Stunden kopieren nach"
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Delete the original after the copy"
+msgstr "Original nach dem Kopieren löschen"
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Finished hours of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH>-00.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each hour is copied once, within about two minutes after it ended, and only hours finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off."
+msgstr "Fertige Stunden der 24/7-Aufnahme werden zusätzlich in diesen Ordner kopiert - in ihren Tagesunterordner, zusammen mit ihrer Cue-Datei (<YYYY-MM-DD HH>-00.cues.json) -, üblicherweise ein Ordner auf einem Netzlaufwerk.  Geben Sie den Netzwerkpfad an (\\\\server\\share\\folder): Ein verbundener Laufwerksbuchstabe ist für die Kopier-Aufgabe nicht sichtbar.  Jede Stunde wird einmal kopiert, etwa zwei Minuten nach ihrem Ende, und nur Stunden, die nach dem Setzen des Ordners fertig wurden; dort wird nie etwas gelöscht oder überschrieben (\"Löschen nach (Tagen)\" gilt nur für den Aufnahmeordner).  Benötigt die Windows-Aufgabe RASTATIME-RecordingCopy (siehe Handbuch).  Leer = aus."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Removes an hour (audio and cue file) from the 24/7 folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the hour ended.  A file that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default."
+msgstr "Entfernt eine Stunde (Audio- und Cue-Datei) aus dem 24/7-Ordner, sobald ihre Kopie im Ordner darüber zurückgelesen und als identisch befunden wurde (Prüfsumme), frühestens zehn Minuten nach dem Ende der Stunde.  Eine Datei, die sich nach dem Kopieren geändert hat, wird nie gelöscht, ebenso wenig eine, die vor dieser Option kopiert wurde.  Aufnahmen sind nicht Teil der Sicherung: Ist dies eingeschaltet, bleibt nur die Kopie.  Standardmäßig aus."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Removes a recording from the recording folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the show ended and - with \"Copy Show Recordings into Library\" on - only after its library copy exists.  A recording that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default."
+msgstr "Entfernt eine Aufnahme aus dem Aufnahmeordner, sobald ihre Kopie im Ordner darüber zurückgelesen und als identisch befunden wurde (Prüfsumme), frühestens zehn Minuten nach dem Sendungsende und - wenn \"Sendungsaufnahmen in die Bibliothek kopieren\" eingeschaltet ist - erst, wenn ihre Kopie in der Bibliothek existiert.  Eine Aufnahme, die sich nach dem Kopieren geändert hat, wird nie gelöscht, ebenso wenig eine, die vor dieser Option kopiert wurde.  Aufnahmen sind nicht Teil der Sicherung: Ist dies eingeschaltet, bleibt nur die Kopie.  Standardmäßig aus."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Originals deleted: %1$d, last %2$s."
+msgstr "Originale gelöscht: %1$d, zuletzt %2$s."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Originals kept for now: %d."
+msgstr "Vorerst behaltene Originale: %d."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Last run %s - OK. Nothing copied yet: only hours finished after the folder was set are copied."
+msgstr "Letzter Lauf %s - OK. Noch nichts kopiert: Kopiert werden nur Stunden, die nach dem Setzen des Ordners fertig wurden."

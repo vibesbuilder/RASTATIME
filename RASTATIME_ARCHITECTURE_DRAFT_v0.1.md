@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.181
+Draft version: 0.182
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.182 (2026-12-06)** - Recording copy: the 24/7 hours too (day folders, cue sidecar, only
+>   after the hour), every copy read back and compared by SHA-256, optional deletion of the
+>   original after a verified copy (show recordings: only once the library import exists) (§23.150).
 > - **0.181 (2026-12-06)** - Archiving: sections (cba.media regions / chapters) per episode,
 >   edited with a player in Archive Online or derived from the broadcast log, sent with the
 >   recording; "remove copyrighted music"; hosts of the show archive too (§23.149, migration 0091).
@@ -13301,3 +13304,95 @@ archived episode, dialog for admin and host, log fill, host file search
 and a foreign file → 403, host of another show → 403); the API view
 in-process (200 loopback, 404 missing episode, 403 remote and via the
 proxy); TEST_PLAN A2.25.
+
+### 23.150 Copy the 24/7 Hours Too; Delete the Original After a Verified Copy (2026-12-06)
+
+**Request.**  Operator 2026-12-06 (evaluation in BACKLOG, Go for P1):
+the "Copy finished recordings to" of §23.114 also for the 24/7 recording
+(Record-per-Hour), and for both a choice whether the original stays on the
+studio machine.  Step one of three; the SFTP export of the 24/7 hours to
+the catch-up player (P2) and history-synced sections (P3) follow.
+
+**Design.**
+- *One module, two jobs.*  `storage/recording_copy.py` gains a `Job`
+  (settings keys, `hourly` layout, look-back): `SHOW_JOB` keeps the keys
+  of §23.114; `HOURLY_JOB` reads `local_247_recording_folder` and
+  `local_247_recording_copy_{folder,since,state,delete_original}`.
+  `manage.py recording_copy` runs `run_all()` - both jobs, one after the
+  other, an exception in one is logged and does not stop the other; exit
+  1 when either reports an error.  24/7 log lines start with `24/7: `.
+  The Windows task RASTATIME-RecordingCopy and its runner are unchanged.
+- *24/7 layout.*  Candidates are the audio parts (`<YYYY-MM-DD HH>-00
+  [.N].<ext>`) and the `.cues.json` sidecar (exempt from the 64 KiB
+  minimum).  A file is taken only after its hour - parsed from the name,
+  local wall clock like the recorder - has ended plus 90 s (the recorder
+  rotates on the hour, the cue writer writes the last marks), on top of
+  the settle and open-file tests.  Copies keep the `YYYY-MM-DD` day
+  folder; hours go in order, the sidecar after its audio (it is written
+  during the hour and is older).  A 14-day look-back bounds both the walk
+  and the ledger, so the ledger of a recorder that writes 48 files a day
+  does not grow without end.
+- *Verified copy (both jobs).*  The `.part` is written through a hashing
+  reader (SHA-256 of the bytes read from the original), read back and
+  compared before the rename; a mismatch removes the `.part` and fails
+  the pass like any copy error.  A same-named file at the target counts
+  as copied only with the same size and the same checksum (before: same
+  size), otherwise " (2)".  Ledger entries now carry `{at, size, mtime,
+  sha256, verified}`; the state gains `deleted_total`, `last_deleted`,
+  `waiting`.  Old states load unchanged.
+- *Delete the original* (`..._delete_original`, off by default, saved
+  only when sent so an older open page cannot switch it off).  After the
+  copies, each ledger entry is deleted from the recording folder only
+  when it is verified with a checksum, the file still has the size and
+  mtime of the copy (±1 s), its last write is ≥ 600 s old (24/7: and the
+  hour is over), nobody has it open, and the job's condition holds.  For
+  the show job with "Copy Show Recordings into Library" on, that is
+  `library_import_done()`: the episode starting at the stamp in the file
+  name (local → UTC, ±2 s) must link a library file with
+  `import_status = 0` and `file_exists` - the synchronous ffmpeg import
+  copies the original at the end of the show, the analyzer fallback reads
+  it later, so the original must stay until then.  The 24/7 job has no
+  condition yet; P2 adds "uploaded to the catch-up player".  A deleted
+  original leaves the ledger (it is gone, nothing to re-copy); a refused
+  unlink is an error and is retried next pass.  Entries copied before
+  this version have no checksum and are never deleted.  Nothing is ever
+  deleted at the target.
+- *Settings UI.*  Local Machine → 24/7 Recording: "Copy finished hours
+  to" with the status line and "Delete the original after the copy";
+  Show Recording: the same checkbox under the copy folder.  The status
+  line is one closure for both (deleted originals, originals kept for
+  now).  `Preference` keeps the public show methods and delegates to
+  private ones keyed by the prefix (`RECORDING_COPY_SHOW` /
+  `RECORDING_COPY_247`); `recordingCopyFolderError($value,
+  $recordingFolder)` is the shared check.  The controller validates the
+  24/7 target against the stored and the posted 24/7 folder.  A
+  checkbox is disabled while its copy folder is empty.
+
+**Finding while building.**  The show recording of 2026-12-06 14:07 has
+no library copy: the file ends at the PLAYOUT restart (14:55), and the new
+PLAYOUT instance did not know the recording its predecessor had started
+("no open recording known for instance ... - nothing reported to the
+library"), so no "recording finished" call came and the import never ran.  With
+deletion on, `library_import_done()` keeps such an original ("kept for
+now").  The missing import after a cut recording is a separate issue
+(BACKLOG).
+
+**Risk.**  Low for the copy (same task, new code read-only on the
+originals until a checkbox is ticked).  Deleting is the one irreversible
+step: recordings are not in the backup, so with deletion on the copy is
+the last file.  The conditions above, the default off and the
+library-import check make an unintended loss unlikely; the manual says
+to point the copy folder at a backed-up or redundant drive.
+
+**Checks.**  `storage/tests/test_recording_copy.py` 32 (the 14 of
+§23.114 plus verified checksum, same size other content → " (2)", a copy
+that reads back different, hour names and end, the hourly layout with
+sidecar and running hour, order, look-back, delete after grace / waits /
+off by default / changed or unverified / job condition / open file /
+refused unlink / hourly audio and sidecar, old state, run_from_settings
+per job keys, run_all).  Read-only probe on the real folders
+(`library_import_done` for the last twelve show recordings: eleven True,
+the cut one False; the 24/7 candidates of six hours in order); the save
+actions with the new parameters in one rolled-back transaction (20:
+store, keep when absent, refusals, switch off, status keys); TEST_PLAN
+A2.26.

@@ -209,7 +209,10 @@ marcada, cada programa grabado se importa a la biblioteca de medios
 en cuanto se cierra su archivo de grabación:
 
 - Se importa una **copia**; el archivo de la carpeta de grabaciones
-  permanece exactamente donde está (su archivo histórico no se toca).
+  permanece exactamente donde está (su archivo histórico no se toca),
+  salvo que **Eliminar el original después de la copia** esté
+  activado, véase
+  [sección 4](#eliminar-el-original-después-de-la-copia-desde-2026-12-06).
 - La copia recibe el tipo de pista **Recordings** (se crea en el
   primer uso), el título `<nombre del programa> <AAAA-MM-DD HH:MM>`,
   el nombre del programa como artista y el álbum `Show Recordings`,
@@ -261,7 +264,9 @@ minutos después de un programa, su grabación está allí:
   el mismo nombre se queda, la copia recibe ` (2)`;
 - una grabación que todavía se está escribiendo no se toca, y la copia
   llega primero con un nombre provisional (`.part`), para que nadie
-  recoja medio archivo.
+  recoja medio archivo; desde 2026-12-06 se relee y se compara con el
+  original mediante suma de comprobación (SHA-256) antes de recibir su
+  nombre definitivo.
 
 Introduzca la carpeta como **ruta de red**
 (`\\servidor\recurso\carpeta`).  Una letra de unidad conectada (`S:`)
@@ -287,6 +292,39 @@ ejecución, el último archivo copiado o el error (destino inaccesible).
 Se pone roja cuando la tarea lleva diez minutos sin ejecutarse.  Los
 archivos copiados y los errores figuran además en
 `logs\recording-copy.log`.
+
+La misma tarea copia también las horas terminadas de la
+[Grabación 24/7](./RECORD_PER_HOUR.md) cuando allí se ha indicado una
+carpeta en **Copiar las horas terminadas a** (desde 2026-12-06); sus
+líneas de registro empiezan por `24/7:`.
+
+### Eliminar el original después de la copia *(desde 2026-12-06)*
+
+**Eliminar el original después de la copia** (bajo la carpeta de copia,
+desactivado por defecto) elimina una grabación de la carpeta de
+grabaciones en cuanto
+
+- su copia se releyó y se comparó con el original mediante suma de
+  comprobación (SHA-256) al hacerla,
+- la grabación no ha cambiado desde entonces (mismo tamaño y misma
+  hora de modificación),
+- el programa terminó hace al menos diez minutos, y
+- con **Copiar las grabaciones de programas a la biblioteca**
+  activado: existe su copia en la biblioteca (el episodio que empieza a
+  la hora indicada en el nombre del archivo está vinculado a un archivo
+  importado en la biblioteca).
+
+Una grabación cuya copia en la biblioteca falta (por ejemplo, una
+cortada por un reinicio del playout) se queda; la línea bajo la carpeta
+de copia cuenta esos originales como «conservados por ahora».  Una
+grabación copiada antes de 2026-12-06 no lleva suma de comprobación y
+nunca se elimina.  La tarea no elimina nada en el destino, y nada en
+absoluto mientras el campo de la carpeta de copia esté vacío.
+
+> **Las grabaciones no forman parte de la [copia de seguridad](./BACKUP.md).**
+> Con esta opción activada, la copia en la carpeta de copia (y la copia
+> en la biblioteca) son lo único que queda: dirija la carpeta de copia
+> a una unidad que tenga su propia copia de seguridad o sea redundante.
 
 ### Desde el sistema de archivos
 

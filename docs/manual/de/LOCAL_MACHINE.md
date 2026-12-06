@@ -731,6 +731,16 @@ darf; die Zeile unter dem Feld zeigt ihre letzte Meldung.  Details und
 der Registrierbefehl in
 [Record-per-Show, Abschnitt 4](./RECORD_PER_SHOW.md).  Leer = aus.
 
+**Original nach dem Kopieren löschen** *(seit 2026-12-06, standardmäßig
+aus)*: entfernt eine Aufnahme aus dem Aufnahmeordner, sobald ihre Kopie
+zurückgelesen und als identisch befunden wurde (Prüfsumme), frühestens
+zehn Minuten nach der Sendung und - bei eingeschaltetem
+**Sendungsaufnahmen in die Bibliothek kopieren** - erst, wenn ihre
+Bibliothekskopie existiert.  Eine Aufnahme, die sich nach dem Kopieren
+geändert hat, wird nie gelöscht.  Aufnahmen sind nicht Teil des
+Backups: Ist die Option eingeschaltet, bleiben nur die Kopien.  Details
+in [Record-per-Show, Abschnitt 4](./RECORD_PER_SHOW.md).
+
 **Aufnahmestart (s)** *(seit 2026-11-13)*: Sekunden, um die die
 Aufnahme einer Sendung später (positiv) oder früher (negativ) beginnt
 **und** endet als die Sendung selbst, von -60 bis 60 mit einer
@@ -765,6 +775,18 @@ ein Auto-Lösch-Fenster setzen Sie direkt in diesem Abschnitt.
 Halten Sie ihn **getrennt** vom Show Recording Folder, damit das
 Retention-Aufräumen nie Per-Sendung-Dateien anfasst. Der Ordner
 wird beim Speichern angelegt, falls noch nicht vorhanden.
+
+**Fertige Stunden kopieren nach** *(seit 2026-12-06)*: ein zweiter
+Ordner, üblicherweise auf einem Netzlaufwerk, in den jede fertige
+Stunde (Audio und Cue-Sidecar) einmal kopiert wird, etwa zwei Minuten
+nach der Stunde - in ihren Tagesordner, Dateinamen unverändert, dort
+wird nie etwas gelöscht.  Es gelten dieselben Regeln und dieselbe
+Windows-Aufgabe RASTATIME-RecordingCopy wie bei der Kopie der
+Sendungsaufnahmen oben.  **Original nach dem Kopieren löschen**
+(standardmäßig aus) entfernt eine Stunde aus dem 24/7-Ordner, sobald
+ihre Kopie zurückgelesen und als identisch befunden wurde, frühestens
+zehn Minuten nach der Stunde.  Details in
+[24/7-Aufnahme, Abschnitt 6.5](./RECORD_PER_HOUR.md).  Leer = aus.
 
 Keiner der Ordner ist ein Kandidat für die Bibliothek — Aufnahmen
 sind eigenständige Dateien zum Download / Archiv, nicht

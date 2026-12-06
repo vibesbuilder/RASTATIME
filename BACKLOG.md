@@ -9874,7 +9874,9 @@ bleibt.  Vor einer Änderung zuerst in Logs prüfen, ob der Fall je
 vorkam (Webstream bis zur vollen Stunde, Live-Sendung ab der vollen
 Stunde).  Gehört zu Stufe 2/3.
 
-## 💡 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Entscheidung des Operators offen
+## 🟢 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Go des Operators für P1, P2, P3 B in dieser Reihenfolge; P1 gebaut 2026-12-06
+
+**Stand 2026-12-06:** Go für P1 → P2 → P3 B.  „7 Tage zurück“ = der laufende Tag plus die sieben ganzen Tage davor (Sonntag: der ganze Sonntag der Vorwoche ist noch da).  **P1 gebaut** (§23.150, ARCHITECTURE 0.182): Feld „Copy finished hours to“ samt Statuszeile, „Delete the original after the copy“ für beide Arten (Standard aus), jede Kopie per SHA-256 zurückgelesen; Löschen nur nach geprüfter Kopie, unveränderter Datei, 10 min nach dem Ende und bei Sendungen erst nach dem Library-Import.  Der Halt „erst nach dem RASTAREWIND-Upload“ für 24/7 kommt mit P2.  Abnahme TEST_PLAN A2.26 (Zielordner setzen, zwei Stunden abwarten).
 
 **Wünsche des Operators 2026-12-06:**
 1. „Copy finished recordings to" auch für die 24/7-Aufnahme.
@@ -9919,3 +9921,10 @@ macht der VPS).  SFTP-Konto auf dem VPS nur mit Sicht auf den Eingangsordner (Sa
 **Vorbedingungen P2:** SFTP-Konto auf dem VPS (Host, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck);
 Schlüsselpaar auf der Studiomaschine (öffentlicher Teil an die VPS-Seite); Vertragsdokument von beiden
 Seiten bestätigt.
+
+**Befund beim Bau von P1 (2026-12-06):** Die Sendungsaufnahme von 2026-12-06 14:07 hat keine Kopie in der
+Bibliothek: Beim PLAYOUT-Neustart um 14:55 endete die Datei (letzte Schreibung 14:55:07), und die neue
+PLAYOUT-Instanz kannte die vom Vorgänger gestartete Aufnahme nicht (Log 15:00: „no open recording known for
+instance … - nothing reported to the library“), also kein „recording finished“ und kein Import.  Mit Löschen bleibt so ein Original stehen („Originals kept for now“).  💡 Offen:
+abgeschnittene Aufnahmen nach einem PLAYOUT-Neustart trotzdem importieren (z. B. beim Start nach
+verwaisten Aufnahmen der letzten Stunden ohne `file_id` suchen) - eigene Evaluierung.

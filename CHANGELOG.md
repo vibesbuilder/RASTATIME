@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **24/7-Stunden kopieren, Original nach geprüfter Kopie löschen (2026-12-06, Go des Operators für P1)** -
+  „Copy finished recordings to“ gab es nur für Sendungsaufnahmen.  Jetzt hat die 24/7-Aufnahme ein eigenes
+  Feld „Copy finished hours to“: jede fertige Stunde (Audio samt Cue-Datei, erst nach dem Stundenende) wird
+  einmal in ihren Tagesordner im Zielordner kopiert, durch dieselbe Windows-Aufgabe RASTATIME-RecordingCopy.
+  Jede Kopie (auch die der Sendungsaufnahmen) wird jetzt zurückgelesen und per SHA-256 mit dem Original
+  verglichen, bevor sie ihren Namen bekommt.  Neu für beide: „Delete the original after the copy“
+  (Standard aus) entfernt das Original aus dem Aufnahmeordner, wenn die Kopie geprüft ist, die Datei sich
+  seither nicht geändert hat, das Ende mindestens zehn Minuten her ist und - bei Sendungsaufnahmen mit
+  „Copy Show Recordings into Library“ - die Kopie in der Bibliothek existiert.  Vorher kopierte Dateien
+  haben keine Prüfsumme und werden nie gelöscht; am Ziel wird nie etwas gelöscht.  Aufnahmen sind nicht im
+  Backup: mit Löschen bleibt nur die Kopie.  Kein Neustart nötig (PHP sofort, die Aufgabe startet das
+  Kommando alle zwei Minuten neu).  ARCHITECTURE 0.182 (§23.150), Manual LOCAL_MACHINE x4, RECORD_PER_SHOW
+  x4 und RECORD_PER_HOUR x4, TEST_PLAN A2.26.
+
 - **Abschnitte (Kapitel) beim Archivieren auf cba.media, Hosts archivieren selbst (2026-12-06, Go des
   Operators für Option B)** - cba.media nimmt beim Upload Abschnitte entgegen (Musik / Wort mit Zeit,
   Lizenz, Titel, Urheber), zeigt sie als Kapitel und kann die geschützte Musik aus Download und

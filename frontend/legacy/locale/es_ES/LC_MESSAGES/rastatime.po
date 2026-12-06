@@ -9586,3 +9586,35 @@ msgstr "Quitar la música con derechos de autor de la descarga y del feed de pod
 #: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
 msgid "cba.media cuts every section licensed \"All rights reserved\" out of a second file for the download and the podcast feed; the player on cba.media keeps the whole episode. Music without a section stays in that file - only tick this when every piece of third-party music is a section."
 msgstr "cba.media corta cada sección con licencia \"Todos los derechos reservados\" de un segundo archivo para la descarga y el feed de podcast; el reproductor de cba.media conserva el episodio entero. La música sin sección se queda en ese archivo - marque esto solo si cada pieza de música de terceros es una sección."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Copy finished hours to"
+msgstr "Copiar las horas terminadas a"
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Delete the original after the copy"
+msgstr "Eliminar el original después de la copia"
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Finished hours of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH>-00.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each hour is copied once, within about two minutes after it ended, and only hours finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off."
+msgstr "Las horas terminadas de la grabación 24/7 se copian además a esta carpeta - en su subcarpeta del día, junto con su archivo de marcas (<YYYY-MM-DD HH>-00.cues.json) - normalmente una carpeta en una unidad de red.  Introduzca la ruta de red (\\\\server\\share\\folder): una letra de unidad conectada no es visible para la tarea de copia.  Cada hora se copia una vez, unos dos minutos después de terminar, y solo las horas terminadas después de fijar la carpeta; allí nunca se elimina ni se sobrescribe nada (\"Eliminar después de (días)\" solo se aplica a la carpeta de grabaciones).  Necesita la tarea de Windows RASTATIME-RecordingCopy (véase el manual).  Vacío = desactivado."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Removes an hour (audio and cue file) from the 24/7 folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the hour ended.  A file that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default."
+msgstr "Elimina una hora (archivo de audio y de marcas) de la carpeta 24/7 en cuanto su copia en la carpeta de arriba se ha releído y resulta idéntica (suma de comprobación), como pronto diez minutos después del final de la hora.  Un archivo que cambió después de la copia nunca se elimina, ni uno copiado antes de que existiera esta opción.  Las grabaciones no forman parte de la copia de seguridad: con esto activado, la copia es el único archivo que queda.  Desactivado por defecto."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Removes a recording from the recording folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the show ended and - with \"Copy Show Recordings into Library\" on - only after its library copy exists.  A recording that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default."
+msgstr "Elimina una grabación de la carpeta de grabaciones en cuanto su copia en la carpeta de arriba se ha releído y resulta idéntica (suma de comprobación), como pronto diez minutos después del final del programa y - con \"Copiar las grabaciones de programas a la biblioteca\" activado - solo cuando ya existe su copia en la biblioteca.  Una grabación que cambió después de la copia nunca se elimina, ni una copiada antes de que existiera esta opción.  Las grabaciones no forman parte de la copia de seguridad: con esto activado, la copia es el único archivo que queda.  Desactivado por defecto."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Originals deleted: %1$d, last %2$s."
+msgstr "Originales eliminados: %1$d, último %2$s."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Originals kept for now: %d."
+msgstr "Originales conservados por ahora: %d."
+
+#: RASTATIME 2026-12-06 24/7 copy and delete the original
+msgid "Last run %s - OK. Nothing copied yet: only hours finished after the folder was set are copied."
+msgstr "Última ejecución %s - OK. Aún no se ha copiado nada: solo se copian las horas terminadas después de fijar la carpeta."

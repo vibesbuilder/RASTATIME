@@ -84,6 +84,8 @@ er ein No-Op-Kommentar und der Live-Stream bleibt unberührt.
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Default **MP3**. |
 | **Bitrate** | 96–320 kbps. Default **192** (archiv-tauglich, ~halber Platzbedarf von 320). |
 | **Delete after (days)** | Automatisches Aufräum-Fenster. `0` = ewig behalten. |
+| **Copy finished hours to** | *(seit 2026-12-06)* Zweiter Ordner, der eine Kopie jeder fertigen Stunde erhält, siehe [§6.5](#65-fertige-stunden-in-einen-zweiten-ordner-kopieren-seit-2026-12-06). Leer = aus. Kein Playout-Neustart nötig. |
+| **Delete the original after the copy** | *(seit 2026-12-06)* Standardmäßig aus; entfernt eine Stunde aus dem 24/7-Ordner, sobald ihre Kopie geprüft ist, siehe [§6.5](#65-fertige-stunden-in-einen-zweiten-ordner-kopieren-seit-2026-12-06). |
 
 **Save** klicken, dann den **Playout-Dienst neu starten**, um
 die Änderung anzuwenden (siehe [§5](#5-änderungen-anwenden)).
@@ -213,6 +215,59 @@ Er fasst ausschließlich `YYYY-MM-DD`-benannte Tages-Ordner
 **innerhalb des 24/7-Ordners** an — Ihr Show Recording Folder
 und alle anderen Dateien bleiben unberührt. `0` deaktiviert das
 Aufräumen (ewig behalten).
+
+---
+
+## 6.5 Fertige Stunden in einen zweiten Ordner kopieren *(seit 2026-12-06)*
+
+**Copy finished hours to** nennt einen zweiten Ordner - üblicherweise
+einen auf einem Netzlaufwerk.  Etwa zwei Minuten nach dem Ende einer
+Stunde liegen dort ihre Audiodatei (plus ein zweiter Teil
+`… .2.<ext>`, falls der Recorder einen begonnen hat) und ihr
+Cue-Sidecar:
+
+- im selben Tagesordner wie im 24/7-Ordner
+  (`<Ordner>\<YYYY-MM-DD>\…`), Dateinamen unverändert; das
+  Cue-Sidecar kommt nach seiner Audiodatei an;
+- jede Datei **einmal**: Eine Datei, die jemand weggeräumt hat, wird
+  nicht wieder hingelegt;
+- nur Stunden, die nach dem Setzen (oder Ändern) des Ordners fertig
+  wurden, und keine, die älter als 14 Tage ist;
+- am Ziel wird nie etwas gelöscht oder überschrieben -
+  **Delete after (days)** gilt nur für den 24/7-Ordner; eine andere
+  Datei gleichen Namens bleibt, die Kopie bekommt ` (2)`;
+- die Kopie kommt zuerst unter einem vorläufigen Namen (`.part`) an,
+  wird zurückgelesen und per Prüfsumme (SHA-256) mit dem Original
+  verglichen und bekommt erst dann ihren richtigen Namen.
+
+Geben Sie den Ordner als **Netzwerkpfad** an
+(`\\server\freigabe\ordner`); die Seite weist einen verbundenen
+Laufwerksbuchstaben und einen Ordner innerhalb des 24/7-Ordners ab.
+Kopiert wird von derselben Windows-Aufgabe
+**RASTATIME-RecordingCopy** wie bei den Sendungsaufnahmen - zur
+einmaligen Registrierung siehe
+[Aufnahme pro Sendung, Abschnitt 4](./RECORD_PER_SHOW.md#aus-dem-kopierordner-seit-2026-11-14).
+Die Zeile unter dem Feld zeigt die letzte Meldung der Aufgabe; die
+Zeilen der 24/7-Kopie in `logs\recording-copy.log` beginnen mit
+`24/7:`.
+
+**Delete the original after the copy** (standardmäßig aus) entfernt
+eine Stunde (Audio und Cue-Sidecar) aus dem 24/7-Ordner, sobald
+
+- ihre Kopie beim Anlegen zurückgelesen und als identisch befunden
+  wurde,
+- sich die Datei seitdem nicht geändert hat (gleiche Größe und Zeit)
+  und
+- die Stunde vor mindestens zehn Minuten geendet hat.
+
+Eine vor dem 2026-12-06 kopierte Datei trägt keine Prüfsumme und wird
+nie gelöscht.  Die Zeile unter dem Kopierordner zählt auch die
+gelöschten Originale.
+
+> **Aufnahmen sind nicht Teil des [Backups](./BACKUP.md).**  Ist das
+> Löschen eingeschaltet, ist die Kopie die einzige verbliebene Datei -
+> legen Sie den Kopierordner auf ein Laufwerk, das selbst gesichert
+> oder redundant ist.
 
 ---
 

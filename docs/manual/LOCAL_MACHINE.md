@@ -677,6 +677,15 @@ the folder; the line under the field shows its last report.  Details
 and the registration command in
 [Record-per-Show, section 4](./RECORD_PER_SHOW.md).  Empty = off.
 
+**Delete the original after the copy** *(since 2026-12-06, off by
+default)*: removes a recording from the recording folder once its copy
+was read back and found identical (checksum), at the earliest ten
+minutes after the show and - with **Copy Show Recordings into Library**
+on - only after its library copy exists.  A recording that changed
+after the copy is never deleted.  Recordings are not part of the
+backup: with this on, the copies are all that is left.  Details in
+[Record-per-Show, section 4](./RECORD_PER_SHOW.md).
+
 **Record Start (s)** *(since 2026-11-13)*: seconds by which the
 recording of a show starts **and** ends later (positive) or earlier
 (negative) than the show itself, from -60 to 60 with one decimal;
@@ -708,6 +717,17 @@ bitrate, and set an automatic-delete window right in this
 section. Keep it **separate** from the Show Recording Folder so
 the retention cleanup never touches per-show files. The folder
 is created automatically on save if it does not yet exist.
+
+**Copy finished hours to** *(since 2026-12-06)*: a second folder,
+typically on a network drive, into which every finished hour (audio
+and cue sidecar) is copied once, about two minutes after the hour -
+in its day folder, file names unchanged, nothing ever deleted there.
+Same rules and the same Windows task RASTATIME-RecordingCopy as the
+show recording copy above.  **Delete the original after the copy**
+(off by default) removes an hour from the 24/7 folder once its copy
+was read back and found identical, at the earliest ten minutes after
+the hour.  Details in
+[24/7 Recording, section 6.5](./RECORD_PER_HOUR.md).  Empty = off.
 
 Neither folder is a candidate for the Library — recordings are
 standalone files for download / archive, not auto-imported. To

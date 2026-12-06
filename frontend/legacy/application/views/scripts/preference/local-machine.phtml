@@ -675,6 +675,58 @@ $rtTip = function ($text) {
     $rec247Retention = Application_Model_Preference::getLocal247RecordingRetentionDays();
     $rec247Formats   = ['mp3' => 'MP3', 'aac' => 'AAC', 'ogg' => 'OGG (Vorbis)', 'opus' => 'Opus'];
     $rec247Bitrates  = [96, 128, 192, 256, 320];
+    // RASTATIME 2026-11-14 - the copy task's last report as a status line
+    // under "Copy finished recordings to"; 2026-12-06 also under "Copy
+    // finished hours to", with the deleted originals.
+    $rcLocal = function ($iso) {
+        try {
+            $at = new DateTime((string) $iso, new DateTimeZone('UTC'));
+            $at->setTimezone(new DateTimeZone(Application_Model_Preference::GetDefaultTimezone() ?: 'UTC'));
+
+            return $at->format('Y-m-d H:i');
+        } catch (Exception $e) {
+            return (string) $iso;
+        }
+    };
+    $rcStatusLine = function (array $status, $nothingYet) use ($rcLocal) {
+        if (!$status['enabled']) {
+            return ['', '#888'];
+        }
+        $age = $status['last_run'] ? time() - strtotime($status['last_run']) : null;
+        if ($status['last_run'] === null) {
+            return [_('Waiting for the first run of the Windows task RASTATIME-RecordingCopy.'), '#c98a1b'];
+        }
+        if ($age > 600) {
+            return [sprintf(_('The copy task has not run since %s - check the Windows task RASTATIME-RecordingCopy.'), $rcLocal($status['last_run'])), '#d9534f'];
+        }
+        if ($status['ok'] === false) {
+            $text = sprintf(_('Last run %1$s: %2$s'), $rcLocal($status['last_run']), $status['message']);
+            $color = '#d9534f';
+        } elseif ($status['last_file'] !== null) {
+            $text = sprintf(_('Last run %1$s - OK. Last copied: %2$s (%3$s).'), $rcLocal($status['last_run']), $status['last_file'], $rcLocal($status['last_copied_at']));
+            $color = '#5cb85c';
+        } else {
+            $text = sprintf($nothingYet, $rcLocal($status['last_run']));
+            $color = '#5cb85c';
+        }
+        if ($status['delete_original']) {
+            if ($status['deleted_total'] > 0 && $status['last_deleted'] !== null) {
+                $text .= ' ' . sprintf(_('Originals deleted: %1$d, last %2$s.'), $status['deleted_total'], $rcLocal($status['last_deleted']));
+            }
+            if ($status['waiting'] > 0) {
+                $text .= ' ' . sprintf(_('Originals kept for now: %d.'), $status['waiting']);
+            }
+        }
+
+        return [$text, $color];
+    };
+    // RASTATIME 2026-12-06 - "Copy finished hours to" + "Delete the original"
+    $rec247CopyFolder = Application_Model_Preference::getLocal247RecordingCopyFolder();
+    $rec247CopyDelete = Application_Model_Preference::getLocal247RecordingCopyDeleteOriginal();
+    list($rec247CopyText, $rec247CopyColor) = $rcStatusLine(
+        Application_Model_Preference::getLocal247RecordingCopyStatus(),
+        _('Last run %s - OK. Nothing copied yet: only hours finished after the folder was set are copied.')
+    );
     ?>
 
     <h3><?php echo _("24/7 Recording") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Continuous around-the-clock recording of the on-air output, one file per clock hour, independent of shows — it captures everything aired (filler, silence, unscheduled content, emergencies) for compliance, catch-up and emergency backup.  Files are written as <YYYY-MM-DD>/<YYYY-MM-DD HH>-00.<ext> under a per-day subfolder.")); ?>"></span></h3>
@@ -727,6 +779,21 @@ $rtTip = function ($text) {
                 <span class="help_icon" data-rt-tip="<?php echo $rtTip(_("0 = keep forever.  Older recordings are pruned automatically.")); ?>"></span>
             </dd>
 
+            <dt><label for="rec247_copy_folder"><?php echo _("Copy finished hours to") ?></label></dt>
+            <dd>
+                <input id="rec247_copy_folder" name="rec247_copy_folder"
+                       type="text" class="input_text"
+                       style="width: 372px; max-width: 100%;"
+                       value="<?php echo htmlspecialchars((string) $rec247CopyFolder, ENT_QUOTES); ?>"
+                       placeholder="\\server\share\recordings-247" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Finished hours of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH>-00.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each hour is copied once, within about two minutes after it ended, and only hours finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off.")); ?>"></span>
+                <div id="rec247_copy_status" style="margin-top: 4px; color: <?php echo $rec247CopyColor; ?>;"><?php echo htmlspecialchars($rec247CopyText, ENT_QUOTES); ?></div>
+            </dd>
+
+            <dt><label for="rec247_copy_delete_original"><?php echo _("Delete the original after the copy") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Removes an hour (audio and cue file) from the 24/7 folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the hour ended.  A file that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default.")); ?>"></span></dt>
+            <dd style="padding-top: 0.4em;">
+                <input id="rec247_copy_delete_original" name="rec247_copy_delete_original" type="checkbox" value="1"<?php echo $rec247CopyDelete ? ' checked="checked"' : ''; ?><?php echo trim((string) $rec247CopyFolder) === '' ? ' disabled="disabled"' : ''; ?> />
+            </dd>
+
             <dt></dt>
             <dd>
                 <span id="rec247_status_msg"></span>
@@ -749,38 +816,12 @@ $rtTip = function ($text) {
     // RASTATIME 2026-11-14 - "Copy finished recordings to" + the copy
     // task's last report (status line under the field)
     $localRecordingCopyFolder = Application_Model_Preference::getLocalRecordingCopyFolder();
-    $rcStatus = Application_Model_Preference::getLocalRecordingCopyStatus();
-    $rcLocal = function ($iso) {
-        try {
-            $at = new DateTime((string) $iso, new DateTimeZone('UTC'));
-            $at->setTimezone(new DateTimeZone(Application_Model_Preference::GetDefaultTimezone() ?: 'UTC'));
-
-            return $at->format('Y-m-d H:i');
-        } catch (Exception $e) {
-            return (string) $iso;
-        }
-    };
-    $rcText = '';
-    $rcColor = '#888';
-    if ($rcStatus['enabled']) {
-        $rcAge = $rcStatus['last_run'] ? time() - strtotime($rcStatus['last_run']) : null;
-        if ($rcStatus['last_run'] === null) {
-            $rcText = _('Waiting for the first run of the Windows task RASTATIME-RecordingCopy.');
-            $rcColor = '#c98a1b';
-        } elseif ($rcAge > 600) {
-            $rcText = sprintf(_('The copy task has not run since %s - check the Windows task RASTATIME-RecordingCopy.'), $rcLocal($rcStatus['last_run']));
-            $rcColor = '#d9534f';
-        } elseif ($rcStatus['ok'] === false) {
-            $rcText = sprintf(_('Last run %1$s: %2$s'), $rcLocal($rcStatus['last_run']), $rcStatus['message']);
-            $rcColor = '#d9534f';
-        } elseif ($rcStatus['last_file'] !== null) {
-            $rcText = sprintf(_('Last run %1$s - OK. Last copied: %2$s (%3$s).'), $rcLocal($rcStatus['last_run']), $rcStatus['last_file'], $rcLocal($rcStatus['last_copied_at']));
-            $rcColor = '#5cb85c';
-        } else {
-            $rcText = sprintf(_('Last run %s - OK. Nothing copied yet: only recordings finished after the folder was set are copied.'), $rcLocal($rcStatus['last_run']));
-            $rcColor = '#5cb85c';
-        }
-    }
+    list($rcText, $rcColor) = $rcStatusLine(
+        Application_Model_Preference::getLocalRecordingCopyStatus(),
+        _('Last run %s - OK. Nothing copied yet: only recordings finished after the folder was set are copied.')
+    );
+    // RASTATIME 2026-12-06 - "Delete the original after the copy"
+    $localRecordingCopyDelete = Application_Model_Preference::getLocalRecordingCopyDeleteOriginal();
     // RASTATIME 2026-11-13 - "Record Start": offset of start and end (s)
     $localRecordingStartOffset = rtrim(rtrim(number_format(Application_Model_Preference::getLocalRecordingStartOffset(), 1, '.', ''), '0'), '.');
     ?>
@@ -836,6 +877,10 @@ $rtTip = function ($text) {
                        value="<?php echo htmlspecialchars((string) $localRecordingCopyFolder, ENT_QUOTES); ?>"
                        placeholder="\\server\share\recordings" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Finished show recordings are also copied into this folder - all in one folder, with their file name - so the show makers can pick them up; typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each recording is copied once, within about two minutes after the show, and only recordings finished after you set the folder; nothing is ever deleted or overwritten there.  Needs the Windows task RASTATIME-RecordingCopy, registered once under an account that may write to the folder (see the manual).  Empty = off.")); ?>"></span>
                 <div id="local_recording_copy_status" style="margin-top: 4px; color: <?php echo $rcColor; ?>;"><?php echo htmlspecialchars($rcText, ENT_QUOTES); ?></div>
+            </dd>
+            <dt><label for="local_recording_copy_delete_original"><?php echo _("Delete the original after the copy") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Removes a recording from the recording folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the show ended and - with \"Copy Show Recordings into Library\" on - only after its library copy exists.  A recording that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default.")); ?>"></span></dt>
+            <dd style="padding-top: 0.4em;">
+                <input id="local_recording_copy_delete_original" name="local_recording_copy_delete_original" type="checkbox" value="1"<?php echo $localRecordingCopyDelete ? ' checked="checked"' : ''; ?><?php echo trim((string) $localRecordingCopyFolder) === '' ? ' disabled="disabled"' : ''; ?> />
             </dd>
             <dt></dt>
             <dd>
@@ -970,7 +1015,7 @@ $rtTip = function ($text) {
         // of the page's Save since 2026-10-27).
         var rtCopyFolderAtLoad = $("#local_recording_copy_folder").val();
         var recordingSection = RtPageSave.register("show_recording",
-            "#local_recording_folder, #local_recording_format, #local_recording_bitrate, #local_recording_start_offset, #local_recording_copy_to_library, #local_recording_copy_folder", function () {
+            "#local_recording_folder, #local_recording_format, #local_recording_bitrate, #local_recording_start_offset, #local_recording_copy_to_library, #local_recording_copy_folder, #local_recording_copy_delete_original", function () {
             var done = $.Deferred();
             var path = $("#local_recording_folder").val();
             $.post(
@@ -982,6 +1027,7 @@ $rtTip = function ($text) {
                     start_offset: $("#local_recording_start_offset").val(),
                     copy_folder: $("#local_recording_copy_folder").val(),
                     copy_to_library: $("#local_recording_copy_to_library").is(":checked") ? "true" : "false",
+                    delete_original: $("#local_recording_copy_delete_original").is(":checked") ? "true" : "false",
                     csrf_token: $("#csrf").val()
                 },
                 function (resp) {
@@ -1011,10 +1057,20 @@ $rtTip = function ($text) {
         });
         RtPageSave.markSaved(recordingSection);
 
+        // RASTATIME 2026-12-06 - "Delete the original after the copy"
+        // only means something while a copy folder is set
+        $.each([["#local_recording_copy_folder", "#local_recording_copy_delete_original"],
+                ["#rec247_copy_folder", "#rec247_copy_delete_original"]], function (_i, pair) {
+            $(pair[0]).on("input change", function () {
+                $(pair[1]).prop("disabled", $.trim($(pair[0]).val()) === "");
+            });
+        });
+
         // RASTATIME 2026-06-05 - 24/7 Recording save handler (a section of
         // the page's Save since 2026-10-27).
+        var rt247CopyFolderAtLoad = $("#rec247_copy_folder").val();
         var rec247Section = RtPageSave.register("recording_247",
-            "#rec247_enabled, #rec247_folder, #rec247_format, #rec247_bitrate, #rec247_retention", function () {
+            "#rec247_enabled, #rec247_folder, #rec247_format, #rec247_bitrate, #rec247_retention, #rec247_copy_folder, #rec247_copy_delete_original", function () {
             var done = $.Deferred();
             var msg = $("#rec247_status_msg");
             msg.text("…").css("color", "#666");
@@ -1026,12 +1082,20 @@ $rtTip = function ($text) {
                     format: $("#rec247_format").val(),
                     bitrate: $("#rec247_bitrate").val(),
                     retention_days: $("#rec247_retention").val(),
+                    copy_folder: $("#rec247_copy_folder").val(),
+                    delete_original: $("#rec247_copy_delete_original").is(":checked") ? "true" : "false",
                     csrf_token: $("#csrf").val()
                 },
                 function (resp) {
                     if (resp && resp.ok) {
                         msg.text("✓ Saved.  The playout applies it in the next quiet moment (or at the next track boundary).")
                            .css("color", "#5cb85c");
+                        // RASTATIME 2026-12-06 - the copy task reports within two minutes
+                        if (resp.copy_folder !== rt247CopyFolderAtLoad) {
+                            rt247CopyFolderAtLoad = resp.copy_folder;
+                            $("#rec247_copy_status").css("color", "#888").text(
+                                resp.copy_folder ? "Saved.  The copy task reports here after its next run (reload the page in two minutes)." : "");
+                        }
                         done.resolve();
                     } else {
                         msg.text("✗ " + (resp.error || "Save failed."))

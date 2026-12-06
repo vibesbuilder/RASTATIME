@@ -86,6 +86,8 @@ section juste au-dessus de « Show Recording Folder ») :
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Défaut **MP3**. |
 | **Bitrate** | 96–320 kbps. Défaut **192** (qualité archive, ~moitié du disque de 320). |
 | **Delete after (days)** | Fenêtre de nettoyage automatique. `0` = conserver indéfiniment. |
+| **Copy finished hours to** | *(depuis le 2026-12-06)* Second dossier qui reçoit une copie de chaque heure terminée, voir [§6.5](#65-copier-les-heures-terminées-vers-un-second-dossier-depuis-le-2026-12-06). Vide = désactivé. Aucun redémarrage du playout nécessaire. |
+| **Delete the original after the copy** | *(depuis le 2026-12-06)* Désactivé par défaut ; supprime une heure du dossier 24/7 dès que sa copie est vérifiée, voir [§6.5](#65-copier-les-heures-terminées-vers-un-second-dossier-depuis-le-2026-12-06). |
 
 Cliquez **Save**, puis **redémarrez le service de diffusion**
 pour appliquer (voir [§5](#5-appliquer-les-modifications)). La
@@ -218,6 +220,58 @@ Il ne touche jamais que les dossiers journaliers nommés
 `YYYY-MM-DD` **à l'intérieur du dossier 24/7** — votre Show
 Recording Folder et tous les autres fichiers ne sont jamais
 affectés. `0` désactive le nettoyage (conserver indéfiniment).
+
+---
+
+## 6.5 Copier les heures terminées vers un second dossier *(depuis le 2026-12-06)*
+
+**Copy finished hours to** désigne un second dossier - en général
+sur un lecteur réseau.  Environ deux minutes après la fin d'une
+heure, son fichier audio (plus une seconde partie `… .2.<ext>` si
+l'enregistreur en a commencé une) et son fichier de repères s'y
+trouvent :
+
+- dans le même dossier journalier que dans le dossier 24/7
+  (`<dossier>\<YYYY-MM-DD>\…`), noms de fichier inchangés ; le
+  fichier de repères arrive après son audio ;
+- chaque fichier **une fois** : un fichier que quelqu'un a déplacé
+  n'est pas remis ;
+- seulement les heures terminées après la définition (ou la
+  modification) du dossier, et aucune de plus de 14 jours ;
+- rien n'est jamais supprimé ni écrasé à destination -
+  **Delete after (days)** ne s'applique qu'au dossier 24/7 ; un
+  autre fichier du même nom reste, la copie reçoit ` (2)` ;
+- la copie arrive d'abord sous un nom provisoire (`.part`), est
+  relue et comparée à l'original par somme de contrôle (SHA-256),
+  et ne reçoit son vrai nom qu'ensuite.
+
+Saisissez le dossier comme **chemin réseau**
+(`\\serveur\partage\dossier`) ; la page refuse une lettre de lecteur
+connecté et un dossier situé dans le dossier 24/7.  La copie est
+faite par la même tâche Windows **RASTATIME-RecordingCopy** que pour
+les enregistrements d'émission - voir
+[Enregistrement par émission, section 4](./RECORD_PER_SHOW.md#depuis-le-dossier-de-copie-depuis-le-2026-11-14)
+pour l'enregistrement unique de la tâche.  La ligne sous le champ
+montre le dernier rapport de la tâche ; les lignes de la copie 24/7
+dans `logs\recording-copy.log` commencent par `24/7:`.
+
+**Delete the original after the copy** (désactivé par défaut)
+supprime une heure (audio et fichier de repères) du dossier 24/7 dès
+que
+
+- sa copie a été relue et trouvée identique lors de sa création,
+- le fichier n'a pas changé depuis (même taille et même horodatage),
+  et
+- l'heure s'est terminée il y a au moins dix minutes.
+
+Un fichier copié avant le 2026-12-06 ne porte pas de somme de
+contrôle et n'est jamais supprimé.  La ligne sous le dossier de copie
+compte aussi les originaux supprimés.
+
+> **Les enregistrements ne font pas partie de la
+> [sauvegarde](./BACKUP.md).**  Avec la suppression activée, la
+> copie est le seul fichier restant - faites pointer le dossier de
+> copie vers un lecteur lui-même sauvegardé ou redondant.
 
 ---
 

@@ -680,6 +680,17 @@ autorisé à écrire dans le dossier ; la ligne sous le champ montre son
 dernier rapport.  Détails et commande d'enregistrement dans
 [Record-per-Show, section 4](./RECORD_PER_SHOW.md).  Vide = désactivé.
 
+**Supprimer l'original après la copie** *(depuis le 2026-12-06,
+désactivé par défaut)* : supprime un enregistrement du dossier
+d'enregistrement dès que sa copie a été relue et trouvée identique
+(somme de contrôle), au plus tôt dix minutes après l'émission et -
+avec **Copier les enregistrements d'émission dans la bibliothèque**
+activé - seulement une fois sa copie dans la bibliothèque créée.  Un
+enregistrement modifié après la copie n'est jamais supprimé.  Les
+enregistrements ne font pas partie de la sauvegarde : avec cette
+option activée, les copies sont tout ce qui reste.  Détails dans
+[Record-per-Show, section 4](./RECORD_PER_SHOW.md).
+
 **Début d'enregistrement (s)** *(depuis le 2026-11-13)* : nombre de
 secondes dont l'enregistrement d'une émission commence **et** se
 termine plus tard (positif) ou plus tôt (négatif) que l'émission
@@ -717,6 +728,19 @@ Gardez-le **séparé** du Show Recording Folder pour que le
 nettoyage de rétention ne touche jamais les fichiers par
 émission. Le dossier est créé à l'enregistrement s'il n'existe
 pas encore.
+
+**Copier les heures terminées vers** *(depuis le 2026-12-06)* : un
+second dossier, en général sur un lecteur réseau, dans lequel chaque
+heure terminée (audio et fichier de repères) est copiée une fois,
+environ deux minutes après l'heure - dans son dossier journalier, nom
+de fichier inchangé, rien n'y est jamais supprimé.  Mêmes règles et
+même tâche Windows RASTATIME-RecordingCopy que pour la copie des
+enregistrements d'émission ci-dessus.  **Supprimer l'original après
+la copie** (désactivé par défaut) supprime une heure du dossier 24/7
+dès que sa copie a été relue et trouvée identique, au plus tôt dix
+minutes après la fin de l'heure.  Détails dans
+[Enregistrement 24/7, section 6.5](./RECORD_PER_HOUR.md).  Vide =
+désactivé.
 
 Aucun des deux dossiers n'est candidat pour la Bibliothèque —
 les enregistrements sont des fichiers autonomes pour

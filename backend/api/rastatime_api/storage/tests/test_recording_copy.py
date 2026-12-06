@@ -202,3 +202,285 @@ def test_find_candidates_uses_the_real_clock_by_default(folders):
     os.utime(path, (time.time() - 60, time.time() - 60))
     found = rc.find_candidates(source, time.time() - 3600, {}, time.time(), lambda _p: False)
     assert found == [path]
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-06 (§23.150) - verified copy, 24/7 hours, deleting the original
+# ---------------------------------------------------------------------------
+
+#: the 24/7 tests run at 10:05 local time on the recordings' day
+LOCAL_NOW = rc.datetime(2026, 11, 14, 10, 5)
+
+
+def _hourly(source, target, state=None, **kwargs):
+    kwargs.setdefault("local_now", LOCAL_NOW)
+    return _run(source, target, state, hourly=True, **kwargs)
+
+
+def test_ledger_entry_records_a_verified_checksum(folders):
+    source, target = folders
+    path = _recording(source, "show.mp3")
+    state = _run(source, target)
+    entry = state["ledger"]["2026-11-14/show.mp3"]
+    assert entry["verified"] is True and entry["size"] == len(BIG)
+    assert entry["sha256"] == rc.sha256_of(path) == rc.sha256_of(target / "show.mp3")
+    assert entry["mtime"] == path.stat().st_mtime
+
+
+def test_same_name_and_size_but_other_content_gets_a_new_name(folders):
+    source, target = folders
+    _recording(source, "show.mp3")
+    other = b"y" * len(BIG)
+    (target / "show.mp3").write_bytes(other)
+    state = _run(source, target)
+    assert (target / "show.mp3").read_bytes() == other
+    assert (target / "show (2).mp3").read_bytes() == BIG
+    assert state["last_file"] == "show (2).mp3"
+
+
+def test_a_copy_that_reads_back_different_is_refused(folders, monkeypatch):
+    source, target = folders
+    _recording(source, "show.mp3")
+    real = rc.sha256_of
+    monkeypatch.setattr(
+        rc, "sha256_of", lambda path: "0" * 64 if path.name.endswith(".part") else real(path)
+    )
+    state = _run(source, target)
+    assert state["ok"] is False and "reads back different" in state["message"]
+    assert list(target.iterdir()) == [] and state["ledger"] == {}
+
+
+def test_hour_names_and_their_end():
+    assert rc.hour_end("2026-11-14 09-00.mp3") == rc.datetime(2026, 11, 14, 10, 0)
+    assert rc.hour_end("2026-11-14 23-00.2.mp3") == rc.datetime(2026, 11, 15, 0, 0)
+    assert rc.hour_end("2026-11-14 09-00.cues.json") == rc.datetime(2026, 11, 14, 10, 0)
+    assert rc.hour_end("2026-11-14 09-00-00 - Show.mp3") is None
+    assert rc.hour_end("2026-11-14 09-00.wav") is None
+    assert rc.hour_end("2026-02-30 09-00.mp3") is None
+    assert rc.hour_finished("2026-11-14 09-00.mp3", rc.datetime(2026, 11, 14, 10, 1, 31))
+    assert not rc.hour_finished("2026-11-14 09-00.mp3", rc.datetime(2026, 11, 14, 10, 1, 0))
+    assert not rc.hour_finished("notes.mp3", LOCAL_NOW)
+
+
+def test_hourly_copies_finished_hours_with_their_sidecar_into_the_day_folder(folders):
+    source, target = folders
+    _recording(source, "2026-11-14 08-00.mp3", age=3000)
+    _recording(source, "2026-11-14 08-00.cues.json", age=3000, data=b'{"marks": []}')
+    _recording(source, "2026-11-14 09-00.mp3", age=400)
+    _recording(source, "2026-11-14 09-00.2.mp3", age=300)
+    _recording(source, "2026-11-14 09-00.cues.json", age=500, data=b'{"marks": [1]}')
+    _recording(source, "2026-11-14 10-00.mp3", age=20)  # the running hour
+    _recording(source, "2026-11-14 10-00.cues.json", age=30, data=b"{}")
+    _recording(source, "2026-11-14 09-00.cues.json.tmp", age=400)  # writer's temp file
+    lines = []
+    state = _hourly(source, target, log=lines.append)
+    day = target / "2026-11-14"
+    assert sorted(p.name for p in target.iterdir()) == ["2026-11-14"]
+    assert sorted(p.name for p in day.iterdir()) == [
+        "2026-11-14 08-00.cues.json",
+        "2026-11-14 08-00.mp3",
+        "2026-11-14 09-00.2.mp3",
+        "2026-11-14 09-00.cues.json",
+        "2026-11-14 09-00.mp3",
+    ]
+    assert (day / "2026-11-14 09-00.cues.json").read_bytes() == b'{"marks": [1]}'
+    assert state["ok"] is True and state["copied_total"] == 5
+    # the sidecar of an hour after its audio
+    assert lines.index("copied 2026-11-14 08-00.mp3 (%d bytes)" % len(BIG)) < lines.index(
+        "copied 2026-11-14 08-00.cues.json (13 bytes)"
+    )
+
+
+def test_hourly_goes_hour_by_hour_with_the_sidecar_after_its_audio(folders):
+    source, target = folders
+    _recording(source, "2026-11-14 09-00.cues.json", age=500, data=b"{}")
+    _recording(source, "2026-11-14 08-00.cues.json", age=1300, data=b"{}")  # older
+    _recording(source, "2026-11-14 08-00.mp3", age=1000)
+    _recording(source, "2026-11-14 09-00.mp3", age=400)
+    found = rc.find_candidates(
+        source, SINCE, {}, NOW, lambda _p: False, hourly=True, local_now=LOCAL_NOW
+    )
+    assert [p.name for p in found] == [
+        "2026-11-14 08-00.mp3",
+        "2026-11-14 08-00.cues.json",
+        "2026-11-14 09-00.mp3",
+        "2026-11-14 09-00.cues.json",
+    ]
+
+
+def test_hourly_look_back_window_skips_and_forgets_old_hours(folders):
+    source, target = folders
+    _recording(source, "2026-11-14 08-00.mp3", age=3000)
+    state = _hourly(source, target, lookback=1800)
+    assert state["copied_total"] == 0 and state["ledger"] == {}
+    _recording(source, "2026-11-14 09-00.mp3", age=600)
+    state = _hourly(source, target, state, lookback=1800)
+    assert list(state["ledger"]) == ["2026-11-14/2026-11-14 09-00.mp3"]
+    # an hour later the entry has left the window and is forgotten
+    later = rc.run(
+        str(source), str(target), SINCE, state, now=NOW + 3600, locked=lambda _p: False,
+        hourly=True, lookback=1800, local_now=LOCAL_NOW,
+    )
+    assert later["ledger"] == {}
+
+
+def test_delete_removes_a_verified_original_after_the_grace_time(folders):
+    source, target = folders
+    path = _recording(source, "show.mp3", age=rc.DELETE_GRACE_SECONDS + 60)
+    lines = []
+    state = _run(source, target, delete=True, log=lines.append)
+    assert not path.exists() and (target / "show.mp3").read_bytes() == BIG
+    assert state["ok"] is True and state["deleted_total"] == 1
+    assert state["last_deleted"] == rc.utc_iso(NOW) and state["waiting"] == 0
+    assert state["ledger"] == {}
+    assert lines[-1] == "deleted the original 2026-11-14/show.mp3 (copy verified)"
+    # and nothing comes back on the next run
+    again = _run(source, target, state, delete=True)
+    assert again["copied_total"] == 1 and list(target.iterdir()) == [target / "show.mp3"]
+
+
+def test_delete_waits_for_the_grace_time(folders):
+    source, target = folders
+    path = _recording(source, "show.mp3", age=120)
+    state = _run(source, target, delete=True)
+    assert path.exists() and state["waiting"] == 1 and state["deleted_total"] == 0
+    later = rc.run(
+        str(source), str(target), SINCE, state, now=NOW + rc.DELETE_GRACE_SECONDS,
+        locked=lambda _p: False, delete=True,
+    )
+    assert not path.exists() and later["deleted_total"] == 1 and later["waiting"] == 0
+
+
+def test_delete_is_off_by_default(folders):
+    source, target = folders
+    path = _recording(source, "show.mp3", age=3000)
+    state = _run(source, target)
+    assert path.exists() and state["deleted_total"] == 0
+
+
+def test_delete_never_touches_a_changed_or_unverified_original(folders):
+    source, target = folders
+    grown = _recording(source, "grown.mp3", age=3000)
+    touched = _recording(source, "touched.mp3", age=3000)
+    legacy = _recording(source, "legacy.mp3", age=3000)
+    state = _run(source, target)
+    grown.write_bytes(BIG + b"more")
+    os.utime(grown, (NOW - 3000, NOW - 3000))
+    os.utime(touched, (NOW - 2000, NOW - 2000))
+    state["ledger"]["2026-11-14/legacy.mp3"] = {"at": rc.utc_iso(NOW), "size": len(BIG)}
+    state = _run(source, target, state, delete=True)
+    assert grown.exists() and touched.exists() and legacy.exists()
+    assert state["deleted_total"] == 0 and state["ok"] is True
+
+
+def test_delete_asks_the_job_condition(folders):
+    source, target = folders
+    keep = _recording(source, "2026-11-14 08-00-00 - Show A.mp3", age=3000)
+    gone = _recording(source, "2026-11-14 09-00-00 - Show B.mp3", age=3000)
+    asked = []
+
+    def imported(path):
+        asked.append(path.name)
+        return "Show B" in path.name
+
+    state = _run(source, target, delete=True, may_delete=imported)
+    assert keep.exists() and not gone.exists()
+    assert sorted(asked) == sorted([keep.name, gone.name])
+    assert state["waiting"] == 1 and state["deleted_total"] == 1
+
+
+def test_delete_keeps_an_original_that_is_open(folders):
+    source, target = folders
+    path = _recording(source, "show.mp3", age=3000)
+    state = _run(source, target)
+    state = _run(source, target, state, delete=True, locked=lambda p: p.name == "show.mp3")
+    assert path.exists() and state["waiting"] == 1
+
+
+def test_delete_reports_an_original_it_cannot_remove(folders, monkeypatch):
+    source, target = folders
+    path = _recording(source, "show.mp3", age=3000)
+    state = _run(source, target)
+    real = rc.Path.unlink
+
+    def refuse(self, *args, **kwargs):
+        if self.name == "show.mp3":
+            raise PermissionError("access denied")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(rc.Path, "unlink", refuse)
+    state = _run(source, target, state, delete=True)
+    assert path.exists() and state["ok"] is False
+    assert state["message"].startswith("show.mp3: original not deleted")
+    assert "2026-11-14/show.mp3" in state["ledger"]  # tried again next run
+
+
+def test_hourly_delete_takes_audio_and_sidecar(folders):
+    source, target = folders
+    audio = _recording(source, "2026-11-14 08-00.mp3", age=3000)
+    cues = _recording(source, "2026-11-14 08-00.cues.json", age=3000, data=b"{}")
+    state = _hourly(source, target, delete=True)
+    assert not audio.exists() and not cues.exists()
+    assert state["deleted_total"] == 2
+    assert sorted(p.name for p in (target / "2026-11-14").iterdir()) == [
+        "2026-11-14 08-00.cues.json",
+        "2026-11-14 08-00.mp3",
+    ]
+
+
+def test_old_state_without_the_new_keys_loads():
+    old = '{"version": 1, "copied_total": 3, "ledger": {"a.mp3": {"at": "x", "size": 1}}}'
+    state = rc.load_state(old)
+    assert state["copied_total"] == 3 and state["deleted_total"] == 0
+    assert state["waiting"] == 0 and state["last_deleted"] is None
+
+
+def test_run_from_settings_reads_the_keys_of_its_job(folders, monkeypatch):
+    from .. import root as storage_root
+
+    source, target = folders
+    _recording(source, "2026-11-14 08-00.mp3", age=3000)
+    settings = {
+        "local_247_recording_folder": str(source),
+        "local_247_recording_copy_folder": str(target) + os.sep,
+        "local_247_recording_copy_since": rc.utc_iso(SINCE),
+        "local_247_recording_copy_delete_original": "1",
+    }
+    written = {}
+    monkeypatch.setattr(storage_root, "read_setting", lambda key: settings.get(key))
+    monkeypatch.setattr(storage_root, "write_setting", written.__setitem__)
+    seen = {}
+    real_run = rc.run
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real_run(*args, **{**kwargs, "now": NOW, "local_now": LOCAL_NOW,
+                                  "locked": lambda _p: False})
+
+    monkeypatch.setattr(rc, "run", spy)
+    state = rc.run_from_settings(job=rc.HOURLY_JOB)
+    assert seen["hourly"] is True and seen["delete"] is True and seen["may_delete"] is None
+    assert seen["lookback"] == 14 * 86400.0
+    assert state["deleted_total"] == 1
+    assert '"deleted_total": 1' in written["local_247_recording_copy_state"]
+    # the show job is switched off: nothing read beyond its target, nothing written
+    written.clear()
+    assert rc.run_from_settings(job=rc.SHOW_JOB) is None and written == {}
+
+
+def test_run_all_runs_both_jobs_and_one_failure_does_not_stop_the_other(monkeypatch):
+    calls = []
+
+    def fake(log, job):
+        calls.append(job.label)
+        if job is rc.SHOW_JOB:
+            raise RuntimeError("database gone")
+        log("copied x.mp3 (1 bytes)")
+        return {"ok": True}
+
+    monkeypatch.setattr(rc, "run_from_settings", fake)
+    lines = []
+    states = rc.run_all(log=lines.append)
+    assert calls == ["", "24/7"]
+    assert states == [{"ok": False}, {"ok": True}]
+    assert lines == ["ERROR RuntimeError: database gone", "24/7: copied x.mp3 (1 bytes)"]

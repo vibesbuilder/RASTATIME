@@ -2979,29 +2979,107 @@ class Application_Model_Preference
     // RASTATIME-RecordingCopy, every two minutes, under a user account that
     // may write there) copies each recording finished after ..._since once
     // and reports into ..._state (JSON); empty folder = off.
+    //
+    // 2026-12-06 (§23.150): the same for the 24/7 recording (prefix
+    // local_247_recording_copy, "Copy finished hours to"), and for both
+    // "Delete the original after the copy" (..._delete_original, off by
+    // default): the task deletes a recording only after its copy was read
+    // back and compared by checksum (see recording_copy.py).
+    public const RECORDING_COPY_SHOW = 'local_recording_copy';
+    public const RECORDING_COPY_247 = 'local_247_recording_copy';
+
     public static function getLocalRecordingCopyFolder()
     {
-        return trim((string) self::getValue('local_recording_copy_folder'));
+        return self::getRecordingCopyFolder(self::RECORDING_COPY_SHOW);
+    }
+
+    public static function setLocalRecordingCopyFolder($value)
+    {
+        self::setRecordingCopyFolder(self::RECORDING_COPY_SHOW, $value);
+    }
+
+    public static function localRecordingCopyFolderError($value)
+    {
+        return self::recordingCopyFolderError($value, self::getLocalRecordingFolder());
+    }
+
+    public static function getLocalRecordingCopyStatus()
+    {
+        return self::getRecordingCopyStatus(self::RECORDING_COPY_SHOW);
+    }
+
+    public static function getLocalRecordingCopyDeleteOriginal()
+    {
+        return self::getRecordingCopyDeleteOriginal(self::RECORDING_COPY_SHOW);
+    }
+
+    public static function setLocalRecordingCopyDeleteOriginal($value)
+    {
+        self::setValue(self::RECORDING_COPY_SHOW . '_delete_original', $value ? 'true' : 'false');
+    }
+
+    public static function getLocal247RecordingCopyFolder()
+    {
+        return self::getRecordingCopyFolder(self::RECORDING_COPY_247);
+    }
+
+    public static function setLocal247RecordingCopyFolder($value)
+    {
+        self::setRecordingCopyFolder(self::RECORDING_COPY_247, $value);
+    }
+
+    public static function local247RecordingCopyFolderError($value)
+    {
+        return self::recordingCopyFolderError($value, (string) self::getLocal247RecordingFolder());
+    }
+
+    public static function getLocal247RecordingCopyStatus()
+    {
+        return self::getRecordingCopyStatus(self::RECORDING_COPY_247);
+    }
+
+    public static function getLocal247RecordingCopyDeleteOriginal()
+    {
+        return self::getRecordingCopyDeleteOriginal(self::RECORDING_COPY_247);
+    }
+
+    public static function setLocal247RecordingCopyDeleteOriginal($value)
+    {
+        self::setValue(self::RECORDING_COPY_247 . '_delete_original', $value ? 'true' : 'false');
+    }
+
+    private static function getRecordingCopyFolder($prefix)
+    {
+        return trim((string) self::getValue($prefix . '_folder'));
+    }
+
+    private static function getRecordingCopyDeleteOriginal($prefix)
+    {
+        $v = strtolower(trim((string) self::getValue($prefix . '_delete_original')));
+
+        return in_array($v, ['true', '1', 'on', 'yes'], true);
     }
 
     /**
      * Stores the folder; a changed folder restarts the "only recordings
      * finished from now on" mark and clears the status of the old target.
      *
-     * @param mixed $value
+     * @param string $prefix one of the RECORDING_COPY_* constants
+     * @param mixed  $value
      */
-    public static function setLocalRecordingCopyFolder($value)
+    private static function setRecordingCopyFolder($prefix, $value)
     {
+        $current = self::getRecordingCopyFolder($prefix);
         $folder = rtrim(trim((string) $value), "\\/");
         if (preg_match('/^[A-Za-z]:$/', $folder)) {
             $folder .= '\\';
         }
-        if (strcasecmp($folder, rtrim(self::getLocalRecordingCopyFolder(), "\\/")) !== 0
-            && strcasecmp($folder, self::getLocalRecordingCopyFolder()) !== 0) {
-            self::setValue('local_recording_copy_since', $folder === '' ? '' : gmdate('Y-m-d\TH:i:s\Z'));
-            self::setValue('local_recording_copy_state', '');
+        if (strcasecmp($folder, rtrim($current, "\\/")) !== 0
+            && strcasecmp($folder, $current) !== 0) {
+            self::setValue($prefix . '_since', $folder === '' ? '' : gmdate('Y-m-d\TH:i:s\Z'));
+            self::setValue($prefix . '_state', '');
         }
-        self::setValue('local_recording_copy_folder', $folder);
+        self::setValue($prefix . '_folder', $folder);
     }
 
     /**
@@ -3011,11 +3089,12 @@ class Application_Model_Preference
      * drive-letter path must exist here - a mapped drive does not, and the
      * copy task would not see it either.
      *
-     * @param mixed $value
+     * @param mixed  $value
+     * @param string $recordingFolder the folder the recordings are written to
      *
      * @return null|string
      */
-    public static function localRecordingCopyFolderError($value)
+    public static function recordingCopyFolderError($value, $recordingFolder)
     {
         $folder = trim((string) $value);
         if ($folder === '') {
@@ -3032,7 +3111,7 @@ class Application_Model_Preference
         if ($isDrive && !is_dir($folder)) {
             return _('Folder not found. A mapped network drive (a letter like S:) is not visible to the copy task - enter the network path (\\\\server\\share\\folder) instead.');
         }
-        $source = rtrim(str_replace('/', '\\', self::getLocalRecordingFolder()), '\\');
+        $source = rtrim(str_replace('/', '\\', (string) $recordingFolder), '\\');
         $target = rtrim(str_replace('/', '\\', $folder), '\\');
         if ($source !== '' && (strcasecmp($target, $source) === 0 || stripos($target . '\\', $source . '\\') === 0)) {
             return _('The folder must not be the recording folder itself or lie inside it.');
@@ -3044,17 +3123,20 @@ class Application_Model_Preference
     /**
      * The copy task's last report for the status line.
      *
+     * @param string $prefix one of the RECORDING_COPY_* constants
+     *
      * @return array{enabled: bool, since: string, last_run: ?string, ok: ?bool, message: string,
-     *               last_file: ?string, last_copied_at: ?string, pending: int, copied_total: int}
+     *               last_file: ?string, last_copied_at: ?string, pending: int, copied_total: int,
+     *               delete_original: bool, deleted_total: int, last_deleted: ?string, waiting: int}
      */
-    public static function getLocalRecordingCopyStatus()
+    private static function getRecordingCopyStatus($prefix)
     {
-        $state = json_decode((string) self::getValue('local_recording_copy_state'), true);
+        $state = json_decode((string) self::getValue($prefix . '_state'), true);
         $state = is_array($state) ? $state : [];
 
         return [
-            'enabled' => self::getLocalRecordingCopyFolder() !== '',
-            'since' => (string) self::getValue('local_recording_copy_since'),
+            'enabled' => self::getRecordingCopyFolder($prefix) !== '',
+            'since' => (string) self::getValue($prefix . '_since'),
             'last_run' => isset($state['last_run']) ? (string) $state['last_run'] : null,
             'ok' => array_key_exists('ok', $state) && $state['ok'] !== null ? (bool) $state['ok'] : null,
             'message' => isset($state['message']) ? (string) $state['message'] : '',
@@ -3062,6 +3144,10 @@ class Application_Model_Preference
             'last_copied_at' => isset($state['last_copied_at']) ? (string) $state['last_copied_at'] : null,
             'pending' => (int) ($state['pending'] ?? 0),
             'copied_total' => (int) ($state['copied_total'] ?? 0),
+            'delete_original' => self::getRecordingCopyDeleteOriginal($prefix),
+            'deleted_total' => (int) ($state['deleted_total'] ?? 0),
+            'last_deleted' => isset($state['last_deleted']) ? (string) $state['last_deleted'] : null,
+            'waiting' => (int) ($state['waiting'] ?? 0),
         ];
     }
 

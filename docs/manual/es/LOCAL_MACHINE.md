@@ -666,6 +666,17 @@ pueda escribir en la carpeta; la línea bajo el campo muestra su último
 informe.  Detalles y comando de registro en
 [Record-per-Show, sección 4](./RECORD_PER_SHOW.md).  Vacío = desactivado.
 
+**Eliminar el original después de la copia** *(desde 2026-12-06,
+desactivado por defecto)*: elimina una grabación de la carpeta de
+grabaciones en cuanto su copia se ha releído y resulta idéntica (suma
+de comprobación), como pronto diez minutos después del programa y, con
+**Copiar las grabaciones de programas a la biblioteca** activado, solo
+cuando ya existe su copia en la biblioteca.  Una grabación que ha
+cambiado después de la copia nunca se elimina.  Las grabaciones no
+forman parte de la copia de seguridad: con esta opción activada, las
+copias son lo único que queda.  Detalles en
+[Record-per-Show, sección 4](./RECORD_PER_SHOW.md).
+
 **Inicio de grabación (s)** *(desde 2026-11-13)*: segundos que la
 grabación de un programa empieza **y** termina más tarde (positivo) o
 más temprano (negativo) que el propio programa, de -60 a 60 con un
@@ -700,6 +711,19 @@ automático directamente en esta sección. Manténgala
 **separada** de la Show Recording Folder para que la limpieza
 de retención nunca toque los archivos por programa. La carpeta
 se crea al guardar si aún no existe.
+
+**Copiar las horas terminadas a** *(desde 2026-12-06)*: una segunda
+carpeta, normalmente en una unidad de red, a la que se copia una vez
+cada hora terminada (audio y archivo de marcas), unos dos minutos
+después de la hora: en su carpeta del día, nombres de archivo sin
+cambios, allí nunca se borra nada.  Mismas reglas y misma tarea de
+Windows RASTATIME-RecordingCopy que la copia de las grabaciones de
+programas descrita arriba.  **Eliminar el original después de la
+copia** (desactivado por defecto) elimina una hora de la carpeta 24/7
+en cuanto su copia se ha releído y resulta idéntica, como pronto diez
+minutos después de la hora.  Detalles en
+[Grabación 24/7, sección 6.5](./RECORD_PER_HOUR.md).  Vacío =
+desactivado.
 
 Ninguna de las dos carpetas es candidata para la Biblioteca —
 las grabaciones se guardan como archivos autónomos para

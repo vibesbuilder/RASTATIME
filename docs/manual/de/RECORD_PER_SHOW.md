@@ -239,7 +239,9 @@ Medienbibliothek importiert, sobald ihre Aufnahmedatei geschlossen
 ist:
 
 - Importiert wird eine **Kopie**; die Datei im Aufnahmeordner bleibt
-  unverändert liegen (Ihr Archiv wird nicht angetastet).
+  unverändert liegen (Ihr Archiv wird nicht angetastet) - es sei denn,
+  **Original nach dem Kopieren löschen** ist eingeschaltet, siehe
+  [Abschnitt 4](#original-nach-dem-kopieren-löschen-seit-2026-12-06).
 - Die Kopie erhält den Track-Typ **Recordings** (wird beim ersten
   Einsatz angelegt), den Titel `<Sendungsname> <JJJJ-MM-TT HH:MM>`,
   den Sendungsnamen als Interpret und das Album `Show Recordings`,
@@ -290,7 +292,9 @@ abholen.  Etwa zwei Minuten nach einer Sendung liegt ihre Aufnahme dort:
   gleichen Namens bleibt, die Kopie bekommt ` (2)`;
 - eine Aufnahme, die noch geschrieben wird, bleibt unberührt, und die
   Kopie kommt zuerst unter einem vorläufigen Namen (`.part`) an, damit
-  niemand eine halbe Datei abholt.
+  niemand eine halbe Datei abholt; seit 2026-12-06 wird sie zurückgelesen
+  und per Prüfsumme (SHA-256) mit dem Original verglichen, bevor sie
+  ihren richtigen Namen bekommt.
 
 Geben Sie den Ordner als **Netzwerkpfad** an
 (`\\server\freigabe\ordner`).  Ein verbundener Laufwerksbuchstabe
@@ -316,6 +320,39 @@ letzten Lauf, die zuletzt kopierte Datei oder den Fehler (Ziel nicht
 erreichbar).  Sie wird rot, wenn die Aufgabe zehn Minuten nicht gelaufen
 ist.  Kopierte Dateien und Fehler stehen außerdem in
 `logs\recording-copy.log`.
+
+Dieselbe Aufgabe kopiert auch die fertigen Stunden der
+[24/7-Aufnahme](./RECORD_PER_HOUR.md), wenn dort **Fertige Stunden
+kopieren nach** gesetzt ist (seit 2026-12-06); ihre Log-Zeilen beginnen
+mit `24/7:`.
+
+### Original nach dem Kopieren löschen *(seit 2026-12-06)*
+
+**Original nach dem Kopieren löschen** (unter dem Kopierordner,
+standardmäßig aus) entfernt eine Aufnahme aus dem Aufnahmeordner,
+sobald
+
+- ihre Kopie beim Anlegen zurückgelesen und per Prüfsumme (SHA-256)
+  mit dem Original verglichen wurde,
+- sich die Aufnahme seitdem nicht geändert hat (gleiche Größe und
+  Zeit),
+- die Sendung vor mindestens zehn Minuten geendet hat und
+- bei eingeschaltetem **Sendungsaufnahmen in die Bibliothek kopieren**
+  ihre Bibliothekskopie existiert (die Episode, die zur Uhrzeit im
+  Dateinamen beginnt, ist mit einer importierten Bibliotheksdatei
+  verknüpft).
+
+Eine Aufnahme, deren Bibliothekskopie fehlt - etwa eine, die ein
+Playout-Neustart verkürzt hat -, bleibt liegen; die Zeile unter dem
+Kopierordner zählt solche Originale als „vorerst behalten".  Eine vor
+dem 2026-12-06 kopierte Aufnahme trägt keine Prüfsumme und wird nie
+gelöscht.  Am Ziel löscht die Aufgabe nichts, und solange der
+Kopierordner leer ist, überhaupt nichts.
+
+> **Aufnahmen sind nicht Teil des [Backups](./BACKUP.md).**  Ist diese
+> Option eingeschaltet, sind die Kopie im Kopierordner (und die
+> Bibliothekskopie) alles, was bleibt - legen Sie den Kopierordner auf
+> ein Laufwerk, das selbst gesichert oder redundant ist.
 
 ### Aus dem Dateisystem
 

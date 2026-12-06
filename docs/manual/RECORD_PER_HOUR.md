@@ -82,6 +82,8 @@ section directly above "Show Recording Folder"):
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Default **MP3**. |
 | **Bitrate** | 96–320 kbps. Default **192** (archive-grade-enough, ~half the disk of 320). |
 | **Delete after (days)** | Automatic cleanup window. `0` = keep forever. |
+| **Copy finished hours to** | *(since 2026-12-06)* Second folder that receives a copy of every finished hour, see [§6.5](#65-copying-finished-hours-to-a-second-folder-since-2026-12-06). Empty = off. No playout restart needed. |
+| **Delete the original after the copy** | *(since 2026-12-06)* Off by default; removes an hour from the 24/7 folder once its copy is verified, see [§6.5](#65-copying-finished-hours-to-a-second-folder-since-2026-12-06). |
 
 Click **Save**, then **restart the playout service** to apply
 (see [§5](#5-applying-changes)). The status line reminds you.
@@ -203,6 +205,52 @@ that many days old. It runs about once an hour.
 It only ever touches `YYYY-MM-DD`-named day folders **inside the
 24/7 folder** — your Show Recording Folder and any other files
 are never affected. `0` disables cleanup (keep forever).
+
+---
+
+## 6.5 Copying finished hours to a second folder *(since 2026-12-06)*
+
+**Copy finished hours to** names a second folder - typically one
+on a network drive.  About two minutes after an hour has ended,
+its audio file (plus a second part `… .2.<ext>` if the recorder
+started one) and its cue sidecar appear there:
+
+- in the same day folder as in the 24/7 folder
+  (`<folder>\<YYYY-MM-DD>\…`), file names unchanged; the cue
+  sidecar arrives after its audio;
+- each file **once**: a file somebody moved away is not put back;
+- only hours finished after the folder was set (or changed), and
+  none older than 14 days;
+- nothing is ever deleted or overwritten at the target -
+  **Delete after (days)** applies to the 24/7 folder only; a
+  different file of the same name stays, the copy gets ` (2)`;
+- the copy arrives under a temporary name (`.part`) first, is read
+  back and compared with the original by checksum (SHA-256), and
+  only then gets its real name.
+
+Enter the folder as a **network path** (`\\server\share\folder`);
+the page refuses a mapped drive letter and a folder inside the
+24/7 folder.  The copying is done by the same Windows task
+**RASTATIME-RecordingCopy** as for the show recordings - see
+[Record-per-Show, section 4](./RECORD_PER_SHOW.md#from-the-copy-folder-since-2026-11-14)
+for the one-time registration.  The line under the field shows the
+task's last report; the lines of the 24/7 copy in
+`logs\recording-copy.log` start with `24/7:`.
+
+**Delete the original after the copy** (off by default) removes
+an hour (audio and cue sidecar) from the 24/7 folder once
+
+- its copy was read back and found identical when it was made,
+- the file has not changed since (same size and time), and
+- the hour ended at least ten minutes ago.
+
+A file copied before 2026-12-06 carries no checksum and is never
+deleted.  The line under the copy folder also counts the deleted
+originals.
+
+> **Recordings are not part of the [backup](./BACKUP.md).**  With
+> deletion switched on, the copy is the only file left - point the
+> copy folder at a drive that is itself backed up or redundant.
 
 ---
 

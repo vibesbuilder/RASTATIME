@@ -922,15 +922,11 @@ class PreferenceController extends Zend_Controller_Action
         $copyFolder = null;
         if ($this->_getParam('copy_folder') !== null) {
             $copyFolder = trim((string) $this->_getParam('copy_folder'));
-            $copyError = Application_Model_Preference::localRecordingCopyFolderError($copyFolder);
-            if ($copyError === null && $copyFolder !== '' && $folder !== '') {
-                // against the recording folder of THIS save
-                $src = rtrim(str_replace('/', '\\', $folder), '\\');
-                $dst = rtrim(str_replace('/', '\\', $copyFolder), '\\');
-                if (strcasecmp($dst, $src) === 0 || stripos($dst . '\\', $src . '\\') === 0) {
-                    $copyError = _('The folder must not be the recording folder itself or lie inside it.');
-                }
-            }
+            $copyError = $this->recordingCopyTargetError(
+                $copyFolder,
+                Application_Model_Preference::localRecordingCopyFolderError($copyFolder),
+                $folder
+            );
             if ($copyError !== null) {
                 $this->_helper->json->sendJson(['ok' => false, 'error' => $copyError]);
 
@@ -940,6 +936,9 @@ class PreferenceController extends Zend_Controller_Action
 
         // RASTATIME 2026-10-19 - copy finished recordings into the library
         $copyToLibrary = in_array(strtolower(trim((string) $this->_getParam('copy_to_library', 'false'))), ['true', '1', 'on', 'yes'], true);
+        // RASTATIME 2026-12-06 - "Delete the original after the copy"
+        // (absent = keep the stored value)
+        $deleteOriginal = $this->recordingFlagParam('delete_original');
         Application_Model_Preference::setLocalRecordingFolder($folder);
         Application_Model_Preference::setLocalRecordingFormat($format);
         Application_Model_Preference::setLocalRecordingBitrate($bitrate);
@@ -947,6 +946,9 @@ class PreferenceController extends Zend_Controller_Action
         Application_Model_Preference::setLocalRecordingStartOffset($startOffset);
         if ($copyFolder !== null) {
             Application_Model_Preference::setLocalRecordingCopyFolder($copyFolder);
+        }
+        if ($deleteOriginal !== null) {
+            Application_Model_Preference::setLocalRecordingCopyDeleteOriginal($deleteOriginal);
         }
         if ((float) $startOffset !== (float) $offsetBefore) {
             // the playout reads the offset with the schedule: fetch it now
@@ -958,7 +960,8 @@ class PreferenceController extends Zend_Controller_Action
         }
         Logging::info('Local Recording Folder set to: ' . ($folder === '' ? '(disabled)' : $folder)
             . ", format {$format} {$bitrate}k, copy to library " . ($copyToLibrary ? 'on' : 'off')
-            . ', record start ' . number_format((float) $startOffset, 1, '.', '') . ' s');
+            . ', record start ' . number_format((float) $startOffset, 1, '.', '') . ' s'
+            . ', delete original after the copy ' . (Application_Model_Preference::getLocalRecordingCopyDeleteOriginal() ? 'on' : 'off'));
         $this->_helper->json->sendJson([
             'ok' => true,
             'folder' => $folder,
@@ -967,7 +970,51 @@ class PreferenceController extends Zend_Controller_Action
             'copy_to_library' => $copyToLibrary,
             'start_offset' => (float) $startOffset,
             'copy_folder' => Application_Model_Preference::getLocalRecordingCopyFolder(),
+            'delete_original' => Application_Model_Preference::getLocalRecordingCopyDeleteOriginal(),
         ]);
+    }
+
+    /**
+     * RASTATIME 2026-12-06 - an optional on/off parameter of the recording
+     * saves: true / false, or null when it was not sent (keep the stored
+     * value - an older page open in another tab must not switch it off).
+     *
+     * @param string $name
+     *
+     * @return null|bool
+     */
+    private function recordingFlagParam($name)
+    {
+        $raw = $this->_getParam($name);
+        if ($raw === null) {
+            return null;
+        }
+
+        return in_array(strtolower(trim((string) $raw)), ['true', '1', 'on', 'yes'], true);
+    }
+
+    /**
+     * RASTATIME 2026-12-06 - why $copyFolder is no usable copy target for
+     * a recording folder (the stored one and the one of this save), null
+     * when it is fine.
+     *
+     * @param string      $copyFolder
+     * @param null|string $error       result of the Preference check
+     * @param string      $folder      recording folder of this save
+     *
+     * @return null|string
+     */
+    private function recordingCopyTargetError($copyFolder, $error, $folder)
+    {
+        if ($error === null && $copyFolder !== '' && $folder !== '') {
+            $src = rtrim(str_replace('/', '\\', $folder), '\\');
+            $dst = rtrim(str_replace('/', '\\', $copyFolder), '\\');
+            if (strcasecmp($dst, $src) === 0 || stripos($dst . '\\', $src . '\\') === 0) {
+                $error = _('The folder must not be the recording folder itself or lie inside it.');
+            }
+        }
+
+        return $error;
     }
 
     /**
@@ -1039,19 +1086,45 @@ class PreferenceController extends Zend_Controller_Action
             return;
         }
 
+        // RASTATIME 2026-12-06 - "Copy finished hours to" + "Delete the
+        // original after the copy" (absent = keep the stored values)
+        $copyFolder = null;
+        if ($this->_getParam('copy_folder') !== null) {
+            $copyFolder = trim((string) $this->_getParam('copy_folder'));
+            $copyError = $this->recordingCopyTargetError(
+                $copyFolder,
+                Application_Model_Preference::local247RecordingCopyFolderError($copyFolder),
+                $folder
+            );
+            if ($copyError !== null) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => $copyError]);
+
+                return;
+            }
+        }
+        $deleteOriginal = $this->recordingFlagParam('delete_original');
+
         Application_Model_Preference::setLocal247RecordingEnabled($enabled);
         Application_Model_Preference::setLocal247RecordingFolder($folder);
         Application_Model_Preference::setLocal247RecordingFormat($format);
         Application_Model_Preference::setLocal247RecordingBitrate($bitrate);
         Application_Model_Preference::setLocal247RecordingRetentionDays($retention);
+        if ($copyFolder !== null) {
+            Application_Model_Preference::setLocal247RecordingCopyFolder($copyFolder);
+        }
+        if ($deleteOriginal !== null) {
+            Application_Model_Preference::setLocal247RecordingCopyDeleteOriginal($deleteOriginal);
+        }
 
         Logging::info(sprintf(
-            '24/7 Recording config saved: enabled=%s folder=%s format=%s bitrate=%dk retention=%dd',
+            '24/7 Recording config saved: enabled=%s folder=%s format=%s bitrate=%dk retention=%dd copy=%s delete original=%s',
             $enabled ? '1' : '0',
             $folder === '' ? '(none)' : $folder,
             $format,
             $bitrate,
-            $retention
+            $retention,
+            Application_Model_Preference::getLocal247RecordingCopyFolder() === '' ? '(off)' : Application_Model_Preference::getLocal247RecordingCopyFolder(),
+            Application_Model_Preference::getLocal247RecordingCopyDeleteOriginal() ? 'on' : 'off'
         ));
 
         $this->_helper->json->sendJson([
@@ -1062,6 +1135,8 @@ class PreferenceController extends Zend_Controller_Action
             'bitrate' => $bitrate,
             'retention_days' => $retention,
             'restart_required' => true,
+            'copy_folder' => Application_Model_Preference::getLocal247RecordingCopyFolder(),
+            'delete_original' => Application_Model_Preference::getLocal247RecordingCopyDeleteOriginal(),
         ]);
     }
 

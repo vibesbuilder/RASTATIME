@@ -1,38 +1,53 @@
 """
-RASTATIME 2026-11-14 - copy finished show recordings to a second folder.
+RASTATIME 2026-11-14 - copy finished recordings to a second folder.
 
 Settings -> Local Machine -> Show Recording -> "Copy finished recordings
 to": the folder (usually on a network drive) where the show makers pick up
-their recordings.  ``manage.py recording_copy`` - fired every two minutes
+their recordings.  Since 2026-12-06 (§23.150) the 24/7 recording has its
+own "Copy finished hours to", and both may delete the original once the
+copy is verified.  ``manage.py recording_copy`` - fired every two minutes
 by the Windows task RASTATIME-RecordingCopy, which runs under an account
 that may write there (the services run as SYSTEM and may not) - copies
 every recording that
 
   * was finished after the setting was switched on (``..._since``),
   * is not being written any more (no other process has it open, and its
-    last write is a few seconds old),
+    last write is a few seconds old; a 24/7 hour only after the hour),
   * has not been copied before (ledger), so a file a show maker moved away
     from the target is not put back,
 
-flat into the target: first as ``<name>.part``, then renamed, so nobody
+into the target: show recordings flat, the 24/7 hours (audio parts and the
+``.cues.json`` sidecar) in their ``YYYY-MM-DD`` day folder.  First as
+``<name>.part``, read back and compared by SHA-256, then renamed, so nobody
 picks up half a file.  Nothing is ever deleted or overwritten at the
 target; a name that is taken by a different file gets " (2)".
 
+"Delete the original after the copy" (off by default) removes a file from
+the recording folder only when its copy was verified at copy time, the
+file has not changed since, its last write is at least
+``DELETE_GRACE_SECONDS`` old and the job's own condition holds (a show
+recording: its library import has finished when "Copy Show Recordings into
+Library" is on).  Copies made before 2026-12-06 carry no checksum and are
+never deleted.
+
 The result of every run is stored as JSON in ``cc_pref`` (status line of
 the settings page).  The functions below take plain paths and dicts, so
-they are testable without a database; only :func:`run_from_settings`
-touches the settings.
+they are testable without a database; only the ``*_from_settings``
+functions touch the settings.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
 from collections.abc import Callable
-from datetime import UTC, datetime
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -40,15 +55,59 @@ SOURCE_KEY = "local_recording_folder"
 TARGET_KEY = "local_recording_copy_folder"
 SINCE_KEY = "local_recording_copy_since"
 STATE_KEY = "local_recording_copy_state"
+DELETE_KEY = "local_recording_copy_delete_original"
+LIBRARY_KEY = "local_recording_copy_to_library"
 
 AUDIO_EXTENSIONS = frozenset({".mp3", ".m4a", ".aac", ".ogg", ".opus"})
+CUES_SUFFIX = ".cues.json"
 #: Liquidsoap's start-up sentinel and aborted recordings are tiny.
 MIN_BYTES = 64 * 1024
 #: A file whose last write is younger than this may still be flushed.
 SETTLE_SECONDS = 15.0
+#: A 24/7 hour counts as finished this long after its end (the recorder
+#: rotates on the hour, the cue writer writes the hour's last marks).
+HOUR_MARGIN_SECONDS = 90.0
+#: An original is deleted at the earliest this long after its last write.
+DELETE_GRACE_SECONDS = 600.0
 PART_SUFFIX = ".part"
 COPY_CHUNK = 1024 * 1024
 MAX_MESSAGE = 300
+
+#: "<YYYY-MM-DD HH>-00[.N].<ext>" / "...cues.json" of the 24/7 recorder
+HOUR_NAME = re.compile(
+    r"^(\d{4})-(\d{2})-(\d{2}) (\d{2})-00(?:\.\d+)?\.(?:cues\.json|mp3|m4a|aac|ogg|opus)$",
+    re.IGNORECASE,
+)
+DAY_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+#: "<YYYY-MM-DD HH-MM-SS> - <show>.<ext>" of the per-show recorder
+SHOW_STAMP = re.compile(r"^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})\b")
+
+
+@dataclass(frozen=True)
+class Job:
+    """One copy job: its settings keys and the layout of its recordings."""
+
+    label: str  # prefix of the log lines ("" for the show recordings)
+    source_key: str
+    target_key: str
+    since_key: str
+    state_key: str
+    delete_key: str
+    hourly: bool  # 24/7 layout: day folders kept, cue sidecars, hour must be over
+    lookback_days: Optional[float]  # older files are left out and forgotten
+
+
+SHOW_JOB = Job("", SOURCE_KEY, TARGET_KEY, SINCE_KEY, STATE_KEY, DELETE_KEY, False, None)
+HOURLY_JOB = Job(
+    "24/7",
+    "local_247_recording_folder",
+    "local_247_recording_copy_folder",
+    "local_247_recording_copy_since",
+    "local_247_recording_copy_state",
+    "local_247_recording_copy_delete_original",
+    True,
+    14.0,
+)
 
 
 def utc_iso(ts: Optional[float] = None) -> str:
@@ -107,25 +166,59 @@ def ledger_key(source: Path, path: Path) -> str:
     return path.relative_to(source).as_posix()
 
 
+def is_cues(path: Path) -> bool:
+    return path.name.lower().endswith(CUES_SUFFIX)
+
+
+def hour_end(name: str) -> Optional[datetime]:
+    """Local wall-clock end of the 24/7 hour a file belongs to (naive), None for other names."""
+    match = HOUR_NAME.match(name)
+    if not match:
+        return None
+    year, month, day, hour = (int(x) for x in match.groups())
+    try:
+        return datetime(year, month, day, hour) + timedelta(hours=1)
+    except ValueError:
+        return None
+
+
+def hour_finished(name: str, local_now: datetime) -> bool:
+    end = hour_end(name)
+    return end is not None and local_now >= end + timedelta(seconds=HOUR_MARGIN_SECONDS)
+
+
+def local_now_of(now: float) -> datetime:
+    """The machine's local wall clock (naive) - the recorder names its files by it."""
+    return datetime.fromtimestamp(now)
+
+
 def find_candidates(
     source: Path,
     since: float,
     ledger: dict,
     now: float,
     locked: Callable[[Path], bool] = is_locked,
+    hourly: bool = False,
+    lookback: Optional[float] = None,
+    local_now: Optional[datetime] = None,
 ) -> list[Path]:
     """The finished recordings that have not been copied yet, oldest first."""
+    local_now = local_now or local_now_of(now)
+    oldest = max(since, now - lookback) if lookback else since
     found: list[tuple[float, Path]] = []
     for root, _dirs, files in os.walk(source):
         for name in files:
             path = Path(root) / name
-            if path.suffix.lower() not in AUDIO_EXTENSIONS:
+            cues = hourly and is_cues(path)
+            if path.suffix.lower() not in AUDIO_EXTENSIONS and not cues:
+                continue
+            if hourly and not hour_finished(name, local_now):
                 continue
             try:
                 stat = path.stat()
             except OSError:
                 continue
-            if stat.st_size < MIN_BYTES or stat.st_mtime < since:
+            if (not cues and stat.st_size < MIN_BYTES) or stat.st_mtime < oldest:
                 continue
             if now - stat.st_mtime < SETTLE_SECONDS:
                 continue
@@ -134,23 +227,57 @@ def find_candidates(
             if locked(path):
                 continue
             found.append((stat.st_mtime, path))
-    return [path for _mtime, path in sorted(found)]
+    if hourly:
+        # hour by hour, the sidecar after its audio (it is written during
+        # the hour, so it is older): a receiver sees the sidecar last
+        def hour_order(item):
+            path = item[1]
+            return (hour_end(path.name) or datetime.min, is_cues(path), str(path))
+
+        return [path for _mtime, path in sorted(found, key=hour_order)]
+    return [path for _mtime, path in sorted(found, key=lambda f: (f[0], str(f[1])))]
 
 
-def free_target_name(target: Path, name: str, size: int) -> tuple[Optional[str], bool]:
+def sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(COPY_CHUNK), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+class _HashingReader:
+    """A file object that hashes what is read through it."""
+
+    def __init__(self, handle):
+        self._handle = handle
+        self.digest = hashlib.sha256()
+
+    def read(self, size=-1):
+        data = self._handle.read(size)
+        self.digest.update(data)
+        return data
+
+
+def free_target_name(
+    target: Path, name: str, size: int, sha256: Optional[Callable[[], str]] = None
+) -> tuple[Optional[str], bool]:
     """
     ``(file name to write, already_there)``.  A file of this name and size
-    at the target counts as copied (nothing is written); a different file
-    of this name is never overwritten - the copy gets " (2)", " (3)", ...
+    (and, when ``sha256`` is given, the same content) at the target counts
+    as copied - nothing is written; a different file of this name is never
+    overwritten - the copy gets " (2)", " (3)", ...
     """
     stem, suffix = os.path.splitext(name)
+    if name.lower().endswith(CUES_SUFFIX):
+        stem, suffix = name[: -len(CUES_SUFFIX)], name[-len(CUES_SUFFIX) :]
     candidate = name
     for number in range(2, 100):
         existing = target / candidate
         if not existing.exists():
             return candidate, False
         try:
-            if existing.stat().st_size == size:
+            if existing.stat().st_size == size and (sha256 is None or sha256_of(existing) == sha256()):
                 return None, True
         except OSError:
             pass
@@ -158,24 +285,37 @@ def free_target_name(target: Path, name: str, size: int) -> tuple[Optional[str],
     raise OSError(f"no free name for {name} in {target}")
 
 
-def copy_one(path: Path, target: Path) -> tuple[str, int, bool]:
+def copy_one(path: Path, target: Path) -> tuple[str, int, bool, str]:
     """
-    Copy one recording flat into ``target``; ``(name at the target, bytes,
-    written)``.  Written as ``<name>.part`` and renamed when complete.
+    Copy one file into ``target``; ``(name at the target, bytes, written,
+    sha256)``.  Written as ``<name>.part``, read back and compared by
+    SHA-256, renamed when complete.  A file already at the target with the
+    same content counts as copied (verified the same way).
     """
     size = path.stat().st_size
-    name, already_there = free_target_name(target, path.name, size)
+    source_sum: list[str] = []
+
+    def source_sha() -> str:
+        if not source_sum:
+            source_sum.append(sha256_of(path))
+        return source_sum[0]
+
+    name, already_there = free_target_name(target, path.name, size, source_sha)
     if already_there:
-        return path.name, size, False
+        return path.name, size, False, source_sha()
     part = target / (name + PART_SUFFIX)
     try:
         if part.exists():
             part.unlink()  # our own leftover of an interrupted run
         with open(path, "rb") as src, open(part, "wb") as dst:
-            shutil.copyfileobj(src, dst, COPY_CHUNK)
+            reader = _HashingReader(src)
+            shutil.copyfileobj(reader, dst, COPY_CHUNK)
         written = part.stat().st_size
         if written != size:
             raise OSError(f"copied {written} of {size} bytes")
+        digest = reader.digest.hexdigest()
+        if sha256_of(part) != digest:
+            raise OSError("the copy reads back different from the original")
         try:
             stat = path.stat()
             os.utime(part, (stat.st_atime, stat.st_mtime))
@@ -189,7 +329,7 @@ def copy_one(path: Path, target: Path) -> tuple[str, int, bool]:
         except OSError:
             pass
         raise
-    return name, size, True
+    return name, size, True, digest
 
 
 def empty_state() -> dict:
@@ -203,6 +343,10 @@ def empty_state() -> dict:
         "last_copied_at": None,
         "copied_total": 0,
         "ledger": {},
+        # 2026-12-06 - "Delete the original after the copy"
+        "deleted_total": 0,
+        "last_deleted": None,
+        "waiting": 0,
     }
 
 
@@ -221,6 +365,69 @@ def load_state(raw) -> dict:
     return state
 
 
+def _inside(source: Path, path: Path) -> bool:
+    try:
+        path.resolve().relative_to(source.resolve())
+    except (OSError, ValueError):
+        return False
+    return True
+
+
+def delete_originals(
+    source: Path,
+    new: dict,
+    now: float,
+    log: Callable[[str], None],
+    locked: Callable[[Path], bool],
+    hourly: bool,
+    may_delete: Optional[Callable[[Path], bool]],
+    local_now: datetime,
+) -> list[str]:
+    """
+    Delete the originals whose copy was verified (see the module doc);
+    returns the errors.  ``new["waiting"]`` counts the verified originals
+    that stay for now (too fresh, or the job's condition does not hold yet).
+    """
+    errors: list[str] = []
+    waiting = 0
+    for key, entry in list(new["ledger"].items()):
+        if not isinstance(entry, dict) or not entry.get("verified") or not entry.get("sha256"):
+            continue
+        path = source / key
+        if not _inside(source, path):
+            continue
+        cues = hourly and is_cues(path)
+        if path.suffix.lower() not in AUDIO_EXTENSIONS and not cues:
+            continue
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+        if stat.st_size != entry.get("size") or abs(stat.st_mtime - float(entry.get("mtime", -1))) > 1.0:
+            continue  # changed since the copy: never delete
+        if now - stat.st_mtime < DELETE_GRACE_SECONDS or (hourly and not hour_finished(path.name, local_now)):
+            waiting += 1
+            continue
+        if may_delete is not None and not may_delete(path):
+            waiting += 1
+            continue
+        if locked(path):
+            waiting += 1
+            continue
+        try:
+            path.unlink()
+        except OSError as exc:
+            errors.append(f"{path.name}: original not deleted: {exc}")
+            log(f"ERROR {path.name}: original not deleted: {exc}")
+            continue
+        del new["ledger"][key]
+        new["deleted_total"] = int(new.get("deleted_total") or 0) + 1
+        new["last_deleted"] = utc_iso(now)
+        log(f"deleted the original {key} (copy verified)")
+    new["waiting"] = waiting
+    return errors
+
+
 def run(
     source: Optional[str],
     target: Optional[str],
@@ -229,9 +436,15 @@ def run(
     now: Optional[float] = None,
     log: Callable[[str], None] = lambda _line: None,
     locked: Callable[[Path], bool] = is_locked,
+    hourly: bool = False,
+    delete: bool = False,
+    may_delete: Optional[Callable[[Path], bool]] = None,
+    lookback: Optional[float] = None,
+    local_now: Optional[datetime] = None,
 ) -> dict:
     """One pass; returns the new state (the old one is not modified)."""
     now = time.time() if now is None else now
+    local_now = local_now or local_now_of(now)
     new = load_state(json.dumps(state))
     new["last_run"] = utc_iso(now)
     new["pending"] = 0
@@ -248,21 +461,42 @@ def run(
         return fail(f"target folder not reachable: {target or '(not set)'}")
     source_path, target_path = Path(source), Path(target)
 
-    # entries of recordings that are gone from the recording folder
-    for key in [k for k in new["ledger"] if not (source_path / k).exists()]:
-        del new["ledger"][key]
+    # entries of recordings that are gone from the recording folder, and
+    # (24/7) of files older than the look-back window
+    for key in list(new["ledger"]):
+        entry = new["ledger"][key]
+        too_old = (
+            lookback is not None
+            and isinstance(entry, dict)
+            and float(entry.get("mtime", now)) < now - lookback
+        )
+        if too_old or not (source_path / key).exists():
+            del new["ledger"][key]
 
-    todo = find_candidates(source_path, since, new["ledger"], now, locked)
+    todo = find_candidates(
+        source_path, since, new["ledger"], now, locked, hourly, lookback, local_now
+    )
     errors: list[str] = []
     for index, path in enumerate(todo):
+        target_dir = target_path
+        if hourly and DAY_NAME.match(path.parent.name) and path.parent != source_path:
+            target_dir = target_path / path.parent.name
         try:
-            name, size, written = copy_one(path, target_path)
+            target_dir.mkdir(exist_ok=True)
+            stat = path.stat()
+            name, size, written, digest = copy_one(path, target_dir)
         except OSError as exc:
             errors.append(f"{path.name}: {exc}")
             log(f"ERROR {path.name}: {exc}")
             new["pending"] = len(todo) - index
             break  # the target is probably gone; the next run tries again
-        new["ledger"][ledger_key(source_path, path)] = {"at": utc_iso(now), "size": size}
+        new["ledger"][ledger_key(source_path, path)] = {
+            "at": utc_iso(now),
+            "size": size,
+            "mtime": stat.st_mtime,
+            "sha256": digest,
+            "verified": True,
+        }
         new["last_file"] = name
         new["last_copied_at"] = utc_iso(now)
         new["copied_total"] = int(new.get("copied_total") or 0) + 1
@@ -271,29 +505,106 @@ def run(
             if written
             else f"already at the target, not copied again: {name}"
         )
+    if delete:
+        errors += delete_originals(
+            source_path, new, now, log, locked, hourly, may_delete, local_now
+        )
+    else:
+        new["waiting"] = 0
     new["ok"] = not errors
     new["message"] = errors[0][:MAX_MESSAGE] if errors else ""
     return new
 
 
-def run_from_settings(log: Callable[[str], None] = lambda _line: None) -> Optional[dict]:
+# ---------------------------------------------------------------------------
+# with the settings
+# ---------------------------------------------------------------------------
+
+
+def _truthy(value) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def library_import_done(path: Path) -> bool:
     """
-    Read the settings, run one pass, store the state.  None when the copy
-    is switched off (no target folder set) - nothing is read or written
-    beyond the two settings then.
+    A show recording may go once its library copy exists: with "Copy Show
+    Recordings into Library" on, the episode that starts at the time in the
+    file name must be linked to an imported library file (the import copies
+    the original at the end of the show; without ffmpeg the analyzer copies
+    it later).  Unknown episode = keep the original.
+    """
+    from django.db import connection  # noqa: PLC0415
+
+    from . import root as storage_root  # noqa: PLC0415
+
+    if not _truthy(storage_root.read_setting(LIBRARY_KEY)):
+        return True
+    match = SHOW_STAMP.match(path.name)
+    if not match:
+        return False
+    try:
+        local = datetime(*(int(x) for x in match.groups()))
+        starts = datetime.fromtimestamp(time.mktime(local.timetuple()), tz=UTC)
+    except (OverflowError, ValueError):
+        return False
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM cc_show_instances si JOIN cc_files f ON f.id = si.file_id"
+            " WHERE si.starts BETWEEN %s AND %s AND f.import_status = 0 AND f.file_exists"
+            " LIMIT 1",
+            [
+                (starts - timedelta(seconds=2)).replace(tzinfo=None),
+                (starts + timedelta(seconds=2)).replace(tzinfo=None),
+            ],
+        )
+        return cur.fetchone() is not None
+
+
+def run_from_settings(
+    log: Callable[[str], None] = lambda _line: None, job: Job = SHOW_JOB
+) -> Optional[dict]:
+    """
+    Read the settings of ``job``, run one pass, store the state.  None when
+    the copy is switched off (no target folder set) - nothing is read or
+    written beyond the settings then.
     """
     from . import root as storage_root  # noqa: PLC0415
 
-    target = (storage_root.read_setting(TARGET_KEY) or "").strip()
+    target = (storage_root.read_setting(job.target_key) or "").strip()
     if not target:
         return None
-    source = (storage_root.read_setting(SOURCE_KEY) or "").strip()
-    since = parse_utc(storage_root.read_setting(SINCE_KEY))
+    source = (storage_root.read_setting(job.source_key) or "").strip()
+    since = parse_utc(storage_root.read_setting(job.since_key))
     if since is None:
         # switched on without a start mark: from now on only
         since = time.time()
-        storage_root.write_setting(SINCE_KEY, utc_iso(since))
-    state = load_state(storage_root.read_setting(STATE_KEY))
-    new = run(source, target.rstrip("\\/") or target, since, state, log=log)
-    storage_root.write_setting(STATE_KEY, json.dumps(new))
+        storage_root.write_setting(job.since_key, utc_iso(since))
+    state = load_state(storage_root.read_setting(job.state_key))
+    new = run(
+        source,
+        target.rstrip("\\/") or target,
+        since,
+        state,
+        log=log,
+        hourly=job.hourly,
+        delete=_truthy(storage_root.read_setting(job.delete_key)),
+        may_delete=None if job.hourly else library_import_done,
+        lookback=job.lookback_days * 86400.0 if job.lookback_days else None,
+    )
+    storage_root.write_setting(job.state_key, json.dumps(new))
     return new
+
+
+def run_all(log: Callable[[str], None] = lambda _line: None) -> list[dict]:
+    """Both jobs, one after the other; the states of the jobs that are switched on."""
+    states = []
+    for job in (SHOW_JOB, HOURLY_JOB):
+        prefix = f"{job.label}: " if job.label else ""
+        try:
+            state = run_from_settings(lambda line, p=prefix: log(p + line), job)
+        except Exception as exc:  # noqa: BLE001 - one job must not stop the other
+            log(f"{prefix}ERROR {type(exc).__name__}: {exc}")
+            state = {"ok": False}
+        if state is not None:
+            states.append(state)
+    return states
