@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   festen Titel.  Jetzt werden die Zeilen unverändert mitkopiert (Datei, Reihenfolge, Cue-Punkte,
   Cliplänge, Fades, Überblendung), bei dynamischen Blöcken die erzeugte Vorschau; die Länge kommt vom
   Original, die ganze Kopie läuft in einer Transaktion.  Auf der Referenzmaschine gibt es derzeit keinen
-  statischen Block.  ARCHITECTURE 0.180 (§23.148), Manual LIBRARY x4, TEST_PLAN A2.24.
+  statischen Block.  ARCHITECTURE 0.180 (§23.148), Manual LIBRARY x4, TEST_PLAN A2.24 (ef9ddd1c).
 
 ## [1.15.0] - 2026-12-03
 
