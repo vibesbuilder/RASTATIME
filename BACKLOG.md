@@ -107,7 +107,7 @@ Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwar
 - Duplikat im Browser (Line Input + Webstream) vom Operator ABGENOMMEN 2026-12-03.
 - Dead-Air-Text (Sendung + DJ) vom Operator ABGENOMMEN (gemeldet 2026-12-06).  Erledigt, ausgeliefert in v1.15.0.
 
-### 🟡 „Description“ als Feld der erweiterten Library-Suche - Defer (Operator 2026-12-03: erst Variante A testen)
+### ✅ „Description“ als Feld der erweiterten Library-Suche - ERLEDIGT ohne Code (Variante A vom Operator abgenommen, gemeldet 2026-12-06)
 
 Befund 2026-12-03: Die erweiterte Suche zeigt je sichtbarer Spalte ein Feld (`library.js
 setColumnFilter`); *Description* ist bei Tracks nur ausgeblendet (21.802 von 25.202 Tracks haben eine
@@ -115,6 +115,7 @@ Beschreibung).  **Variante A** (ohne Code): Spalte über „Show / hide columns�
 das Feld.  **Variante B** (~15-20 Zeilen JS + Manual ×4): das Feld steht immer in der erweiterten Suche,
 auch bei ausgeblendeter Spalte.
 **Vorbedingung für B:** Operator hat A probiert und will die Spalte nicht in der Tabelle.
+**Ergebnis:** Variante A reicht (Operator, gemeldet 2026-12-06); B entfällt.
 
 ### ✅ Show-Werte nach Sendungsende: Category, Own production, Hosts involved - GEBAUT + ABGENOMMEN 2026-12-02 (§23.143, f359be19)
 
