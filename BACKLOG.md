@@ -9913,6 +9913,8 @@ macht der VPS).  SFTP-Konto auf dem VPS nur mit Sicht auf den Eingangsordner (Sa
 - **P2 Export an RASTAREWIND:** neuer Job im RASTATIME-WORKER mit `sftp.exe` (Schlüssel, gepinnter
   Host-Key, kein neues Paket), Ledger-Tabelle, Upload-Limit, Statuszeile; Vertragsdokument
   `docs/integration/RASTAREWIND_EXPORT.md`.  ~2,5-3 Tage.
+  **Vertrag als Entwurf geschrieben 2026-12-06** (Version 1, Abschnitt 12 = offene Punkte zur Bestätigung beider
+  Seiten; Abweichung von „wie im Studio“: die Cue-Datei geht ohne Webstream-`uri` und ohne Line-In-`name`).
 - **P3 Segmente = Sendeverlauf:** Option B (Musik-Abschnitte SIND Verlaufszeilen, Wort-Abschnitte und
   Zusatzangaben in `cc_episode_region` mit `history_id`); A = Hinweis + Abgleich-Knopf; C = zwei Kopien
   synchronisieren (nicht empfohlen).  ~2-3 Tage (B).

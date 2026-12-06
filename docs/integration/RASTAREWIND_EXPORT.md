@@ -1,0 +1,417 @@
+# RASTAREWIND export - interface contract
+
+**Contract version 1 - DRAFT (2026-12-06), binding once both sides have
+confirmed it (section 12).**
+
+RASTATIME (the studio) pushes the 24/7 recording and a data extract by
+SFTP into an inbox on the VPS of RASTAREWIND, a catch-up player
+("7 days back").  This document is the fixed interface between the two
+projects, which are built by different people: everything the receiver
+may rely on is written here, everything not written here may change.
+
+Terms: **MUST** / **MUST NOT** are binding, **SHOULD** is a strong
+recommendation, **MAY** is optional.
+
+---
+
+## 1. Responsibilities in one table
+
+| | RASTATIME (sender) | RASTAREWIND (receiver) |
+|---|---|---|
+| Transport | connects by SFTP with its key, checks the pinned host key | runs the SFTP account (section 3) |
+| Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
+| Data extract | replaces `rastatime-export.json` (section 7) | reads it, ignores unknown keys |
+| Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
+| Window | uploads today + the 7 full days before | keeps at least that much |
+
+---
+
+## 2. The window ("7 days back")
+
+The window is **the current day plus the seven full days before it**, in
+the station time zone.  On a Sunday the listener can still play the whole
+Sunday of the previous week, from 00:00.
+
+```
+window start = 00:00 local time, 7 days before today
+window end   = now (only finished hours are uploaded, section 5)
+```
+
+Example, station time zone Europe/Berlin, now = Sunday 2026-12-06
+18:20: the window starts on Sunday 2026-11-29 00:00 +01:00.  The hour
+`2026-12-06 17-00` is uploaded after 18:01:30, `18-00` after 19:01:30.
+
+RASTATIME uploads nothing older than the window start.  The receiver
+SHOULD delete what is older than its own window; RASTATIME never
+deletes remotely.
+
+---
+
+## 3. Transport: SFTP
+
+- Protocol SFTP (SSH 2) on the port the VPS names; authentication **by
+  key only** (Ed25519).  The key pair is created on the studio machine;
+  only the public half leaves it.  RASTATIME never asks for, stores or
+  sends a password.
+- RASTATIME pins the VPS host key (the fingerprint is handed over out
+  of band, section 12) and refuses to connect when it does not match.
+- The account **MUST** see only the inbox (chroot); RASTATIME addresses
+  every path relative to it.
+- Operations RASTATIME uses: `mkdir` (day folders), `put` (to a
+  `.part` name, overwriting its own leftover `.part`), `rename`, and
+  reading the directory listing.  It never uses `rm` / `rmdir`.  The VPS
+  MAY enforce that (OpenSSH: `ForceCommand internal-sftp -P remove,rmdir`).
+- The server **MUST** support the OpenSSH extension
+  `posix-rename@openssh.com` (OpenSSH's `internal-sftp` / `sftp-server`
+  do), so that a rename replaces an existing file in one step.  The data
+  extract (section 7) is replaced that way.
+- The VPS **SHOULD NOT** rely on file times or owners on its side: SFTP
+  uploads do not carry the original times.  The meta file (section 6)
+  is the source of the times.
+
+---
+
+## 4. Folder layout in the inbox
+
+Exactly the layout of the studio's 24/7 folder, one folder per local
+calendar day, plus the extract at the top:
+
+```
+<inbox>/
+  rastatime-export.json
+  2026-12-06/
+    2026-12-06 14-00.mp3
+    2026-12-06 14-00.mp3.meta.json
+    2026-12-06 14-00.cues.json
+    2026-12-06 15-00.mp3
+    2026-12-06 15-00.mp3.meta.json
+    2026-12-06 15-00.cues.json
+    ...
+```
+
+| File | Name | Content |
+|---|---|---|
+| Audio part | `<YYYY-MM-DD HH>-00.<ext>`, further parts `<YYYY-MM-DD HH>-00.2.<ext>`, `.3` ... | the recording, unchanged byte for byte |
+| Meta file | `<audio file name>.meta.json` | times, size and checksum of that audio part (section 6) |
+| Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8) |
+| Data extract | `rastatime-export.json` | station, shows, episodes, history (section 7) |
+
+- The date and hour in folder and file names are the **station's local
+  wall clock** (the studio machine runs in the station time zone).  File
+  names contain a space.
+- `<ext>` is the 24/7 recording format set in the studio: `mp3`
+  (current setting, 128 kbps), `aac` (raw ADTS stream), `ogg` (Vorbis)
+  or `opus`.  The format may change; the extension always tells.
+- A second part `.2` exists when the recorder restarted within the hour
+  (the recorder never truncates an existing file) and in the repeated
+  hour of the autumn clock change.  A normal hour has one part.
+- In the spring clock change the hour 02 does not exist; there are no
+  files for it.
+- The first hour after the recorder started (e.g. after a restart of the
+  playout) begins later than the top of the hour; the cue file says by
+  how much (`audio_start_offset`).
+- Hours may be missing altogether (recorder off, machine down).  The
+  receiver MUST cope with gaps.
+
+---
+
+## 5. When and how a file arrives
+
+**An hour is uploaded only after it is finished**: at the earliest 90 s
+after the end of the hour (local wall clock, from the file name), and
+only when the recorder has closed the file and its last write is at
+least 15 s old.  The export runs every few minutes, so an hour usually
+arrives within about 5-10 minutes after its end, plus the transfer time.
+After an outage (line down, VPS down, studio machine off) RASTATIME
+catches up in chronological order; what has meanwhile fallen out of the
+window is skipped.
+
+Every file - audio, meta, cue and the extract - is uploaded as
+**`<name>.part`** and renamed to `<name>` when it is complete:
+
+1. `put` to `<name>.part` (an own leftover `.part` of an interrupted run
+   is overwritten),
+2. `rename` `<name>.part` -> `<name>`.
+
+The receiver **MUST ignore every name ending in `.part`** and SHOULD
+delete `.part` files older than 24 hours (RASTATIME never deletes).
+
+**Order within an hour** (oldest hour first):
+
+1. each audio part (`.part`, rename),
+2. the meta file of each audio part,
+3. the cue file(s) of the hour, last.
+
+So: an audio file is complete and usable as soon as its **meta file**
+exists.  A receiver that wants all parts and the marks of an hour waits
+for its **cue file**.  If the studio's cue writer failed, an hour can
+come without a cue file; a receiver SHOULD then treat the hour as
+complete once the next hour's files have arrived.
+
+**Each file is uploaded once.**  RASTATIME keeps a ledger of what it
+delivered.  Only after a loss of that ledger (e.g. a database restore)
+may a file arrive a second time - with the same name and, for audio,
+the same checksum; the rename then replaces the identical file.  The
+receiver MUST treat a repeated delivery as harmless.  Delivered audio
+and cue files never change afterwards (the studio's cue file is final
+when its hour is over).
+
+---
+
+## 6. Meta file (mandatory, one per audio part)
+
+`<audio file name>.meta.json`, UTF-8 JSON object:
+
+```json
+{
+  "schema_version": 1,
+  "file": "2026-12-06 14-00.mp3",
+  "size": 57600670,
+  "sha256": "3f5a...e9c1",
+  "created": "2026-12-06T14:00:00.142+01:00",
+  "modified": "2026-12-06T15:00:00.020+01:00"
+}
+```
+
+| Key | Type | Meaning |
+|---|---|---|
+| `schema_version` | integer | 1 for this contract |
+| `file` | string | name of the audio part (without folder) |
+| `size` | integer | bytes; equals the uploaded file |
+| `sha256` | string | SHA-256 of the audio part, 64 lowercase hex characters |
+| `created` | string | creation time of the file on the studio machine = the moment the recorder opened it (start of the audio) |
+| `modified` | string | last write = the moment the recorder closed it (end of the audio) |
+
+Times are RFC 3339 with milliseconds and the station's UTC offset at
+that instant (`+01:00` in winter, `+02:00` in summer for central
+Europe), so they are unambiguous across the clock changes.  The receiver
+SHOULD check `size` (and MAY check `sha256`) before it publishes the
+hour.
+
+---
+
+## 7. Data extract `rastatime-export.json`
+
+One UTF-8 JSON object at the top of the inbox, **replaced as a whole**
+(`.part` + rename over the old file): after every export run that
+delivered at least one hour, and at least once an hour.  It covers the
+window of section 2.
+
+```json
+{
+  "schema_version": 1,
+  "generated": "2026-12-06T18:05:12.000+01:00",
+  "window": {
+    "start": "2026-11-29T00:00:00.000+01:00",
+    "end": "2026-12-06T18:05:12.000+01:00"
+  },
+  "station": {
+    "name": "Example Radio",
+    "timezone": "Europe/Berlin"
+  },
+  "shows": [
+    {
+      "id": 12,
+      "name": "Morning Show",
+      "description": "News, music and guests.",
+      "genre": "Talk",
+      "url": "https://example.org/morning",
+      "color": "ffffff",
+      "background_color": "3366cc"
+    }
+  ],
+  "episodes": [
+    {
+      "id": 4711,
+      "show_id": 12,
+      "starts": "2026-12-06T08:00:00.000+01:00",
+      "ends": "2026-12-06T10:00:00.000+01:00",
+      "description": "With a guest from the city council."
+    }
+  ],
+  "history": [
+    {
+      "id": 98765,
+      "starts": "2026-12-06T08:03:12.500+01:00",
+      "ends": "2026-12-06T08:06:40.100+01:00",
+      "episode_id": 4711,
+      "title": "Example Title",
+      "artist": "Example Artist",
+      "album": "Example Album",
+      "composer": "Example Composer",
+      "track_type": "music",
+      "source": "library"
+    }
+  ]
+}
+```
+
+**`station`**: `name` = station name as set in RASTATIME;
+`timezone` = IANA time zone of the station (also the zone of the file
+names).
+
+**`shows`**: the shows of the episodes in the extract.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `id` | integer | stable show id |
+| `name` | string | show name (the same name the cue file uses) |
+| `description`, `genre`, `url` | string or null | as published by the station |
+| `color`, `background_color` | string or null | calendar colours, hex without `#` |
+
+**`episodes`**: every episode (one airing of a show) that overlaps the
+window, ordered by `starts`.  Deleted episodes are not listed.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `id` | integer | stable episode id |
+| `show_id` | integer | -> `shows[].id` |
+| `starts`, `ends` | string | scheduled start / end (RFC 3339 as in section 6) |
+| `description` | string or null | text of this episode |
+
+**`history`**: what was played (the broadcast log) within the window,
+ordered by `starts`.  It lists files and streams of the schedule; a live
+DJ or a line input without a log entry does not appear here (the cue
+file has the line-in and webstream marks).  Entries can be corrected in
+RASTATIME after the fact; the next extract carries the correction.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `id` | integer | id of the log entry; stable while the entry exists |
+| `starts`, `ends` | string | as in section 6; `ends` may be null for an entry without an end |
+| `episode_id` | integer or null | -> `episodes[].id`; null outside an episode |
+| `title`, `artist`, `album`, `composer` | string or null | credit information; for a stream entry `title` is the name of the stream |
+| `track_type` | string or null | short code of the track type as defined by the station (e.g. `music`, `jngl`, `news`, `ads`, `teasr`); null for streams and untyped files |
+| `source` | string | `library` = a file of the media library, `external` = webstream / line input |
+
+**Never in the extract** (data protection, §23.90 of the RASTATIME
+architecture): persons (hosts, DJs, users, logins, e-mail addresses),
+server paths, file ids, owners, comments, stream URLs, internal
+settings.  The track and show fields are a subset of what the station's
+public widgets already show.
+
+---
+
+## 8. Cue file `.cues.json`
+
+The studio's cue sidecar of the hour (written by the playout while the
+hour runs), with one change on export: **only the keys listed here are
+sent** - in particular the `uri` of a webstream mark (a stream address
+may carry an access token) and the `name` of a line-in mark (an internal
+label) are removed.
+
+```json
+{
+  "version": 1,
+  "recording": "2026-12-06 14-00.mp3",
+  "hour_start": "2026-12-06T14:00:00",
+  "hour_start_utc": "2026-12-06T13:00:00+00:00",
+  "utc_offset": "+01:00",
+  "audio_start": "2026-12-06T14:00:00",
+  "audio_start_offset": 0.0,
+  "parts": [
+    {"file": "2026-12-06 14-00.mp3", "start": "2026-12-06T14:00:00", "offset": 0.0}
+  ],
+  "marks": [
+    {"t": 0.0, "kind": "show", "event": "start", "name": "Morning Show"},
+    {"t": 0.0, "kind": "track", "event": "start", "show": "Morning Show", "item": 36852,
+     "title": "Example Title", "artist": "Example Artist"},
+    {"t": 208.4, "kind": "track", "event": "end", "item": 36852},
+    {"t": 1800.0, "kind": "webstream", "event": "start", "show": "Morning Show", "item": 36855}
+  ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `version` | cue format version (1) |
+| `recording` | first audio part of the hour |
+| `hour_start` | top of the hour, local wall clock without offset |
+| `hour_start_utc`, `utc_offset` | the same instant in UTC and the offset - tells the two passes of the repeated autumn hour apart |
+| `audio_start`, `audio_start_offset` | when the first part really begins (local), and seconds after `hour_start` |
+| `parts[]` | every audio part of this hour: `file`, `start` (local), `offset` (s after `hour_start`) |
+| `marks[].t` | seconds after `hour_start` |
+| `marks[].kind` | `show`, `track`, `webstream`, `linein` (further kinds may come - ignore unknown ones) |
+| `marks[].event` | `start` or `end` |
+| `marks[].name` | show name (only for `kind = show`) |
+| `marks[].show` | show the item belongs to |
+| `marks[].item` | schedule row id - pairs an `end` with its `start` |
+| `marks[].title`, `artist` | credit information of a track |
+
+To play a mark at `t`: take the last part whose `offset <= t` and seek
+to `t - offset` in it.  A track spanning the top of the hour has its
+`start` in the previous hour's cue file and its `end` in this one; an
+`end` without a `start` means "continued from the previous hour".
+
+---
+
+## 9. Versions and changes
+
+- `schema_version` (meta, extract) and `version` (cue file) are integers.
+- **Additive changes** (a new key, a new `kind`, a new array) do not
+  change the version.  The receiver **MUST ignore unknown keys and
+  values**.
+- An **incompatible change** (a key removed or its meaning changed, a
+  new layout) raises the version and is agreed in a new version of this
+  document before it is deployed.
+- Planned additive extension: `segments` in the extract (chapters of an
+  episode: start / end, music or spoken word, title, artist - the same
+  sections that go to cba.media), once RASTATIME keeps them in sync with
+  the broadcast log.
+
+---
+
+## 10. Volume
+
+At the current setting (MP3 128 kbps): about 58 MB per hour, 1.4 GB per
+day, **about 11 GB for the window** of 8 days, plus a few KB per hour
+for meta and cue files and up to about 1 MB per extract.  The first
+start uploads the whole window still present at the studio (backfill,
+oldest first); RASTATIME can limit the upload rate.  A higher bitrate
+scales linearly (320 kbps: about 145 MB per hour, 27 GB per window).
+
+---
+
+## 11. Studio side (for information)
+
+- The export is a job of the RASTATIME worker service, configured under
+  Settings in the RASTATIME web interface (on/off, host, port, user,
+  inbox, host key, upload rate); its status line shows the last delivery
+  and the last error.
+- If the studio deletes its own 24/7 originals after copying them to a
+  network folder, it waits until the hour has been delivered here.
+- The private key never leaves the studio machine and is never shown or
+  logged.
+
+---
+
+## 12. To confirm before go-live
+
+From the RASTAREWIND side to the studio (none of it is a secret, but
+host, user and inbox should not be published):
+
+1. SFTP host and port.
+2. User name of the inbox account.
+3. Inbox path as the account sees it (`/` when chrooted).
+4. Fingerprint of the server's host key (SHA256, e.g. from
+   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`).
+5. Whether the account is limited to the studio's public IP address.
+
+From the studio to the RASTAREWIND side: the public key (one line,
+`ssh-ed25519 AAAA... rastatime-export`).
+
+Points both sides confirm:
+
+- [ ] Window, layout and names (sections 2, 4).
+- [ ] `.part` + rename, order, "usable when the meta file exists" (section 5).
+- [ ] Meta file fields (section 6).
+- [ ] Extract fields and update rhythm (section 7).
+- [ ] Cue file sent with the reduced key set, without `uri` and
+      line-in `name` (section 8).
+- [ ] `posix-rename@openssh.com` available on the VPS (section 3).
+- [ ] Deleting is done by the VPS only, including stale `.part` files.
+
+| | Name / date |
+|---|---|
+| RASTATIME (studio) | |
+| RASTAREWIND | |
