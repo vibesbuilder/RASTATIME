@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loggen `rejected (bad password, repeated - not counted)` und zählen damit auch im Wächter nicht.
   Verschiedene Passwörter zählen wie bisher.  Der Wächter sperrt wegen DJ-Passwörtern nur noch 1 Stunde
   (`-BadPasswordBlockHours`), Scanner und 4xx bleiben 24 Stunden.  ARCHITECTURE 0.179 (§23.147), Manual
-  USERS_AND_ROLES x4, TEST_PLAN A2.23.
+  USERS_AND_ROLES x4, TEST_PLAN A2.23 (ccd6f4a7).
 
 ## [1.15.0] - 2026-12-03
 
