@@ -261,8 +261,10 @@ que
 
 - sa copie a été relue et trouvée identique lors de sa création,
 - le fichier n'a pas changé depuis (même taille et même horodatage),
-  et
-- l'heure s'est terminée il y a au moins dix minutes.
+- l'heure s'est terminée il y a au moins dix minutes, et
+- tant que l'[export de réécoute](#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06)
+  est activé : RASTAREWIND a reçu l'heure, ou celle-ci est sortie de
+  la fenêtre d'export.
 
 Un fichier copié avant le 2026-12-06 ne porte pas de somme de
 contrôle et n'est jamais supprimé.  La ligne sous le dossier de copie
@@ -272,6 +274,84 @@ compte aussi les originaux supprimés.
 > [sauvegarde](./BACKUP.md).**  Avec la suppression activée, la
 > copie est le seul fichier restant - faites pointer le dossier de
 > copie vers un lecteur lui-même sauvegardé ou redondant.
+
+---
+
+## 6.6 Export de réécoute vers RASTAREWIND *(depuis le 2026-12-06)*
+
+RASTAREWIND est un lecteur de réécoute (« écouter à nouveau ») sur
+son propre serveur.  Paramètres → Machine locale → **Catch-up Export
+(RASTAREWIND)** lui envoie par SFTP chaque heure terminée de
+l'enregistrement 24/7, environ deux minutes après la fin de l'heure :
+
+- le ou les fichiers audio de l'heure, inchangés ;
+- un fichier méta par fichier audio (`<nom>.meta.json` : taille,
+  somme de contrôle SHA-256, heure de début et de fin) ;
+- le fichier de repères, réduit : sans adresses de flux, sans noms
+  d'entrée ligne ;
+- un extrait de données `rastatime-export.json` avec le nom de la
+  station, les émissions, les épisodes et le journal de diffusion de
+  la fenêtre - champs publics uniquement, ni personnes, ni
+  identifiants de connexion, ni chemins du serveur.
+
+Chaque fichier arrive d'abord en `.part` et ne reçoit son vrai nom
+qu'une fois complet.  RASTATIME ne supprime jamais rien sur le
+serveur ; RASTAREWIND retire lui-même les anciennes heures.
+L'interface exacte est décrite dans
+[`docs/integration/RASTAREWIND_EXPORT.md`](../../integration/RASTAREWIND_EXPORT.md).
+
+### Mise en place
+
+1. Demandez à l'opérateur de RASTAREWIND le serveur SFTP et le port,
+   le nom d'utilisateur, le dossier de réception et l'empreinte SHA256
+   de la clé d'hôte du serveur.
+2. Cliquez **Create key pair**.  La page affiche la clé publique (une
+   ligne `ssh-ed25519 AAAA… rastatime-export`) et son empreinte.
+   Envoyez cette ligne à l'opérateur de RASTAREWIND.  La clé privée
+   reste sur cette machine (`config\rewind\`, lisible uniquement par
+   SYSTEM et les Administrateurs) et n'est affichée nulle part.
+3. Saisissez les données du serveur et l'empreinte, choisissez la
+   valeur **Window (days)**, cochez **Enable** et cliquez **Save**.
+
+La ligne sous **Enable** indique la dernière exécution, la dernière
+heure livrée, les heures encore en attente et le moment du dernier
+envoi de l'extrait de données - ou l'erreur de la dernière exécution.
+
+| Champ | Signification |
+|---|---|
+| **SFTP server** / **Port** | nom d'hôte ou adresse IP et port SSH (en général 22) |
+| **User name** | le compte SFTP ; il se connecte avec la paire de clés, il n'y a pas de mot de passe |
+| **Inbox folder** | dossier sur le serveur, avec `/` ; vide si le compte arrive directement dans le dossier de réception.  Il doit exister ; les dossiers journaliers qu'il contient sont créés |
+| **Host key fingerprint** | `SHA256:` suivi de 43 caractères.  RASTATIME ne se connecte qu'à un serveur ayant exactement cette clé ; une clé différente arrête l'export et la ligne de statut liste ce que le serveur a proposé |
+| **Window (days)** | aujourd'hui plus ce nombre de jours complets précédents ; 1-60, défaut 7 (un dimanche, tout le dimanche de la semaine précédente est encore là).  Les heures plus anciennes ne sont pas envoyées |
+| **Upload limit (kbit/s)** | 0 = aucune limite ; par exemple 4000 sur une liaison montante de 10 Mbit/s laisse de la place pour le flux |
+| **Key pair** | **Create key pair** / **Replace key pair**.  Le remplacement bloque l'export jusqu'à ce que la nouvelle clé publique soit saisie sur le serveur |
+
+### Bon à savoir
+
+- L'export tourne dans le service **RASTATIME-WORKER**, chaque
+  minute, dans son propre thread (les envois vers cba.media ne sont
+  pas retardés).  Ses lignes dans `logs\worker-stdout.log` portent
+  `rastatime_worker.rewind`.
+- Le premier démarrage, et chaque agrandissement de la fenêtre,
+  envoie ce que le dossier 24/7 contient encore de la fenêtre, les
+  heures les plus anciennes d'abord - à 128 kbps environ 1,4 Go par
+  jour.  Définissez une **Upload limit** si la liaison montante est
+  faible.
+- **Delete after (days)** de l'enregistrement 24/7 doit valoir au
+  moins la fenêtre plus un (ou 0 = conserver), sinon les heures
+  manquées pendant une panne disparaissent avant d'avoir pu être
+  envoyées ; la page affiche un avertissement.
+- Avec **Delete the original after the copy** (section 6.5) activé,
+  une heure reste dans le dossier 24/7 jusqu'à ce que RASTAREWIND
+  l'ait reçue, ou jusqu'à ce qu'elle soit sortie de la fenêtre.
+- Chaque heure n'est livrée qu'une fois ; les livraisons sont
+  consignées dans la base de données.  Un changement de serveur, de
+  port, de nom d'utilisateur ou de dossier de réception compte comme
+  une nouvelle cible : toute la fenêtre est renvoyée.
+- Une heure pendant laquelle rien n'a commencé ni fini (une émission
+  ou un flux qui la traverse) n'a pas de fichier de repères - c'est
+  normal ; l'extrait de données la couvre quand même.
 
 ---
 
@@ -362,3 +442,5 @@ d'origine ; les nouvelles heures utilisent le nouveau réglage.
   enregistreurs prennent.
 * [`docs/operator/BACKUP.md`](../../operator/BACKUP.md) —
   politique de rétention / copie hors-machine.
+* [`docs/integration/RASTAREWIND_EXPORT.md`](../../integration/RASTAREWIND_EXPORT.md) —
+  l'interface de l'export de réécoute (section 6.6).

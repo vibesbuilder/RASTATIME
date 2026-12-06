@@ -29,12 +29,12 @@ Settings → **Local Machine**.
 **One Save for the page** *(since 2026-10-27)*: the **Save** button
 at the top right and the same one at the bottom save every section
 you changed - Soundcard, Import Format, Import Folder (with the
-bulk-import checkbox), FTP import, 24/7 Recording and Show
-Recording - one after the other; untouched sections are not saved
-again.  Each section reports its result on its own line, a summary
-appears next to the button.  The buttons that act at once - Apply
-now, Scan Now, Fetch now, Check, Move library - stay in their
-sections.
+bulk-import checkbox), FTP import, 24/7 Recording, Catch-up Export
+and Show Recording - one after the other; untouched sections are not
+saved again.  Each section reports its result on its own line, a
+summary appears next to the button.  The buttons that act at once -
+Apply now, Scan Now, Fetch now, Check, Move library, Create key
+pair - stay in their sections.
 
 ```
    ┌─────────────────────────────────────────────────────────────────┐
@@ -728,6 +728,21 @@ show recording copy above.  **Delete the original after the copy**
 was read back and found identical, at the earliest ten minutes after
 the hour.  Details in
 [24/7 Recording, section 6.5](./RECORD_PER_HOUR.md).  Empty = off.
+
+### Catch-up Export (RASTAREWIND) *(since 2026-12-06)*
+
+Right below the 24/7 Recording section: sends every finished hour of
+the 24/7 recording by SFTP to the catch-up player RASTAREWIND -
+audio, a meta file with size and checksum, the reduced cue file and a
+data extract with shows, episodes and the broadcast log.  Fields: SFTP
+server and port, user name, inbox folder, host key fingerprint,
+**Window (days)** (today plus 1-60 full days before, default 7) and
+an upload limit.  **Create key pair** makes the SSH key on this
+machine and shows the public key for the RASTAREWIND operator; the
+private key is never shown.  The export runs in the service
+RASTATIME-WORKER; the line under **Enable** shows its last run.
+Details in
+[24/7 Recording, section 6.6](./RECORD_PER_HOUR.md#66-catch-up-export-to-rastarewind-since-2026-12-06).
 
 Neither folder is a candidate for the Library — recordings are
 standalone files for download / archive, not auto-imported. To

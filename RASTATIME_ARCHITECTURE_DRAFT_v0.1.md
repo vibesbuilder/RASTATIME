@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.183
+Draft version: 0.184
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.184 (2026-12-06)** - Catch-up export: the worker sends the finished 24/7 hours (audio,
+>   meta file, reduced cue file) and a data extract to RASTAREWIND by SFTP, window today + N days
+>   (setting, default 7), pinned host key, key pair from the settings page; the 24/7 delete waits
+>   for the upload (§23.151, migration 0092).
 > - **0.183 (2026-12-06)** - Archiving fix: the worker takes the station time zone from
 >   rastatime.conf (`general.timezone`) instead of a cc_pref row that never existed - CBA posts
 >   carried broadcast date and time in UTC since §23.80 (§23.152).
@@ -13399,6 +13403,135 @@ the cut one False; the 24/7 candidates of six hours in order); the save
 actions with the new parameters in one rolled-back transaction (20:
 store, keep when absent, refusals, switch off, status keys); TEST_PLAN
 A2.26.
+
+### 23.151 Catch-up Export of the 24/7 Recording to RASTAREWIND by SFTP (2026-12-06)
+
+**Why.**  Operator Go for P2 (2026-12-06): the catch-up player
+RASTAREWIND (a separate project on its own VPS) receives the finished
+24/7 hours plus a data extract.  Window = today plus N full days before,
+N a setting (operator: "eventuell 30 Tage"), default 7, at most 60.  The
+interface is fixed in `docs/integration/RASTAREWIND_EXPORT.md` (contract
+version 1, draft revision b: configurable window, hours without a cue
+file).
+
+**Design.**
+- *Where it runs.*  `rastatime_worker/rewind_export.py`, a daemon thread
+  of RASTATIME-WORKER started once Django is set up (`loop(stop)`, every
+  60 s, `close_old_connections()` around each run), so an upload of
+  several hours never holds up the cba.media jobs.  While the export is
+  off nothing is read beyond cc_pref.
+- *Settings.*  cc_pref `rewind_export_{enabled, host, port, user, inbox,
+  host_key, window_days, kbit}`; the report in `rewind_export_state`
+  (JSON: last_run, ok, message, pending, last_hour, last_delivered_at,
+  delivered_total, last_extract_at, destination).
+- *Hours.*  The day folders of `local_247_recording_folder` from the
+  window start (local date minus N days) on; an hour = the audio parts
+  and cue sidecar(s) with the same `<day> <HH>-00` stamp.  It is due when
+  every file passes the tests of the recording copy (§23.150, reused:
+  `hour_finished` = hour over + 90 s, `SETTLE_SECONDS`, `is_locked`); an
+  hour with one blocked file waits as a whole.
+- *Delivery.*  One `sftp.exe` session (Windows OpenSSH) per hour with a
+  batch file: `-mkdir "<inbox>/<day>"`, then per file `put` to
+  `<name>.part` and `rename` (the OpenSSH client uses
+  `posix-rename@openssh.com` when the server offers it, so a rename
+  replaces), in the order audio parts -> their meta files -> cue file(s).
+  Paths are quoted; a path with a quote, backslash, glob or control
+  character is refused rather than escaped.  Options `-F none`, `-i
+  <key>`, `IdentitiesOnly=yes`, `UserKnownHostsFile=<config>/rewind/
+  known_hosts`, `StrictHostKeyChecking=yes`, `UpdateHostKeys=no`,
+  ConnectTimeout 20, ServerAlive 15 s x 4, `-l <kbit>` with a limit;
+  timeout 300 s + three times the transfer time at the limit (or at
+  1 Mbit/s).
+- *Meta file.*  Built per audio part when it is sent: size, SHA-256,
+  created (`st_birthtime`), modified (mtime), RFC 3339 with milliseconds
+  and the offset of the station zone (`general.timezone`).
+- *Cue file.*  An allow-list (top keys; parts `file, start, offset`;
+  marks `t, kind, event, show, item, title, artist`, `name` only for
+  `kind = show`), so a webstream `uri` and a line-in `name` never leave;
+  unreadable JSON = the hour goes without cue file (logged).
+- *Ledger.*  `cc_rewind_upload` (legacy migration 0092: path
+  `<day>/<name>` unique, kind audio | meta | cues, size, sha256,
+  uploaded_at).  Rows are written only after the whole batch of an hour
+  succeeded; a failed batch is sent again as a whole on the next run, and
+  a run stops at the first failing hour (order kept).  Rows before the
+  window start are pruned.  A change of user, host, port or inbox
+  (`state.destination`) clears the ledger, so the window goes to the new
+  target again.
+- *Extract.*  `rastatime-export.json` after a run that delivered an hour
+  and at least hourly: station name, `general.timezone`, the shows of the
+  listed episodes (id, name, description, genre, url, colours), the
+  episodes overlapping the window with `modified_instance = false`, the
+  history rows starting in the window - title / artist / composer from
+  cc_files, else from the history metadata snapshot (streams), album
+  from the file, the track type code for files only, source library |
+  external, episode_id only when that episode is listed.
+- *Host key pinning.*  `ssh-keyscan -p <port> -T 15 <host>`; the SHA256
+  fingerprints are computed in Python (unpadded base64 of the SHA-256 of
+  the key blob, the OpenSSH form); only keys with the configured
+  fingerprint go into known_hosts (`[host]:port` when the port is not 22)
+  under a header line with host, port and fingerprint - reused until one
+  of them changes.  "Host key verification failed" from sftp deletes the
+  file, so the next run scans again.  No match = an error that lists the
+  offered fingerprints; nothing is sent.
+- *Key pair.*  `<config dir>/rewind/id_ed25519(.pub)` next to
+  rastatime.conf (`.gitignore`).  Created by the web server (SYSTEM, like
+  the worker) from the settings page: `ssh-keygen -q -t ed25519 -N ""
+  -C rastatime-export` into `.new`, `icacls /inheritance:r /grant:r
+  *S-1-5-18:F *S-1-5-32-544:F` (OpenSSH refuses a key others may read),
+  then moved in place; *Replace* asks first.  RASTATIME never reads, logs
+  or returns the private key; the page shows the public line and its
+  fingerprint (`Application_Model_RewindExport`).
+- *Hold for the 24/7 copy.*  `recording_copy.run_from_settings` gives
+  HOURLY_JOB `may_delete = rewind_delivered`: while the export is on, a
+  24/7 original is deleted only when its `<day>/<name>` is in
+  cc_rewind_upload or its day lies before the window; ledger table
+  missing = keep.
+- *Logging.*  An error once per new message, "working again" after it,
+  one line per delivered hour.
+- *Settings UI.*  Local Machine: section "Catch-up Export (RASTAREWIND)"
+  between 24/7 Recording and Show Recording - Enable with the status
+  line, SFTP server + port, user name, inbox folder, host key
+  fingerprint, window (days), upload limit, key pair (public key,
+  fingerprint, Create / Replace); a hint when "Delete after (days)" of
+  the 24/7 recording is below window + 1.  Saved as a section of the page
+  Save (`preference/rewind-export-save`), the key button posts to
+  `preference/rewind-export-key` (POST + CSRF, admins).  The validation
+  mirrors the worker (host `[A-Za-z0-9.-]`, user, inbox without quotes,
+  backslashes, globs and `..`, fingerprint form, window 1-60, limit
+  0-1,000,000); switching on needs host, user, fingerprint, the key pair
+  and the 24/7 folder.  44 strings DE/FR/ES.
+
+**Finding while building.**  An hour in which no item started or ended
+(one show running through, e.g. 2026-12-06 11-00) has no cue sidecar:
+the cue writer creates one only with its first mark.  Contract revised
+(section 5: an hour may come without a cue file).
+
+**Risk.**  Low for the broadcast: a thread of the worker that only reads
+the 24/7 files; remotely it creates folders, writes `.part` files and
+renames them, never deletes.  Server unreachable = status error and a
+catch-up within the window later.  A retention ("Delete after (days)")
+shorter than window + 1 loses hours after an outage (hint on the page).
+The private key is protected by its ACL; replacing it locks the export
+out until the VPS has the new public key.
+
+**Checks.**  `tests/unit/worker/test_rewind_export.py` 35: settings and
+window, hour selection (parts, open or fresh file, no audio), meta, cue
+filter, extract, fingerprint, pinning (cache, mismatch, unreachable),
+batch text and quoting, sftp options, runs (order + extract, second
+pass, failed hour not recorded and stop, unreadable cues, ledger prune
+and new target, refusals, host key mismatch, error logged once and the
+recovery) and end to end with the real `sftp.exe` against
+`tests/unit/worker/fake_sftp_server.py` (SFTP v3 on stdin/stdout via
+`sftp -S`): files, contents and order on the "server", only posix
+renames, no remove, a failing batch records nothing, a missing inbox
+fails.  `test_recording_copy.py` 33 (`rewind_delivered`), migration
+baseline 116 / 91, worker suite 228, storage suite 211.  CLI probes: key
+creation in a scratch folder (fingerprint = `ssh-keygen -l`, ACL,
+refuse / replace, 18 validation cases: 28 ok), the save and key actions
+in a rolled-back transaction (20 ok), the page render (elements, JScript
+parse), read-only on the real 24/7 folder (42 hours of two days, reduced
+cue file, extract 255 KB).  A real SFTP run waits for the VPS data;
+TEST_PLAN A2.27.
 
 ### 23.152 Archiving: the Station Time Zone Comes from rastatime.conf (2026-12-06)
 

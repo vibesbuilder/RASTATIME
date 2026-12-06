@@ -1,0 +1,193 @@
+<?php
+
+/**
+ * RASTATIME 2026-12-06 - catch-up export to RASTAREWIND (ARCHITECTURE
+ * 23.151): validation of the settings and the SSH key pair.
+ *
+ * The key pair lives in <config dir>/rewind/ next to rastatime.conf
+ * (outside git).  The web server creates it with ssh-keygen and restricts
+ * the private key to SYSTEM and the Administrators - OpenSSH refuses a key
+ * others may read, and RASTATIME-WORKER (SYSTEM, like the web server) uses
+ * it for sftp.  RASTATIME never reads, logs or shows the private key; the
+ * page shows the public key, which goes to the RASTAREWIND operator.
+ */
+class Application_Model_RewindExport
+{
+    public const KEY_NAME = 'id_ed25519';
+    public const KEY_COMMENT = 'rastatime-export';
+
+    /** the same tests as rastatime_worker/rewind_export.py */
+    public const HOST_PATTERN = '/^[A-Za-z0-9.-]{1,253}$/';
+    public const USER_PATTERN = '/^[A-Za-z0-9._-]{1,64}$/';
+    public const FINGERPRINT_PATTERN = '/^SHA256:[A-Za-z0-9+\/]{43}=?$/';
+    public const UNSAFE_PATTERN = '/["\\\\*?\[\]\x00-\x1f]/';
+
+    /** <config dir>/rewind - the folder of rastatime.conf, as the worker sees it */
+    public static function keyDir(): string
+    {
+        $conf = (string) ($_SERVER['RASTATIME_CONFIG_FILEPATH'] ?? RASTATIME_CONFIG_FILEPATH);
+
+        return dirname($conf) . DIRECTORY_SEPARATOR . 'rewind';
+    }
+
+    public static function hasKey(?string $dir = null): bool
+    {
+        $dir = $dir ?? self::keyDir();
+
+        return is_file($dir . DIRECTORY_SEPARATOR . self::KEY_NAME)
+            && is_file($dir . DIRECTORY_SEPARATOR . self::KEY_NAME . '.pub');
+    }
+
+    /** The public key line ("ssh-ed25519 AAAA... rastatime-export"), or null. */
+    public static function publicKey(?string $dir = null): ?string
+    {
+        $dir = $dir ?? self::keyDir();
+        $line = @file_get_contents($dir . DIRECTORY_SEPARATOR . self::KEY_NAME . '.pub');
+        if ($line === false) {
+            return null;
+        }
+        $line = trim($line);
+
+        return preg_match('/^ssh-ed25519 [A-Za-z0-9+\/=]+( \S+)?$/', $line) ? $line : null;
+    }
+
+    /** OpenSSH SHA256 fingerprint of a public key line, or null. */
+    public static function fingerprint(?string $publicKey): ?string
+    {
+        $parts = preg_split('/\s+/', trim((string) $publicKey));
+        $blob = isset($parts[1]) ? base64_decode($parts[1], true) : false;
+        if ($blob === false || $blob === '') {
+            return null;
+        }
+
+        return 'SHA256:' . rtrim(base64_encode(hash('sha256', $blob, true)), '=');
+    }
+
+    /**
+     * Normalised settings from the posted values plus the first problem
+     * (translated), null when they may be stored.
+     *
+     * @param array $in      the posted strings
+     * @param bool  $hasKey  whether the key pair exists
+     * @param string $folder the 24/7 recording folder
+     *
+     * @return array{0: array, 1: ?string}
+     */
+    public static function validate(array $in, bool $hasKey, string $folder): array
+    {
+        $v = [
+            'enabled' => !empty($in['enabled']),
+            'host' => trim((string) ($in['host'] ?? '')),
+            'port' => trim((string) ($in['port'] ?? '')),
+            'user' => trim((string) ($in['user'] ?? '')),
+            'inbox' => rtrim(trim((string) ($in['inbox'] ?? '')), '/'),
+            'host_key' => trim((string) ($in['host_key'] ?? '')),
+            'window_days' => trim((string) ($in['window_days'] ?? '')),
+            'kbit' => trim((string) ($in['kbit'] ?? '')),
+        ];
+        $v['port'] = $v['port'] === '' ? 22 : $v['port'];
+        $v['window_days'] = $v['window_days'] === '' ? Application_Model_Preference::REWIND_WINDOW_DEFAULT : $v['window_days'];
+        $v['kbit'] = $v['kbit'] === '' ? 0 : $v['kbit'];
+
+        $error = null;
+        if ($v['host'] !== '' && !preg_match(self::HOST_PATTERN, $v['host'])) {
+            $error = _('SFTP server: enter a host name or IP address (letters, digits, dots and hyphens).');
+        } elseif (!ctype_digit((string) $v['port']) || (int) $v['port'] < 1 || (int) $v['port'] > 65535) {
+            $error = _('Port: a number from 1 to 65535.');
+        } elseif ($v['user'] !== '' && !preg_match(self::USER_PATTERN, $v['user'])) {
+            $error = _('User name: letters, digits, dots, hyphens and underscores, at most 64.');
+        } elseif ($v['inbox'] !== '' && (strlen($v['inbox']) > 200 || preg_match(self::UNSAFE_PATTERN, $v['inbox'])
+                || in_array('..', explode('/', $v['inbox']), true))) {
+            $error = _('Inbox folder: a path on the server with forward slashes, without quotes, backslashes, wildcards or "..".');
+        } elseif ($v['host_key'] !== '' && !preg_match(self::FINGERPRINT_PATTERN, $v['host_key'])) {
+            $error = _('Host key fingerprint: the SHA256 form, for example SHA256:abc... (43 characters after the colon).');
+        } elseif (!ctype_digit((string) $v['window_days']) || (int) $v['window_days'] < 1
+                || (int) $v['window_days'] > Application_Model_Preference::REWIND_WINDOW_MAX) {
+            $error = sprintf(_('Window: a number of days from 1 to %d.'), Application_Model_Preference::REWIND_WINDOW_MAX);
+        } elseif (!ctype_digit((string) $v['kbit']) || (int) $v['kbit'] > Application_Model_Preference::REWIND_KBIT_MAX) {
+            $error = _('Upload limit: a number of kbit/s, 0 = no limit.');
+        } elseif ($v['enabled']) {
+            if ($v['host'] === '' || $v['user'] === '' || $v['host_key'] === '') {
+                $error = _('To switch the export on, enter the SFTP server, the user name and the host key fingerprint.');
+            } elseif (!$hasKey) {
+                $error = _('To switch the export on, create the key pair first and give the public key to RASTAREWIND.');
+            } elseif (trim($folder) === '') {
+                $error = _('To switch the export on, set the folder of the 24/7 recording first.');
+            }
+        }
+        foreach (['port', 'window_days', 'kbit'] as $key) {
+            $v[$key] = (int) $v[$key];
+        }
+
+        return [$v, $error];
+    }
+
+    /**
+     * Create the key pair; an existing one is replaced only with $replace.
+     * Returns ['ok' => true, 'public_key' => ..., 'fingerprint' => ...] or
+     * ['ok' => false, 'error' => ...].
+     */
+    public static function createKey(bool $replace, ?string $dir = null): array
+    {
+        $dir = $dir ?? self::keyDir();
+        $key = $dir . DIRECTORY_SEPARATOR . self::KEY_NAME;
+        if (self::hasKey($dir) && !$replace) {
+            return ['ok' => false, 'error' => _('A key pair exists already.')];
+        }
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+            return ['ok' => false, 'error' => sprintf(_('The folder %s could not be created.'), $dir)];
+        }
+        $new = $key . '.new';
+        @unlink($new);
+        @unlink($new . '.pub');
+        $code = self::run([self::openSshTool('ssh-keygen.exe'), '-q', '-t', 'ed25519', '-N', '', '-C', self::KEY_COMMENT, '-f', $new]);
+        if ($code !== 0 || !is_file($new) || !is_file($new . '.pub')) {
+            @unlink($new);
+            @unlink($new . '.pub');
+            Logging::warn('RewindExport::createKey: ssh-keygen exited ' . $code);
+
+            return ['ok' => false, 'error' => _('ssh-keygen could not create the key pair (OpenSSH client installed?).')];
+        }
+        if (PHP_OS_FAMILY === 'Windows') {
+            // only SYSTEM (the services) and the Administrators: OpenSSH
+            // refuses a private key that other accounts could read
+            $code = self::run(['icacls', $new, '/inheritance:r', '/grant:r', '*S-1-5-18:F', '*S-1-5-32-544:F']);
+            if ($code !== 0) {
+                @unlink($new);
+                @unlink($new . '.pub');
+                Logging::warn('RewindExport::createKey: icacls exited ' . $code);
+
+                return ['ok' => false, 'error' => _('The access rights of the new private key could not be restricted - nothing was changed.')];
+            }
+        }
+        @unlink($key);
+        @unlink($key . '.pub');
+        if (!@rename($new, $key) || !@rename($new . '.pub', $key . '.pub')) {
+            return ['ok' => false, 'error' => _('The new key pair could not be put in place.')];
+        }
+        $public = self::publicKey($dir);
+        Logging::info('RewindExport: key pair ' . ($replace ? 'replaced' : 'created') . ' (' . self::fingerprint($public) . ')');
+
+        return ['ok' => true, 'public_key' => $public, 'fingerprint' => self::fingerprint($public)];
+    }
+
+    private static function openSshTool(string $exe): string
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return preg_replace('/\.exe$/', '', $exe);
+        }
+        $root = getenv('SystemRoot') ?: 'C:\Windows';
+
+        return $root . '\System32\OpenSSH\\' . $exe;
+    }
+
+    /** Runs a program without a shell and without its output; its exit code (-1 = not started). */
+    private static function run(array $command): int
+    {
+        $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+        $pipes = [];
+        $process = @proc_open($command, [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']], $pipes);
+
+        return is_resource($process) ? proc_close($process) : -1;
+    }
+}

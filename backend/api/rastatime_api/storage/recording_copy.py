@@ -47,7 +47,7 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -57,6 +57,11 @@ SINCE_KEY = "local_recording_copy_since"
 STATE_KEY = "local_recording_copy_state"
 DELETE_KEY = "local_recording_copy_delete_original"
 LIBRARY_KEY = "local_recording_copy_to_library"
+#: catch-up export to RASTAREWIND (23.151): while it is on, a 24/7 original
+#: waits for its upload (rastatime_worker.rewind_export, cc_rewind_upload)
+REWIND_ENABLED_KEY = "rewind_export_enabled"
+REWIND_WINDOW_KEY = "rewind_export_window_days"
+REWIND_TABLE = "cc_rewind_upload"
 
 AUDIO_EXTENSIONS = frozenset({".mp3", ".m4a", ".aac", ".ogg", ".opus"})
 CUES_SUFFIX = ".cues.json"
@@ -277,7 +282,9 @@ def free_target_name(
         if not existing.exists():
             return candidate, False
         try:
-            if existing.stat().st_size == size and (sha256 is None or sha256_of(existing) == sha256()):
+            if existing.stat().st_size == size and (
+                sha256 is None or sha256_of(existing) == sha256()
+            ):
                 return None, True
         except OSError:
             pass
@@ -403,9 +410,14 @@ def delete_originals(
             stat = path.stat()
         except OSError:
             continue
-        if stat.st_size != entry.get("size") or abs(stat.st_mtime - float(entry.get("mtime", -1))) > 1.0:
+        if (
+            stat.st_size != entry.get("size")
+            or abs(stat.st_mtime - float(entry.get("mtime", -1))) > 1.0
+        ):
             continue  # changed since the copy: never delete
-        if now - stat.st_mtime < DELETE_GRACE_SECONDS or (hourly and not hour_finished(path.name, local_now)):
+        if now - stat.st_mtime < DELETE_GRACE_SECONDS or (
+            hourly and not hour_finished(path.name, local_now)
+        ):
             waiting += 1
             continue
         if may_delete is not None and not may_delete(path):
@@ -560,6 +572,47 @@ def library_import_done(path: Path) -> bool:
         return cur.fetchone() is not None
 
 
+def rewind_delivered(path: Path, today: Optional[date] = None) -> bool:
+    """
+    A 24/7 original may go while the catch-up export (23.151) is on only once
+    RASTAREWIND has it - a row in ``cc_rewind_upload`` - or once its day has
+    left the export window (today plus the window days before; such an hour
+    is never sent).  Export off = no hold; export on without the ledger table
+    (migration 0092 missing) = keep.
+    """
+    from django.db import connection  # noqa: PLC0415
+
+    from . import root as storage_root  # noqa: PLC0415
+
+    if not _truthy(storage_root.read_setting(REWIND_ENABLED_KEY)):
+        return True
+    match = HOUR_NAME.match(path.name)
+    if not match:
+        return False
+    try:
+        day = date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+        days = int(str(storage_root.read_setting(REWIND_WINDOW_KEY) or "7").strip())
+    except ValueError:
+        days = 7
+    days = min(max(days, 1), 60)
+    today = today or datetime.fromtimestamp(time.time()).date()
+    if day < today - timedelta(days=days):
+        return True
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM information_schema.tables"
+            " WHERE table_schema = current_schema() AND table_name = %s",
+            [REWIND_TABLE],
+        )
+        if cur.fetchone()[0] != 1:
+            return False
+        cur.execute(
+            f"SELECT 1 FROM {REWIND_TABLE} WHERE path = %s",  # noqa: S608 - constant table name
+            [f"{day.isoformat()}/{path.name}"],
+        )
+        return cur.fetchone() is not None
+
+
 def run_from_settings(
     log: Callable[[str], None] = lambda _line: None, job: Job = SHOW_JOB
 ) -> Optional[dict]:
@@ -588,7 +641,7 @@ def run_from_settings(
         log=log,
         hourly=job.hourly,
         delete=_truthy(storage_root.read_setting(job.delete_key)),
-        may_delete=None if job.hourly else library_import_done,
+        may_delete=rewind_delivered if job.hourly else library_import_done,
         lookback=job.lookback_days * 86400.0 if job.lookback_days else None,
     )
     storage_root.write_setting(job.state_key, json.dumps(new))

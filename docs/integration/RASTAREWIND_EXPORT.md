@@ -1,7 +1,9 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**
+confirmed it (section 12).**  Draft revision 2026-12-06 b: the window
+length is a studio setting (default 7 days, section 2); hours without a
+cue file (section 5); the sender is built (RASTATIME 23.151).
 
 RASTATIME (the studio) pushes the 24/7 recording and a data extract by
 SFTP into an inbox on the VPS of RASTAREWIND, a catch-up player
@@ -22,28 +24,42 @@ recommendation, **MAY** is optional.
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
 | Data extract | replaces `rastatime-export.json` (section 7) | reads it, ignores unknown keys |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
-| Window | uploads today + the 7 full days before | keeps at least that much |
+| Window | uploads today + the N full days before (setting, default 7) | keeps at least that much (`window.start` of the extract) |
 
 ---
 
-## 2. The window ("7 days back")
+## 2. The window ("N days back")
 
-The window is **the current day plus the seven full days before it**, in
-the station time zone.  On a Sunday the listener can still play the whole
-Sunday of the previous week, from 00:00.
+The window is **the current day plus the N full days before it**, in the
+station time zone.  N is set in RASTATIME (Settings -> Local Machine ->
+Catch-up Export, "Window (days)", 1 to 60, **default 7**).  With N = 7,
+on a Sunday the listener can still play the whole Sunday of the previous
+week, from 00:00.
 
 ```
-window start = 00:00 local time, 7 days before today
+window start = 00:00 local time, N days before today
 window end   = now (only finished hours are uploaded, section 5)
 ```
 
-Example, station time zone Europe/Berlin, now = Sunday 2026-12-06
+Example, N = 7, station time zone Europe/Berlin, now = Sunday 2026-12-06
 18:20: the window starts on Sunday 2026-11-29 00:00 +01:00.  The hour
 `2026-12-06 17-00` is uploaded after 18:01:30, `18-00` after 19:01:30.
+With N = 30 the same window starts on Friday 2026-11-06 00:00 +01:00.
 
 RASTATIME uploads nothing older than the window start.  The receiver
 SHOULD delete what is older than its own window; RASTATIME never
-deletes remotely.
+deletes remotely.  The current window is always in the extract
+(`window.start`, section 7), so the receiver can follow a change of N
+without a separate message:
+
+- **N raised**: on its next run RASTATIME uploads the older hours it
+  still has (oldest first, like a backfill); hours the studio has
+  already pruned are not sent.
+- **N lowered**: RASTATIME stops uploading hours before the new start;
+  the receiver MAY keep or delete them.
+
+A change of N is agreed with the RASTAREWIND side beforehand (storage,
+section 10).
 
 ---
 
@@ -57,10 +73,13 @@ deletes remotely.
   of band, section 12) and refuses to connect when it does not match.
 - The account **MUST** see only the inbox (chroot); RASTATIME addresses
   every path relative to it.
-- Operations RASTATIME uses: `mkdir` (day folders), `put` (to a
-  `.part` name, overwriting its own leftover `.part`), `rename`, and
-  reading the directory listing.  It never uses `rm` / `rmdir`.  The VPS
-  MAY enforce that (OpenSSH: `ForceCommand internal-sftp -P remove,rmdir`).
+- Operations RASTATIME uses: `mkdir` (day folders; an existing folder is
+  fine), `put` (to a `.part` name, overwriting its own leftover `.part`),
+  `rename`, plus the `realpath` / `stat` queries the OpenSSH client makes
+  along the way.  It never uses `rm` / `rmdir`.  The VPS MAY enforce
+  that (OpenSSH: `ForceCommand internal-sftp -P remove,rmdir`).
+- The inbox folder itself **MUST** exist; RASTATIME creates only the day
+  folders inside it.
 - The server **MUST** support the OpenSSH extension
   `posix-rename@openssh.com` (OpenSSH's `internal-sftp` / `sftp-server`
   do), so that a rename replaces an existing file in one step.  The data
@@ -93,7 +112,7 @@ calendar day, plus the extract at the top:
 |---|---|---|
 | Audio part | `<YYYY-MM-DD HH>-00.<ext>`, further parts `<YYYY-MM-DD HH>-00.2.<ext>`, `.3` ... | the recording, unchanged byte for byte |
 | Meta file | `<audio file name>.meta.json` | times, size and checksum of that audio part (section 6) |
-| Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8) |
+| Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8); only for an hour in which something started or ended |
 | Data extract | `rastatime-export.json` | station, shows, episodes, history (section 7) |
 
 - The date and hour in folder and file names are the **station's local
@@ -120,8 +139,9 @@ calendar day, plus the extract at the top:
 **An hour is uploaded only after it is finished**: at the earliest 90 s
 after the end of the hour (local wall clock, from the file name), and
 only when the recorder has closed the file and its last write is at
-least 15 s old.  The export runs every few minutes, so an hour usually
-arrives within about 5-10 minutes after its end, plus the transfer time.
+least 15 s old.  The export runs every minute, so an hour usually
+arrives within about 2-3 minutes after its end, plus the transfer time.
+All files of one hour are sent in one SFTP session.
 After an outage (line down, VPS down, studio machine off) RASTATIME
 catches up in chronological order; what has meanwhile fallen out of the
 window is skipped.
@@ -144,14 +164,22 @@ delete `.part` files older than 24 hours (RASTATIME never deletes).
 
 So: an audio file is complete and usable as soon as its **meta file**
 exists.  A receiver that wants all parts and the marks of an hour waits
-for its **cue file**.  If the studio's cue writer failed, an hour can
-come without a cue file; a receiver SHOULD then treat the hour as
-complete once the next hour's files have arrived.
+for its **cue file**.
 
-**Each file is uploaded once.**  RASTATIME keeps a ledger of what it
-delivered.  Only after a loss of that ledger (e.g. a database restore)
-may a file arrive a second time - with the same name and, for audio,
-the same checksum; the rename then replaces the identical file.  The
+**An hour can come without a cue file**: the studio writes one only when
+something started or ended in that hour, so an hour in which one show or
+stream ran through from start to end has none (the extract still covers
+it); the same happens if the studio's cue writer failed or the cue file
+is unreadable.  A receiver SHOULD treat an hour as complete once its
+meta files exist and the next hour's files have arrived.
+
+**Each hour is delivered once.**  RASTATIME keeps a ledger of what it
+delivered and writes it only after the whole session of an hour
+succeeded.  A file can therefore arrive a second time - with the same
+name and, for audio, the same checksum - after a session broke off in
+the middle of an hour (the hour is sent again as a whole on the next
+run) or after a loss of the ledger (e.g. a database restore or a new
+target, section 11); the rename then replaces the identical file.  The
 receiver MUST treat a repeated delivery as harmless.  Delivered audio
 and cue files never change afterwards (the studio's cue file is final
 when its hour is over).
@@ -195,7 +223,8 @@ hour.
 One UTF-8 JSON object at the top of the inbox, **replaced as a whole**
 (`.part` + rename over the old file): after every export run that
 delivered at least one hour, and at least once an hour.  It covers the
-window of section 2.
+window of section 2; `window.start` is the current window start, i.e.
+it moves when the studio changes N.
 
 ```json
 {
@@ -364,24 +393,41 @@ to `t - offset` in it.  A track spanning the top of the hour has its
 ## 10. Volume
 
 At the current setting (MP3 128 kbps): about 58 MB per hour, 1.4 GB per
-day, **about 11 GB for the window** of 8 days, plus a few KB per hour
-for meta and cue files and up to about 1 MB per extract.  The first
-start uploads the whole window still present at the studio (backfill,
-oldest first); RASTATIME can limit the upload rate.  A higher bitrate
-scales linearly (320 kbps: about 145 MB per hour, 27 GB per window).
+day, plus a few KB per hour for meta and cue files and up to about 1 MB
+per extract (about 250 KB for 2 days at the time of writing).
+
+| Window N | Days stored | 128 kbps | 320 kbps |
+|---|---|---|---|
+| 7 (default) | 8 | about 11 GB | about 28 GB |
+| 30 | 31 | about 43 GB | about 107 GB |
+| 60 (maximum) | 61 | about 85 GB | about 211 GB |
+
+The first start - and every raise of N - uploads the part of the window
+still present at the studio (backfill, oldest first); RASTATIME can
+limit the upload rate (setting "Upload limit", kbit/s).  The studio
+keeps its own 24/7 files as long as its "Delete after (days)" setting
+says; for a window of N days that setting must be N + 1 or more (or 0 =
+keep), otherwise the oldest hours are gone before they could be sent
+after an outage.
 
 ---
 
 ## 11. Studio side (for information)
 
-- The export is a job of the RASTATIME worker service, configured under
-  Settings in the RASTATIME web interface (on/off, host, port, user,
-  inbox, host key, upload rate); its status line shows the last delivery
-  and the last error.
+- The export runs every minute in its own thread of the RASTATIME
+  worker service, configured under Settings -> Local Machine -> Catch-up
+  Export in the RASTATIME web interface (on/off, host, port, user, inbox,
+  host key fingerprint, window N, upload limit); its status line shows the
+  last delivery, the hours still waiting and the last error.
+- A change of host, port, user or inbox counts as a new target: the
+  studio starts its ledger afresh and sends the whole window again.
 - If the studio deletes its own 24/7 originals after copying them to a
-  network folder, it waits until the hour has been delivered here.
-- The private key never leaves the studio machine and is never shown or
-  logged.
+  network folder, it waits until the hour has been delivered here (or
+  has left the window).
+- The key pair is created on the studio machine from the settings page;
+  the private key never leaves it and is never shown or logged.  The
+  host key is checked with `ssh-keyscan` + the configured fingerprint and
+  then pinned for `sftp` (`StrictHostKeyChecking=yes`).
 
 ---
 
@@ -402,8 +448,10 @@ From the studio to the RASTAREWIND side: the public key (one line,
 
 Points both sides confirm:
 
-- [ ] Window, layout and names (sections 2, 4).
-- [ ] `.part` + rename, order, "usable when the meta file exists" (section 5).
+- [ ] Window length N (default 7) and the storage it needs (sections 2, 10).
+- [ ] Layout and names (section 4).
+- [ ] `.part` + rename, order, "usable when the meta file exists", hours
+      without a cue file (section 5).
 - [ ] Meta file fields (section 6).
 - [ ] Extract fields and update rhythm (section 7).
 - [ ] Cue file sent with the reduced key set, without `uri` and

@@ -32,12 +32,13 @@ Einstellungen → **Lokale Maschine**.
 **Ein Speichern für die Seite** *(seit 2026-10-27)*: Der Knopf
 **Save** oben rechts und derselbe unten speichern jeden Abschnitt,
 den Sie geändert haben - Soundkarte, Importformat, Import-Ordner
-(mit dem Massenimport-Kästchen), FTP-Import, 24/7-Aufnahme und
-Sendungsaufnahme - nacheinander; unveränderte Abschnitte werden
-nicht erneut gespeichert.  Jeder Abschnitt meldet sein Ergebnis in
-einer eigenen Zeile, eine Zusammenfassung erscheint neben dem
-Knopf.  Die Knöpfe, die sofort etwas tun - Apply now, Scan Now,
-Fetch now, Check, Move library - bleiben in ihren Abschnitten.
+(mit dem Massenimport-Kästchen), FTP-Import, 24/7-Aufnahme,
+Nachhör-Export und Sendungsaufnahme - nacheinander; unveränderte
+Abschnitte werden nicht erneut gespeichert.  Jeder Abschnitt meldet
+sein Ergebnis in einer eigenen Zeile, eine Zusammenfassung erscheint
+neben dem Knopf.  Die Knöpfe, die sofort etwas tun - Apply now, Scan
+Now, Fetch now, Check, Move library, Create key pair - bleiben in
+ihren Abschnitten.
 
 ```
    ┌─────────────────────────────────────────────────────────────────┐
@@ -787,6 +788,22 @@ Sendungsaufnahmen oben.  **Original nach dem Kopieren löschen**
 ihre Kopie zurückgelesen und als identisch befunden wurde, frühestens
 zehn Minuten nach der Stunde.  Details in
 [24/7-Aufnahme, Abschnitt 6.5](./RECORD_PER_HOUR.md).  Leer = aus.
+
+### Catch-up Export (RASTAREWIND) *(seit 2026-12-06)*
+
+Direkt unter dem Abschnitt der 24/7-Aufnahme: sendet jede fertige
+Stunde der 24/7-Aufnahme per SFTP an den Nachhör-Player RASTAREWIND -
+Audio, eine Meta-Datei mit Größe und Prüfsumme, die reduzierte
+Cue-Datei und einen Datenauszug mit Sendungen, Episoden und dem
+Sendeprotokoll.  Felder: SFTP-Server und Port, Benutzername,
+Eingangsordner, Host-Key-Fingerabdruck, **Zeitfenster (Tage)** (heute plus
+1-60 volle Tage davor, Standard 7) und eine Upload-Grenze.
+**Schlüsselpaar erzeugen** erzeugt den SSH-Schlüssel auf dieser Maschine und
+zeigt den öffentlichen Schlüssel für den Betreiber von RASTAREWIND; der
+private Schlüssel wird nie angezeigt.  Der Export läuft im Dienst
+RASTATIME-WORKER; die Zeile unter **Aktivieren** zeigt seinen letzten
+Lauf.  Details in
+[24/7-Aufnahme, Abschnitt 6.6](./RECORD_PER_HOUR.md#66-nachhör-export-an-rastarewind-seit-2026-12-06).
 
 Keiner der Ordner ist ein Kandidat für die Bibliothek — Aufnahmen
 sind eigenständige Dateien zum Download / Archiv, nicht

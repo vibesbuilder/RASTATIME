@@ -32,12 +32,13 @@ Paramètres → **Machine locale**.
 le bouton **Save** en haut à droite et le même en bas enregistrent
 chaque section que vous avez modifiée - carte son, format
 d'import, dossier d'import (avec la case de l'import en masse),
-import FTP, enregistrement 24/7 et enregistrement des émissions -
-l'une après l'autre ; les sections inchangées ne sont pas
-réenregistrées.  Chaque section affiche son résultat sur sa propre
-ligne, un résumé apparaît à côté du bouton.  Les boutons qui
-agissent tout de suite - Apply now, Scan Now, Fetch now, Check,
-Move library - restent dans leurs sections.
+import FTP, enregistrement 24/7, export de réécoute et
+enregistrement des émissions - l'une après l'autre ; les sections
+inchangées ne sont pas réenregistrées.  Chaque section affiche son
+résultat sur sa propre ligne, un résumé apparaît à côté du bouton.
+Les boutons qui agissent tout de suite - Apply now, Scan Now, Fetch
+now, Check, Move library, Create key pair - restent dans leurs
+sections.
 
 Sections indépendantes : Carte son (sortie + entrée), Format
 d'import, Dossier d'import local, puis import FTP, emplacement de
@@ -741,6 +742,23 @@ dès que sa copie a été relue et trouvée identique, au plus tôt dix
 minutes après la fin de l'heure.  Détails dans
 [Enregistrement 24/7, section 6.5](./RECORD_PER_HOUR.md).  Vide =
 désactivé.
+
+### Catch-up Export (RASTAREWIND) *(depuis le 2026-12-06)*
+
+Juste sous la section de l'enregistrement 24/7 : envoie par SFTP
+chaque heure terminée de l'enregistrement 24/7 au lecteur de réécoute
+RASTAREWIND - audio, un fichier méta avec taille et somme de
+contrôle, le fichier de repères réduit et un extrait de données avec
+les émissions, les épisodes et le journal de diffusion.  Champs :
+serveur SFTP et port, nom d'utilisateur, dossier de réception,
+empreinte de la clé d'hôte, **Fenêtre (jours)** (aujourd'hui plus 1 à
+60 jours complets précédents, 7 par défaut) et une limite d'envoi.
+**Créer la paire de clés** génère la clé SSH sur cette machine et
+affiche la clé publique pour l'opérateur de RASTAREWIND ; la clé
+privée n'est jamais affichée.  L'export tourne dans le service
+RASTATIME-WORKER ; la ligne sous **Activer** montre sa dernière
+exécution.  Détails dans
+[Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06).
 
 Aucun des deux dossiers n'est candidat pour la Bibliothèque —
 les enregistrements sont des fichiers autonomes pour

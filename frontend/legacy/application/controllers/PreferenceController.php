@@ -1140,6 +1140,78 @@ class PreferenceController extends Zend_Controller_Action
         ]);
     }
 
+    /**
+     * RASTATIME 2026-12-06 - Settings -> Local Machine -> Catch-up Export
+     * (RASTAREWIND, 23.151): store the SFTP target, the window and the
+     * upload limit.  RASTATIME-WORKER picks them up within a minute; a new
+     * target starts its ledger afresh (every hour of the window is sent
+     * again).
+     */
+    public function rewindExportSaveAction()
+    {
+        if (!$this->rewindPostAllowed()) {
+            return;
+        }
+        $posted = [];
+        foreach (['host', 'port', 'user', 'inbox', 'host_key', 'window_days', 'kbit'] as $key) {
+            $posted[$key] = (string) $this->_getParam($key, '');
+        }
+        $posted['enabled'] = $this->_getParam('enabled', 'false') === 'true';
+        [$values, $error] = Application_Model_RewindExport::validate(
+            $posted,
+            Application_Model_RewindExport::hasKey(),
+            (string) Application_Model_Preference::getLocal247RecordingFolder()
+        );
+        if ($error !== null) {
+            $this->_helper->json->sendJson(['ok' => false, 'error' => $error]);
+
+            return;
+        }
+        Application_Model_Preference::setRewindExportSettings($values);
+        Logging::info(sprintf(
+            'Catch-up export saved: enabled=%s port=%d window=%dd limit=%dk target %s',
+            $values['enabled'] ? '1' : '0',
+            $values['port'],
+            $values['window_days'],
+            $values['kbit'],
+            $values['host'] === '' ? '(none)' : 'set'
+        ));
+        $this->_helper->json->sendJson(['ok' => true, 'settings' => Application_Model_Preference::getRewindExportSettings()]);
+    }
+
+    /**
+     * RASTATIME 2026-12-06 - create (or with replace=true replace) the SSH
+     * key pair of the catch-up export; answers with the PUBLIC key only.
+     */
+    public function rewindExportKeyAction()
+    {
+        if (!$this->rewindPostAllowed()) {
+            return;
+        }
+        $result = Application_Model_RewindExport::createKey($this->_getParam('replace', 'false') === 'true');
+        $this->_helper->json->sendJson($result);
+    }
+
+    /** POST + CSRF for the two catch-up export actions; sends the error itself. */
+    private function rewindPostAllowed()
+    {
+        $this->view->layout()->disableLayout();
+        $this->_helper->viewRenderer->setNoRender(true);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->getResponse()->setHttpResponseCode(405);
+            $this->_helper->json->sendJson(['ok' => false, 'error' => 'method-not-allowed']);
+
+            return false;
+        }
+        if (!SecurityHelper::verifyCSRFToken($this->_getParam('csrf_token'))) {
+            $this->_helper->json->sendJson(['ok' => false, 'error' => 'csrf']);
+
+            return false;
+        }
+
+        return true;
+    }
+
     public function streamSettingAction()
     {
         $request = $this->getRequest();

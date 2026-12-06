@@ -286,7 +286,7 @@ def test_hourly_copies_finished_hours_with_their_sidecar_into_the_day_folder(fol
     assert (day / "2026-11-14 09-00.cues.json").read_bytes() == b'{"marks": [1]}'
     assert state["ok"] is True and state["copied_total"] == 5
     # the sidecar of an hour after its audio
-    assert lines.index("copied 2026-11-14 08-00.mp3 (%d bytes)" % len(BIG)) < lines.index(
+    assert lines.index(f"copied 2026-11-14 08-00.mp3 ({len(BIG)} bytes)") < lines.index(
         "copied 2026-11-14 08-00.cues.json (13 bytes)"
     )
 
@@ -318,8 +318,15 @@ def test_hourly_look_back_window_skips_and_forgets_old_hours(folders):
     assert list(state["ledger"]) == ["2026-11-14/2026-11-14 09-00.mp3"]
     # an hour later the entry has left the window and is forgotten
     later = rc.run(
-        str(source), str(target), SINCE, state, now=NOW + 3600, locked=lambda _p: False,
-        hourly=True, lookback=1800, local_now=LOCAL_NOW,
+        str(source),
+        str(target),
+        SINCE,
+        state,
+        now=NOW + 3600,
+        locked=lambda _p: False,
+        hourly=True,
+        lookback=1800,
+        local_now=LOCAL_NOW,
     )
     assert later["ledger"] == {}
 
@@ -345,8 +352,13 @@ def test_delete_waits_for_the_grace_time(folders):
     state = _run(source, target, delete=True)
     assert path.exists() and state["waiting"] == 1 and state["deleted_total"] == 0
     later = rc.run(
-        str(source), str(target), SINCE, state, now=NOW + rc.DELETE_GRACE_SECONDS,
-        locked=lambda _p: False, delete=True,
+        str(source),
+        str(target),
+        SINCE,
+        state,
+        now=NOW + rc.DELETE_GRACE_SECONDS,
+        locked=lambda _p: False,
+        delete=True,
     )
     assert not path.exists() and later["deleted_total"] == 1 and later["waiting"] == 0
 
@@ -454,12 +466,17 @@ def test_run_from_settings_reads_the_keys_of_its_job(folders, monkeypatch):
 
     def spy(*args, **kwargs):
         seen.update(kwargs)
-        return real_run(*args, **{**kwargs, "now": NOW, "local_now": LOCAL_NOW,
-                                  "locked": lambda _p: False})
+        return real_run(
+            *args, **{**kwargs, "now": NOW, "local_now": LOCAL_NOW, "locked": lambda _p: False}
+        )
 
     monkeypatch.setattr(rc, "run", spy)
     state = rc.run_from_settings(job=rc.HOURLY_JOB)
-    assert seen["hourly"] is True and seen["delete"] is True and seen["may_delete"] is None
+    assert (
+        seen["hourly"] is True
+        and seen["delete"] is True
+        and seen["may_delete"] is rc.rewind_delivered
+    )
     assert seen["lookback"] == 14 * 86400.0
     assert state["deleted_total"] == 1
     assert '"deleted_total": 1' in written["local_247_recording_copy_state"]
@@ -484,3 +501,71 @@ def test_run_all_runs_both_jobs_and_one_failure_does_not_stop_the_other(monkeypa
     assert calls == ["", "24/7"]
     assert states == [{"ok": False}, {"ok": True}]
     assert lines == ["ERROR RuntimeError: database gone", "24/7: copied x.mp3 (1 bytes)"]
+
+
+class _FakeCursor:
+    """Answers the two queries of rewind_delivered: table present?, row present?"""
+
+    def __init__(self, table, rows):
+        self.table, self.rows, self.result, self.queries = table, rows, None, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params):
+        self.queries.append(params[0])
+        if "information_schema" in sql:
+            self.result = (1 if self.table else 0,)
+        else:
+            self.result = (1,) if params[0] in self.rows else None
+
+    def fetchone(self):
+        return self.result
+
+
+def _rewind(monkeypatch, settings, table=True, rows=()):
+    import django.db
+
+    from .. import root as storage_root
+
+    cursor = _FakeCursor(table, set(rows))
+    monkeypatch.setattr(storage_root, "read_setting", lambda key: settings.get(key))
+    monkeypatch.setattr(django.db, "connection", type("C", (), {"cursor": lambda self: cursor})())
+    return cursor
+
+
+def test_rewind_delivered_holds_24_7_originals_while_the_export_is_on(tmp_path, monkeypatch):
+    pytest.importorskip("django")
+    today = rc.date(2026, 12, 6)
+    path = tmp_path / "2026-12-05 10-00.mp3"
+    cues = tmp_path / "2026-12-05 10-00.cues.json"
+    # export off: no hold, no query
+    cursor = _rewind(monkeypatch, {})
+    assert rc.rewind_delivered(path, today) is True and cursor.queries == []
+    on = {"rewind_export_enabled": "1", "rewind_export_window_days": "7"}
+    # on, inside the window, not uploaded yet: keep
+    cursor = _rewind(monkeypatch, on)
+    assert rc.rewind_delivered(path, today) is False
+    assert cursor.queries[-1] == "2026-12-05/2026-12-05 10-00.mp3"
+    # uploaded: may go (audio and cue file each by its own row)
+    _rewind(monkeypatch, on, rows=["2026-12-05/2026-12-05 10-00.mp3"])
+    assert rc.rewind_delivered(path, today) is True and rc.rewind_delivered(cues, today) is False
+    # older than the window (today + 7 days = from 2026-11-29): never sent, may go
+    cursor = _rewind(monkeypatch, on)
+    assert (
+        rc.rewind_delivered(tmp_path / "2026-11-28 23-00.mp3", today) is True
+        and cursor.queries == []
+    )
+    assert rc.rewind_delivered(tmp_path / "2026-11-29 00-00.mp3", today) is False
+    # a 30-day window keeps it
+    _rewind(monkeypatch, {**on, "rewind_export_window_days": "30"})
+    assert rc.rewind_delivered(tmp_path / "2026-11-28 23-00.mp3", today) is False
+    # ledger table missing (migration 0092): keep
+    _rewind(monkeypatch, on, table=False, rows=["2026-12-05/2026-12-05 10-00.mp3"])
+    assert rc.rewind_delivered(path, today) is False
+    # not an hour name: keep
+    _rewind(monkeypatch, on)
+    assert rc.rewind_delivered(tmp_path / "notes.mp3", today) is False

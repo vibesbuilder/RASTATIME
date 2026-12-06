@@ -802,6 +802,114 @@ $rtTip = function ($text) {
     </fieldset>
 
     <?php
+    // RASTATIME 2026-12-06 - Catch-up Export (RASTAREWIND, 23.151): the
+    // finished hours of the 24/7 recording go to the catch-up player's VPS
+    // by SFTP (RASTATIME-WORKER, every minute); the page shows the PUBLIC
+    // key only.
+    $rwSettings = Application_Model_Preference::getRewindExportSettings();
+    $rwStatus = Application_Model_Preference::getRewindExportStatus();
+    $rwPublic = Application_Model_RewindExport::publicKey();
+    $rwFingerprint = Application_Model_RewindExport::fingerprint($rwPublic);
+    $rwText = '';
+    $rwColor = '#888';
+    if ($rwSettings['enabled']) {
+        $rwAge = $rwStatus['last_run'] ? time() - strtotime($rwStatus['last_run']) : null;
+        if ($rwStatus['last_run'] === null) {
+            $rwText = _('Waiting for the first run of the service RASTATIME-WORKER (it looks every minute).');
+            $rwColor = '#c98a1b';
+        } elseif ($rwAge > 600) {
+            $rwText = sprintf(_('The export has not run since %s - check the service RASTATIME-WORKER.'), $rcLocal($rwStatus['last_run']));
+            $rwColor = '#d9534f';
+        } else {
+            if ($rwStatus['ok'] === false) {
+                $rwText = sprintf(_('Last run %1$s: %2$s'), $rcLocal($rwStatus['last_run']), $rwStatus['message']);
+                $rwColor = '#d9534f';
+            } elseif ($rwStatus['last_hour'] !== null) {
+                $rwText = sprintf(_('Last run %1$s - OK. Last hour delivered: %2$s (%3$s).'), $rcLocal($rwStatus['last_run']), $rwStatus['last_hour'], $rcLocal($rwStatus['last_delivered_at']));
+                $rwColor = '#5cb85c';
+            } else {
+                $rwText = sprintf(_('Last run %s - OK. Nothing delivered yet.'), $rcLocal($rwStatus['last_run']));
+                $rwColor = '#5cb85c';
+            }
+            if ($rwStatus['pending'] > 0) {
+                $rwText .= ' ' . sprintf(_('Hours waiting: %d.'), $rwStatus['pending']);
+            }
+            if ($rwStatus['last_extract_at'] !== null) {
+                $rwText .= ' ' . sprintf(_('Data extract sent %s.'), $rcLocal($rwStatus['last_extract_at']));
+            }
+        }
+    }
+    ?>
+
+    <h3><?php echo _("Catch-up Export (RASTAREWIND)") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Sends every finished hour of the 24/7 recording to the catch-up player RASTAREWIND by SFTP: the audio file, a meta file with size and checksum, the cue file without internal details, and a data extract (rastatime-export.json) with shows, episodes and the broadcast log.  Each file arrives as .part and is renamed when complete; nothing is ever deleted on the server - RASTAREWIND removes old hours itself.  The SFTP account, its inbox folder and the host key fingerprint come from the RASTAREWIND operator; they receive the public key below in return.  Runs in the service RASTATIME-WORKER, about two minutes after an hour ended.")); ?>"></span></h3>
+
+    <fieldset class="padded stream-setting-global">
+        <dl class="zend_form">
+            <dt><label for="rewind_enabled"><?php echo _("Enable") ?></label></dt>
+            <dd style="padding-top: 0.4em;">
+                <input id="rewind_enabled" name="rewind_enabled" type="checkbox" value="1"<?php echo $rwSettings['enabled'] ? ' checked="checked"' : ''; ?> />
+                <label for="rewind_enabled" style="font-weight: normal; color: #666;"><?php echo _("Send the 24/7 recording to RASTAREWIND") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Needs the 24/7 recording folder above, the SFTP details below and the key pair.  While the export is on, \"Delete the original after the copy\" keeps an hour until RASTAREWIND has it (or until it has left the window).")); ?>"></span>
+                <div id="rewind_status" style="margin-top: 4px; color: <?php echo $rwColor; ?>;"><?php echo htmlspecialchars($rwText, ENT_QUOTES); ?></div>
+            </dd>
+
+            <dt><label for="rewind_host"><?php echo _("SFTP server") ?></label></dt>
+            <dd>
+                <input id="rewind_host" name="rewind_host" type="text" class="input_text" style="width: 280px; max-width: 100%;"
+                       value="<?php echo htmlspecialchars($rwSettings['host'], ENT_QUOTES); ?>" placeholder="sftp.example.org" />
+                <label for="rewind_port" style="margin-left: 0.6em;"><?php echo _("Port") ?></label>
+                <input id="rewind_port" name="rewind_port" type="number" min="1" max="65535" step="1" class="input_text" style="width: 6em;"
+                       value="<?php echo (int) $rwSettings['port']; ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Host name or IP address of the RASTAREWIND server and its SSH port (usually 22).")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_user"><?php echo _("User name") ?></label></dt>
+            <dd>
+                <input id="rewind_user" name="rewind_user" type="text" class="input_text" style="width: 280px; max-width: 100%;" autocomplete="off"
+                       value="<?php echo htmlspecialchars($rwSettings['user'], ENT_QUOTES); ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("The SFTP account for RASTATIME.  It logs in with the key pair below - there is no password.")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_inbox"><?php echo _("Inbox folder") ?></label></dt>
+            <dd>
+                <input id="rewind_inbox" name="rewind_inbox" type="text" class="input_text" style="width: 280px; max-width: 100%;"
+                       value="<?php echo htmlspecialchars($rwSettings['inbox'], ENT_QUOTES); ?>" placeholder="inbox" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("The folder on the server the files go into, with forward slashes (for example inbox).  Leave empty when the account starts in the inbox itself.  The folder must exist; the day folders inside it are created.")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_host_key"><?php echo _("Host key fingerprint") ?></label></dt>
+            <dd>
+                <input id="rewind_host_key" name="rewind_host_key" type="text" class="input_text" style="width: 372px; max-width: 100%; font-family: monospace;" autocomplete="off"
+                       value="<?php echo htmlspecialchars($rwSettings['host_key'], ENT_QUOTES); ?>" placeholder="SHA256:..." /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("The SHA256 fingerprint of the server's host key, as the RASTAREWIND operator gives it (SHA256: followed by 43 characters).  RASTATIME connects only to a server with exactly this key - a different key stops the export and the status line shows what the server offered.")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_window_days"><?php echo _("Window (days)") ?></label></dt>
+            <dd>
+                <input id="rewind_window_days" name="rewind_window_days" type="number" min="1" max="<?php echo Application_Model_Preference::REWIND_WINDOW_MAX; ?>" step="1" class="input_text" style="width: 6em;"
+                       value="<?php echo (int) $rwSettings['window_days']; ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(sprintf(_("Today plus this many full days before it are offered for catch-up - with 7 on a Sunday, the whole Sunday of last week is still there.  Older hours are not sent (also not after a pause); RASTAREWIND deletes them on its side.  At 128 kbps one day takes about 1.4 GB on the server.  1 to %d, default 7."), Application_Model_Preference::REWIND_WINDOW_MAX)); ?>"></span>
+                <?php if ((int) $rec247Retention > 0 && (int) $rec247Retention < $rwSettings['window_days'] + 1) { ?>
+                <div id="rewind_window_hint" style="margin-top: 4px; color: #c98a1b;"><?php echo htmlspecialchars(sprintf(_('The 24/7 recording is kept for only %1$d days ("Delete after (days)" above) - for this window set it to at least %2$d, or 0, so that hours missed during an outage can still be sent.'), (int) $rec247Retention, $rwSettings['window_days'] + 1), ENT_QUOTES); ?></div>
+                <?php } ?>
+            </dd>
+
+            <dt><label for="rewind_kbit"><?php echo _("Upload limit (kbit/s)") ?></label></dt>
+            <dd>
+                <input id="rewind_kbit" name="rewind_kbit" type="number" min="0" step="64" class="input_text" style="width: 8em;"
+                       value="<?php echo (int) $rwSettings['kbit']; ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("0 = no limit.  An hour at 128 kbps is about 58 MB; a limit keeps the uplink free for the stream, for example 4000 when the line has 10 Mbit/s up.")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_public_key"><?php echo _("Key pair") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("RASTATIME logs in with an SSH key pair created on this machine.  Give the public key (the line below) to the RASTAREWIND operator; the private key never leaves this machine and is shown nowhere.  Replacing the key pair locks the export out until the new public key is entered on the server.")); ?>"></span></dt>
+            <dd>
+                <textarea id="rewind_public_key" readonly="readonly" rows="2" style="width: 372px; max-width: 100%; font-family: monospace; font-size: 11px;<?php echo $rwPublic === null ? ' display: none;' : ''; ?>"><?php echo htmlspecialchars((string) $rwPublic, ENT_QUOTES); ?></textarea>
+                <div id="rewind_key_fingerprint" style="color: #666; margin: 2px 0 4px;"><?php echo $rwPublic === null ? htmlspecialchars(_('No key pair yet.'), ENT_QUOTES) : htmlspecialchars($rwFingerprint, ENT_QUOTES); ?></div>
+                <button id="rewind_key_button" type="button" class="btn" data-replace="<?php echo $rwPublic === null ? 'false' : 'true'; ?>"><?php echo $rwPublic === null ? _("Create key pair") : _("Replace key pair"); ?></button>
+                <span id="rewind_key_msg" style="margin-left: 0.5em;"></span>
+            </dd>
+
+            <dt></dt>
+            <dd>
+                <span id="rewind_status_msg"></span>
+            </dd>
+        </dl>
+    </fieldset>
+
+    <?php
     // RASTATIME 2026-05-17 - Show Recording section (Section 23.13).
     // Per-show recording: shows flagged cc_show.record=true are recorded
     // by the Liquidsoap engine's output.file on the bus (Phase-C5).  Output:
@@ -1111,6 +1219,73 @@ $rtTip = function ($text) {
             return done.promise();
         });
         RtPageSave.markSaved(rec247Section);
+
+        // RASTATIME 2026-12-06 - Catch-up Export (RASTAREWIND, 23.151)
+        var rewindSection = RtPageSave.register("rewind_export",
+            "#rewind_enabled, #rewind_host, #rewind_port, #rewind_user, #rewind_inbox, #rewind_host_key, #rewind_window_days, #rewind_kbit", function () {
+            var done = $.Deferred();
+            var msg = $("#rewind_status_msg");
+            msg.text("…").css("color", "#666");
+            $.post(
+                baseUrl + "preference/rewind-export-save",
+                {
+                    enabled: $("#rewind_enabled").is(":checked") ? "true" : "false",
+                    host: $("#rewind_host").val(),
+                    port: $("#rewind_port").val(),
+                    user: $("#rewind_user").val(),
+                    inbox: $("#rewind_inbox").val(),
+                    host_key: $("#rewind_host_key").val(),
+                    window_days: $("#rewind_window_days").val(),
+                    kbit: $("#rewind_kbit").val(),
+                    csrf_token: $("#csrf").val()
+                },
+                function (resp) {
+                    if (resp && resp.ok) {
+                        msg.text("✓ Saved.  RASTATIME-WORKER applies it within a minute.").css("color", "#5cb85c");
+                        done.resolve();
+                    } else {
+                        msg.text("✗ " + ((resp && resp.error) || "Save failed.")).css("color", "#d9534f");
+                        done.reject();
+                    }
+                },
+                "json"
+            ).fail(function () {
+                msg.text("✗ Network error.").css("color", "#d9534f");
+                done.reject();
+            });
+            return done.promise();
+        });
+        RtPageSave.markSaved(rewindSection);
+
+        $("#rewind_key_button").on("click", function () {
+            var $btn = $(this);
+            var replace = $btn.attr("data-replace") === "true";
+            var $msg = $("#rewind_key_msg");
+            if (replace && !window.confirm(<?php echo json_encode(_("Replace the key pair?  The export stops until the new public key has been entered on the RASTAREWIND server.")); ?>)) {
+                return;
+            }
+            $btn.prop("disabled", true);
+            $msg.text("…").css("color", "#666");
+            $.post(
+                baseUrl + "preference/rewind-export-key",
+                { replace: replace ? "true" : "false", csrf_token: $("#csrf").val() },
+                null,
+                "json"
+            ).done(function (resp) {
+                if (resp && resp.ok) {
+                    $("#rewind_public_key").val(resp.public_key).show();
+                    $("#rewind_key_fingerprint").text(resp.fingerprint);
+                    $btn.attr("data-replace", "true").text(<?php echo json_encode(_("Replace key pair")); ?>);
+                    $msg.text(<?php echo json_encode(_("Done - give the public key to the RASTAREWIND operator.")); ?>).css("color", "#5cb85c");
+                } else {
+                    $msg.text("✗ " + ((resp && resp.error) || "Failed.")).css("color", "#d9534f");
+                }
+            }).fail(function () {
+                $msg.text("✗ Network error.").css("color", "#d9534f");
+            }).always(function () {
+                $btn.prop("disabled", false);
+            });
+        });
 
         // RASTATIME 2026-09-03 — "Apply now" for Main Output.  The device is
         // compiled into rastatime.liq at RASTATIME-PLAYOUT startup, so it only

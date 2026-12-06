@@ -1,0 +1,1092 @@
+"""
+RASTATIME 2026-12-06 - export of the 24/7 recording to the catch-up player
+RASTAREWIND by SFTP (operator Go for P2; contract
+``docs/integration/RASTAREWIND_EXPORT.md``; ARCHITECTURE §23.151).
+
+Every :data:`INTERVAL` seconds :func:`run_once` (in its own thread of
+RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
+
+1. reads the settings (Settings -> Local Machine -> Catch-up Export, cc_pref
+   ``rewind_export_*``) - nothing happens while the export is off;
+2. lists the finished hours of the 24/7 folder inside the window (today
+   plus ``window_days`` full days before, local wall clock like the file
+   names): an hour counts once it is over (+90 s), its files are settled and
+   no writer has them open - the same tests as the recording copy (§23.150);
+3. delivers every hour whose files are not in the ledger
+   (``cc_rewind_upload``, legacy migration 0092): one ``sftp.exe`` session
+   per hour, each file as ``<name>.part`` then renamed, in the order audio
+   parts -> their ``.meta.json`` -> the hour's ``.cues.json`` (reduced to
+   the public keys); the ledger is written only after the whole batch
+   succeeded, a failed batch is sent again next run;
+4. replaces ``rastatime-export.json`` (station, shows, episodes, broadcast
+   log of the window) after a run that delivered an hour and at least once
+   an hour.
+
+Never deletes anything on the VPS.  Authentication by key only: the key pair
+lives in ``<config dir>/rewind/`` (created from the settings page by the web
+server, which runs as SYSTEM like this service; the private key is never
+read, logged or shown by RASTATIME - only ``ssh`` reads it).  The VPS host
+key is pinned: ``ssh-keyscan`` fetches the keys, only a key whose SHA256
+fingerprint equals the configured one is written to ``known_hosts``, and
+``sftp`` runs with ``StrictHostKeyChecking=yes`` against that file.
+
+The pure functions (hours, meta, cues, extract, batch text, fingerprints)
+take plain values, so they are testable without a database or a server;
+:class:`DbLedger` and the ``*_from_db`` helpers touch the database.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import logging
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta, tzinfo
+from pathlib import Path
+from typing import Any, Optional
+
+logger = logging.getLogger("rastatime_worker.rewind")
+
+PREFIX = "rewind_export_"
+TABLE = "cc_rewind_upload"
+EXTRACT_NAME = "rastatime-export.json"
+SCHEMA_VERSION = 1
+PART_SUFFIX = ".part"
+META_SUFFIX = ".meta.json"
+
+INTERVAL = 60.0  # seconds between two runs
+EXTRACT_EVERY = 3600.0  # the extract is replaced at least this often
+WINDOW_DEFAULT = 7
+WINDOW_MAX = 60
+PORT_DEFAULT = 22
+MAX_MESSAGE = 300
+
+OPENSSH_DIR = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "OpenSSH"
+SFTP_EXE = str(OPENSSH_DIR / "sftp.exe")
+KEYSCAN_EXE = str(OPENSSH_DIR / "ssh-keyscan.exe")
+
+#: "<YYYY-MM-DD HH>-00[.N].<ext>" of the 24/7 recorder
+HOUR_FILE = re.compile(
+    r"^(?P<stamp>(?P<day>\d{4}-\d{2}-\d{2}) \d{2}-00)(?:\.(?P<part>\d+))?"
+    r"\.(?P<ext>cues\.json|mp3|aac|ogg|opus|m4a)$",
+    re.IGNORECASE,
+)
+DAY_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+#: characters the sftp batch syntax cannot carry safely (quotes, escapes, globs)
+UNSAFE = re.compile(r'["\\*?\[\]\r\n\t]')
+FINGERPRINT = re.compile(r"^SHA256:[A-Za-z0-9+/]{43}=?$")
+HOST = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
+USER = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+#: what of the studio's cue sidecar goes out (contract section 8)
+CUE_TOP_KEYS = (
+    "version",
+    "recording",
+    "hour_start",
+    "hour_start_utc",
+    "utc_offset",
+    "audio_start",
+    "audio_start_offset",
+    "parts",
+    "marks",
+)
+CUE_PART_KEYS = ("file", "start", "offset")
+CUE_MARK_KEYS = ("t", "kind", "event", "show", "item", "title", "artist")
+
+
+class ExportError(Exception):
+    """A problem that ends the run; its text goes to the status line."""
+
+
+# ---------------------------------------------------------------------------
+# settings
+# ---------------------------------------------------------------------------
+
+
+def _truthy(value) -> bool:
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _int(value, default: int, low: int, high: int) -> int:
+    try:
+        number = int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    return min(max(number, low), high)
+
+
+@dataclass(frozen=True)
+class Settings:
+    enabled: bool = False
+    host: str = ""
+    port: int = PORT_DEFAULT
+    user: str = ""
+    inbox: str = ""
+    host_key: str = ""
+    window_days: int = WINDOW_DEFAULT
+    kbit: int = 0
+
+    @property
+    def destination(self) -> str:
+        """Identity of the target: a change starts the ledger afresh."""
+        return f"{self.user}@{self.host}:{self.port}/{self.inbox}"
+
+    def problems(self) -> list[str]:
+        out = []
+        if not HOST.match(self.host):
+            out.append("host missing or invalid")
+        if not USER.match(self.user):
+            out.append("user missing or invalid")
+        if not FINGERPRINT.match(self.host_key):
+            out.append("host key fingerprint missing or invalid (SHA256:...)")
+        if self.inbox and (UNSAFE.search(self.inbox) or ".." in self.inbox.split("/")):
+            out.append("inbox folder invalid")
+        return out
+
+
+def settings_from(prefs: dict) -> Settings:
+    """Settings from the cc_pref values (keys without the prefix)."""
+    return Settings(
+        enabled=_truthy(prefs.get("enabled")),
+        host=str(prefs.get("host") or "").strip(),
+        port=_int(prefs.get("port"), PORT_DEFAULT, 1, 65535),
+        user=str(prefs.get("user") or "").strip(),
+        inbox=str(prefs.get("inbox") or "").strip().rstrip("/"),
+        host_key=str(prefs.get("host_key") or "").strip(),
+        window_days=_int(prefs.get("window_days"), WINDOW_DEFAULT, 1, WINDOW_MAX),
+        kbit=_int(prefs.get("kbit"), 0, 0, 10_000_000),
+    )
+
+
+def key_dir() -> Path:
+    """``<config dir>/rewind`` - next to rastatime.conf, outside git (``.gitignore``)."""
+    conf = os.environ.get("RASTATIME_CONFIG_FILEPATH") or r"C:\RASTATIME\config\rastatime.conf"
+    return Path(conf).parent / "rewind"
+
+
+# ---------------------------------------------------------------------------
+# the window and the hours
+# ---------------------------------------------------------------------------
+
+
+def window_start_date(today: date, days: int) -> date:
+    """First day of the window: today plus ``days`` full days before (contract section 2)."""
+    return today - timedelta(days=days)
+
+
+@dataclass
+class HourGroup:
+    day: str  # "2026-12-06" - the day folder
+    stamp: str  # "2026-12-06 14-00"
+    audio: list[Path] = field(default_factory=list)  # parts in order
+    cues: list[Path] = field(default_factory=list)  # one, two in the repeated autumn hour
+
+    def rel(self, path: Path) -> str:
+        return f"{self.day}/{path.name}"
+
+
+def _part_no(path: Path) -> int:
+    match = HOUR_FILE.match(path.name)
+    return int(match.group("part")) if match and match.group("part") else 1
+
+
+def find_hours(
+    folder: Path,
+    first_day: date,
+    local_now: datetime,
+    now: float,
+    locked: Callable[[Path], bool],
+    settle: float,
+    hour_finished: Callable[[str, datetime], bool],
+) -> list[HourGroup]:
+    """The finished hours of the window, oldest first (unfinished ones are left out whole)."""
+    groups: dict[tuple[str, str], HourGroup] = {}
+    blocked: set[tuple[str, str]] = set()
+    try:
+        days = sorted(p for p in folder.iterdir() if p.is_dir() and DAY_NAME.match(p.name))
+    except OSError as exc:
+        raise ExportError(f"24/7 folder not readable: {exc}") from exc
+    for day_dir in days:
+        try:
+            if date.fromisoformat(day_dir.name) < first_day:
+                continue
+        except ValueError:
+            continue
+        for path in sorted(day_dir.iterdir()):
+            match = HOUR_FILE.match(path.name)
+            if not match or match.group("day") != day_dir.name:
+                continue
+            key = (day_dir.name, match.group("stamp"))
+            group = groups.setdefault(key, HourGroup(day_dir.name, match.group("stamp")))
+            if not hour_finished(path.name, local_now):
+                blocked.add(key)
+                continue
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                blocked.add(key)
+                continue
+            if now - mtime < settle or locked(path):
+                blocked.add(key)
+                continue
+            if match.group("ext").lower() == "cues.json":
+                group.cues.append(path)
+            else:
+                group.audio.append(path)
+    out = []
+    for key in sorted(groups):
+        group = groups[key]
+        if key in blocked or not group.audio:
+            continue
+        group.audio.sort(key=_part_no)
+        group.cues.sort(key=_part_no)
+        out.append(group)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# meta file, cue file, extract
+# ---------------------------------------------------------------------------
+
+
+def rfc3339(moment: datetime, tz: tzinfo) -> str:
+    """RFC 3339 with milliseconds and the station offset; naive = UTC (database)."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    return moment.astimezone(tz).isoformat(timespec="milliseconds")
+
+
+def sha256_of(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def build_meta(path: Path, tz: tzinfo) -> dict:
+    """The mandatory meta file of an audio part (contract section 6)."""
+    stat = path.stat()
+    created = getattr(stat, "st_birthtime", None) or stat.st_ctime
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "file": path.name,
+        "size": stat.st_size,
+        "sha256": sha256_of(path),
+        "created": rfc3339(datetime.fromtimestamp(created, tz=UTC), tz),
+        "modified": rfc3339(datetime.fromtimestamp(stat.st_mtime, tz=UTC), tz),
+    }
+
+
+def filter_cues(raw: Any) -> dict:
+    """The studio's cue sidecar reduced to the keys of contract section 8."""
+    if not isinstance(raw, dict):
+        raise ValueError("the cue file is no JSON object")
+    out: dict[str, Any] = {k: raw[k] for k in CUE_TOP_KEYS if k in raw}
+    out["parts"] = [
+        {k: part[k] for k in CUE_PART_KEYS if k in part}
+        for part in raw.get("parts") or []
+        if isinstance(part, dict)
+    ]
+    marks = []
+    for mark in raw.get("marks") or []:
+        if not isinstance(mark, dict):
+            continue
+        kept = {k: mark[k] for k in CUE_MARK_KEYS if k in mark}
+        if mark.get("kind") == "show" and "name" in mark:
+            kept["name"] = mark["name"]
+        marks.append(kept)
+    out["marks"] = marks
+    return out
+
+
+def _text(value) -> Optional[str]:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def extract_document(
+    *,
+    station_name: str,
+    tz_name: str,
+    tz: tzinfo,
+    window_start: datetime,
+    generated: datetime,
+    shows: Iterable[dict],
+    episodes: Iterable[dict],
+    history: Iterable[dict],
+) -> dict:
+    """``rastatime-export.json`` from plain rows (contract section 7)."""
+    episode_rows = list(episodes)
+    episode_ids = {int(e["id"]) for e in episode_rows}
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated": rfc3339(generated, tz),
+        "window": {"start": rfc3339(window_start, tz), "end": rfc3339(generated, tz)},
+        "station": {"name": station_name, "timezone": tz_name},
+        "shows": [
+            {
+                "id": int(s["id"]),
+                "name": s.get("name") or "",
+                "description": _text(s.get("description")),
+                "genre": _text(s.get("genre")),
+                "url": _text(s.get("url")),
+                "color": _text(s.get("color")),
+                "background_color": _text(s.get("background_color")),
+            }
+            for s in sorted(shows, key=lambda s: int(s["id"]))
+        ],
+        "episodes": [
+            {
+                "id": int(e["id"]),
+                "show_id": int(e["show_id"]),
+                "starts": rfc3339(e["starts"], tz),
+                "ends": rfc3339(e["ends"], tz),
+                "description": _text(e.get("description")),
+            }
+            for e in episode_rows
+        ],
+        "history": [
+            {
+                "id": int(h["id"]),
+                "starts": rfc3339(h["starts"], tz),
+                "ends": rfc3339(h["ends"], tz) if h.get("ends") else None,
+                "episode_id": (
+                    int(h["instance_id"])
+                    if h.get("instance_id") is not None and int(h["instance_id"]) in episode_ids
+                    else None
+                ),
+                "title": _text(h.get("title")),
+                "artist": _text(h.get("artist")),
+                "album": _text(h.get("album")),
+                "composer": _text(h.get("composer")),
+                "track_type": _text(h.get("track_type")) if h.get("file_id") else None,
+                "source": "library" if h.get("file_id") else "external",
+            }
+            for h in history
+        ],
+    }
+
+
+def content_digest(document: dict) -> str:
+    """Checksum of an extract without its time stamps (to see whether it changed)."""
+    body = {k: v for k, v in document.items() if k not in ("generated", "window")}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# host key pinning
+# ---------------------------------------------------------------------------
+
+
+def fingerprint(key_b64: str) -> str:
+    """OpenSSH SHA256 fingerprint of a base64 public key blob."""
+    blob = base64.b64decode(key_b64.strip())
+    return "SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("=")
+
+
+def host_pattern(host: str, port: int) -> str:
+    return host if port == PORT_DEFAULT else f"[{host}]:{port}"
+
+
+def pinned_lines(
+    keyscan_output: str, host: str, port: int, expected: str
+) -> tuple[list[str], list[str]]:
+    """
+    ``(known_hosts lines whose key has the expected fingerprint, all
+    fingerprints seen)`` from ``ssh-keyscan`` output.
+    """
+    matched, seen = [], []
+    want = expected.strip().rstrip("=")
+    for line in keyscan_output.splitlines():
+        parts = line.strip().split()
+        if len(parts) < 3 or parts[0].startswith("#"):
+            continue
+        try:
+            fp = fingerprint(parts[2])
+        except (ValueError, TypeError):
+            continue
+        seen.append(f"{parts[1]} {fp}")
+        if fp == want:
+            matched.append(f"{host_pattern(host, port)} {parts[1]} {parts[2]}")
+    return matched, seen
+
+
+# ---------------------------------------------------------------------------
+# sftp
+# ---------------------------------------------------------------------------
+
+
+def remote_path(inbox: str, rel: str) -> str:
+    return f"{inbox}/{rel}" if inbox else rel
+
+
+def _quoted(path: str) -> str:
+    if UNSAFE.search(path):
+        raise ExportError(f"a path cannot be sent safely: {path!r}")
+    return f'"{path}"'
+
+
+def batch_text(uploads: list[tuple[Path, str]], inbox: str, mkdirs: Iterable[str] = ()) -> str:
+    """
+    The sftp batch: ``-mkdir`` of the day folders (an existing one is no
+    error), then per file ``put`` to ``.part`` and ``rename``.  Local paths
+    with forward slashes (sftp treats a backslash as an escape).
+    """
+    lines = [f"-mkdir {_quoted(remote_path(inbox, d))}" for d in mkdirs]
+    for local, rel in uploads:
+        target = remote_path(inbox, rel)
+        lines.append(
+            f"put {_quoted(str(local).replace(os.sep, '/'))} {_quoted(target + PART_SUFFIX)}"
+        )
+        lines.append(f"rename {_quoted(target + PART_SUFFIX)} {_quoted(target)}")
+    return "\n".join(lines) + "\n"
+
+
+def sftp_command(
+    settings: Settings,
+    batch_file: Path,
+    key: Path,
+    known_hosts: Path,
+    sftp: str = SFTP_EXE,
+    ssh_program: Optional[str] = None,
+) -> list[str]:
+    cmd = [sftp, "-b", str(batch_file), "-F", "none"]
+    if ssh_program:
+        cmd += ["-S", ssh_program]
+    cmd += [
+        "-i",
+        str(key),
+        "-P",
+        str(settings.port),
+        "-o",
+        "IdentitiesOnly=yes",
+        "-o",
+        f"UserKnownHostsFile={known_hosts.as_posix()}",
+        "-o",
+        "StrictHostKeyChecking=yes",
+        "-o",
+        "UpdateHostKeys=no",
+        "-o",
+        "ConnectTimeout=20",
+        "-o",
+        "ServerAliveInterval=15",
+        "-o",
+        "ServerAliveCountMax=4",
+        "-o",
+        "LogLevel=ERROR",
+    ]
+    if settings.kbit:
+        cmd += ["-l", str(settings.kbit)]
+    cmd.append(f"{settings.user}@{settings.host}")
+    return cmd
+
+
+def transfer_timeout(total_bytes: int, kbit: int) -> float:
+    """Generous: three times the time at the limit (or at 1 Mbit/s), plus five minutes."""
+    rate = kbit * 1000 if kbit else 1_000_000
+    return 300.0 + 3.0 * total_bytes * 8 / rate
+
+
+def _no_window() -> int:
+    return 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+
+
+def last_line(text: str) -> str:
+    lines = [line.strip() for line in (text or "").splitlines() if line.strip()]
+    return (lines[-1] if lines else "")[:MAX_MESSAGE]
+
+
+@dataclass
+class Transport:
+    """Runs sftp / ssh-keyscan; replaceable in tests."""
+
+    sftp: str = SFTP_EXE
+    keyscan: str = KEYSCAN_EXE
+    ssh_program: Optional[str] = None  # tests: sftp -S <fake server>
+    run: Callable[..., subprocess.CompletedProcess] = subprocess.run
+
+    def scan(self, host: str, port: int) -> str:
+        result = self.run(
+            [self.keyscan, "-p", str(port), "-T", "15", host],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            creationflags=_no_window(),
+        )
+        return result.stdout or ""
+
+    def put(self, settings: Settings, key: Path, known_hosts: Path, batch: str, total: int) -> None:
+        with tempfile.TemporaryDirectory(prefix="rt-rewind-") as tmp:
+            batch_file = Path(tmp) / "batch.txt"
+            batch_file.write_text(batch, encoding="utf-8")
+            cmd = sftp_command(settings, batch_file, key, known_hosts, self.sftp, self.ssh_program)
+            try:
+                result = self.run(
+                    cmd,
+                    capture_output=True,
+                    text=True,
+                    timeout=transfer_timeout(total, settings.kbit),
+                    creationflags=_no_window(),
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise ExportError("the transfer took too long and was stopped") from exc
+            except OSError as exc:
+                raise ExportError(f"sftp could not be started: {exc}") from exc
+        if result.returncode != 0:
+            detail = (
+                last_line(result.stderr)
+                or last_line(result.stdout)
+                or f"exit code {result.returncode}"
+            )
+            raise ExportError(f"sftp: {detail}")
+
+
+def ensure_known_hosts(settings: Settings, path: Path, transport: Transport) -> None:
+    """Pin the host key (module doc); reuse the file while host, port and fingerprint stay."""
+    header = f"# rastatime {settings.host} {settings.port} {settings.host_key}"
+    try:
+        if path.read_text(encoding="utf-8").splitlines()[0] == header:
+            return
+    except (OSError, IndexError):
+        pass
+    try:
+        output = transport.scan(settings.host, settings.port)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ExportError(f"host key could not be fetched: {exc}") from exc
+    matched, seen = pinned_lines(output, settings.host, settings.port, settings.host_key)
+    if not matched:
+        if not seen:
+            raise ExportError(
+                f"{settings.host}:{settings.port} not reachable (no host key received)"
+            )
+        raise ExportError(
+            "the server's host key does not match the configured fingerprint - received: "
+            + ", ".join(seen)
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join([header, *matched]) + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# ledger
+# ---------------------------------------------------------------------------
+
+
+class MemoryLedger:
+    """The ledger interface; in memory for tests."""
+
+    def __init__(self, rows: Optional[dict[str, dict]] = None):
+        self.rows = dict(rows or {})
+
+    def delivered(self, paths: Iterable[str]) -> set[str]:
+        return {p for p in paths if p in self.rows}
+
+    def record(self, entries: list[dict]) -> None:
+        for entry in entries:
+            self.rows[entry["path"]] = entry
+
+    def prune_before(self, first_day: date) -> int:
+        cut = first_day.isoformat()
+        gone = [p for p in self.rows if p[:10] < cut]
+        for p in gone:
+            del self.rows[p]
+        return len(gone)
+
+    def clear(self) -> None:
+        self.rows.clear()
+
+
+class DbLedger(MemoryLedger):
+    """``cc_rewind_upload`` (legacy migration 0092)."""
+
+    def __init__(self):  # noqa: D107 - no rows in memory
+        super().__init__()
+
+    @staticmethod
+    def _cursor():
+        from django.db import connection  # noqa: PLC0415 - Django is set up by the caller
+
+        return connection.cursor()
+
+    def delivered(self, paths: Iterable[str]) -> set[str]:
+        wanted = list(paths)
+        if not wanted:
+            return set()
+        with self._cursor() as cur:
+            cur.execute(f"SELECT path FROM {TABLE} WHERE path = ANY(%s)", [wanted])
+            return {row[0] for row in cur.fetchall()}
+
+    def record(self, entries: list[dict]) -> None:
+        with self._cursor() as cur:
+            for e in entries:
+                cur.execute(
+                    f"INSERT INTO {TABLE} (path, kind, size, sha256) VALUES (%s, %s, %s, %s)"
+                    " ON CONFLICT (path) DO UPDATE SET kind = EXCLUDED.kind, size = EXCLUDED.size,"
+                    " sha256 = EXCLUDED.sha256, uploaded_at = now()",
+                    [e["path"], e["kind"], e["size"], e.get("sha256")],
+                )
+
+    def prune_before(self, first_day: date) -> int:
+        with self._cursor() as cur:
+            cur.execute(f"DELETE FROM {TABLE} WHERE path < %s", [first_day.isoformat()])
+            return cur.rowcount
+
+    def clear(self) -> None:
+        with self._cursor() as cur:
+            cur.execute(f"DELETE FROM {TABLE}")
+
+
+def table_ready() -> bool:
+    from django.db import connection  # noqa: PLC0415
+
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM information_schema.tables"
+            " WHERE table_schema = current_schema() AND table_name = %s",
+            [TABLE],
+        )
+        return cur.fetchone()[0] == 1
+
+
+# ---------------------------------------------------------------------------
+# one run
+# ---------------------------------------------------------------------------
+
+
+def empty_state() -> dict:
+    return {
+        "version": 1,
+        "last_run": None,
+        "ok": None,
+        "message": "",
+        "pending": 0,
+        "last_hour": None,
+        "last_delivered_at": None,
+        "delivered_total": 0,
+        "last_extract_at": None,
+        "destination": "",
+    }
+
+
+def load_state(raw) -> dict:
+    state = empty_state()
+    try:
+        data = json.loads(raw) if raw else None
+    except (TypeError, ValueError):
+        data = None
+    if isinstance(data, dict):
+        state.update({k: data[k] for k in state if k in data})
+    return state
+
+
+def utc_iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+@dataclass
+class Context:
+    """Everything a run needs from outside; tests build one by hand."""
+
+    settings: Settings
+    folder: Optional[Path]
+    tz: tzinfo
+    tz_name: str
+    ledger: MemoryLedger
+    transport: Transport
+    key: Path
+    known_hosts: Path
+    load_extract: Callable[[datetime, datetime], dict]  # (window start, now) -> rows
+    station_name: str = ""
+    locked: Callable[[Path], bool] = lambda _p: False
+    settle: float = 15.0
+    hour_finished: Optional[Callable[[str, datetime], bool]] = None
+    stop: Optional[threading.Event] = None
+    log: Callable[[str], None] = logger.info
+
+
+def _hour_finished_default(name: str, local_now: datetime) -> bool:
+    from rastatime_api.storage.recording_copy import hour_finished  # noqa: PLC0415
+
+    return hour_finished(name, local_now)
+
+
+def plan_hour(group: HourGroup, done: set[str]) -> list[tuple[str, str, Path]]:
+    """``(kind, rel, local source)`` still to send for an hour, in contract order."""
+    todo: list[tuple[str, str, Path]] = []
+    for part in group.audio:
+        rel = group.rel(part)
+        if rel not in done:
+            todo.append(("audio", rel, part))
+    for part in group.audio:
+        rel = group.rel(part) + META_SUFFIX
+        if rel not in done:
+            todo.append(("meta", rel, part))
+    for cues in group.cues:
+        rel = group.rel(cues)
+        if rel not in done:
+            todo.append(("cues", rel, cues))
+    return todo
+
+
+def deliver_hour(ctx: Context, group: HourGroup, todo: list[tuple[str, str, Path]]) -> int:
+    """Send one hour in one sftp session; record the ledger afterwards.  Returns the bytes."""
+    entries: list[dict] = []
+    uploads: list[tuple[Path, str]] = []
+    total = 0
+    with tempfile.TemporaryDirectory(prefix="rt-rewind-") as tmp:
+        for kind, rel, source in todo:
+            if kind == "audio":
+                size = source.stat().st_size
+                uploads.append((source, rel))
+                entries.append({"path": rel, "kind": kind, "size": size, "sha256": None})
+                total += size
+                continue
+            if kind == "meta":
+                meta = build_meta(source, ctx.tz)
+                data = json.dumps(meta, ensure_ascii=False, indent=1).encode("utf-8")
+                for entry in entries:  # the audio entry gets the checksum of its meta
+                    if entry["path"] == group.rel(source):
+                        entry["sha256"] = meta["sha256"]
+            else:
+                try:
+                    reduced = filter_cues(json.loads(source.read_text(encoding="utf-8")))
+                except (OSError, ValueError) as exc:
+                    ctx.log(f"cue file left out ({exc}): {rel}")
+                    continue
+                data = json.dumps(reduced, ensure_ascii=False, indent=1).encode("utf-8")
+            local = Path(tmp) / Path(rel).name
+            local.write_bytes(data)
+            uploads.append((local, rel))
+            entries.append(
+                {
+                    "path": rel,
+                    "kind": kind,
+                    "size": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                }
+            )
+            total += len(data)
+        batch = batch_text(uploads, ctx.settings.inbox, mkdirs=[group.day])
+        ctx.transport.put(ctx.settings, ctx.key, ctx.known_hosts, batch, total)
+    ctx.ledger.record(entries)
+    return total
+
+
+def deliver_extract(ctx: Context, document: dict) -> int:
+    data = json.dumps(document, ensure_ascii=False, indent=1).encode("utf-8")
+    with tempfile.TemporaryDirectory(prefix="rt-rewind-") as tmp:
+        local = Path(tmp) / EXTRACT_NAME
+        local.write_bytes(data)
+        batch = batch_text([(local, EXTRACT_NAME)], ctx.settings.inbox)
+        ctx.transport.put(ctx.settings, ctx.key, ctx.known_hosts, batch, len(data))
+    return len(data)
+
+
+def run(
+    ctx: Context, state: dict, now: Optional[float] = None, local_now: Optional[datetime] = None
+) -> dict:
+    """One pass; returns the new state (the old one is not modified)."""
+    now = time.time() if now is None else now
+    local_now = local_now or datetime.fromtimestamp(now)
+    new = load_state(json.dumps(state))
+    new["last_run"] = utc_iso(now)
+
+    def fail(message: str) -> dict:
+        new["ok"] = False
+        new["message"] = message[:MAX_MESSAGE]
+        if state.get("ok") is not False or state.get("message") != new["message"]:
+            ctx.log(f"ERROR {message}")  # once per new problem, not every minute
+        return new
+
+    def succeed() -> dict:
+        if state.get("ok") is False:
+            ctx.log("working again")
+        new["ok"], new["message"] = True, ""
+        return new
+
+    problems = ctx.settings.problems()
+    if problems:
+        return fail("; ".join(problems))
+    if not ctx.key.is_file():
+        return fail(
+            "no key pair yet - create it under Settings -> Local Machine -> Catch-up Export"
+        )
+    if not ctx.folder or not ctx.folder.is_dir():
+        return fail(f"24/7 folder not reachable: {ctx.folder or '(not set)'}")
+
+    if new["destination"] != ctx.settings.destination:
+        if new["destination"]:
+            ctx.log("the target changed - every hour of the window is sent to the new one")
+        ctx.ledger.clear()
+        new.update(
+            destination=ctx.settings.destination,
+            delivered_total=0,
+            last_hour=None,
+            last_delivered_at=None,
+            last_extract_at=None,
+        )
+
+    first_day = window_start_date(local_now.date(), ctx.settings.window_days)
+    ctx.ledger.prune_before(first_day)
+    try:
+        groups = find_hours(
+            ctx.folder,
+            first_day,
+            local_now,
+            now,
+            ctx.locked,
+            ctx.settle,
+            ctx.hour_finished or _hour_finished_default,
+        )
+    except ExportError as exc:
+        return fail(str(exc))
+
+    wanted = []
+    for group in groups:
+        names = [group.rel(p) for p in group.audio]
+        names += [n + META_SUFFIX for n in names] + [group.rel(p) for p in group.cues]
+        wanted.extend(names)
+    done = ctx.ledger.delivered(wanted)
+    due = [(g, plan_hour(g, done)) for g in groups]
+    due = [(g, todo) for g, todo in due if todo]
+    new["pending"] = len(due)
+
+    last_extract = None
+    if new.get("last_extract_at"):
+        try:
+            last_extract = datetime.fromisoformat(
+                str(new["last_extract_at"]).replace("Z", "+00:00")
+            ).timestamp()
+        except ValueError:
+            last_extract = None
+    extract_due = last_extract is None or now - last_extract >= EXTRACT_EVERY
+    if not due and not extract_due:
+        return succeed()
+
+    try:
+        ensure_known_hosts(ctx.settings, ctx.known_hosts, ctx.transport)
+    except ExportError as exc:
+        return fail(str(exc))
+
+    delivered = 0
+    for index, (group, todo) in enumerate(due):
+        if ctx.stop is not None and ctx.stop.is_set():
+            break
+        try:
+            size = deliver_hour(ctx, group, todo)
+        except (ExportError, OSError) as exc:
+            if "Host key verification failed" in str(exc):
+                try:
+                    ctx.known_hosts.unlink()
+                except OSError:
+                    pass
+            new["pending"] = len(due) - index
+            return fail(f"{group.stamp}: {exc}")
+        delivered += 1
+        new["pending"] = len(due) - index - 1
+        new["last_hour"] = group.stamp
+        new["last_delivered_at"] = utc_iso(time.time())
+        new["delivered_total"] = int(new.get("delivered_total") or 0) + 1
+        ctx.log(f"delivered {group.stamp} ({len(todo)} file(s), {size} bytes)")
+
+    if delivered or extract_due:
+        window_start = datetime.combine(first_day, datetime.min.time()).replace(tzinfo=ctx.tz)
+        generated = datetime.fromtimestamp(now, tz=UTC)
+        try:
+            rows = ctx.load_extract(window_start, generated)
+            document = extract_document(
+                station_name=ctx.station_name,
+                tz_name=ctx.tz_name,
+                tz=ctx.tz,
+                window_start=window_start,
+                generated=generated,
+                shows=rows.get("shows", []),
+                episodes=rows.get("episodes", []),
+                history=rows.get("history", []),
+            )
+            deliver_extract(ctx, document)
+        except (ExportError, OSError) as exc:
+            return fail(f"{EXTRACT_NAME}: {exc}")
+        new["last_extract_at"] = utc_iso(now)
+    return succeed()
+
+
+# ---------------------------------------------------------------------------
+# with the database (RASTATIME-WORKER)
+# ---------------------------------------------------------------------------
+
+
+def _prefs() -> dict:
+    from django.db import connection  # noqa: PLC0415
+
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT keystr, valstr FROM cc_pref WHERE subjid IS NULL AND (keystr LIKE %s"
+            " OR keystr IN ('station_name', 'local_247_recording_folder'))",
+            [PREFIX + "%"],
+        )
+        return {k: v for k, v in cur.fetchall()}
+
+
+def _write_state(state: dict) -> None:
+    from django.db import connection  # noqa: PLC0415
+
+    value = json.dumps(state)
+    with connection.cursor() as cur:
+        cur.execute(
+            "UPDATE cc_pref SET valstr = %s WHERE keystr = %s AND subjid IS NULL",
+            [value, PREFIX + "state"],
+        )
+        if cur.rowcount == 0:
+            cur.execute(
+                "INSERT INTO cc_pref (keystr, valstr) VALUES (%s, %s)", [PREFIX + "state", value]
+            )
+
+
+def station_zone() -> tuple[str, tzinfo]:
+    from zoneinfo import ZoneInfo  # noqa: PLC0415
+
+    from django.conf import settings  # noqa: PLC0415
+
+    try:
+        name = str(settings.CONFIG.general.timezone or "UTC")
+    except AttributeError:
+        name = "UTC"
+    try:
+        return name, ZoneInfo(name)
+    except Exception:  # noqa: BLE001 - an unknown zone falls back to UTC
+        return "UTC", ZoneInfo("UTC")
+
+
+def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
+    """Shows, episodes and the broadcast log of the window (public fields only)."""
+    from django.db import connection  # noqa: PLC0415
+
+    start = window_start.astimezone(UTC).replace(tzinfo=None)
+    end = now.astimezone(UTC).replace(tzinfo=None)
+
+    def rows(sql: str, params: list) -> list[dict]:
+        with connection.cursor() as cur:
+            cur.execute(sql, params)
+            names = [c[0] for c in cur.description]
+            return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+
+    episodes = rows(
+        "SELECT si.id, si.show_id, si.starts, si.ends, si.description FROM cc_show_instances si"
+        " JOIN cc_show s ON s.id = si.show_id"
+        " WHERE si.starts < %s AND si.ends > %s AND NOT si.modified_instance ORDER BY si.starts, si.id",
+        [end, start],
+    )
+    show_ids = sorted({int(e["show_id"]) for e in episodes})
+    shows = (
+        rows(
+            "SELECT id, name, description, genre, url, color, background_color FROM cc_show"
+            " WHERE id = ANY(%s)",
+            [show_ids],
+        )
+        if show_ids
+        else []
+    )
+    history = rows(
+        "SELECT h.id, h.starts, h.ends, h.instance_id, h.file_id,"
+        " COALESCE(NULLIF(f.track_title, ''), mt.value) AS title,"
+        " COALESCE(NULLIF(f.artist_name, ''), ma.value) AS artist,"
+        " f.album_title AS album,"
+        " COALESCE(NULLIF(f.composer, ''), mc.value) AS composer,"
+        " t.code AS track_type"
+        " FROM cc_playout_history h"
+        " LEFT JOIN cc_files f ON f.id = h.file_id"
+        " LEFT JOIN cc_track_types t ON t.id = f.track_type_id"
+        " LEFT JOIN cc_playout_history_metadata mt ON mt.history_id = h.id AND mt.key = 'track_title'"
+        " LEFT JOIN cc_playout_history_metadata ma ON ma.history_id = h.id AND ma.key = 'artist_name'"
+        " LEFT JOIN cc_playout_history_metadata mc ON mc.history_id = h.id AND mc.key = 'composer'"
+        " WHERE h.starts >= %s AND h.starts < %s ORDER BY h.starts, h.id",
+        [start, end],
+    )
+    return {"shows": shows, "episodes": episodes, "history": history}
+
+
+def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]:
+    """The context of the live service; None while the export is switched off."""
+    prefs = _prefs()
+    settings = settings_from(
+        {k[len(PREFIX) :]: v for k, v in prefs.items() if k.startswith(PREFIX)}
+    )
+    if not settings.enabled:
+        return None
+    from rastatime_api.storage.recording_copy import SETTLE_SECONDS, is_locked  # noqa: PLC0415
+
+    tz_name, tz = station_zone()
+    folder = (prefs.get("local_247_recording_folder") or "").strip()
+    keys = key_dir()
+    return Context(
+        settings=settings,
+        folder=Path(folder) if folder else None,
+        tz=tz,
+        tz_name=tz_name,
+        ledger=DbLedger(),
+        transport=Transport(),
+        key=keys / "id_ed25519",
+        known_hosts=keys / "known_hosts",
+        load_extract=extract_rows_from_db,
+        station_name=(prefs.get("station_name") or "").strip(),
+        locked=is_locked,
+        settle=SETTLE_SECONDS,
+        stop=stop,
+    )
+
+
+def run_once(stop: Optional[threading.Event] = None) -> Optional[dict]:
+    """One pass with the stored settings; None while switched off."""
+    prefs_state = None
+    ctx = context_from_db(stop)
+    if ctx is None:
+        return None
+    from django.db import connection  # noqa: PLC0415
+
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT valstr FROM cc_pref WHERE keystr = %s AND subjid IS NULL", [PREFIX + "state"]
+        )
+        row = cur.fetchone()
+        prefs_state = row[0] if row else None
+    state = load_state(prefs_state)
+    if not table_ready():
+        new = load_state(json.dumps(state))
+        new.update(
+            last_run=utc_iso(time.time()),
+            ok=False,
+            message="the ledger table is missing - legacy migration 0092 has to be applied",
+        )
+    else:
+        new = run(ctx, state)
+    _write_state(new)
+    return new
+
+
+def loop(stop: threading.Event, interval: float = INTERVAL) -> None:
+    """The export thread of RASTATIME-WORKER."""
+    from django.db import close_old_connections  # noqa: PLC0415
+
+    logger.info("Catch-up export thread started (every %d s)", int(interval))
+    while not stop.is_set():
+        close_old_connections()
+        try:
+            run_once(stop)
+        except Exception:  # noqa: BLE001 - e.g. the database restarted; next round
+            logger.exception("Catch-up export run failed")
+        finally:
+            close_old_connections()
+        stop.wait(interval)

@@ -3151,6 +3151,78 @@ class Application_Model_Preference
         ];
     }
 
+    // RASTATIME 2026-12-06 - catch-up export of the 24/7 recording to
+    // RASTAREWIND by SFTP (23.151, docs/integration/RASTAREWIND_EXPORT.md).
+    // RASTATIME-WORKER (rastatime_worker/rewind_export.py) reads the
+    // cc_pref rewind_export_* keys every minute and writes its report to
+    // rewind_export_state; the key pair is Application_Model_RewindExport.
+    public const REWIND_EXPORT = 'rewind_export';
+    public const REWIND_WINDOW_DEFAULT = 7;
+    public const REWIND_WINDOW_MAX = 60;
+    public const REWIND_KBIT_MAX = 1000000;
+
+    /**
+     * @return array{enabled: bool, host: string, port: int, user: string, inbox: string,
+     *               host_key: string, window_days: int, kbit: int}
+     */
+    public static function getRewindExportSettings()
+    {
+        $p = self::REWIND_EXPORT . '_';
+        $port = (int) self::getValue($p . 'port');
+        $window = trim((string) self::getValue($p . 'window_days'));
+
+        return [
+            'enabled' => in_array(strtolower(trim((string) self::getValue($p . 'enabled'))), ['true', '1', 'on', 'yes'], true),
+            'host' => trim((string) self::getValue($p . 'host')),
+            'port' => $port >= 1 && $port <= 65535 ? $port : 22,
+            'user' => trim((string) self::getValue($p . 'user')),
+            'inbox' => trim((string) self::getValue($p . 'inbox')),
+            'host_key' => trim((string) self::getValue($p . 'host_key')),
+            'window_days' => $window === '' ? self::REWIND_WINDOW_DEFAULT
+                : max(1, min(self::REWIND_WINDOW_MAX, (int) $window)),
+            'kbit' => max(0, min(self::REWIND_KBIT_MAX, (int) self::getValue($p . 'kbit'))),
+        ];
+    }
+
+    /** @param array $values the keys of getRewindExportSettings(), already validated */
+    public static function setRewindExportSettings(array $values)
+    {
+        $p = self::REWIND_EXPORT . '_';
+        self::setValue($p . 'enabled', !empty($values['enabled']) ? 'true' : 'false');
+        foreach (['host', 'user', 'inbox', 'host_key'] as $key) {
+            self::setValue($p . $key, (string) $values[$key]);
+        }
+        foreach (['port', 'window_days', 'kbit'] as $key) {
+            self::setValue($p . $key, (string) (int) $values[$key]);
+        }
+    }
+
+    /**
+     * The worker's last report for the status line.
+     *
+     * @return array{last_run: ?string, ok: ?bool, message: string, pending: int, last_hour: ?string,
+     *               last_delivered_at: ?string, delivered_total: int, last_extract_at: ?string}
+     */
+    public static function getRewindExportStatus()
+    {
+        $state = json_decode((string) self::getValue(self::REWIND_EXPORT . '_state'), true);
+        $state = is_array($state) ? $state : [];
+        $text = function ($key) use ($state) {
+            return isset($state[$key]) && $state[$key] !== null ? (string) $state[$key] : null;
+        };
+
+        return [
+            'last_run' => $text('last_run'),
+            'ok' => array_key_exists('ok', $state) && $state['ok'] !== null ? (bool) $state['ok'] : null,
+            'message' => (string) ($state['message'] ?? ''),
+            'pending' => (int) ($state['pending'] ?? 0),
+            'last_hour' => $text('last_hour'),
+            'last_delivered_at' => $text('last_delivered_at'),
+            'delivered_total' => (int) ($state['delivered_total'] ?? 0),
+            'last_extract_at' => $text('last_extract_at'),
+        ];
+    }
+
     // RASTATIME 2026-11-13 - "Record Start": seconds by which a show
     // recording starts AND ends later (positive) or earlier (negative) than
     // the show, to line the file up with a source that reaches the mix late

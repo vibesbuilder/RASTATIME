@@ -33,12 +33,12 @@ Configuración → **Máquina local**.
 **Save** arriba a la derecha y el mismo abajo guardan cada sección
 que haya cambiado - tarjeta de sonido, formato de importación,
 carpeta de importación (con la casilla de la importación masiva),
-importación FTP, grabación 24/7 y grabación de programas - una tras
-otra; las secciones sin cambios no se vuelven a guardar.  Cada
-sección muestra su resultado en su propia línea, un resumen aparece
-junto al botón.  Los botones que actúan al instante - Apply now,
-Scan Now, Fetch now, Check, Move library - siguen en sus
-secciones.
+importación FTP, grabación 24/7, exportación para escuchar más tarde
+y grabación de programas - una tras otra; las secciones sin cambios
+no se vuelven a guardar.  Cada sección muestra su resultado en su
+propia línea, un resumen aparece junto al botón.  Los botones que
+actúan al instante - Apply now, Scan Now, Fetch now, Check, Move
+library, Create key pair - siguen en sus secciones.
 
 Secciones independientes: Tarjeta de sonido (salida +
 entrada), Formato de importación, Carpeta de importación local,
@@ -724,6 +724,22 @@ en cuanto su copia se ha releído y resulta idéntica, como pronto diez
 minutos después de la hora.  Detalles en
 [Grabación 24/7, sección 6.5](./RECORD_PER_HOUR.md).  Vacío =
 desactivado.
+
+### Catch-up Export (RASTAREWIND) *(desde 2026-12-06)*
+
+Justo debajo de la sección 24/7 Recording Folder: envía por SFTP cada
+hora terminada de la grabación 24/7 al reproductor de escucha diferida
+RASTAREWIND - audio, un archivo meta con tamaño y suma de comprobación,
+el archivo de marcas reducido y un extracto de datos con los programas,
+los episodios y el registro de emisión.  Campos: servidor SFTP y
+puerto, nombre de usuario, carpeta de entrada, huella de la clave de
+host, **Ventana (días)** (hoy más de 1 a 60 días completos anteriores,
+7 por defecto) y un límite de subida.  **Crear par de claves** crea la
+clave SSH en esta máquina y muestra la clave pública para el operador
+de RASTAREWIND; la clave privada nunca se muestra.  La exportación se
+ejecuta en el servicio RASTATIME-WORKER; la línea bajo **Activar**
+muestra su última ejecución.  Detalles en
+[Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06).
 
 Ninguna de las dos carpetas es candidata para la Biblioteca —
 las grabaciones se guardan como archivos autónomos para

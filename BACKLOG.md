@@ -8799,9 +8799,9 @@ Evaluierung 2026-12-06: kein Code, Empfehlung No-Go für eine Korrektur per RAST
 entscheidet, ob er die Sendezeit der vier Test-Beiträge von Hand berichtigt, sie löscht oder sie lässt.
 **Entscheidung 2026-12-06 (Operator):** die vier Test-Beiträge bleiben, wie sie sind.  Fix auf master
 und gepusht 2026-12-06.
-**Offen:** Neustart von RASTATIME-WORKER, sobald der RASTAREWIND-Stand im Arbeitsbaum committet und
-lauffähig ist (der Neustart lädt dessen `__main__.py` mit); beim ersten echten Upload (Abnahme A2.25)
-die Sendezeit auf cba.media mit dem Kalender vergleichen.
+**Offen:** Neustart von RASTATIME-WORKER - der RASTAREWIND-Stand (§23.151) ist committet, der
+Neustart nach Migration 0092 lädt beides; beim ersten echten Upload (Abnahme A2.25) die Sendezeit auf
+cba.media mit dem Kalender vergleichen.
 
 ## Operator-Punkte 2026-11-03 (Jahresbericht, Alarme, Instanz-Autoloading)
 
@@ -9890,9 +9890,12 @@ bleibt.  Vor einer Änderung zuerst in Logs prüfen, ob der Fall je
 vorkam (Webstream bis zur vollen Stunde, Live-Sendung ab der vollen
 Stunde).  Gehört zu Stufe 2/3.
 
-## 🟢 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Go des Operators für P1, P2, P3 B in dieser Reihenfolge; P1 gebaut 2026-12-06
+## 🟢 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Go des Operators für P1, P2, P3 B in dieser Reihenfolge; P1 + P2 gebaut 2026-12-06
 
 **Stand 2026-12-06:** Go für P1 → P2 → P3 B.  „7 Tage zurück“ = der laufende Tag plus die sieben ganzen Tage davor (Sonntag: der ganze Sonntag der Vorwoche ist noch da).  **P1 gebaut** (§23.150, ARCHITECTURE 0.182): Feld „Copy finished hours to“ samt Statuszeile, „Delete the original after the copy“ für beide Arten (Standard aus), jede Kopie per SHA-256 zurückgelesen; Löschen nur nach geprüfter Kopie, unveränderter Datei, 10 min nach dem Ende und bei Sendungen erst nach dem Library-Import.  Der Halt „erst nach dem RASTAREWIND-Upload“ für 24/7 kommt mit P2.  Abnahme TEST_PLAN A2.26 (Zielordner setzen, zwei Stunden abwarten).
+
+**P2 gebaut 2026-12-06** (§23.151, ARCHITECTURE 0.184, Migration 0092): Wunsch des Operators „Zeitfenster in den Einstellungen, eventuell 30 Tage“ = Feld „Window (days)“ (heute + 1-60 Tage, Standard 7).  Sektion Settings → Local Machine → „Catch-up Export (RASTAREWIND)“, Thread im RASTATIME-WORKER (jede Minute, `sftp.exe`, gepinnter Host-Key, Schlüsselpaar per Knopf in `config\rewind\`), Ledger `cc_rewind_upload`, Halt für das 24/7-Löschen, Vertrag angepasst (Fenster einstellbar, Stunden ohne Cue-Datei = Stunde ohne Wechsel).  Tests mit dem echten `sftp.exe` gegen einen Fake-SFTP-Server.
+**Offen P2:** Migration 0092 einspielen, RASTATIME-WORKER und Apache neu starten (Operator); Schlüsselpaar erzeugen, öffentlichen Schlüssel an die RASTAREWIND-Seite; von dort Host, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck; Vertrag von beiden Seiten bestätigen; Abnahme TEST_PLAN A2.27.  Für ein Fenster von 30 Tagen „Delete after (days)“ der 24/7-Aufnahme von 10 auf mindestens 31 stellen (Speicher: ≈ 1,4 GB/Tag im Studio und auf dem VPS ≈ 43 GB).
 
 **Wünsche des Operators 2026-12-06:**
 1. „Copy finished recordings to" auch für die 24/7-Aufnahme.

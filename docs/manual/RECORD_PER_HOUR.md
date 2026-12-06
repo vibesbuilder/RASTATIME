@@ -241,8 +241,10 @@ task's last report; the lines of the 24/7 copy in
 an hour (audio and cue sidecar) from the 24/7 folder once
 
 - its copy was read back and found identical when it was made,
-- the file has not changed since (same size and time), and
-- the hour ended at least ten minutes ago.
+- the file has not changed since (same size and time),
+- the hour ended at least ten minutes ago, and
+- while the [catch-up export](#66-catch-up-export-to-rastarewind-since-2026-12-06)
+  is on: RASTAREWIND has the hour, or it has left the export window.
 
 A file copied before 2026-12-06 carries no checksum and is never
 deleted.  The line under the copy folder also counts the deleted
@@ -251,6 +253,76 @@ originals.
 > **Recordings are not part of the [backup](./BACKUP.md).**  With
 > deletion switched on, the copy is the only file left - point the
 > copy folder at a drive that is itself backed up or redundant.
+
+---
+
+## 6.6 Catch-up export to RASTAREWIND *(since 2026-12-06)*
+
+RASTAREWIND is a catch-up player ("listen again") on a server of its
+own.  Settings → Local Machine → **Catch-up Export (RASTAREWIND)**
+sends it every finished hour of the 24/7 recording by SFTP, about two
+minutes after the hour ended:
+
+- the audio file(s) of the hour, unchanged;
+- a meta file per audio file (`<name>.meta.json`: size, SHA-256
+  checksum, start and end time);
+- the cue sidecar, reduced: no stream addresses, no line-in labels;
+- a data extract `rastatime-export.json` with the station name, the
+  shows, the episodes and the broadcast log of the window - public
+  fields only, no people, logins or server paths.
+
+Every file arrives as `.part` and gets its real name when it is
+complete.  RASTATIME never deletes anything on the server;
+RASTAREWIND removes old hours itself.  The exact interface is in
+[`docs/integration/RASTAREWIND_EXPORT.md`](../integration/RASTAREWIND_EXPORT.md).
+
+### Setting it up
+
+1. Ask the RASTAREWIND operator for the SFTP server and port, the user
+   name, the inbox folder and the SHA256 fingerprint of the server's
+   host key.
+2. Click **Create key pair**.  The page shows the public key (one line
+   `ssh-ed25519 AAAA… rastatime-export`) and its fingerprint.  Send
+   that line to the RASTAREWIND operator.  The private key stays on
+   this machine (`config\rewind\`, readable only by SYSTEM and the
+   Administrators) and is shown nowhere.
+3. Enter the server details and the fingerprint, choose the
+   **Window (days)**, tick **Enable** and click **Save**.
+
+The line under **Enable** shows the last run, the last hour delivered,
+the hours still waiting and when the data extract was last sent - or
+the error of the last run.
+
+| Field | Meaning |
+|---|---|
+| **SFTP server** / **Port** | host name or IP address and SSH port (usually 22) |
+| **User name** | the SFTP account; it logs in with the key pair, there is no password |
+| **Inbox folder** | folder on the server, with `/`; empty when the account starts in the inbox.  It must exist; the day folders inside are created |
+| **Host key fingerprint** | `SHA256:` followed by 43 characters.  RASTATIME connects only to a server with exactly this key; a different key stops the export and the status line lists what the server offered |
+| **Window (days)** | today plus this many full days before; 1-60, default 7 (on a Sunday, last week's whole Sunday is still there).  Older hours are not sent |
+| **Upload limit (kbit/s)** | 0 = no limit; for example 4000 on a 10 Mbit/s uplink keeps room for the stream |
+| **Key pair** | **Create key pair** / **Replace key pair**.  Replacing locks the export out until the new public key is entered on the server |
+
+### Good to know
+
+- The export runs in the service **RASTATIME-WORKER**, every minute,
+  in a thread of its own (cba.media uploads are not held up).  Its
+  lines in `logs\worker-stdout.log` carry `rastatime_worker.rewind`.
+- The first start, and every raise of the window, sends what the 24/7
+  folder still holds of the window, oldest first - at 128 kbps about
+  1.4 GB per day.  Set an **Upload limit** if the uplink is small.
+- **Delete after (days)** of the 24/7 recording must be at least the
+  window plus one (or 0 = keep), otherwise hours missed during an
+  outage are gone before they could be sent; the page shows a hint.
+- With **Delete the original after the copy** (section 6.5) on, an
+  hour stays in the 24/7 folder until RASTAREWIND has it, or until it
+  has left the window.
+- Each hour is delivered once; the deliveries are recorded in the
+  database.  A changed server, port, user name or inbox counts as a
+  new target: the whole window is sent again.
+- An hour in which nothing started or ended (one show or stream running
+  through) has no cue file - that is normal; the data extract still
+  covers it.
 
 ---
 
@@ -337,3 +409,5 @@ new setting.
   recorders tap.
 * [`docs/operator/BACKUP.md`](../operator/BACKUP.md) —
   retention / off-machine-copy policy.
+* [`docs/integration/RASTAREWIND_EXPORT.md`](../integration/RASTAREWIND_EXPORT.md) —
+  the interface of the catch-up export (section 6.6).

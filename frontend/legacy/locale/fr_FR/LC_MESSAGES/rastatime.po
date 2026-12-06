@@ -9782,3 +9782,179 @@ msgstr "Originaux conservés pour l'instant : %d."
 #: RASTATIME 2026-12-06 24/7 copy and delete the original
 msgid "Last run %s - OK. Nothing copied yet: only hours finished after the folder was set are copied."
 msgstr "Dernière exécution %s - OK. Rien de copié pour l'instant : seules les heures terminées après la définition du dossier sont copiées."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "SFTP server: enter a host name or IP address (letters, digits, dots and hyphens)."
+msgstr "Serveur SFTP : saisissez un nom d'hôte ou une adresse IP (lettres, chiffres, points et tirets)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Port: a number from 1 to 65535."
+msgstr "Port : un nombre de 1 à 65535."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "User name: letters, digits, dots, hyphens and underscores, at most 64."
+msgstr "Nom d'utilisateur : lettres, chiffres, points, tirets et traits de soulignement, 64 au maximum."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Inbox folder: a path on the server with forward slashes, without quotes, backslashes, wildcards or \"..\"."
+msgstr "Dossier de réception : un chemin sur le serveur avec des barres obliques, sans guillemets, barres obliques inverses, caractères génériques ni \"..\"."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Host key fingerprint: the SHA256 form, for example SHA256:abc... (43 characters after the colon)."
+msgstr "Empreinte de la clé d'hôte : la forme SHA256, par exemple SHA256:abc... (43 caractères après les deux-points)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Window: a number of days from 1 to %d."
+msgstr "Fenêtre : un nombre de jours de 1 à %d."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Upload limit: a number of kbit/s, 0 = no limit."
+msgstr "Limite d'envoi : un nombre de kbit/s, 0 = aucune limite."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "To switch the export on, enter the SFTP server, the user name and the host key fingerprint."
+msgstr "Pour activer l'export, saisissez le serveur SFTP, le nom d'utilisateur et l'empreinte de la clé d'hôte."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "To switch the export on, create the key pair first and give the public key to RASTAREWIND."
+msgstr "Pour activer l'export, créez d'abord la paire de clés et transmettez la clé publique à RASTAREWIND."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "To switch the export on, set the folder of the 24/7 recording first."
+msgstr "Pour activer l'export, définissez d'abord le dossier de l'enregistrement 24/7."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "A key pair exists already."
+msgstr "Une paire de clés existe déjà."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The folder %s could not be created."
+msgstr "Le dossier %s n'a pas pu être créé."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "ssh-keygen could not create the key pair (OpenSSH client installed?)."
+msgstr "ssh-keygen n'a pas pu créer la paire de clés (client OpenSSH installé ?)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The access rights of the new private key could not be restricted - nothing was changed."
+msgstr "Les droits d'accès de la nouvelle clé privée n'ont pas pu être restreints - rien n'a été modifié."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The new key pair could not be put in place."
+msgstr "La nouvelle paire de clés n'a pas pu être mise en place."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Waiting for the first run of the service RASTATIME-WORKER (it looks every minute)."
+msgstr "En attente de la première exécution du service RASTATIME-WORKER (il vérifie chaque minute)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The export has not run since %s - check the service RASTATIME-WORKER."
+msgstr "L'export n'a pas tourné depuis %s - vérifiez le service RASTATIME-WORKER."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Last run %1$s - OK. Last hour delivered: %2$s (%3$s)."
+msgstr "Dernière exécution %1$s - OK. Dernière heure livrée : %2$s (%3$s)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Last run %s - OK. Nothing delivered yet."
+msgstr "Dernière exécution %s - OK. Rien de livré pour l'instant."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Hours waiting: %d."
+msgstr "Heures en attente : %d."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Data extract sent %s."
+msgstr "Extrait de données envoyé %s."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Catch-up Export (RASTAREWIND)"
+msgstr "Export de réécoute (RASTAREWIND)"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Sends every finished hour of the 24/7 recording to the catch-up player RASTAREWIND by SFTP: the audio file, a meta file with size and checksum, the cue file without internal details, and a data extract (rastatime-export.json) with shows, episodes and the broadcast log.  Each file arrives as .part and is renamed when complete; nothing is ever deleted on the server - RASTAREWIND removes old hours itself.  The SFTP account, its inbox folder and the host key fingerprint come from the RASTAREWIND operator; they receive the public key below in return.  Runs in the service RASTATIME-WORKER, about two minutes after an hour ended."
+msgstr "Envoie chaque heure terminée de l'enregistrement 24/7 au lecteur de réécoute RASTAREWIND par SFTP : le fichier audio, un fichier méta avec la taille et la somme de contrôle, le fichier de repères sans détails internes et un extrait de données (rastatime-export.json) avec les émissions, les épisodes et le journal de diffusion.  Chaque fichier arrive en .part et est renommé une fois complet ; rien n'est jamais supprimé sur le serveur - RASTAREWIND retire lui-même les anciennes heures.  Le compte SFTP, son dossier de réception et l'empreinte de la clé d'hôte sont fournis par l'exploitant de RASTAREWIND ; il reçoit en retour la clé publique ci-dessous.  Fonctionne dans le service RASTATIME-WORKER, environ deux minutes après la fin d'une heure."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Send the 24/7 recording to RASTAREWIND"
+msgstr "Envoyer l'enregistrement 24/7 à RASTAREWIND"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Needs the 24/7 recording folder above, the SFTP details below and the key pair.  While the export is on, \"Delete the original after the copy\" keeps an hour until RASTAREWIND has it (or until it has left the window)."
+msgstr "Nécessite le dossier de l'enregistrement 24/7 ci-dessus, les informations SFTP ci-dessous et la paire de clés.  Tant que l'export est actif, \"Supprimer l'original après la copie\" conserve une heure jusqu'à ce que RASTAREWIND l'ait reçue (ou qu'elle soit sortie de la fenêtre)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "SFTP server"
+msgstr "Serveur SFTP"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Host name or IP address of the RASTAREWIND server and its SSH port (usually 22)."
+msgstr "Nom d'hôte ou adresse IP du serveur RASTAREWIND et son port SSH (généralement 22)."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The SFTP account for RASTATIME.  It logs in with the key pair below - there is no password."
+msgstr "Le compte SFTP pour RASTATIME.  La connexion se fait avec la paire de clés ci-dessous - il n'y a pas de mot de passe."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Inbox folder"
+msgstr "Dossier de réception"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The folder on the server the files go into, with forward slashes (for example inbox).  Leave empty when the account starts in the inbox itself.  The folder must exist; the day folders inside it are created."
+msgstr "Le dossier du serveur dans lequel arrivent les fichiers, avec des barres obliques (par exemple inbox).  Laissez vide si le compte démarre directement dans le dossier de réception.  Le dossier doit exister ; les dossiers des jours y sont créés."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Host key fingerprint"
+msgstr "Empreinte de la clé d'hôte"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The SHA256 fingerprint of the server's host key, as the RASTAREWIND operator gives it (SHA256: followed by 43 characters).  RASTATIME connects only to a server with exactly this key - a different key stops the export and the status line shows what the server offered."
+msgstr "L'empreinte SHA256 de la clé d'hôte du serveur, telle que l'exploitant de RASTAREWIND la communique (SHA256: suivi de 43 caractères).  RASTATIME ne se connecte qu'à un serveur ayant exactement cette clé - une autre clé arrête l'export et la ligne d'état indique ce que le serveur a présenté."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Window (days)"
+msgstr "Fenêtre (jours)"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Today plus this many full days before it are offered for catch-up - with 7 on a Sunday, the whole Sunday of last week is still there.  Older hours are not sent (also not after a pause); RASTAREWIND deletes them on its side.  At 128 kbps one day takes about 1.4 GB on the server.  1 to %d, default 7."
+msgstr "Aujourd'hui plus ce nombre de jours complets avant sont proposés en réécoute - avec 7, un dimanche, tout le dimanche de la semaine précédente est encore disponible.  Les heures plus anciennes ne sont pas envoyées (pas non plus après une pause) ; RASTAREWIND les supprime de son côté.  À 128 kbps, une journée occupe environ 1,4 Go sur le serveur.  De 1 à %d, 7 par défaut."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Upload limit (kbit/s)"
+msgstr "Limite d'envoi (kbit/s)"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "0 = no limit.  An hour at 128 kbps is about 58 MB; a limit keeps the uplink free for the stream, for example 4000 when the line has 10 Mbit/s up."
+msgstr "0 = aucune limite.  Une heure à 128 kbps représente environ 58 Mo ; une limite laisse de la bande montante libre pour le flux, par exemple 4000 avec une ligne de 10 Mbit/s en envoi."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Key pair"
+msgstr "Paire de clés"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "RASTATIME logs in with an SSH key pair created on this machine.  Give the public key (the line below) to the RASTAREWIND operator; the private key never leaves this machine and is shown nowhere.  Replacing the key pair locks the export out until the new public key is entered on the server."
+msgstr "RASTATIME se connecte avec une paire de clés SSH créée sur cette machine.  Transmettez la clé publique (la ligne ci-dessous) à l'exploitant de RASTAREWIND ; la clé privée ne quitte jamais cette machine et n'est affichée nulle part.  Remplacer la paire de clés bloque l'export jusqu'à ce que la nouvelle clé publique soit enregistrée sur le serveur."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "No key pair yet."
+msgstr "Pas encore de paire de clés."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Create key pair"
+msgstr "Créer la paire de clés"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Replace key pair"
+msgstr "Remplacer la paire de clés"
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Replace the key pair?  The export stops until the new public key has been entered on the RASTAREWIND server."
+msgstr "Remplacer la paire de clés ?  L'export s'arrête jusqu'à ce que la nouvelle clé publique soit enregistrée sur le serveur RASTAREWIND."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "Done - give the public key to the RASTAREWIND operator."
+msgstr "Terminé - transmettez la clé publique à l'exploitant de RASTAREWIND."
+
+#: RASTATIME 2026-12-06 catch-up export (RASTAREWIND)
+msgid "The 24/7 recording is kept for only %1$d days (\"Delete after (days)\" above) - for this window set it to at least %2$d, or 0, so that hours missed during an outage can still be sent."
+msgstr "L'enregistrement 24/7 n'est conservé que %1$d jours (\"Supprimer après (jours)\" ci-dessus) - pour cette fenêtre, réglez-le sur au moins %2$d, ou 0, afin que les heures manquées pendant une panne puissent encore être envoyées."

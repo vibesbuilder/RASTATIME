@@ -17,12 +17,19 @@ the playout: stopping this service only pauses them.
 RASTATIME 2026-11-03 - archiving stage 3: every AUTO_SCAN_INTERVAL seconds
 ``archive_auto`` queues the due episodes of shows with "Archive
 automatically" and refreshes the dashboard warning ``archive_failed``.
+
+RASTATIME 2026-12-06 - catch-up export (23.151): once Django is set up, a
+second thread runs ``rewind_export.loop`` - every minute it sends the
+finished hours of the 24/7 recording to RASTAREWIND by SFTP (nothing while
+the export is switched off).  A thread of its own, so an upload of several
+hours never holds up the cba.media jobs, and the other way round.
 """
 
 import argparse
 import logging
 import signal
 import sys
+import threading
 import time
 
 from .interface import JobRunner  # noqa: F401 — verifies import is clean
@@ -83,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     logger.info("RASTATIME worker starting")
-    logger.info("Jobs      : archive uploads to cba.media (by hand and automatic), CBA topic list")
+    logger.info("Jobs      : archive uploads to cba.media (by hand and automatic), CBA topic list,")
+    logger.info("            catch-up export of the 24/7 recording (RASTAREWIND)")
     logger.info("idle")  # V: must appear within 2s of start
 
     running = True
@@ -97,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, _handle_stop)
 
     ready = False  # Django set up and the tables of migration 0075 present
+    stop_export = threading.Event()
+    export_thread: threading.Thread | None = None
     next_setup = time.monotonic()
     next_poll = time.monotonic()
     next_auto = time.monotonic()
@@ -109,6 +119,17 @@ def main(argv: list[str] | None = None) -> int:
             next_setup = now + SETUP_RETRY
             if _setup_django():
                 from . import archive_jobs  # noqa: PLC0415
+
+                if export_thread is None:
+                    from . import rewind_export  # noqa: PLC0415
+
+                    export_thread = threading.Thread(
+                        target=rewind_export.loop,
+                        args=(stop_export,),
+                        name="rewind-export",
+                        daemon=True,
+                    )
+                    export_thread.start()
 
                 try:
                     if archive_jobs.tables_ready():
@@ -156,6 +177,9 @@ def main(argv: list[str] | None = None) -> int:
             logger.info("idle (%d archive job(s) processed since start)", done)
         time.sleep(0.25)  # wake at most every 250 ms to stay responsive
 
+    stop_export.set()
+    if export_thread is not None:
+        export_thread.join(timeout=10)  # an sftp run in progress ends with the process
     logger.info("Worker stopped.")
     return 0
 

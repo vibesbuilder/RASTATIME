@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Nachhör-Export an RASTAREWIND (2026-12-06, Go des Operators für P2)** - der Nachhör-Player
+  RASTAREWIND (eigenes Projekt auf einem eigenen Server) bekommt jetzt jede fertige Stunde der 24/7-Aufnahme
+  per SFTP: Audiodatei, je Audiodatei eine Meta-Datei (Größe, SHA-256, Beginn, Ende), die Cue-Datei ohne
+  Stream-Adressen und Line-In-Namen, dazu einen Datenauszug `rastatime-export.json` (Sender, Sendungen,
+  Episoden, Sendeverlauf des Fensters, nur öffentliche Felder).  Jede Datei kommt als `.part` und wird
+  umbenannt; auf dem Server wird nie gelöscht.  Neue Sektion Settings → Local Machine → „Catch-up Export
+  (RASTAREWIND)“: SFTP-Server, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck (gepinnt), Zeitfenster
+  „heute + N Tage“ (1-60, Standard 7 - auf Wunsch des Operators einstellbar, z. B. 30), Upload-Grenze,
+  Schlüsselpaar per Knopf (der öffentliche Schlüssel wird angezeigt, der private nie) und eine Statuszeile;
+  Hinweis, wenn „Delete after (days)“ kürzer als das Fenster ist.  Läuft jede Minute in einem eigenen Thread
+  von RASTATIME-WORKER; ein Ledger (Tabelle `cc_rewind_upload`) sorgt dafür, dass jede Stunde einmal
+  ankommt.  Mit „Delete the original after the copy“ bleibt eine 24/7-Stunde stehen, bis RASTAREWIND sie
+  hat.  Vertrag `docs/integration/RASTAREWIND_EXPORT.md` angepasst (Fenster einstellbar, Stunden ohne
+  Cue-Datei).  Braucht die Migration 0092, einen Neustart von RASTATIME-WORKER (lädt auch den Zeitzonen-Fix
+  §23.152) und von Apache (Übersetzungen).  ARCHITECTURE 0.184 (§23.151), Manual RECORD_PER_HOUR x4 und
+  LOCAL_MACHINE x4, TEST_PLAN A2.27.
+
 - **24/7-Stunden kopieren, Original nach geprüfter Kopie löschen (2026-12-06, Go des Operators für P1)** -
   „Copy finished recordings to“ gab es nur für Sendungsaufnahmen.  Jetzt hat die 24/7-Aufnahme ein eigenes
   Feld „Copy finished hours to“: jede fertige Stunde (Audio samt Cue-Datei, erst nach dem Stundenende) wird
