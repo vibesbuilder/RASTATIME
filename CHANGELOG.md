@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   copyrighted music from download and podcast feed“.  Hosts der Sendung archivieren jetzt selbst (die
   Aufnahme oder eine eigene Datei der Bibliothek) und dürfen Abschnitte bearbeiten.  Braucht die Migration
   0091 sowie einen Neustart von RASTATIME-API und RASTATIME-WORKER.  ARCHITECTURE 0.181 (§23.149), Manual
-  ARCHIVING x4 und USERS_AND_ROLES x4, TEST_PLAN A2.25.
+  ARCHIVING x4 und USERS_AND_ROLES x4, TEST_PLAN A2.25 (76a76845).
 
 ### Changed
 
