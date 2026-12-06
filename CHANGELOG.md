@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`-BadPasswordBlockHours`), Scanner und 4xx bleiben 24 Stunden.  ARCHITECTURE 0.179 (§23.147), Manual
   USERS_AND_ROLES x4, TEST_PLAN A2.23 (ccd6f4a7).
 
+### Fixed
+
+- **Duplicate eines Smart Blocks übernimmt seine Titel (2026-12-06, Go des Operators)** - Die Kopie eines
+  statischen Smart Blocks war leer: Duplicate übernahm Typ, Beschreibung und Kriterien, aber nicht die
+  festen Titel.  Jetzt werden die Zeilen unverändert mitkopiert (Datei, Reihenfolge, Cue-Punkte,
+  Cliplänge, Fades, Überblendung), bei dynamischen Blöcken die erzeugte Vorschau; die Länge kommt vom
+  Original, die ganze Kopie läuft in einer Transaktion.  Auf der Referenzmaschine gibt es derzeit keinen
+  statischen Block.  ARCHITECTURE 0.180 (§23.148), Manual LIBRARY x4, TEST_PLAN A2.24.
+
 ## [1.15.0] - 2026-12-03
 
 ### Added

@@ -730,7 +730,10 @@ default length and description.  Since 2026-12-03 the entry needs the
 rights of **Edit...**: administrators and program managers for every
 item, others for the playlists, smart blocks and webstreams they
 created; line inputs are copied by administrators and program
-managers only.
+managers only.  Since 2026-12-06 a smart block's copy also keeps its
+tracks with their cue points and fades - the fixed tracks of a static
+block and the generated preview of a dynamic one (which the playout
+draws afresh anyway).
 
 ---
 

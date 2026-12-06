@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.179
+Draft version: 0.180
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.180 (2026-12-06)** - Library: Duplicate copies a smart block's tracks row by row (static
+>   tracks, dynamic preview) in one transaction (§23.148).
 > - **0.179 (2026-12-06)** - DJ harbor: the same wrong password of a login from an address
 >   counts once per brake window (keyed fingerprint in memory); the firewall watcher blocks for
 >   wrong DJ passwords 1 hour instead of 24 (§23.147).
@@ -13172,3 +13174,39 @@ passwords and other logins still braked, a stuck encoder counts again,
 nothing secret in log or snapshot, key per instance); dry run of the
 watcher on synthetic logs (DJ passwords → 1 h, scanner → 24 h, repeated
 lines not counted); TEST_PLAN A2.23.
+
+### 23.148 Duplicate Copies a Smart Block's Tracks (2026-12-06)
+
+**Context.**  `LibraryController::duplicateBlockAction` copied type,
+description and criteria (§23.146 left the copy logic alone): the copy of
+a static smart block had no tracks.  No static block exists on the
+reference machine (222 dynamic), so the fix comes before anyone needs it.
+
+**Decision (operator Go 2026-12-06, with the preview).**
+- The rows of `cc_blockcontents` are copied as they are by one
+  `INSERT … SELECT` (file, position, crossfade offset, clip length, cue in /
+  out, fades).  `addAudioClips()` was not used: it takes the cue points
+  from the file and the default fades, so a block's own cue / fade values
+  would be lost.
+- For every type: a dynamic block brings its "Generate" preview along (15
+  blocks hold one); the playout draws a dynamic block afresh when it is
+  scheduled, so the copy only looks the same in the editor.
+- `cc_block.length` is taken from the original by SQL: for a static block
+  the sum of its rows, for a dynamic one whatever it held (its displayed
+  length comes from the limit criterion).
+- The whole copy runs in one transaction on Propel's default connection
+  (the model's own saves nest inside it); a failure is logged
+  ("Library: copy of smart block … failed") and leaves no half copy.
+
+**Not changed.**  Rights, method check and refusals (§23.146); the
+playlist copy.
+
+**Risk.**  Low.  Only Duplicate on smart blocks is affected, PHP takes
+effect at once; at worst the copy fails and the original stays untouched.
+
+**Checks.**  `C:/Temp/optd/block_dup_probe.php` (17, all inside one
+rolled-back transaction: a dynamic block with a 19-row preview - name,
+type, criteria, rows, length; the same block made static with its own
+cue / fades / offset on a row - rows identical, length = sum, model reads
+the copy; GET still 405; counts unchanged after the rollback); live route
+answers (302 to the login without a session); TEST_PLAN A2.24.

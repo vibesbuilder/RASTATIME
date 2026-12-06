@@ -829,30 +829,60 @@ class LibraryController extends Zend_Controller_Action
             return;
         }
         Logging::info(sprintf('Library: smart block %d duplicated by user %d', $id, Application_Model_User::getCurrentUser()->getId()));
-        $newBl = new Application_Model_Block();
-        $newBl->setCreator(Application_Model_User::getCurrentUser()->getId());
-        $newBl->setDescription($originalBl->getDescription());
-        if ($originalBl->isStatic()) {
-            $newBl->saveType('static');
-        } else {
-            $newBl->saveType('dynamic');
+        // RASTATIME 2026-12-06 (§23.148, operator) - one transaction, so a
+        // failure leaves no half copy behind (every write below goes through
+        // Propel's default connection, which nests these calls)
+        $con = Propel::getConnection(CcBlockPeer::DATABASE_NAME);
+        $con->beginTransaction();
+
+        try {
+            $newBl = new Application_Model_Block(null, $con);
+            $newBl->setCreator(Application_Model_User::getCurrentUser()->getId());
+            $newBl->setDescription($originalBl->getDescription());
+            if ($originalBl->isStatic()) {
+                $newBl->saveType('static');
+            } else {
+                $newBl->saveType('dynamic');
+            }
+            // the issue here is that the format that getCriteria provides is different from the format the saveCriteria
+            // expects due to the useage of startForm. So we either need to write new code that simply copies the database
+            // or figure out a way to instantiate a form inside of here and save it without modifying it.
+            // $newBlForm = new Application_Form_SmartBlockCriteria;
+            // $newBlForm->startForm($id);
+            $criteria = CcBlockcriteriaQuery::create()->orderByDbCriteria()->findByDbBlockId($id);
+            foreach ($criteria as &$c) {
+                $row = new CcBlockcriteria();
+                $row->setDbCriteria($c->getDbCriteria());
+                $row->setDbModifier($c->getDbModifier());
+                $row->setDbValue($c->getDbValue());
+                $row->setDbExtra($c->getDbExtra());
+                $row->setDbBlockId($newBl->getId());
+                $row->save($con);
+            }
+            // RASTATIME 2026-12-06 (§23.148) - the tracks came along only as
+            // criteria: a static block's copy was empty.  Copied row by row as
+            // they are (position, cue in/out, clip length, fades, crossfade
+            // offset) - addAudioClips() would take the cue points from the
+            // file and the default fades.  Dynamic blocks bring their
+            // "Generate" preview along (playout draws them afresh anyway).
+            // The length column as the original's: for a static block the sum
+            // of the rows, for a dynamic one whatever it held.
+            $params = [':new' => (int) $newBl->getId(), ':old' => $id];
+            $con->prepare(
+                'INSERT INTO cc_blockcontents (block_id, file_id, position, trackoffset, cliplength, cuein, cueout, fadein, fadeout)
+                 SELECT :new, file_id, position, trackoffset, cliplength, cuein, cueout, fadein, fadeout
+                   FROM cc_blockcontents WHERE block_id = :old ORDER BY position, id'
+            )->execute($params);
+            $con->prepare('UPDATE cc_block c SET length = o.length FROM cc_block o WHERE c.id = :new AND o.id = :old')
+                ->execute($params);
+            $newBl->setName(sprintf(_('Copy of %s'), $originalBl->getName()));
+            $con->commit();
+        } catch (Exception $e) {
+            $con->rollBack();
+            Logging::warn(sprintf('Library: copy of smart block %d failed: %s', $id, $e->getMessage()));
+
+            throw $e;
         }
-        // the issue here is that the format that getCriteria provides is different from the format the saveCriteria
-        // expects due to the useage of startForm. So we either need to write new code that simply copies the database
-        // or figure out a way to instantiate a form inside of here and save it without modifying it.
-        // $newBlForm = new Application_Form_SmartBlockCriteria;
-        // $newBlForm->startForm($id);
-        $criteria = CcBlockcriteriaQuery::create()->orderByDbCriteria()->findByDbBlockId($id);
-        foreach ($criteria as &$c) {
-            $row = new CcBlockcriteria();
-            $row->setDbCriteria($c->getDbCriteria());
-            $row->setDbModifier($c->getDbModifier());
-            $row->setDbValue($c->getDbValue());
-            $row->setDbExtra($c->getDbExtra());
-            $row->setDbBlockId($newBl->getId());
-            $row->save();
-        }
-        $newBl->setName(sprintf(_('Copy of %s'), $originalBl->getName()));
     }
 
     /**

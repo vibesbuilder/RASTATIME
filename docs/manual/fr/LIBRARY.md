@@ -805,7 +805,10 @@ son gain d'entrée, sa durée par défaut et sa description.  Depuis le
 et responsables de programme pour tout élément, les autres pour les
 listes de lecture, blocs intelligents et webstreams qu'ils ont créés ;
 seuls les administrateurs et les responsables de programme dupliquent
-les entrées ligne.
+les entrées ligne.  Depuis le 2026-12-06, la copie d'un bloc intelligent
+garde aussi ses titres avec leurs points de repère et leurs fondus - les
+titres fixes d'un bloc statique et l'aperçu généré d'un bloc dynamique
+(que la diffusion tire de toute façon à nouveau).
 
 ---
 

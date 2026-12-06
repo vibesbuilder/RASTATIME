@@ -789,7 +789,10 @@ Standardlänge und Beschreibung.  Seit 2026-12-03 braucht der Eintrag
 die Rechte von **Edit...**: Administratoren und Programm-Manager für
 jeden Eintrag, andere für die Playlists, Smart Blocks und Webstreams,
 die sie angelegt haben; Line Inputs duplizieren nur Administratoren und
-Programm-Manager.
+Programm-Manager.  Seit 2026-12-06 übernimmt die Kopie eines Smart
+Blocks auch seine Titel mit Cue-Punkten und Fades - die festen Titel
+eines statischen Blocks und die erzeugte Vorschau eines dynamischen
+(die das Playout ohnehin neu zieht).
 
 ---
 

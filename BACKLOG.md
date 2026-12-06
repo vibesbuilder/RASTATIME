@@ -5958,14 +5958,14 @@ Sortierung der bereits-gespielten + nächsten Tracks freezable.
 
 ## 🐞 Known Issues / Bug Backlog
 
-### 🐞 Duplicate eines statischen Smart Blocks kopiert keine Titel (notiert 2026-12-03)
+### ✅ Duplicate eines statischen Smart Blocks kopiert keine Titel (notiert 2026-12-03) - GEBAUT 2026-12-06 (Go mit Vorschau, §23.148)
 
 `LibraryController::duplicateBlockAction` kopiert Typ, Beschreibung und Kriterien, aber nicht die festen
 Titel (`cc_blockcontents`) eines statischen Blocks - die Kopie wäre leer.  Auf der Referenzmaschine gibt
 es derzeit keinen statischen Block (186 dynamische), deshalb ohne Auswirkung.  Behebung bei Bedarf:
 Inhalte mit Position, Cue- und Fade-Werten mitkopieren.
 
-**Evaluierung 2026-12-06 (Entscheidung des Operators offen):** Stand 222 Smart Blocks, alle dynamisch;
+**Evaluierung 2026-12-06 - Go des Operators am selben Tag (mit Vorschau), GEBAUT (§23.148):** Stand 222 Smart Blocks, alle dynamisch;
 15 davon tragen eine „Generate"-Vorschau (33 Zeilen in `cc_blockcontents`, für die Sendung ohne Belang -
 dynamische Blöcke werden beim Einplanen neu gezogen).  Weg: die Zeilen 1:1 per Propel `copy()` übernehmen
 (Datei, Position, Cue-In/-Out, Cliplänge, Fades, Track-Offset) wie die Kriterien; `addAudioClips` taugt
@@ -5976,6 +5976,9 @@ Aufwand ~25 Zeilen PHP, CLI-Probe in einer zurückgerollten Transaktion, ein Sat
 Smart Blocks, schlimmstenfalls scheitert die Kopie, das Original bleibt unberührt.  Empfehlung **Go**
 (klein, schließt den bekannten Fehler, bevor jemand einen statischen Block anlegt); Frage: Vorschau-Zeilen
 dynamischer Blöcke ebenfalls kopieren (exakte Kopie, empfohlen) oder nur bei statischen.
+**Gebaut:** `INSERT … SELECT` der Zeilen für jeden Typ, Länge vom Original, alles in einer Transaktion;
+Probe `C:/Temp/optd/block_dup_probe.php` 17/17 (zurückgerollt), Route live (302 ohne Sitzung),
+TEST_PLAN A2.24.  Abnahme: Operator dupliziert einen Smart Block in der Library.
 
 ### ✅ Line-In-Zombie: Wächter-Schleife start+stop alle 2 s, 404-Flut nach Feeder-Stopp (Befund 2026-11-01) - behoben 2026-11-01 (Operator-Go)
 

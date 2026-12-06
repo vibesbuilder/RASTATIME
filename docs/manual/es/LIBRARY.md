@@ -686,7 +686,11 @@ por defecto y descripción.  Desde el 2026-12-03 la entrada requiere los
 permisos de **Edit...**: administradores y responsables de programación
 para cualquier elemento, los demás para las listas, bloques inteligentes
 y webstreams que hayan creado; las entradas de línea solo las duplican
-administradores y responsables de programación.
+administradores y responsables de programación.  Desde el 2026-12-06 la
+copia de un bloque inteligente conserva también sus pistas con sus puntos
+de cue y fundidos: las pistas fijas de un bloque estático y la vista
+previa generada de uno dinámico (que la emisión vuelve a sortear de todos
+modos).
 
 ---
 
