@@ -8766,9 +8766,13 @@ Probe `regions_probe.php` 51/51 (zurückgerollt), 187 Worker-/Migrationstests.  
 46 von 57 aufgenommenen Episoden der letzten 30 Tage waren durchgehend live/Line-In (der Verlauf liefert
 dort nichts, der Editor ist das Werkzeug), 11 automatisierte Musikslots bekamen ihre Titel.
 
-**Offen:** Migration 0091 (Operator), Neustart RASTATIME-API (neue Route) und RASTATIME-WORKER (Regionen),
-Apache-Neustart für die Übersetzungen; danach Abnahme TEST_PLAN A2.25 mit einer echten Episode
-(Kapitel auf cba.media sichtbar?).
+**LIVE seit 2026-12-06 16:27:** Migration 0091 vom Operator eingespielt, API, WORKER und Apache neu
+gestartet.  Live-Prüfung: Route `log-regions` 200 (Musikslot mit Titeln, Live-Sendung leer, fehlende Episode
+404), Worker-Probe `regions_worker_probe.py` 9/9 (zurückgerollt: Schalter aus/an, gespeichert vor Verlauf,
+fremde Datei ohne Abschnitte, Entfernen-Flag nur mit `copyright`-Abschnitt); Dialog vom Operator
+angesehen: „sieht gut aus".
+**Offen:** Abnahme TEST_PLAN A2.25 beim ersten echten Upload mit Abschnitten (Kapitel auf cba.media
+sichtbar? `remove_copyright_regions` nur, wenn jemand das Kästchen ankreuzt).
 
 ### ✅ Segmente fuers 7-Days-Back-Archiv: Beschreibungen je Abschnitt einer Sendung (Operator 2026-11-02: vorerst Backlog) - AUFGEGANGEN in den CBA-Abschnitten 2026-12-06 (§23.149)
 
