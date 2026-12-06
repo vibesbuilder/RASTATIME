@@ -73,6 +73,7 @@ el usuario es presentador (host) del programa.
 | Crear, editar, mover, redimensionar, eliminar, cancelar programas | – | – | ✓ | ✓ |
 | Vaciar el contenido de un programa, teasers, plantillas en el diálogo del programa | – | – | ✓ | ✓ |
 | Planificar contenido en un programa | – | programas presentados | ✓ | ✓ |
+| Datos del episodio, secciones y archivo en cba.media (Extras → Archivar en línea; desde el 2026-12-06 también archivan los presentadores, con la grabación o un archivo propio de la biblioteca) | – | programas presentados | ✓ | ✓ |
 | **Biblioteca** | | | | |
 | Ver la biblioteca (pistas, listas, bloques inteligentes, lista de podcasts) | – | ✓ | ✓ | ✓ |
 | Subir pistas | – | ✓ | ✓ | ✓ |

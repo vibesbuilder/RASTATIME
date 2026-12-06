@@ -6098,6 +6098,96 @@ ul.rt-people-several li {
     width: 100%;
     margin-top: 6px;
 }
+/* RASTATIME 2026-12-06 - sections (cba.media chapters) of the Episode
+   dialog: player of the recording, one two-line row per section */
+.rt-episode-dialog .rt-episode-regions {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #444;
+}
+.rt-episode-dialog .rt-episode-regions h4 {
+    margin: 0 0 6px;
+}
+.rt-episode-dialog .rt-episode-regions h4 .help_icon {
+    margin-left: 6px;
+    vertical-align: middle;
+    top: 0;
+}
+.rt-episode-dialog .rt-episode-regions > .rt-episode-hint {
+    margin: 0 0 6px;
+}
+.rt-episode-dialog .rt-episode-regions-player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0 0 8px;
+}
+.rt-episode-dialog .rt-episode-regions-player audio {
+    flex: 1 1 320px;
+    max-width: 520px;
+    height: 32px;
+}
+.rt-episode-dialog .rt-episode-regions-rows {
+    max-height: 300px;
+    overflow-y: auto;
+}
+.rt-episode-dialog .rt-episode-region {
+    padding: 6px 0;
+    border-bottom: 1px solid #3a3a3a;
+}
+.rt-episode-dialog .rt-episode-region-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+}
+.rt-episode-dialog .rt-episode-region-line + .rt-episode-region-line {
+    margin-top: 4px;
+    padding-left: 2em;
+}
+.rt-episode-dialog .rt-episode-region-n {
+    width: 1.6em;
+    text-align: right;
+    color: #999;
+}
+.rt-episode-dialog .rt-episode-region .input_text.rt-episode-region-time {
+    width: 6.5em;
+    font-family: monospace;
+}
+.rt-episode-dialog .rt-episode-region .input_select {
+    width: auto;
+    max-width: 14em;
+}
+.rt-episode-dialog .rt-episode-region .rt-r-title,
+.rt-episode-dialog .rt-episode-region .rt-r-author {
+    flex: 1 1 10em;
+    width: auto;
+}
+.rt-episode-dialog .rt-episode-region .rt-r-description {
+    flex: 2 1 14em;
+    width: auto;
+}
+.rt-episode-dialog .rt-episode-region .btn.rt-episode-region-now,
+.rt-episode-dialog .rt-episode-region .btn.rt-episode-region-play {
+    min-width: 0;
+    padding: 1px 6px;
+    line-height: 1.4;
+}
+.rt-episode-dialog .rt-episode-region-del {
+    margin-left: 4px;
+    text-decoration: none;
+}
+.rt-episode-dialog .rt-episode-regions-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 8px;
+}
+.rt-episode-dialog .rt-episode-warn {
+    color: #e0a040;
+}
 
 /* RASTATIME 2026-11-03 - Analytics -> Programme Minutes (the "Yearly
    Report" until 2026-11-04), same look as .rt-participants */

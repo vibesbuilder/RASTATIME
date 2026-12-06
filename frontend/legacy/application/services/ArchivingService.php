@@ -18,6 +18,8 @@ class Application_Service_ArchivingService
 
     private static $ready;
 
+    private static $regionsReady;
+
     public static function tablesReady(): bool
     {
         if (self::$ready === null) {
@@ -31,6 +33,28 @@ class Application_Service_ArchivingService
         }
 
         return self::$ready;
+    }
+
+    /**
+     * RASTATIME 2026-12-06 (§23.149) - migration 0091: the sections table
+     * of an episode and its columns on cc_episode, cc_show_archiving and
+     * cc_cba_upload.  Until then nothing about sections is shown or stored.
+     */
+    public static function regionsReady(): bool
+    {
+        if (self::$regionsReady === null) {
+            $n = self::tablesReady() ? Propel::getConnection()->query(
+                "SELECT count(*) FROM information_schema.columns
+                  WHERE table_schema = current_schema()
+                    AND ((table_name = 'cc_episode_region' AND column_name = 'start_sec')
+                      OR (table_name = 'cc_episode' AND column_name = 'regions_saved_at')
+                      OR (table_name = 'cc_show_archiving' AND column_name = 'log_regions')
+                      OR (table_name = 'cc_cba_upload' AND column_name = 'regions_source'))"
+            )->fetchColumn() : 0;
+            self::$regionsReady = ((int) $n === 4);
+        }
+
+        return self::$regionsReady;
     }
 
     /**
@@ -233,6 +257,7 @@ class Application_Service_ArchivingService
             'cba_status' => 'publish',
             'auto_archive' => false,
             'auto_since' => null,
+            'log_regions' => false,
         ];
         if (!self::tablesReady() || $showId <= 0) {
             return $defaults;
@@ -257,6 +282,8 @@ class Application_Service_ArchivingService
             // stage 3 (migration 0076); auto_since is UTC like cc_show_instances.ends
             'auto_archive' => !empty($r['auto_archive']),
             'auto_since' => $r['auto_since'] ?? null,
+            // §23.149, migration 0091
+            'log_regions' => !empty($r['log_regions']),
         ];
     }
 
@@ -389,6 +416,13 @@ class Application_Service_ArchivingService
                     empty($data['add_show_cba_auto']) ? 'f' : 't',
                 ]
             );
+            // §23.149 - rendered (and posted) only once migration 0091 is in
+            if (self::regionsReady() && array_key_exists('add_show_cba_log_regions', $data)) {
+                self::exec(
+                    'UPDATE cc_show_archiving SET log_regions = ? WHERE show_id = ?',
+                    [empty($data['add_show_cba_log_regions']) ? 'f' : 't', $showId]
+                );
+            }
             self::exec('DELETE FROM cc_show_editor_profile WHERE show_id = ?', [$showId]);
             $ids = array_unique(array_filter(array_map('intval', (array) ($data['add_show_editor_profiles'] ?? []))));
             foreach ($ids as $profileId) {
@@ -475,7 +509,212 @@ class Application_Service_ArchivingService
             // archiving stage 3
             'ends_utc' => $i['ends'],
             'repeat_show' => in_array($i['is_repeat_show'], [true, 't', '1', 1, 'true'], true),
+            // §23.149 - sections (empty lists before migration 0091)
+            'slot_secs' => (float) (strtotime($i['ends'] . ' UTC') - strtotime($i['starts'] . ' UTC')),
+            'recording_secs' => $i['file_id'] === null ? null
+                : (float) (self::query('SELECT EXTRACT(EPOCH FROM length) AS s FROM cc_files WHERE id = ?', [(int) $i['file_id']])[0]['s'] ?? 0),
+            'regions' => self::regionsReady() ? self::episodeRegions($instanceId) : [],
+            'regions_saved' => !empty($ep['regions_saved_at']),
+            'remove_copyright' => !empty($ep['remove_copyright']),
         ];
+    }
+
+    // ------------------------------------------------------------------
+    // Sections of an episode (§23.149, operator Go 2026-12-06)
+    // ------------------------------------------------------------------
+
+    /** Section types of the CBA regions => label. */
+    public static function regionTypeOptions(): array
+    {
+        return ['music' => _('Music'), 'spokenword' => _('Spoken word')];
+    }
+
+    /** The most sections one episode may have. */
+    public const REGIONS_MAX = 500;
+
+    /** The saved sections of an episode, in order (start / end as floats). */
+    public static function episodeRegions(int $instanceId): array
+    {
+        if (!self::regionsReady()) {
+            return [];
+        }
+        $rows = self::query(
+            'SELECT start_sec, end_sec, type, license, title, author, description
+               FROM cc_episode_region WHERE instance_id = ? ORDER BY position, start_sec, id',
+            [$instanceId]
+        );
+
+        return array_map(static fn ($r) => [
+            'start' => (float) $r['start_sec'],
+            'end' => (float) $r['end_sec'],
+            'type' => (string) $r['type'],
+            'license' => (string) $r['license'],
+            'title' => (string) $r['title'],
+            'author' => (string) $r['author'],
+            'description' => (string) $r['description'],
+        ], $rows);
+    }
+
+    /**
+     * Check the sections posted by the dialog (list of arrays start, end,
+     * type, license, title, author, description; times in seconds of the
+     * recording).  $maxSecs: the length of the recording (or of the slot),
+     * null = unknown.
+     *
+     * @return array [array clean sections sorted by start, null|string error]
+     */
+    public static function validateRegions($regions, ?float $maxSecs): array
+    {
+        if (!is_array($regions)) {
+            return [[], _('The sections could not be read - please reload the dialog.')];
+        }
+        if (count($regions) > self::REGIONS_MAX) {
+            return [[], sprintf(_('At most %s sections.'), self::REGIONS_MAX)];
+        }
+        $licenses = self::licenseOptions();
+        unset($licenses['']);
+        $clean = [];
+        foreach (array_values($regions) as $i => $r) {
+            $n = $i + 1;
+            if (!is_array($r) || !is_numeric($r['start'] ?? null) || !is_numeric($r['end'] ?? null)) {
+                return [[], sprintf(_('Section %s: please enter start and end as minutes:seconds.'), $n)];
+            }
+            $start = round((float) $r['start'], 3);
+            $end = round((float) $r['end'], 3);
+            if ($start < 0 || $end <= $start) {
+                return [[], sprintf(_('Section %s: the end must come after the start.'), $n)];
+            }
+            if ($maxSecs !== null && $maxSecs > 0 && $end > $maxSecs + 1) {
+                return [[], sprintf(_('Section %s ends after the recording.'), $n)];
+            }
+            $type = (string) ($r['type'] ?? '');
+            if (!array_key_exists($type, self::regionTypeOptions())) {
+                return [[], sprintf(_('Section %s: unknown type.'), $n)];
+            }
+            $license = (string) ($r['license'] ?? '');
+            if (!array_key_exists($license, $licenses)) {
+                return [[], sprintf(_('Section %s: please choose a licence.'), $n)];
+            }
+            $title = trim((string) ($r['title'] ?? ''));
+            $author = trim((string) ($r['author'] ?? ''));
+            $description = trim((string) ($r['description'] ?? ''));
+            if (mb_strlen($title) > 255 || mb_strlen($author) > 255) {
+                return [[], sprintf(_('Section %s: title and creator take 255 characters at most.'), $n)];
+            }
+            if (mb_strlen($description) > 1000) {
+                return [[], sprintf(_('Section %s: the description takes 1000 characters at most.'), $n)];
+            }
+            $clean[] = compact('start', 'end', 'type', 'license', 'title', 'author', 'description');
+        }
+        usort($clean, static fn ($a, $b) => [$a['start'], $a['end']] <=> [$b['start'], $b['end']]);
+        for ($i = 1; $i < count($clean); ++$i) {
+            if ($clean[$i]['start'] < $clean[$i - 1]['end'] - 0.0005) {
+                return [[], sprintf(_('Sections overlap at %s.'), self::clock($clean[$i]['start']))];
+            }
+        }
+
+        return [$clean, null];
+    }
+
+    /** 754.2 → "12:34.2", 3754 → "1:02:34". */
+    public static function clock(float $secs): string
+    {
+        $tenths = (int) round($secs * 10);
+        $s = intdiv($tenths, 10);
+        $frac = $tenths % 10;
+        $out = $s >= 3600
+            ? sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s % 3600, 60), $s % 60)
+            : sprintf('%d:%02d', intdiv($s, 60), $s % 60);
+
+        return $frac ? $out . '.' . $frac : $out;
+    }
+
+    /**
+     * Replace the sections of an episode by checked ones (validateRegions())
+     * and mark them saved - an empty list too: the automatic upload then
+     * sends none instead of the broadcast log's.
+     */
+    public static function saveEpisodeRegions(int $instanceId, array $clean): ?string
+    {
+        if (!self::regionsReady()) {
+            return _('The sections need the database migration 0091 first.');
+        }
+        $con = Propel::getConnection();
+        $con->beginTransaction();
+
+        try {
+            if (!self::query('SELECT 1 FROM cc_show_instances WHERE id = ?', [$instanceId])) {
+                $con->rollBack();
+
+                return _('The episode does not exist any more.');
+            }
+            self::exec('DELETE FROM cc_episode_region WHERE instance_id = ?', [$instanceId]);
+            foreach ($clean as $pos => $r) {
+                self::exec(
+                    'INSERT INTO cc_episode_region (instance_id, position, start_sec, end_sec, type, license, title, author, description)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                    [$instanceId, $pos, $r['start'], $r['end'], $r['type'], $r['license'], $r['title'], $r['author'], $r['description']]
+                );
+            }
+            self::exec(
+                'INSERT INTO cc_episode (instance_id, regions_saved_at, updated_at) VALUES (?, now(), now())
+                 ON CONFLICT (instance_id) DO UPDATE SET regions_saved_at = now(), updated_at = now()',
+                [$instanceId]
+            );
+            $con->commit();
+        } catch (Exception $e) {
+            $con->rollBack();
+
+            throw $e;
+        }
+
+        return null;
+    }
+
+    /** Forget the saved sections: the automatic upload may use the broadcast log again. */
+    public static function forgetEpisodeRegions(int $instanceId): void
+    {
+        if (!self::regionsReady()) {
+            return;
+        }
+        $con = Propel::getConnection();
+        $con->beginTransaction();
+
+        try {
+            self::exec('DELETE FROM cc_episode_region WHERE instance_id = ?', [$instanceId]);
+            self::exec('UPDATE cc_episode SET regions_saved_at = NULL, updated_at = now() WHERE instance_id = ?', [$instanceId]);
+            $con->commit();
+        } catch (Exception $e) {
+            $con->rollBack();
+
+            throw $e;
+        }
+    }
+
+    /** The Django API on this machine (as Application_Model_Linein). */
+    private const API_BASE = 'http://localhost:8765/';
+
+    /**
+     * The sections the broadcast log gives for the episode (the API computes
+     * them - the same code the automatic upload runs).
+     *
+     * @return array [array sections, string reason ('' = ok, a code, or 'api' when the API did not answer)]
+     */
+    public static function logRegions(int $instanceId): array
+    {
+        $curl = curl_init(self::API_BASE . 'api/v2/archiving/episodes/' . $instanceId . '/log-regions');
+        curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+        $body = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+        $json = json_decode($body ?: 'null', true);
+        if (!is_array($json) || !isset($json['regions']) || ($status !== 200 && $status !== 404)) {
+            Logging::warn(sprintf('archiving: log regions of episode %d - API answered %d', $instanceId, $status));
+
+            return [[], 'api'];
+        }
+
+        return [(array) $json['regions'], (string) ($json['reason'] ?? '')];
     }
 
     /** "Y-m-d H:i" in station time for a UTC timestamp string from the database. */
@@ -562,7 +801,8 @@ class Application_Service_ArchivingService
                     to_char(j.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS created_utc,
                     to_char(j.next_attempt_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS next_attempt_utc,
                     to_char(j.finished_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS finished_utc,
-                    f.track_title, f.artist_name
+                    f.track_title, f.artist_name,
+                    to_jsonb(j) ->> 'regions_sent' AS regions_sent, to_jsonb(j) ->> 'regions_source' AS regions_source
                FROM cc_cba_upload j LEFT JOIN cc_files f ON f.id = j.file_id
               WHERE j.instance_id = ? ORDER BY j.id DESC LIMIT 1",
             [$instanceId]
@@ -644,6 +884,13 @@ class Application_Service_ArchivingService
                     empty($data['no_archive']) ? 'f' : 't',
                 ]
             );
+            // §23.149 - "Remove copyrighted music from download and RSS"
+            if (self::regionsReady() && array_key_exists('remove_copyright', $data)) {
+                self::exec(
+                    'UPDATE cc_episode SET remove_copyright = ? WHERE instance_id = ?',
+                    [empty($data['remove_copyright']) ? 'f' : 't', $instanceId]
+                );
+            }
             $con->commit();
         } catch (Exception $e) {
             $con->rollBack();
@@ -823,6 +1070,13 @@ class Application_Service_ArchivingService
             [$toInstanceId, $fromInstanceId, $toInstanceId]
         );
         self::exec('UPDATE cc_cba_upload SET instance_id = ? WHERE instance_id = ?', [$toInstanceId, $fromInstanceId]);
+        if (self::regionsReady()) {
+            self::exec(
+                'UPDATE cc_episode_region SET instance_id = ? WHERE instance_id = ?
+                    AND NOT EXISTS (SELECT 1 FROM cc_episode_region WHERE instance_id = ?)',
+                [$toInstanceId, $fromInstanceId, $toInstanceId]
+            );
+        }
     }
 
     // ------------------------------------------------------------------
@@ -1049,24 +1303,40 @@ class Application_Service_ArchivingService
     // Archive online (episode dialog, stage 2; the upload runs in RASTATIME-WORKER)
     // ------------------------------------------------------------------
 
-    /** Library files the dialog may send instead of the recording (formats the CBA takes). */
-    public static function archiveFileSearch(string $q): array
+    /**
+     * Library files the dialog may send instead of the recording (formats
+     * the CBA takes).  $ownerId: since 2026-12-06 (§23.149) hosts archive
+     * too - they see only the files they own.
+     */
+    public static function archiveFileSearch(string $q, ?int $ownerId = null): array
     {
         $q = trim($q);
         if (mb_strlen($q) < 2) {
             return [];
         }
         $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $params = [$like, $like];
+        $own = '';
+        if ($ownerId !== null) {
+            $own = ' AND owner_id = ?';
+            $params[] = $ownerId;
+        }
 
         return self::query(
             "SELECT id, track_title, artist_name, length, lower(substring(filepath from '\\.([^.\\\\/]+)$')) AS ext
                FROM cc_files
               WHERE file_exists AND import_status = 0 AND hidden = FALSE
                 AND lower(substring(filepath from '\\.([^.\\\\/]+)$')) IN ('mp3', 'ogg', 'opus')
-                AND (track_title ILIKE ? OR artist_name ILIKE ?)
+                AND (track_title ILIKE ? OR artist_name ILIKE ?)" . $own . "
               ORDER BY id DESC LIMIT 30",
-            [$like, $like]
+            $params
         );
+    }
+
+    /** Whether a library file belongs to the user (hosts may archive their own files only). */
+    public static function fileOwnedBy(int $fileId, int $userId): bool
+    {
+        return (bool) self::query('SELECT 1 FROM cc_files WHERE id = ? AND owner_id = ?', [$fileId, $userId]);
     }
 
     /**

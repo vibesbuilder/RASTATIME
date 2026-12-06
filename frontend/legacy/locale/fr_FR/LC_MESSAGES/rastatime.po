@@ -9558,3 +9558,195 @@ msgstr "Vous n'avez pas le droit de dupliquer cet élément."
 #: RASTATIME 2026-12-03 library duplicate webstream / line input
 msgid "The line input could not be duplicated: %s"
 msgstr "L'entrée ligne n'a pas pu être dupliquée : %s"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The episode is archived already - change its sections on cba.media."
+msgstr "L'épisode est déjà archivé - modifiez ses sections sur cba.media."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Hosts can archive the recording or a library file of their own."
+msgstr "Les animateurs peuvent archiver l'enregistrement ou un fichier de la bibliothèque qui leur appartient."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sections from the broadcast log"
+msgstr "Sections depuis l'historique de diffusion"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Music"
+msgstr "Musique"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Spoken word"
+msgstr "Parole"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The sections could not be read - please reload the dialog."
+msgstr "Les sections n'ont pas pu être lues - veuillez recharger la boîte de dialogue."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "At most %s sections."
+msgstr "%s sections au maximum."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: please enter start and end as minutes:seconds."
+msgstr "Section %s : veuillez saisir le début et la fin en minutes:secondes."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: the end must come after the start."
+msgstr "Section %s : la fin doit venir après le début."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s ends after the recording."
+msgstr "La section %s se termine après l'enregistrement."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: unknown type."
+msgstr "Section %s : type inconnu."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: please choose a licence."
+msgstr "Section %s : veuillez choisir une licence."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: title and creator take 255 characters at most."
+msgstr "Section %s : le titre et l'auteur font 255 caractères au maximum."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Section %s: the description takes 1000 characters at most."
+msgstr "Section %s : la description fait 1000 caractères au maximum."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sections overlap at %s."
+msgstr "Des sections se chevauchent à %s."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The sections need the database migration 0091 first."
+msgstr "Les sections nécessitent d'abord la migration de base de données 0091."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Episodes whose sections nobody saved in Archive Online get them from the broadcast log when they are uploaded: every music title as a section with its title and creator, gaps of 20 seconds or more as spoken word under the licence of the show. Live programme, line inputs, webstreams and pre-produced show files get no section - the log does not know what they contain. Only with a recording that covers the whole show."
+msgstr "Les épisodes dont personne n'a enregistré les sections dans Archiver en ligne les reçoivent de l'historique de diffusion lors de l'envoi : chaque titre musical comme section avec son titre et son auteur, les blancs de 20 secondes ou plus comme parole sous la licence de l'émission. Le direct, les entrées ligne, les webstreams et les fichiers d'émission préproduits n'ont pas de section - l'historique ne sait pas ce qu'ils contiennent. Seulement avec un enregistrement qui couvre toute l'émission."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Saved: %s section(s) - they go along with the upload."
+msgstr "Enregistré : %s section(s) - elles accompagnent l'envoi."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Saved without sections - none go along with the upload."
+msgstr "Enregistré sans sections - aucune n'accompagne l'envoi."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Not saved - the upload takes the sections from the broadcast log (Edit Show → Archiving)."
+msgstr "Non enregistré - l'envoi prend les sections de l'historique de diffusion (Édition de l'émission → Archivage)."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Not saved - no sections go along with the upload."
+msgstr "Non enregistré - aucune section n'accompagne l'envoi."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Changed - click Save to keep the sections."
+msgstr "Modifié - cliquez sur Sauvegarder pour garder les sections."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The saved sections are forgotten when you click Save."
+msgstr "Les sections enregistrées seront oubliées quand vous cliquerez sur Sauvegarder."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Archived - sections can only be changed on cba.media now."
+msgstr "Archivé - les sections ne peuvent plus être modifiées que sur cba.media."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sent with %s section(s)."
+msgstr "Envoyé avec %s section(s)."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sent with %s section(s) from the broadcast log."
+msgstr "Envoyé avec %s section(s) de l'historique de diffusion."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "%s section(s) from the broadcast log - check them, then click Save."
+msgstr "%s section(s) de l'historique de diffusion - vérifiez-les, puis cliquez sur Sauvegarder."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Replace the %s sections in the list with those of the broadcast log?"
+msgstr "Remplacer les %s sections de la liste par celles de l'historique de diffusion ?"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Forget the saved sections? The upload then takes them from the broadcast log, if the show is set to."
+msgstr "Oublier les sections enregistrées ? L'envoi les prend alors de l'historique de diffusion, si l'émission est réglée ainsi."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "There is no recording of this episode in the library - the broadcast log cannot be matched."
+msgstr "Il n'y a pas d'enregistrement de cet épisode dans la bibliothèque - l'historique de diffusion ne peut pas être mis en correspondance."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The recording does not cover the whole show - the times of the broadcast log would not fit it."
+msgstr "L'enregistrement ne couvre pas toute l'émission - les heures de l'historique de diffusion ne correspondraient pas."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The broadcast log could not be read (the API did not answer) - please try again."
+msgstr "L'historique de diffusion n'a pas pu être lu (l'API n'a pas répondu) - veuillez réessayer."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "The broadcast log gives no sections for this episode: live programme, line inputs, webstreams and pre-produced show files are not known in detail. Add the sections by hand."
+msgstr "L'historique de diffusion ne donne aucune section pour cet épisode : le direct, les entrées ligne, les webstreams et les fichiers d'émission préproduits ne sont pas connus en détail. Ajoutez les sections à la main."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Save the changed sections first."
+msgstr "Sauvegardez d'abord les sections modifiées."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sections go along only with the recording, not with another library file."
+msgstr "Les sections n'accompagnent que l'enregistrement, pas un autre fichier de la bibliothèque."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Spoken-word sections licensed \"All rights reserved\" are cut out as well."
+msgstr "Les sections de parole sous licence \"Tous droits réservés\" sont également coupées."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Play from here"
+msgstr "Lire à partir d'ici"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Take the player position"
+msgstr "Reprendre la position du lecteur"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Remove this section"
+msgstr "Supprimer cette section"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "(choose a licence)"
+msgstr "(choisir une licence)"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Recording: %s"
+msgstr "Enregistrement : %s"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Sections (chapters on cba.media)"
+msgstr "Sections (chapitres sur cba.media)"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Music titles and spoken-word parts of the episode with their times in the recording. cba.media shows them as chapters; with the box below it can also cut the copyrighted music out of the download and the podcast feed. Saved with Save, sent with the upload - afterwards they can only be changed on cba.media."
+msgstr "Titres musicaux et parties parlées de l'épisode avec leurs heures dans l'enregistrement. cba.media les affiche comme chapitres ; avec la case ci-dessous, il peut aussi couper la musique protégée par le droit d'auteur du téléchargement et du flux podcast. Enregistrées avec Sauvegarder, envoyées avec l'envoi - ensuite, elles ne peuvent plus être modifiées que sur cba.media."
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Add section"
+msgstr "Ajouter une section"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Fill from the broadcast log"
+msgstr "Remplir depuis l'historique de diffusion"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Forget saved sections"
+msgstr "Oublier les sections enregistrées"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "Remove copyrighted music from download and podcast feed"
+msgstr "Retirer la musique protégée du téléchargement et du flux podcast"
+
+#: RASTATIME 2026-12-06 CBA sections (regions) and hosts archive
+msgid "cba.media cuts every section licensed \"All rights reserved\" out of a second file for the download and the podcast feed; the player on cba.media keeps the whole episode. Music without a section stays in that file - only tick this when every piece of third-party music is a section."
+msgstr "cba.media coupe chaque section sous licence \"Tous droits réservés\" d'un second fichier pour le téléchargement et le flux podcast ; le lecteur sur cba.media garde l'épisode entier. La musique sans section reste dans ce fichier - ne cochez ceci que si chaque morceau de musique de tiers est une section."

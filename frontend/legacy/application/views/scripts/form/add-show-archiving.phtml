@@ -21,6 +21,7 @@ $tips = [
     'add_show_cba_tags' => _('Comma-separated tags for cba.media.'),
     'add_show_cba_teaser' => _('Used for every episode that has no teaser of its own.'),
     'add_show_cba_contains_copyright' => _('The episodes usually contain music that is subject to copyright (AKM).'),
+    'add_show_cba_log_regions' => _('Episodes whose sections nobody saved in Archive Online get them from the broadcast log when they are uploaded: every music title as a section with its title and creator, gaps of 20 seconds or more as spoken word under the licence of the show. Live programme, line inputs, webstreams and pre-produced show files get no section - the log does not know what they contain. Only with a recording that covers the whole show.'),
     'add_show_cba_auto' => _('Every new episode is archived on cba.media with the recording, as set above, once the waiting time after its end has passed (Settings → Archiving). Not for rebroadcasts or episodes marked "Do not archive this episode automatically"; episodes that ended before switching on are not caught up.'),
 ];
 $row = function ($name, $wide = true) use ($f, $h, $tips) {
@@ -85,6 +86,13 @@ $row = function ($name, $wide = true) use ($f, $h, $tips) {
                 <?php // shown by add-show.js while the switch is on and the show has no description ?>
                 <p id="add_show_cba_auto_nodesc" class="rt-archiving-note" style="display: none"><?php echo $h(_('The show has no description - an episode without its own (Archive Online in the calendar) gets the show name as its text on cba.media.')); ?></p>
             </dt>
+            <?php if ($f->getElement('add_show_cba_log_regions')): ?>
+            <dt id="add_show_cba_log_regions_label" class="rt-archiving-label rt-archiving-check">
+                <?php echo $f->getElement('add_show_cba_log_regions'); ?>
+                <label for="add_show_cba_log_regions"><?php echo $h($f->getElement('add_show_cba_log_regions')->getLabel()); ?></label>
+                <span class="help_icon" data-rt-tip="<?php echo $h($tips['add_show_cba_log_regions']); ?>"></span>
+            </dt>
+            <?php endif; ?>
         <?php endif; ?>
     </dl>
 </fieldset>

@@ -153,7 +153,8 @@ def load_episode(instance_id: int, file_id: Optional[int]) -> Optional[cba.Episo
     from rastatime_api.storage.root import get_storage_root  # noqa: PLC0415
 
     rows = _rows(
-        "SELECT si.starts, si.description, s.name AS show_name, s.description AS show_description,"
+        "SELECT si.starts, si.description, si.show_id, si.file_id AS recording_file_id,"
+        "       s.name AS show_name, s.description AS show_description,"
         "       e.title, e.teaser, e.image_path, e.image_license, e.image_caption, e.production_date, e.cba_post_id,"
         "       a.languages, a.category_id, a.cba_series_id, a.cba_status, a.license, a.tags, a.teaser AS show_teaser,"
         "       a.contains_copyright, acc.username, acc.app_password, f.filepath"
@@ -188,6 +189,9 @@ def load_episode(instance_id: int, file_id: Optional[int]) -> Optional[cba.Episo
             [instance_id],
         )
     )
+    regions, source, remove = episode_regions(
+        instance_id, file_id, r["recording_file_id"], int(r["show_id"] or 0)
+    )
     return cba.Episode(
         show_name=r["show_name"] or "",
         starts_local=starts.astimezone(tz).strftime("%Y-%m-%d %H:%M:%S"),
@@ -213,7 +217,81 @@ def load_episode(instance_id: int, file_id: Optional[int]) -> Optional[cba.Episo
         password=r["app_password"] or "",
         already_post_id=r["cba_post_id"],
         today_local=datetime.now(tz).strftime("%Y-%m-%d"),
+        regions=tuple(regions),
+        regions_source=source,
+        remove_copyright_regions=remove,
     )
+
+
+def regions_ready() -> bool:
+    """Migration 0091: the sections table and its columns."""
+    return (
+        _rows(
+            "SELECT count(*) AS n FROM information_schema.columns WHERE table_schema = current_schema()"
+            " AND ((table_name = 'cc_episode_region' AND column_name = 'start_sec')"
+            "   OR (table_name = 'cc_episode' AND column_name = 'regions_saved_at')"
+            "   OR (table_name = 'cc_show_archiving' AND column_name = 'log_regions')"
+            "   OR (table_name = 'cc_cba_upload' AND column_name = 'regions_source'))"
+        )[0]["n"]
+        == 4
+    )
+
+
+def episode_regions(
+    instance_id: int, file_id: Optional[int], recording_file_id: Optional[int], show_id: int
+) -> tuple[list[dict[str, Any]], str, bool]:
+    """
+    RASTATIME 2026-12-06 (§23.149, operator) - the sections that go along
+    with the upload: the saved ones when someone saved the sections in the
+    Archive Online dialog (an empty list too = none), else - with the show's
+    "Sections from the broadcast log" - those of the log; only with the
+    episode's own recording (the dialog's player and the log time the
+    recording, not another library file).  Returns (regions, source,
+    remove_copyright).
+    """
+    if not regions_ready():
+        return [], "", False
+    ep = _rows(
+        "SELECT regions_saved_at, remove_copyright FROM cc_episode WHERE instance_id = %s",
+        [instance_id],
+    )
+    remove = bool(ep and ep[0]["remove_copyright"])
+    if file_id is None or recording_file_id is None or int(file_id) != int(recording_file_id):
+        return [], "", remove
+    if ep and ep[0]["regions_saved_at"] is not None:
+        saved = _rows(
+            "SELECT start_sec, end_sec, type, license, title, author, description"
+            " FROM cc_episode_region WHERE instance_id = %s ORDER BY position, start_sec, id",
+            [instance_id],
+        )
+        return (
+            [
+                {
+                    "start": float(x["start_sec"]),
+                    "end": float(x["end_sec"]),
+                    "type": x["type"],
+                    "license": x["license"],
+                    "title": x["title"] or "",
+                    "author": x["author"] or "",
+                    "description": x["description"] or "",
+                }
+                for x in saved
+            ],
+            "saved",
+            remove,
+        )
+    show = _rows("SELECT log_regions FROM cc_show_archiving WHERE show_id = %s", [show_id])
+    if not (show and show[0]["log_regions"]):
+        return [], "", remove
+    from rastatime_api.archiving_regions import regions_from_log  # noqa: PLC0415
+
+    regions, reason = regions_from_log(instance_id)
+    if reason:
+        logger.info(
+            "archive: episode %s - no sections from the broadcast log (%s)", instance_id, reason
+        )
+        return [], "", remove
+    return regions, "log", remove
 
 
 def _finish(job_id: int, status: str, message: str = "", post_id: Optional[int] = None) -> None:
@@ -380,6 +458,22 @@ def process(job: dict[str, Any], kbit: Optional[int] = None, session: Any = None
         )
         return "failed"
 
+    if ep.regions_source and regions_ready():
+        _execute(
+            "UPDATE cc_cba_upload SET regions_sent = %s, regions_source = %s WHERE id = %s",
+            [len(meta.get("regions", [])), ep.regions_source, job["id"]],
+        )
+    if meta.get("regions"):
+        logger.info(
+            "archive job %s (instance %s): %d section(s) from %s%s",
+            job["id"],
+            job["instance_id"],
+            len(meta["regions"]),
+            "the dialog" if ep.regions_source == "saved" else "the broadcast log",
+            ", copyrighted music removed from download / RSS"
+            if meta.get("remove_copyright_regions")
+            else "",
+        )
     tmp_dir = tempfile.mkdtemp(prefix="rt-cba-")
     body_path = os.path.join(tmp_dir, "body.bin")
     try:

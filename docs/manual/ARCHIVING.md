@@ -113,6 +113,7 @@ apply to every episode of the show unless an episode sets its own.
 | **Default teaser** | Used for every episode without a teaser of its own. |
 | **Contains copyrighted music** | The episodes usually contain music subject to copyright (AKM); cba.media then restricts the download. |
 | **Archive automatically** | Archive every new episode on cba.media by itself (§5, *Automatically*). Needs a CBA account, topic, language and licence; next to the box: since when it is on. If the show has no description, a note below the box says that an episode without its own then gets the show name as its text. |
+| **Sections from the broadcast log** | Since 2026-12-06 (shown after the database migration 0091). An episode whose sections nobody saved in Archive Online (§4) gets them from the broadcast log when it is uploaded: every music title with its title and creator, gaps of 20 seconds or more as spoken word under the licence of the show. Only with the recording, and only when it covers the whole show. |
 
 **Which licence?**  The CBA web form asks three questions; the licence
 answers them:
@@ -187,13 +188,72 @@ of the [Backup](./BACKUP.md).
 > keeps it.)  Enter titles and images for the next few weeks rather
 > than months ahead.
 
+### Sections (chapters on cba.media)
+
+Since 2026-12-06 (after the database migration 0091) **Archive Online**
+has the block **Sections (chapters on cba.media)** below the fields: the
+music titles and spoken-word parts of the episode with their times in
+the recording.  cba.media shows them as chapters of the post.  With
+**Remove copyrighted music from download and podcast feed** it also
+cuts the copyrighted music out of the file for the download and the
+podcast feed; the player on cba.media keeps the whole episode.
+
+* **The player** at the top plays the recording of the episode (shown
+  when the recording is in the library; the line next to it gives its
+  length).
+* Each section has a **start** and an **end** in the recording
+  (minutes:seconds such as `12:34`, or `1:02:34`, tenths allowed), a
+  **type** (*Music* or *Spoken word*), a **licence**, and optionally a
+  **title**, **creator** and **description**.  Choosing the type sets
+  the usual licence: *All rights reserved* for music, the show's licence
+  for spoken word.
+* **⏱** next to a time takes the position of the player, **▶** plays
+  the section from its start, **✕** removes it.
+* **Add section** adds one after the last section (or at the player
+  position), one minute long.
+* **Fill from the broadcast log** fills the list from what aired (see
+  below).  Check the sections, then **Save**.
+* **Save** stores the sections together with the other fields; they go
+  along with the next upload of the recording.  Saving an empty list
+  means "send no sections".  **Forget saved sections** removes them;
+  the upload then takes the broadcast log's if the show is set to
+  (*Sections from the broadcast log*, §3).
+* Hosts of the show may edit the sections and tick the box, like
+  Admins and Program Managers.
+
+The line below the heading tells what goes along: the saved sections,
+those of the broadcast log, or none.  After the upload it says how many
+were sent.  From then on the block is read-only, because the CBA
+interface cannot change a post; change the chapters on cba.media.
+
+**What the broadcast log gives**
+
+| In the broadcast log | Section |
+|---|---|
+| A library file of track type *Music* | *Music*, *All rights reserved*, with the title and creator of the file.  Where the next title is crossfaded in, the section ends where the next one begins. |
+| Jingles, news, ads, teasers and time with nothing in the log | Together, from 20 seconds on: *Spoken word* under the licence of the show. |
+| Live DJs, line inputs, webstreams, pre-produced show files (track type *Show*), recordings, deleted files, files without a track type | **No section.** The log does not know what they contain; calling them spoken word would claim that there is no third-party music in them. |
+
+The log fits the recording only when the recording covers the whole show
+(within 5 seconds); otherwise the dialog says so and fills nothing.  A
+live show that went out through a line input or a DJ connection
+therefore gets no sections from the log.  Enter them by hand with the
+player.
+
+> **Remove copyrighted music** only cuts music that is a section.  Music
+> without a section stays in the cut file.  Tick the box only when every
+> piece of third-party music is a section.  Spoken-word sections with
+> the licence *All rights reserved* are cut out as well; the dialog
+> warns when there are any.
+
 ---
 
 ## 5. Archive online
 
 The bottom block of **Archive Online** - **Online archive (cba.media)** -
 shows the state of the episode on cba.media.  Admins and Program
-Managers archive from here; hosts see the state.
+Managers archive from here, and since 2026-12-06 the hosts of the
+show too (before, hosts only saw the state).
 
 1. Fill in what the block lists under *Before this episode can be
    archived* - typically the CBA account, topic, language and licence of
@@ -204,14 +264,19 @@ Managers archive from here; hosts see the state.
      [Record-per-Show](./RECORD_PER_SHOW.md) put into the library;
    * **A library file** - search by title or creator, e.g. the
      pre-produced file without jingles (MP3, OGG and Opus only; the CBA
-     takes no M4A).
+     takes no M4A).  Hosts find only files they own.
 3. **Start upload**.  The background service (RASTATIME-WORKER) picks
    the job up within about 15 seconds; the block shows the progress and
-   then the link to the post.
+   then the link to the post.  While changed sections (§4) are not
+   saved, the dialog asks to save them first.
 
-Title, teaser, description, image and the show's defaults are read when
-the upload starts.  **Changes after the upload are made on cba.media** -
-the CBA interface has no way to change or replace a post.
+Title, teaser, description, image, sections and the show's defaults are
+read when the upload starts.  **Changes after the upload are made on
+cba.media** - the CBA interface has no way to change or replace a post.
+
+The sections go along only with **the recording**, not with another
+library file: the saved ones, or, if nobody saved any, those of the
+broadcast log when the show has *Sections from the broadcast log* (§3).
 
 | State | Meaning, what to do |
 |---|---|
@@ -249,6 +314,8 @@ the recording:
    episode waits and is checked again every five minutes, for up to 24
    hours.  Then the run gives up; the dialog shows *The automatic
    archiving gave up* with the reason.
+
+The sections go along as with an upload by hand (above).
 
 Never archived automatically:
 
@@ -417,6 +484,15 @@ off, the box *Do not archive* is ticked, the episode ended before the
 switch was turned on, it waits for something, or the run gave up and
 why.  Archive it by hand from there.  **Analytics → Archive Status**
 (§7) lists all such episodes at once.
+
+### "Fill from the broadcast log finds no sections."
+
+The dialog says why: there is no recording in the library, the recording
+does not cover the whole show, or the show ran live, from a line input,
+a webstream or one pre-produced file - parts the log knows nothing
+about (§4, *What the broadcast log gives*).  Enter the sections by hand
+with the player.  *The API did not answer* means the RASTATIME-API
+service is not reachable; try again later.
 
 ### "Where are Editorial Team and CBA Accounts?"
 

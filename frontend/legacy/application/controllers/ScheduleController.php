@@ -591,13 +591,39 @@ class ScheduleController extends Zend_Controller_Action
         $this->view->ready = Application_Service_ArchivingService::tablesReady();
         $this->view->hasImage = Application_Service_ArchivingService::episodeImageFile($instanceId) !== null;
         $this->view->licenses = Application_Service_ArchivingService::licenseOptions();
-        // archiving stage 2: the "Online archive" block
-        $this->view->canArchive = Application_Model_User::getCurrentUser()->isAdminOrPM();
+        // archiving stage 2: the "Online archive" block; since 2026-12-06
+        // (§23.149, operator) the show's hosts archive their episodes too
+        $this->view->canArchive = $this->view->canEdit;
         $this->view->archiveState = $this->view->ready ? $this->archiveState($instanceId) : null;
+        // §23.149 - sections (chapters) of the episode
+        $this->view->regionsReady = $this->view->ready && Application_Service_ArchivingService::regionsReady();
+        $this->view->regionTypes = Application_Service_ArchivingService::regionTypeOptions();
         $this->view->dialog = $this->view->render('schedule/episode-dialog.phtml');
         $this->view->showTitle = $episode['show_name'];   // plain text, see showContentDialogAction
         $this->view->startsLocal = $episode['starts_local'];
-        unset($this->view->episode, $this->view->licenses, $this->view->hasImage, $this->view->archiveState);
+        unset($this->view->episode, $this->view->licenses, $this->view->hasImage, $this->view->archiveState,
+            $this->view->regionsReady, $this->view->regionTypes);
+    }
+
+    /**
+     * RASTATIME 2026-12-06 (§23.149) - GET id: the sections the broadcast log
+     * gives for the episode ("Fill from the broadcast log" in Archive
+     * Online); computed by the API, the same code the automatic upload runs.
+     */
+    public function episodeRegionsLogAction()
+    {
+        $this->view->layout()->disableLayout();
+        $this->_helper->viewRenderer->setNoRender(true);
+        $instanceId = (int) $this->_getParam('id');
+        $showId = (int) Propel::getConnection()->query('SELECT show_id FROM cc_show_instances WHERE id = ' . $instanceId)->fetchColumn();
+        if (!$showId || !$this->episodeMayEdit($showId)) {
+            $this->getResponse()->setHttpResponseCode($showId ? 403 : 404);
+            $this->_helper->json->sendJson(['ok' => false, 'error' => $showId ? 'forbidden' : 'not-found']);
+
+            return;
+        }
+        [$regions, $reason] = Application_Service_ArchivingService::logRegions($instanceId);
+        $this->_helper->json->sendJson(['ok' => $reason !== 'api', 'regions' => $regions, 'reason' => $reason]);
     }
 
     /**
@@ -795,7 +821,29 @@ class ScheduleController extends Zend_Controller_Action
         if (!($instanceId = $this->episodeMutationAllowed())) {
             return;
         }
-        $error = Application_Service_ArchivingService::saveEpisode($instanceId, [
+        // §23.149 - the sections come along only when they were changed in
+        // the dialog (regions_dirty); checked before anything is stored
+        $regions = null;
+        $forget = (string) $this->_getParam('regions_forget', '') === '1';
+        if (!$forget && (string) $this->_getParam('regions_dirty', '') === '1') {
+            $ep = Application_Service_ArchivingService::episode($instanceId);
+            if ($ep !== null && $ep['cba_post_id']) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => _('The episode is archived already - change its sections on cba.media.')]);
+
+                return;
+            }
+            $max = $ep['recording_secs'] ?? null;
+            [$regions, $error] = Application_Service_ArchivingService::validateRegions(
+                json_decode((string) $this->_getParam('regions', ''), true),
+                $max !== null ? (float) $max : ($ep !== null ? (float) $ep['slot_secs'] : null)
+            );
+            if ($error !== null) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => $error]);
+
+                return;
+            }
+        }
+        $fields = [
             'title' => $this->_getParam('title', ''),
             'teaser' => $this->_getParam('teaser', ''),
             'description' => $this->_getParam('description', ''),
@@ -803,12 +851,23 @@ class ScheduleController extends Zend_Controller_Action
             'image_caption' => $this->_getParam('image_caption', ''),
             'production_date' => $this->_getParam('production_date', ''),
             'no_archive' => $this->_getParam('no_archive', ''),
-        ]);
+        ];
+        if ($this->_getParam('remove_copyright', null) !== null) {
+            $fields['remove_copyright'] = $this->_getParam('remove_copyright');
+        }
+        $error = Application_Service_ArchivingService::saveEpisode($instanceId, $fields);
+        if ($error === null && $forget) {
+            Application_Service_ArchivingService::forgetEpisodeRegions($instanceId);
+        } elseif ($error === null && $regions !== null) {
+            $error = Application_Service_ArchivingService::saveEpisodeRegions($instanceId, $regions);
+        }
         $this->_helper->json->sendJson([
             'ok' => $error === null,
             'error' => $error,
             // the missing items of the archive block may have changed
             'state' => $error === null ? $this->archiveState($instanceId) : null,
+            'regions' => $error === null ? Application_Service_ArchivingService::episodeRegions($instanceId) : null,
+            'regions_saved' => $error === null ? Application_Service_ArchivingService::episode($instanceId)['regions_saved'] : null,
         ]);
     }
 
@@ -871,6 +930,9 @@ class ScheduleController extends Zend_Controller_Action
                 'next_attempt_utc' => $job['next_attempt_utc'],
                 'finished_utc' => $job['finished_utc'],
                 'file' => trim($job['track_title'] . ($job['artist_name'] ? ' - ' . $job['artist_name'] : '')),
+                // §23.149 - sections that went along (null before migration 0091 or before the upload)
+                'regions_sent' => $job['regions_sent'] === null ? null : (int) $job['regions_sent'],
+                'regions_source' => (string) $job['regions_source'],
             ],
             'missing' => $ep['cba_post_id'] ? [] : Application_Service_ArchivingService::precheck((int) $instanceId),
             // archiving stage 3: what the automatic run does with the episode
@@ -878,20 +940,14 @@ class ScheduleController extends Zend_Controller_Action
         ];
     }
 
-    /** Admins and program managers start uploads and link posts (operator 2026-11-03). */
+    /**
+     * Who starts uploads and links posts: admins and program managers
+     * (operator 2026-11-03) and since 2026-12-06 (§23.149, operator) the
+     * hosts of the episode's show - as episodeMutationAllowed().
+     */
     private function archiveMutationAllowed()
     {
-        if (!($instanceId = $this->episodeMutationAllowed())) {
-            return 0;
-        }
-        if (!Application_Model_User::getCurrentUser()->isAdminOrPM()) {
-            $this->getResponse()->setHttpResponseCode(403);
-            $this->_helper->json->sendJson(['ok' => false, 'error' => 'forbidden']);
-
-            return 0;
-        }
-
-        return $instanceId;
+        return $this->episodeMutationAllowed();
     }
 
     /** GET id: the archive state of the episode (JSON). */
@@ -916,10 +972,19 @@ class ScheduleController extends Zend_Controller_Action
         if (!($instanceId = $this->archiveMutationAllowed())) {
             return;
         }
+        $fileId = (int) $this->_getParam('file_id', 0);
+        $user = Application_Model_User::getCurrentUser();
+        // a host sends the recording or a library file of their own (§23.149)
+        if ($fileId > 0 && !$user->isAdminOrPM() && !Application_Service_ArchivingService::fileOwnedBy($fileId, (int) $user->getId())) {
+            $this->getResponse()->setHttpResponseCode(403);
+            $this->_helper->json->sendJson(['ok' => false, 'errors' => [_('Hosts can archive the recording or a library file of their own.')]]);
+
+            return;
+        }
         [$jobId, $reasons] = Application_Service_ArchivingService::enqueueUpload(
             $instanceId,
-            (int) $this->_getParam('file_id', 0),
-            (int) Application_Model_User::getCurrentUser()->getId()
+            $fileId,
+            (int) $user->getId()
         );
         $this->_helper->json->sendJson([
             'ok' => $jobId > 0,
@@ -938,18 +1003,26 @@ class ScheduleController extends Zend_Controller_Action
         $this->_helper->json->sendJson(['ok' => $error === null, 'error' => $error, 'state' => $this->archiveState($instanceId)]);
     }
 
-    /** GET q: library files (MP3, OGG, Opus) that may be archived instead of the recording. */
+    /**
+     * GET q: library files (MP3, OGG, Opus) that may be archived instead of
+     * the recording; since 2026-12-06 (§23.149) hosts too, with their own
+     * files only.
+     */
     public function episodeArchiveFilesAction()
     {
         $this->view->layout()->disableLayout();
         $this->_helper->viewRenderer->setNoRender(true);
-        if (!Application_Model_User::getCurrentUser()->isAdminOrPM()) {
+        $user = Application_Model_User::getCurrentUser();
+        if (!$user->isAdminOrPM() && !$user->isUserType(UTYPE_HOST)) {
             $this->getResponse()->setHttpResponseCode(403);
             $this->_helper->json->sendJson(['ok' => false]);
 
             return;
         }
-        $rows = Application_Service_ArchivingService::archiveFileSearch((string) $this->_getParam('q', ''));
+        $rows = Application_Service_ArchivingService::archiveFileSearch(
+            (string) $this->_getParam('q', ''),
+            $user->isAdminOrPM() ? null : (int) $user->getId()
+        );
         $this->_helper->json->sendJson(['ok' => true, 'files' => SecurityHelper::htmlescape_recursive($rows)]);
     }
 

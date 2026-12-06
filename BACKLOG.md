@@ -8709,7 +8709,7 @@ oeffentliches Hosting der Audiodateien (Bandbreite, Speicher, Reverse Proxy;
 siehe "Oeffentliche Studio-Instanz").  Die bestehende Station-Podcast-Seite
 ("My Podcast") waere der naheliegende Ausgangspunkt.
 
-### 💡 CBA: Musik- und Wortabschnitte als `regions` mitschicken (Operator 2026-11-03: Backlog)
+### ✅ CBA: Musik- und Wortabschnitte als `regions` mitschicken (Operator 2026-11-03: Backlog) - GEBAUT 2026-12-06 (Go Option B, §23.149)
 
 Der zipupload nimmt `regions` (start/end/type music|spokenword, Titel,
 Interpret, Lizenz) sowie `contains_copyright` und
@@ -8748,7 +8748,29 @@ AKM-Musik aus der oeffentlichen Fassung entfernt?), und CBA-Stufe 2.
   Schritt, B nur, wenn Moderierende Kapitel tatsächlich pflegen wollen.  `remove_copyright_regions`
   automatisch: No-Go.
 
-### 💡 Segmente fuers 7-Days-Back-Archiv: Beschreibungen je Abschnitt einer Sendung (Operator 2026-11-02: vorerst Backlog)
+**Go des Operators 2026-12-06: Option B**, mit den Antworten: gespeicherte Abschnitte, sonst die des
+Sendeverlaufs (Schalter je Sendung, nur volle Aufnahme); Musik + Wortlücken ab 20 s; mit Player der
+Aufnahme; auch Hosts dürfen „Remove copyrighted music" ankreuzen.  Zusatzwunsch: **Hosts der Sendung sollen
+selbst hochladen können** (bisher nur Admins/PMs).
+
+**Gebaut 2026-12-06 (§23.149, ARCHITECTURE 0.181):** Migration 0091 (`cc_episode_region`, Spalten an
+`cc_episode`, `cc_show_archiving`, `cc_cba_upload`); Ableitung `rastatime_api.archiving_regions` (Musik =
+Track Type Music mit Titel/Urheber, Überblendung endet am nächsten Titel; Lücken ab 20 s = Wort mit
+Sendungslizenz; Live/Line-In/Webstream/Sendungsdateien/Aufnahmen/gelöschte Dateien = **kein** Abschnitt,
+damit keine Fremdmusik als eigenes Wort deklariert wird); interne API-Route `log-regions`; Block „Sections"
+in Online archivieren mit Player, Zeiten, „Position übernehmen", Art, Lizenz, Titel, Urheber, Beschreibung,
+„Fill from the broadcast log", „Forget saved sections"; Kästchen „Remove copyrighted music"; Worker schickt
+`regions` nur mit der Aufnahme und `remove_copyright_regions` nur mit Kästchen und mindestens einem
+`copyright`-Abschnitt; Hosts starten Uploads (Aufnahme oder eigene Datei) und verknüpfen Beiträge.
+Probe `regions_probe.php` 51/51 (zurückgerollt), 187 Worker-/Migrationstests.  Befund Referenzmaschine:
+46 von 57 aufgenommenen Episoden der letzten 30 Tage waren durchgehend live/Line-In (der Verlauf liefert
+dort nichts, der Editor ist das Werkzeug), 11 automatisierte Musikslots bekamen ihre Titel.
+
+**Offen:** Migration 0091 (Operator), Neustart RASTATIME-API (neue Route) und RASTATIME-WORKER (Regionen),
+Apache-Neustart für die Übersetzungen; danach Abnahme TEST_PLAN A2.25 mit einer echten Episode
+(Kapitel auf cba.media sichtbar?).
+
+### ✅ Segmente fuers 7-Days-Back-Archiv: Beschreibungen je Abschnitt einer Sendung (Operator 2026-11-02: vorerst Backlog) - AUFGEGANGEN in den CBA-Abschnitten 2026-12-06 (§23.149)
 
 Operator-Notiz: Medienbeschreibung fuer Cue-Punkt-Abschnitte (oder ueber den
 Sendeverlauf editierbar), damit das Catch-up-Archiv Segmente innerhalb einer
@@ -8757,6 +8779,8 @@ Text), aus cc_playout_history vorbefuellt, im Kalender editierbar, Ausgabe im
 Catch-up-Widget und optional als Kapitelmarken im Feed.  ~500 Zeilen, 2 Tage.
 **2026-12-06:** mit „CBA: Musik- und Wortabschnitte als `regions`" zusammen evaluiert (dort Option B);
 der Catch-up-Player als Abnehmer ist seit 2026-11-23 verworfen.
+**Erledigt 2026-12-06:** die Abschnitte je Episode gibt es jetzt als CBA-Abschnitte (Tabelle `cc_episode_region`, im Kalender editierbar, aus dem Verlauf vorbefüllt).  Kapitelmarken im
+eigenen Podcast-Feed sind nicht gebaut - bei Bedarf als neuer Punkt.
 Siehe auch "Record-per-Hour (Vorstufe fuer 7-Tage-Catchup)" oben.
 
 ## Operator-Punkte 2026-11-03 (Jahresbericht, Alarme, Instanz-Autoloading)

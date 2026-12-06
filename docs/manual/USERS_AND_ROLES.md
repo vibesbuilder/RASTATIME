@@ -70,6 +70,7 @@ of the show.
 | Create, edit, move, resize, delete, cancel shows | – | – | ✓ | ✓ |
 | Clear a show's content, teasers, show templates in the show dialog | – | – | ✓ | ✓ |
 | Schedule content into a show | – | hosted shows | ✓ | ✓ |
+| Episode data, sections and archiving on cba.media (Extras → Archive Online; since 2026-12-06 also archiving for hosts, with the recording or a library file of their own) | – | hosted shows | ✓ | ✓ |
 | **Library** | | | | |
 | View the library (tracks, playlists, smart blocks, podcast list) | – | ✓ | ✓ | ✓ |
 | Upload tracks | – | ✓ | ✓ | ✓ |

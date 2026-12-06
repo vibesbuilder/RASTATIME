@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Abschnitte (Kapitel) beim Archivieren auf cba.media, Hosts archivieren selbst (2026-12-06, Go des
+  Operators für Option B)** - cba.media nimmt beim Upload Abschnitte entgegen (Musik / Wort mit Zeit,
+  Lizenz, Titel, Urheber), zeigt sie als Kapitel und kann die geschützte Musik aus Download und
+  Podcast-Feed schneiden; RASTATIME schickte bisher keine.  Jetzt hat Online archivieren den Block
+  „Sections": ein Player der Aufnahme, je Abschnitt Beginn / Ende (mit „Position übernehmen“), Art,
+  Lizenz, Titel, Urheber, Beschreibung; „Fill from the broadcast log“ füllt die Liste aus dem
+  Sendeverlauf (jeder Musiktitel mit Titel und Urheber, Lücken ab 20 s als Wort unter der Lizenz der
+  Sendung; Live, Line-In, Webstreams und Sendungsdateien bekommen bewusst keinen Abschnitt).  Gespeicherte
+  Abschnitte gehen mit dem Upload der Aufnahme mit, sonst die des Sendeverlaufs, wenn die Sendung „Sections
+  from the broadcast log“ eingeschaltet hat (auch beim automatischen Archivieren); Kästchen „Remove
+  copyrighted music from download and podcast feed“.  Hosts der Sendung archivieren jetzt selbst (die
+  Aufnahme oder eine eigene Datei der Bibliothek) und dürfen Abschnitte bearbeiten.  Braucht die Migration
+  0091 sowie einen Neustart von RASTATIME-API und RASTATIME-WORKER.  ARCHITECTURE 0.181 (§23.149), Manual
+  ARCHIVING x4 und USERS_AND_ROLES x4, TEST_PLAN A2.25.
+
 ### Changed
 
 - **Vertipptes DJ-Passwort: Wiederholung zählt einmal, Firewall-Sperre 1 h statt 24 h (2026-12-06, Go des

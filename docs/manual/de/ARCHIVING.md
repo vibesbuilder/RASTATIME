@@ -125,6 +125,7 @@ eine Episode keine eigenen setzt.
 | **Standard-Teaser** | Gilt für jede Episode ohne eigenen Teaser. |
 | **Enthält urheberrechtlich geschützte Musik** | Die Episoden enthalten üblicherweise geschützte Musik (AKM); cba.media schränkt dann den Download ein. |
 | **Automatisch archivieren** | Jede neue Episode von selbst auf cba.media archivieren (§5, *Automatisch*). Braucht CBA-Konto, Thema, Sprache und Lizenz; neben dem Kästchen steht, seit wann es eingeschaltet ist. Hat die Sendung keine Beschreibung, weist ein Hinweis unter dem Kästchen darauf hin, dass eine Episode ohne eigene dann den Namen der Sendung als Text bekommt. |
+| **Abschnitte aus dem Sendeverlauf** | Seit 2026-12-06 (sichtbar nach der Datenbank-Migration 0091). Eine Episode, deren Abschnitte niemand unter Online archivieren (§4) gespeichert hat, bekommt sie beim Upload aus dem Sendeverlauf: jeden Musiktitel mit Titel und Interpret, Lücken ab 20 Sekunden als Wort unter der Lizenz der Sendung. Nur mit der Aufnahme, und nur wenn sie die ganze Sendung abdeckt. |
 
 **Welche Lizenz?**  Das CBA-Webformular stellt drei Fragen; die Lizenz
 beantwortet sie:
@@ -200,13 +201,77 @@ Sie es wählen.  Episodenbilder liegen im Library-Ordner unter
 > einzelnen Episode behält sie.)  Tragen Sie Titel und Bilder für die
 > nächsten Wochen ein, nicht Monate im Voraus.
 
+### Abschnitte (Kapitel auf cba.media)
+
+Seit 2026-12-06 (nach der Datenbank-Migration 0091) hat **Online
+archivieren** unter den Feldern den Block **Abschnitte (Kapitel auf
+cba.media)**: die Musiktitel und Wortteile der Episode mit ihren Zeiten
+in der Aufnahme.  cba.media zeigt sie als Kapitel des Beitrags.  Mit
+**Geschützte Musik aus Download und Podcast-Feed entfernen** schneidet
+cba.media außerdem die urheberrechtlich geschützte Musik aus der Datei
+für Download und Podcast-Feed heraus; der Player auf cba.media behält
+die ganze Episode.
+
+* **Der Player** oben spielt die Aufnahme der Episode (sichtbar, wenn
+  die Aufnahme in der Library liegt; die Zeile daneben nennt ihre
+  Länge).
+* Jeder Abschnitt hat einen **Beginn** und ein **Ende** in der Aufnahme
+  (Minuten:Sekunden wie `12:34` oder `1:02:34`, Zehntel erlaubt), eine
+  **Art** (*Musik* oder *Wort*), eine **Lizenz** und optional **Titel**,
+  **Interpret** und **Beschreibung**.  Die Wahl der Art setzt die
+  übliche Lizenz: *Alle Rechte vorbehalten* für Musik, die Lizenz der
+  Sendung für Wort.
+* **⏱** neben einer Zeit übernimmt die Position des Players, **▶**
+  spielt den Abschnitt ab seinem Beginn, **✕** entfernt ihn.
+* **Abschnitt hinzufügen** fügt einen nach dem letzten Abschnitt (oder
+  an der Position des Players) an, eine Minute lang.
+* **Aus dem Sendeverlauf füllen** füllt die Liste mit dem, was gesendet
+  wurde (siehe unten).  Prüfen Sie die Abschnitte und klicken Sie dann
+  auf **Speichern**.
+* **Speichern** sichert die Abschnitte zusammen mit den anderen Feldern;
+  sie gehen mit dem nächsten Upload der Aufnahme mit.  Eine leere Liste
+  zu speichern bedeutet „keine Abschnitte senden".  **Gespeicherte
+  Abschnitte vergessen** entfernt sie; der Upload nimmt dann die des
+  Sendeverlaufs, wenn die Sendung so eingestellt ist (*Abschnitte aus
+  dem Sendeverlauf*, §3).
+* Hosts der Sendung dürfen die Abschnitte bearbeiten und das Kästchen
+  anhaken, wie Admins und Programm-Manager.
+
+Die Zeile unter der Überschrift sagt, was mitgeht: die gespeicherten
+Abschnitte, die des Sendeverlaufs oder keine.  Nach dem Upload nennt
+sie, wie viele gesendet wurden.  Von da an ist der Block
+schreibgeschützt, weil die CBA-Schnittstelle einen Beitrag nicht ändern
+kann; ändern Sie die Kapitel auf cba.media.
+
+**Was der Sendeverlauf ergibt**
+
+| Im Sendeverlauf | Abschnitt |
+|---|---|
+| Eine Library-Datei vom Track-Typ *Music* | *Musik*, *Alle Rechte vorbehalten*, mit Titel und Interpret der Datei.  Wird der nächste Titel übergeblendet, endet der Abschnitt dort, wo der nächste beginnt. |
+| Jingles, Nachrichten, Werbung, Teaser und Zeit ohne Eintrag im Sendeverlauf | Zusammengefasst, ab 20 Sekunden: *Wort* unter der Lizenz der Sendung. |
+| Live-DJs, Line Inputs, Webstreams, vorproduzierte Sendungsdateien (Track-Typ *Show*), Aufnahmen, gelöschte Dateien, Dateien ohne Track-Typ | **Kein Abschnitt.** Der Sendeverlauf weiß nicht, was sie enthalten; sie als Wort auszugeben, würde behaupten, dass keine fremde Musik darin ist. |
+
+Der Sendeverlauf passt nur dann zur Aufnahme, wenn die Aufnahme die
+ganze Sendung abdeckt (auf 5 Sekunden genau); sonst sagt der Dialog das
+und füllt nichts.  Eine Live-Sendung, die über einen Line Input oder
+eine DJ-Verbindung lief, bekommt deshalb keine Abschnitte aus dem
+Sendeverlauf.  Tragen Sie sie von Hand mit dem Player ein.
+
+> **Geschützte Musik aus Download und Podcast-Feed entfernen** schneidet
+> nur Musik heraus, die ein Abschnitt ist.  Musik ohne Abschnitt bleibt
+> in der geschnittenen Datei.  Haken Sie das Kästchen nur an, wenn jedes
+> Stück fremder Musik ein Abschnitt ist.  Wort-Abschnitte mit der Lizenz
+> *Alle Rechte vorbehalten* werden ebenfalls herausgeschnitten; der
+> Dialog warnt, wenn es welche gibt.
+
 ---
 
 ## 5. Online archivieren
 
 Der untere Block von **Online archivieren** - **Online-Archiv
 (cba.media)** - zeigt den Stand der Episode auf cba.media.  Admins und
-Programm-Manager archivieren von hier aus; Hosts sehen den Stand.
+Programm-Manager archivieren von hier aus, seit 2026-12-06 auch die
+Hosts der Sendung (vorher sahen Hosts nur den Stand).
 
 1. Ergänzen Sie, was der Block unter *Bevor diese Episode archiviert
    werden kann* auflistet - meist CBA-Konto, Thema, Sprache und Lizenz
@@ -219,15 +284,22 @@ Programm-Manager archivieren von hier aus; Hosts sehen den Stand.
      hat;
    * **Eine Library-Datei** - Suche nach Titel oder Urheber, z. B. die
      vorproduzierte Datei ohne Jingles (nur MP3, OGG und Opus; M4A nimmt
-     die CBA nicht).
+     die CBA nicht).  Hosts finden nur Dateien, die ihnen gehören.
 3. **Upload starten**.  Der Hintergrunddienst (RASTATIME-WORKER) holt
    den Auftrag innerhalb von etwa 15 Sekunden ab; der Block zeigt den
-   Fortschritt und danach den Link zum Beitrag.
+   Fortschritt und danach den Link zum Beitrag.  Sind geänderte
+   Abschnitte (§4) noch nicht gespeichert, bittet der Dialog, sie zuerst
+   zu speichern.
 
-Titel, Teaser, Beschreibung, Bild und die Vorgaben der Sendung werden
-beim Start des Uploads gelesen.  **Änderungen nach dem Upload erfolgen
-auf cba.media** - die CBA-Schnittstelle kann einen Beitrag weder ändern
-noch ersetzen.
+Titel, Teaser, Beschreibung, Bild, Abschnitte und die Vorgaben der
+Sendung werden beim Start des Uploads gelesen.  **Änderungen nach dem
+Upload erfolgen auf cba.media** - die CBA-Schnittstelle kann einen
+Beitrag weder ändern noch ersetzen.
+
+Die Abschnitte gehen nur mit **der Aufzeichnung dieser Episode** mit,
+nicht mit einer anderen Library-Datei: die gespeicherten oder, wenn
+niemand welche gespeichert hat, die des Sendeverlaufs, wenn bei der
+Sendung *Abschnitte aus dem Sendeverlauf* (§3) angehakt ist.
 
 | Stand | Bedeutung, was tun |
 |---|---|
@@ -267,6 +339,8 @@ selbst, immer mit der Aufzeichnung:
    Episode und wird alle fünf Minuten erneut geprüft, bis zu 24 Stunden.
    Danach gibt der Lauf auf; der Dialog zeigt *Das automatische
    Archivieren hat aufgegeben* mit dem Grund.
+
+Die Abschnitte gehen mit wie bei einem Upload von Hand (oben).
 
 Nie automatisch archiviert werden:
 
@@ -449,6 +523,16 @@ angehakt, die Episode endete vor dem Einschalten, sie wartet noch auf
 etwas, oder der Lauf hat aufgegeben und warum.  Archivieren Sie sie dort
 von Hand.  **Statistiken → Archiv-Status** (§7) zeigt alle solchen
 Episoden auf einmal.
+
+### „Aus dem Sendeverlauf füllen findet keine Abschnitte."
+
+Der Dialog nennt den Grund: Es gibt keine Aufnahme in der Library, die
+Aufnahme deckt nicht die ganze Sendung ab, oder die Sendung lief live,
+über einen Line Input, einen Webstream oder eine einzige vorproduzierte
+Datei - Teile, von denen der Sendeverlauf nichts weiß (§4, *Was der
+Sendeverlauf ergibt*).  Tragen Sie die Abschnitte von Hand mit dem
+Player ein.  Meldet der Dialog *die API hat nicht geantwortet*, ist der
+Dienst RASTATIME-API nicht erreichbar; versuchen Sie es später erneut.
 
 ### „Wo sind Redaktionsteam und CBA-Konten?"
 

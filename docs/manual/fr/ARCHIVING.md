@@ -125,6 +125,7 @@ siennes.
 | **Accroche par défaut** | Utilisée pour chaque épisode sans accroche propre. |
 | **Contient de la musique protégée** | Les épisodes contiennent habituellement de la musique protégée (AKM) ; cba.media restreint alors le téléchargement. |
 | **Archiver automatiquement** | Archiver chaque nouvel épisode sur cba.media tout seul (§5, *Automatiquement*). Nécessite un compte CBA, un thème, une langue et une licence ; à côté de la case : depuis quand elle est activée. Si l'émission n'a pas de description, une remarque sous la case indique qu'un épisode sans la sienne reçoit alors le nom de l'émission comme texte. |
+| **Sections depuis l'historique de diffusion** | Depuis le 2026-12-06 (affiché après la migration de base de données 0091). Un épisode dont personne n'a enregistré les sections dans Archiver en ligne (§4) les reçoit de l'historique de diffusion lors de l'envoi : chaque titre musical avec son titre et son créateur, les blancs de 20 secondes ou plus comme parole sous la licence de l'émission. Seulement avec l'enregistrement, et seulement s'il couvre toute l'émission. |
 
 **Quelle licence ?**  Le formulaire web de la CBA pose trois questions ;
 la licence y répond :
@@ -203,13 +204,79 @@ et font partie du miroir des médias de la [Sauvegarde](./BACKUP.md).
 > l'épisode** pour un seul épisode les conserve.)  Saisissez titres et
 > images pour les prochaines semaines plutôt que des mois à l'avance.
 
+### Sections (chapitres sur cba.media)
+
+Depuis le 2026-12-06 (après la migration de base de données 0091),
+**Archiver en ligne** contient sous les champs le bloc **Sections
+(chapitres sur cba.media)** : les titres musicaux et les parties
+parlées de l'épisode avec leurs heures dans l'enregistrement.
+cba.media les affiche comme chapitres de l'article.  Avec **Retirer la
+musique protégée du téléchargement et du flux podcast**, cba.media
+coupe en plus la musique protégée du fichier destiné au téléchargement
+et au flux podcast ; le lecteur sur cba.media garde l'épisode entier.
+
+* **Le lecteur** en haut lit l'enregistrement de l'épisode (affiché
+  quand l'enregistrement est dans la bibliothèque ; la ligne à côté
+  indique sa durée).
+* Chaque section a un **début** et une **fin** dans l'enregistrement
+  (minutes:secondes comme `12:34`, ou `1:02:34`, dixièmes permis), un
+  **type** (*Musique* ou *Parole*), une **licence** et, en option, un
+  **titre**, un **créateur** et une **description**.  Choisir le type
+  règle la licence habituelle : *Tous droits réservés* pour la
+  musique, la licence de l'émission pour la parole.
+* **⏱** à côté d'une heure reprend la position du lecteur, **▶** lit
+  la section depuis son début, **✕** la supprime.
+* **Ajouter une section** en ajoute une d'une minute après la dernière
+  section (ou à la position du lecteur).
+* **Remplir depuis l'historique de diffusion** remplit la liste avec ce
+  qui a été diffusé (voir ci-dessous).  Vérifiez les sections, puis
+  **Sauvegarder**.
+* **Sauvegarder** enregistre les sections avec les autres champs ;
+  elles accompagnent le prochain envoi de l'enregistrement.
+  Sauvegarder une liste vide signifie « n'envoyer aucune section ».
+  **Oublier les sections enregistrées** les supprime ; l'envoi prend
+  alors celles de l'historique de diffusion si l'émission est réglée
+  ainsi (*Sections depuis l'historique de diffusion*, §3).
+* Les animateurs de l'émission peuvent modifier les sections et cocher
+  la case, comme les Admins et les Program Managers.
+
+La ligne sous le titre indique ce qui accompagne l'envoi : les
+sections enregistrées, celles de l'historique de diffusion, ou aucune.
+Après l'envoi, elle indique combien ont été envoyées.  Dès lors, le
+bloc est en lecture seule, car l'interface de la CBA ne peut pas
+modifier un article ; modifiez les chapitres sur cba.media.
+
+**Ce que donne l'historique de diffusion**
+
+| Dans l'historique de diffusion | Section |
+|---|---|
+| Un fichier de la bibliothèque du type de piste *Music* | *Musique*, *Tous droits réservés*, avec le titre et le créateur du fichier.  Là où le titre suivant entre en fondu enchaîné, la section se termine où commence le suivant. |
+| Jingles, informations, publicités, teasers et temps sans rien dans l'historique | Ensemble, à partir de 20 secondes : *Parole* sous la licence de l'émission. |
+| DJ en direct, entrées ligne, webstreams, fichiers d'émission préproduits (type de piste *Show*), enregistrements, fichiers supprimés, fichiers sans type de piste | **Aucune section.**  L'historique ne sait pas ce qu'ils contiennent ; les déclarer comme parole affirmerait qu'ils ne contiennent aucune musique de tiers. |
+
+L'historique ne correspond à l'enregistrement que si l'enregistrement
+couvre toute l'émission (à 5 secondes près) ; sinon la boîte de
+dialogue le signale et ne remplit rien.  Une émission en direct
+diffusée par une entrée ligne ou une connexion DJ ne reçoit donc
+aucune section de l'historique.  Saisissez-les à la main avec le
+lecteur.
+
+> **Retirer la musique protégée** ne coupe que la musique qui est une
+> section.  La musique sans section reste dans le fichier coupé.  Ne
+> cochez la case que si chaque morceau de musique de tiers est une
+> section.  Les sections de parole sous la licence *Tous droits
+> réservés* sont coupées aussi ; la boîte de dialogue avertit quand il
+> y en a.
+
 ---
 
 ## 5. Archiver en ligne
 
 Le bloc du bas de **Archiver en ligne** - **Archive en ligne
 (cba.media)** - montre l'état de l'épisode sur cba.media.  Les Admins
-et les Program Managers archivent d'ici ; les animateurs voient l'état.
+et les Program Managers archivent d'ici, et depuis le 2026-12-06 les
+animateurs de l'émission aussi (avant, les animateurs ne voyaient que
+l'état).
 
 1. Complétez ce que le bloc liste sous *Avant de pouvoir archiver cet
    épisode* - en général le compte CBA, le thème, la langue et la
@@ -222,15 +289,23 @@ et les Program Managers archivent d'ici ; les animateurs voient l'état.
      bibliothèque ;
    * **Un fichier de la bibliothèque** - recherche par titre ou auteur,
      p. ex. le fichier préproduit sans jingles (MP3, OGG et Opus
-     seulement ; la CBA n'accepte pas le M4A).
+     seulement ; la CBA n'accepte pas le M4A).  Les animateurs ne
+     trouvent que les fichiers qui leur appartiennent.
 3. **Démarrer le Téléversement**.  Le service en arrière-plan
    (RASTATIME-WORKER) prend la tâche en charge en 15 secondes environ ;
-   le bloc montre la progression puis le lien vers l'article.
+   le bloc montre la progression puis le lien vers l'article.  Tant que
+   des sections modifiées (§4) ne sont pas sauvegardées, la boîte de
+   dialogue demande de les sauvegarder d'abord.
 
-Le titre, l'accroche, la description, l'image et les réglages de
-l'émission sont lus au début de l'envoi.  **Les modifications après
-l'envoi se font sur cba.media** - l'interface de la CBA ne permet ni de
-modifier ni de remplacer un article.
+Le titre, l'accroche, la description, l'image, les sections et les
+réglages de l'émission sont lus au début de l'envoi.  **Les
+modifications après l'envoi se font sur cba.media** - l'interface de la
+CBA ne permet ni de modifier ni de remplacer un article.
+
+Les sections n'accompagnent que **l'enregistrement**, pas un autre
+fichier de la bibliothèque : celles enregistrées ou, si personne n'en a
+enregistré, celles de l'historique de diffusion lorsque l'émission a
+*Sections depuis l'historique de diffusion* (§3).
 
 | État | Signification, que faire |
 |---|---|
@@ -271,6 +346,9 @@ toujours avec l'enregistrement :
    jusqu'à 24 heures.  Ensuite l'archivage abandonne ; la boîte de
    dialogue affiche *L'archivage automatique a abandonné* avec la
    raison.
+
+Les sections accompagnent l'envoi comme lors d'un envoi à la main
+(ci-dessus).
 
 Jamais archivés automatiquement :
 
@@ -457,6 +535,17 @@ automatiquement* est coché, l'épisode s'est terminé avant l'activation,
 il attend encore quelque chose, ou l'archivage a abandonné et pourquoi.
 Archivez-le à la main depuis là.  **Statistiques → État de
 l'archivage** (§7) liste tous ces épisodes d'un coup.
+
+### « Remplir depuis l'historique de diffusion ne trouve aucune section. »
+
+La boîte de dialogue indique pourquoi : il n'y a pas d'enregistrement
+dans la bibliothèque, l'enregistrement ne couvre pas toute l'émission,
+ou l'émission a été diffusée en direct, depuis une entrée ligne, un
+webstream ou un seul fichier préproduit - des parties dont
+l'historique ne sait rien (§4, *Ce que donne l'historique de
+diffusion*).  Saisissez les sections à la main avec le lecteur.  Le
+message *l'API n'a pas répondu* signifie que le service RASTATIME-API
+n'est pas joignable ; réessayez plus tard.
 
 ### « Où sont Équipe de rédaction et Comptes CBA ? »
 

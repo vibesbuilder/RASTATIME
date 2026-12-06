@@ -74,6 +74,7 @@ signifie que l'utilisateur est animateur (host) de l'émission.
 | Créer, modifier, déplacer, redimensionner, supprimer, annuler des émissions | – | – | ✓ | ✓ |
 | Vider le contenu d'une émission, teasers, modèles d'émission dans la boîte de dialogue | – | – | ✓ | ✓ |
 | Programmer du contenu dans une émission | – | émissions animées | ✓ | ✓ |
+| Données d'épisode, sections et archivage sur cba.media (Extras → Archiver en ligne ; depuis le 2026-12-06, les animateurs archivent aussi, avec l'enregistrement ou un fichier de la bibliothèque qui leur appartient) | – | émissions animées | ✓ | ✓ |
 | **Bibliothèque** | | | | |
 | Voir la bibliothèque (pistes, playlists, smart blocks, liste des podcasts) | – | ✓ | ✓ | ✓ |
 | Téléverser des pistes | – | ✓ | ✓ | ✓ |

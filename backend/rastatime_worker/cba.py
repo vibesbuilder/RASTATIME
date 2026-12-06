@@ -50,6 +50,9 @@ LICENSES = (
     "cc zero",
     "pd",
 )
+REGION_TYPES = ("music", "spokenword")
+# lengths of the optional region texts (API specification 2026-11)
+REGION_TEXT_MAX = {"title": 255, "author": 255, "description": 1000}
 # the language codes the CBA takes (API specification 2026-11)
 LANGUAGES = (
     "de en fr sl tr da es cs pt ar sr hr pl it et ce lv fi ro ru hu lt nl zh fa rm yi th he bg "
@@ -89,6 +92,12 @@ class Episode:
     password: str = ""
     already_post_id: Optional[int] = None
     today_local: str = ""  # "YYYY-MM-DD", for the production-date check
+    # RASTATIME 2026-12-06 (§23.149) - sections (chapters) of the audio:
+    # dicts start, end (seconds), type, license, title, author, description;
+    # source "saved" (Archive Online dialog) or "log" (broadcast log)
+    regions: tuple[dict[str, Any], ...] = ()
+    regions_source: str = ""
+    remove_copyright_regions: bool = False
 
 
 def text_to_html(text: str) -> str:
@@ -143,12 +152,59 @@ def build_meta(ep: Episode) -> tuple[dict[str, Any], list[str]]:
     }
     if ep.series_id:
         meta["series_id"] = ep.series_id
+    regions, problems = build_regions(ep.regions)
+    missing.extend(problems)
+    if regions:
+        meta["regions"] = regions
+        # CBA cuts the regions licensed "copyright" out of the download / RSS
+        # copy; without such a region the flag would do nothing
+        if ep.remove_copyright_regions and any(r["license"] == "copyright" for r in regions):
+            meta["remove_copyright_regions"] = True
     if ep.image_path and os.path.isfile(ep.image_path):
         if ep.image_license:
             meta["image_license"] = ep.image_license
         if ep.image_caption:
             meta["image_caption"] = ep.image_caption[:500]
     return meta, missing
+
+
+def build_regions(regions: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    """
+    The ``regions`` list of the meta (empty optional texts left out) and
+    what is wrong with them.  The legacy dialog validates saved sections and
+    the broadcast log produces valid ones; this is the last check before
+    anything is sent.
+    """
+    out: list[dict[str, Any]] = []
+    problems: list[str] = []
+    for n, r in enumerate(regions or (), start=1):
+        try:
+            start, end = round(float(r["start"]), 3), round(float(r["end"]), 3)
+        except (KeyError, TypeError, ValueError):
+            problems.append(f"section {n} has no valid start or end")
+            continue
+        if start < 0 or end <= start:
+            problems.append(f"section {n} ends before it starts")
+            continue
+        if r.get("type") not in REGION_TYPES:
+            problems.append(f"section {n} has an unknown type")
+            continue
+        if r.get("license") not in LICENSES:
+            problems.append(f"section {n} has no valid licence")
+            continue
+        item: dict[str, Any] = {
+            "start": start,
+            "end": end,
+            "type": r["type"],
+            "license": r["license"],
+        }
+        for key, limit in REGION_TEXT_MAX.items():
+            text = str(r.get(key) or "").strip()
+            if text:
+                item[key] = text[:limit]
+        out.append(item)
+    out.sort(key=lambda x: (x["start"], x["end"]))
+    return out, problems
 
 
 def write_body(

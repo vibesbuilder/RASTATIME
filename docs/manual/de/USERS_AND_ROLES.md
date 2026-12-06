@@ -72,6 +72,7 @@ heißt: Der Benutzer ist Host der Sendung.
 | Sendungen anlegen, bearbeiten, verschieben, verlängern, löschen, absagen | – | – | ✓ | ✓ |
 | Sendungsinhalt leeren, Teaser, Show-Vorlagen im Sendungsdialog | – | – | ✓ | ✓ |
 | Inhalte in eine Sendung einplanen | – | als Host | ✓ | ✓ |
+| Episodendaten, Abschnitte und Archivieren auf cba.media (Extras → Online archivieren; seit 2026-12-06 archivieren auch Hosts, mit der Aufnahme oder einer eigenen Datei der Bibliothek) | – | als Host | ✓ | ✓ |
 | **Bibliothek** | | | | |
 | Bibliothek ansehen (Tracks, Playlisten, Smart Blocks, Podcast-Liste) | – | ✓ | ✓ | ✓ |
 | Tracks hochladen | – | ✓ | ✓ | ✓ |

@@ -121,6 +121,7 @@ episodio no fije los suyos.
 | **Teaser predeterminado** | Se usa en cada episodio sin teaser propio. |
 | **Contiene música protegida** | Los episodios suelen contener música protegida (AKM); cba.media restringe entonces la descarga. |
 | **Archivar automáticamente** | Archivar cada episodio nuevo en cba.media por sí solo (§5, *Automáticamente*). Necesita cuenta de CBA, tema, idioma y licencia; junto a la casilla: desde cuándo está activado. Si el programa no tiene descripción, una nota bajo la casilla indica que un episodio sin la suya recibe entonces el nombre del programa como texto. |
+| **Secciones del historial de emisión** | Desde el 2026-12-06 (aparece tras la migración de base de datos 0091). Un episodio cuyas secciones nadie guardó en Archivar en línea (§4) las recibe del historial de emisión al subirse: cada tema musical con su título y autor, los huecos de 20 segundos o más como palabra con la licencia del programa. Solo con la grabación, y solo si esta cubre todo el programa. |
 
 **¿Qué licencia?**  El formulario web de la CBA hace tres preguntas; la
 licencia las responde:
@@ -197,14 +198,76 @@ espejo de medios de la [Copia de seguridad](./BACKUP.md).
 > episodio** de un solo episodio los conserva.)  Introduzca títulos e
 > imágenes para las próximas semanas, no con meses de antelación.
 
+### Secciones (capítulos en cba.media)
+
+Desde el 2026-12-06 (tras la migración de base de datos 0091),
+**Archivar en línea** tiene bajo los campos el bloque **Secciones
+(capítulos en cba.media)**: los temas musicales y las partes habladas
+del episodio con sus tiempos en la grabación.  cba.media los muestra
+como capítulos de la entrada.  Con **Quitar la música con derechos de
+autor de la descarga y del feed de podcast** también corta la música
+protegida del archivo para la descarga y el feed del pódcast; el
+reproductor de cba.media conserva el episodio entero.
+
+* **El reproductor** de arriba reproduce la grabación del episodio
+  (aparece cuando la grabación está en la biblioteca; la línea de al
+  lado indica su duración).
+* Cada sección tiene un **inicio** y un **fin** en la grabación
+  (minutos:segundos como `12:34`, o `1:02:34`, se admiten décimas), un
+  **tipo** (*Música* o *Palabra*), una **licencia** y, opcionalmente,
+  un **título**, un **creador** y una **descripción**.  Al elegir el
+  tipo se fija la licencia habitual: *Todos los derechos reservados*
+  para la música, la licencia del programa para la palabra.
+* **⏱** junto a un tiempo toma la posición del reproductor, **▶**
+  reproduce la sección desde su inicio, **✕** la quita.
+* **Añadir sección** añade una después de la última sección (o en la
+  posición del reproductor), de un minuto de duración.
+* **Rellenar desde el historial de emisión** rellena la lista con lo que
+  se emitió (véase abajo).  Revise las secciones y luego **Guardar**.
+* **Guardar** almacena las secciones junto con los demás campos;
+  acompañan a la siguiente subida de la grabación.  Guardar una lista
+  vacía significa «no enviar secciones».  **Olvidar las secciones
+  guardadas** las quita; la subida toma entonces las del historial de
+  emisión si el programa está configurado así (*Secciones del historial
+  de emisión*, §3).
+* Los presentadores del programa pueden editar las secciones y marcar
+  la casilla, igual que los Admins y los Program Managers.
+
+La línea bajo el título indica qué acompaña a la subida: las secciones
+guardadas, las del historial de emisión o ninguna.  Tras la subida
+indica cuántas se enviaron.  A partir de entonces el bloque es de solo
+lectura, porque la interfaz de la CBA no puede modificar una entrada;
+cambie los capítulos en cba.media.
+
+**Qué da el historial de emisión**
+
+| En el historial de emisión | Sección |
+|---|---|
+| Un archivo de la biblioteca del tipo de pista *Music* | *Música*, *Todos los derechos reservados*, con el título y el autor del archivo.  Donde el siguiente tema entra con crossfade, la sección termina donde empieza el siguiente. |
+| Jingles, noticias, anuncios, teasers y tiempo sin nada en el historial | Juntos, a partir de 20 segundos: *Palabra* con la licencia del programa. |
+| DJs en directo, entradas de línea, webstreams, archivos de programa preproducidos (tipo de pista *Show*), grabaciones, archivos eliminados, archivos sin tipo de pista | **Ninguna sección.** El historial no sabe lo que contienen; llamarlos palabra afirmaría que no contienen música de terceros. |
+
+El historial solo encaja con la grabación cuando esta cubre todo el
+programa (con 5 segundos de margen); si no, el diálogo lo indica y no
+rellena nada.  Por eso, un programa en directo que salió por una entrada
+de línea o una conexión de DJ no recibe secciones del historial.
+Introdúzcalas a mano con el reproductor.
+
+> **Quitar la música con derechos de autor** solo corta la música que es
+> una sección.  La música sin sección se queda en el archivo cortado.
+> Marque la casilla solo si cada pieza de música de terceros es una
+> sección.  Las secciones de palabra con la licencia *Todos los derechos
+> reservados* también se cortan; el diálogo avisa cuando las hay.
+
 ---
 
 ## 5. Archivar en línea
 
 El bloque inferior de **Archivar en línea** - **Archivo en línea
 (cba.media)** - muestra el estado del episodio en cba.media.  Los Admins
-y los Program Managers archivan desde aquí; los presentadores ven el
-estado.
+y los Program Managers archivan desde aquí y, desde el 2026-12-06,
+también los presentadores del programa (antes, los presentadores solo
+veían el estado).
 
 1. Complete lo que el bloque lista en *Antes de poder archivar este
    episodio*: normalmente la cuenta de CBA, el tema, el idioma y la
@@ -217,15 +280,21 @@ estado.
      biblioteca;
    * **Un archivo de la biblioteca**: búsqueda por título o autor, p. ej.
      el archivo preproducido sin jingles (solo MP3, OGG y Opus; la CBA no
-     acepta M4A).
+     acepta M4A).  Los presentadores solo encuentran archivos propios.
 3. **Iniciar carga**.  El servicio en segundo plano (RASTATIME-WORKER)
    recoge la tarea en unos 15 segundos; el bloque muestra el progreso y
-   después el enlace a la entrada.
+   después el enlace a la entrada.  Mientras haya secciones cambiadas
+   (§4) sin guardar, el diálogo pide guardarlas primero.
 
-El título, el teaser, la descripción, la imagen y los valores del
-programa se leen al empezar la subida.  **Los cambios después de la
-subida se hacen en cba.media**: la interfaz de la CBA no permite
-modificar ni sustituir una entrada.
+El título, el teaser, la descripción, la imagen, las secciones y los
+valores del programa se leen al empezar la subida.  **Los cambios
+después de la subida se hacen en cba.media**: la interfaz de la CBA no
+permite modificar ni sustituir una entrada.
+
+Las secciones solo acompañan a **la grabación**, no a otro archivo de la
+biblioteca: las guardadas o, si nadie guardó ninguna, las del historial
+de emisión cuando el programa tiene *Secciones del historial de
+emisión* (§3).
 
 | Estado | Significado, qué hacer |
 |---|---|
@@ -264,6 +333,9 @@ siempre con la grabación:
    espera y se vuelve a comprobar cada cinco minutos, hasta 24 horas.
    Después el proceso se da por vencido; el diálogo muestra *El archivo
    automático se dio por vencido* con el motivo.
+
+Las secciones acompañan a la subida igual que en una subida a mano
+(arriba).
 
 Nunca se archivan automáticamente:
 
@@ -446,6 +518,16 @@ está marcado, el episodio terminó antes de activarlo, espera algo, o el
 proceso se dio por vencido y por qué.  Archívelo a mano desde allí.
 **Estadísticas → Estado del archivo** (§7) lista todos esos episodios
 a la vez.
+
+### «Rellenar desde el historial de emisión no encuentra secciones.»
+
+El diálogo indica el motivo: no hay grabación en la biblioteca, la
+grabación no cubre todo el programa, o el programa se emitió en
+directo, desde una entrada de línea, un webstream o un único archivo
+preproducido: partes de las que el historial no sabe nada (§4, *Qué da
+el historial de emisión*).  Introduzca las secciones a mano con el
+reproductor.  *La API no respondió* significa que el servicio
+RASTATIME-API no está accesible; inténtelo de nuevo más tarde.
 
 ### «¿Dónde están Equipo de redacción y Cuentas de CBA?»
 

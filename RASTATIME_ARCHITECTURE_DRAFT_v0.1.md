@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.180
+Draft version: 0.181
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.181 (2026-12-06)** - Archiving: sections (cba.media regions / chapters) per episode,
+>   edited with a player in Archive Online or derived from the broadcast log, sent with the
+>   recording; "remove copyrighted music"; hosts of the show archive too (§23.149, migration 0091).
 > - **0.180 (2026-12-06)** - Library: Duplicate copies a smart block's tracks row by row (static
 >   tracks, dynamic preview) in one transaction (§23.148).
 > - **0.179 (2026-12-06)** - DJ harbor: the same wrong password of a login from an address
@@ -13210,3 +13213,91 @@ type, criteria, rows, length; the same block made static with its own
 cue / fades / offset on a row - rows identical, length = sum, model reads
 the copy; GET still 405; counts unchanged after the rollback); live route
 answers (302 to the login without a session); TEST_PLAN A2.24.
+
+### 23.149 Sections of an Archived Episode; Hosts Archive (2026-12-06)
+
+**Context.**  The cba.media upload (§23.80 ff.) sent one audio file and
+its text.  The zipupload API also takes `regions[]` - start / end in
+seconds of the audio, type `music` | `spokenword`, licence, title, author,
+description, link - which cba.media shows as chapters, and
+`remove_copyright_regions`, which cuts every region licensed `copyright`
+out of a second file for the download and the RSS feed (the player keeps
+the whole file).  The API has no update endpoint: what goes along with
+the upload stays until someone edits the post on cba.media.
+
+**Decision (operator Go 2026-12-06, option B = derived sections plus an
+editor).**
+- *Storage* (migration 0091): `cc_episode_region` (instance FK ON DELETE
+  CASCADE, position, `start_sec` / `end_sec` NUMERIC(10,3), type CHECK,
+  licence, title, author, description); `cc_episode.regions_saved_at`
+  (NULL = never saved; an empty saved list means "send none") and
+  `remove_copyright`; `cc_show_archiving.log_regions`;
+  `cc_cba_upload.regions_sent` / `regions_source` (`saved` | `log`).
+  Every reader checks table and columns first
+  (`ArchivingService::regionsReady()`, `archive_jobs.regions_ready()`),
+  so code and migration may come in any order.
+- *Derivation from the broadcast log* (`rastatime_api.archiving_regions`,
+  one source for the dialog and the worker): history rows overlapping
+  the slot, in seconds from its start.  A library file of track type
+  `music` becomes a music region (licence `copyright`, title and creator;
+  a crossfade overlap ends it where the next title begins; less than 1 s
+  left = dropped).  What lies between music and unknown parts becomes a
+  spoken-word region under the show's licence from 20 s on (operator:
+  "music plus word gaps") - jingles, news, ads, teasers and empty time.
+  Rows without a file (live DJ, line-in, webstream) and files of type
+  `show` / `recs`, deleted files and files without a type are *unknown*
+  and get no region: calling them spoken word under the show's licence
+  would declare third-party music in them as the station's own work.
+  Only when the recording covers the slot within 5 s (recordings match
+  their slots within 0.3 s on the reference machine); otherwise the
+  reason `partial-recording` / `no-recording` is returned.
+- *Editor* (calendar → Extras → Archive Online, block "Sections"): an
+  `<audio>` player of the recording (`/api/get-media/file/<id>`), one
+  two-line row per section (start / end as m:ss or h:mm:ss with tenths,
+  "take the player position", type, licence - the type preselects
+  `copyright` or the show's licence -, play from here, remove; title,
+  creator, description), "Add section", "Fill from the broadcast log"
+  (legacy `GET schedule/episode-regions-log` → internal-only
+  `GET /api/v2/archiving/episodes/<id>/log-regions`), "Forget saved
+  sections".  The sections are posted with **Save** only when changed
+  (`regions_dirty`), validated server-side (500 at most, end > start ≥ 0,
+  end ≤ recording + 1 s, known type and licence, 255 / 1000 characters,
+  no overlap) and replace the stored list in one transaction.  Read-only
+  once the episode has a post; the upload start is refused while changed
+  sections are unsaved.
+- *Upload* (worker `load_episode` → `cba.build_meta`): sections go along
+  only when the job's file is the episode's recording - the saved ones,
+  else the log's when the show has "Sections from the broadcast log",
+  manual and automatic uploads alike.  `build_meta` checks them again
+  (problems are listed like missing fields), leaves out empty optional
+  texts and sets `remove_copyright_regions` only when the box is ticked
+  and at least one region is licensed `copyright`.  The job row records
+  how many went along and from where; the dialog shows it.
+- *Hosts archive* (operator 2026-12-06): the hosts of the show may start
+  the upload and link a post (`archiveMutationAllowed()` =
+  `episodeMutationAllowed()`), with the recording or a library file they
+  own (file search filtered by `owner_id`; a foreign `file_id` → 403),
+  and edit sections and the remove box like Admins and Program Managers.
+
+**Not changed.**  The upload itself, the automatic run's conditions
+(§23.81), Archive Status (§23.86), the show defaults other than the new box.
+
+**Risk.**  Low to medium.  Nothing about sections shows or runs before
+migration 0091; the worker sends regions only after its restart and a
+faulty region list keeps the job from starting (reported like a missing
+field) instead of sending a broken upload.  The host rights take effect
+at once (PHP).  On the reference machine 46 of 57 recorded episodes of
+the last 30 days were live / line-in for the whole slot (no regions from
+the log - the editor is the tool there), 11 automated music slots got
+their titles.
+
+**Checks.**  `tests/unit/worker/test_archive_regions.py` (classification,
+derivation incl. crossfades, the 20 s threshold, unknown parts, clipping,
+build_meta); `C:/Temp/optd/regions_probe.php` (51: the real 0091 SQL in a
+transaction of its own, rolled back; then, in one rolled-back
+transaction with the schema without its FK: validation cases, save /
+empty / forget / move, show form, save action incl. refusal on an
+archived episode, dialog for admin and host, log fill, host file search
+and a foreign file → 403, host of another show → 403); the API view
+in-process (200 loopback, 404 missing episode, 403 remote and via the
+proxy); TEST_PLAN A2.25.

@@ -102,6 +102,14 @@ class Application_Form_AddShowArchiving extends Zend_Form_SubForm
             'class' => 'input_text',
             'decorators' => ['ViewHelper'],
         ]);
+        // RASTATIME 2026-12-06 (§23.149) - once migration 0091 is in
+        if (Application_Service_ArchivingService::regionsReady()) {
+            $this->addElement('checkbox', 'add_show_cba_log_regions', [
+                'label' => _('Sections from the broadcast log'),
+                'class' => 'input_text',
+                'decorators' => ['ViewHelper'],
+            ]);
+        }
     }
 
     /** Fill from the stored values of a show (and offer its inactive profiles too). */
@@ -123,6 +131,7 @@ class Application_Form_AddShowArchiving extends Zend_Form_SubForm
             'add_show_cba_account' => (int) $s['cba_account_id'],
             'add_show_cba_status' => $s['cba_status'],
             'add_show_cba_auto' => $s['auto_archive'] ? 1 : 0,
+            'add_show_cba_log_regions' => $s['log_regions'] ? 1 : 0,
         ]);
         $this->autoSinceLocal = $s['auto_archive'] && $s['auto_since'] !== null
             ? Application_Service_ArchivingService::utcToLocal($s['auto_since'])
