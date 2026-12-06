@@ -274,6 +274,16 @@ Vorbedingung: Evaluierung und Go des Operators.
 5-Minuten-Fenster) und von 10:00 bis 10:26 (nach dem Sendungsende) alle 2 s erneut - 756 Abweisungen,
 alle `not-host, not counted`; der Wächter zählt nur `rejected (bad password)`, keine Sperre.  Retry-Serien
 ohne Passwortfehler sind also schon unschädlich; (d) betrifft nur echte Fehlpasswörter.
+**Evaluierung (c) + (d) 2026-12-06 - Empfehlung Go für beide, wartet auf Entscheidung:** Bestand seit dem
+Go-Live: 5 Firewall-Sperren wegen DJ-Passwort - eine Probe (Test-Adresse 2026-10-06) und vier am 2026-11-21
+(derselbe DJ); kein echter Rateversuch, dagegen 711 Scanner-Sperren.  (d) PLAYOUT zählt dasselbe falsche
+Passwort desselben Logins von derselben Adresse innerhalb von 10 min nur einmal (Vergleich über einen
+HMAC mit Zufallsschlüssel je Prozess, nur im Speicher, nie im Log); Wiederholungen loggen
+`rejected (bad password, repeated - not counted)` und zählen damit auch im Wächter nicht.  Ein Encoder, der
+40 min mit demselben alten Passwort weiterwählt, erreicht die Wächter-Schwelle trotzdem (Rückhalt gegen den
+Speicherverbrauch, dazu die Warnung §23.142).  (c) eigene Sperrdauer für DJ-Passwörter (Vorschlag 1 h statt
+24 h, Parameter `-BadPasswordBlockHours`), Scanner / 4xx bleiben 24 h.  Mit (d) wäre am 2026-11-21 (Encoder-Wiederholung, also dasselbe Passwort) auch die
+erste Sperre (12:12) nicht entstanden.
 
 ### ✅ Kalender als PDF exportieren (Monat / Woche / Tag) - GEBAUT 2026-11-21 (Go B in zwei Stufen, Zeit + Sendung, A4 quer, kein Monatsraster; §23.124)
 
@@ -961,7 +971,24 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 (Sendungsname) zuerst einspeisen.  Messung wie in der Abnahme: Icecast `/admin/metadata` und Live Text je
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
-### 🟡 Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Bestand geschrieben 2026-11-28 16:46 (3.574 Titel), Beobachtungswoche läuft
+**Messung 2026-12-06 (Evaluierung, nur lesend; jede Live-Text-Zeile „Back on air soon“ aus den Playout-Logs
+samt Archiv neben den Gate-Ereignissen ±10 s, Skript `offair_scan.py` im Scratchpad der Sitzung):**
+- vor der 5-s-Regel (bis 2026-11-16 11:52): an fast jedem Webstream-Ende und an vielen Anfängen / Line-In-Starts.
+- 2026-11-16 12:00 bis 2026-11-27: 9 kurze Anzeigen an Webstream-Grenzen bei ~128 Slots - 5 am Slot-Beginn
+  (0,1-2,8 s; viermal der 05:01-Slot: zwischen Ende des Intros und Öffnen des Gates lagen ≥ 5 s echte
+  Stille, die Marke war nach der Regel „berechtigt“), 4 am Slot-Ende (immer 06:06, Webstream → Datei
+  derselben Sendung, 0,2-0,3 s).
+- **seit 2026-11-27 18:00: 0 Anzeigen bei 90 Webstream-Slots und 26 Line-In-Starts**; Icecast
+  `/admin/metadata` zeigt am 03./05./06.12. genau ein Titel-Update je Webstream-Grenze (kein Aufblitzen).
+  Vermutlich hat die Timer-Reihenfolge (§23.136, live 2026-11-26 14:50) die Slot-Enden geheilt; Slot-Anfänge
+  mit ≥ 5 s Stille vor dem Gate gab es seit 2026-11-21 nicht mehr.
+- Optionen: (A) beobachten, ohne Code; (B) PLAYOUT setzt `offair_text` (interaktive Variable) von 10 s vor
+  bis 10 s nach einem Webstream-Slot auf „Sender - Sendung“ - jede Off-Air-Marke zeigt dann den
+  Sendungsnamen, auch bei einem Ausfall mitten im Slot; kein Liquidsoap-Neustart, nur PLAYOUT;
+  (C) `offair_after` prüft zusätzlich eine von PLAYOUT gesetzte „Live-Quelle kommt“-Zeit - Skriptänderung,
+  Liquidsoap-Neustart, deckt nur die Grenzen ab.  Empfehlung der Evaluierung: A bis 2026-12-20, B bereit.
+
+### ✅ Dead Air 2026-11-27 (04:42, 15:59, 17:00) - Puffer-Playlist seit 2026-11-16 leer + langes Fade-out (Befund 2026-11-27) - Sofortmaßnahme erledigt, A + B ABGENOMMEN 2026-11-28 (§23.139), C-a GEBAUT 2026-11-28 (Go, §23.140) - Bestand geschrieben 2026-11-28 16:46 (3.574 Titel), Beobachtung abgeschlossen 2026-12-06 (Operator)
 
 **Status:** Analyse 2026-11-27.  Zwei Ursachen.  **Erledigt 2026-11-27 (Operator):** Puffer-Playlist 715
 wieder gesetzt (Ende jetzt Cut statt wie bis 16.11. Fade Out); Cue-Out des Titels von 04:42 neu gesetzt
@@ -1009,8 +1036,10 @@ gewolltem leisem Intro; Liste `logs/cue_redetect-20261128-flagged.csv`, Tag `liv
 18 davon auch mit kürzerem Ende; 6 `head-over-cap` und 4 `tail>30s` nur Ende), Nachprüfung 54/54, keine
 künftige Sendeplan-Zeile betroffen.  Der ausgenommene Titel behält 0,319 s / 298,452 s.  Rückfall
 `--restore` mit derselben Liste.
-**Offen:** (1) im Analyzer-Log auf `cue points at the on-air level` achten; (2) Dead-Air-Alarme eine Woche
-beobachten (bis 2026-12-05).
+**Erledigt 2026-12-06:** (1) der Analyzer misst neue Dateien auf Sendepegel (`cue points at the on-air
+level` u. a. 2026-12-01 bei zwei neuen Uploads); (2) Beobachtungswoche bis 2026-12-05 abgeschlossen - die
+kurzen Alarme (u. a. 8 am 2026-12-04, 2-12 s) hat der Operator selbst ausgewertet: Ursache Quelle bzw.
+Titel, kein Fehler der Cue-Punkte.
 
 **1. 15:59 und 17:00 - der Puffer-Track war ausgeschaltet.**
 - 15:59: Podcast-Sendung 15:30-16:00 (Episode 33030), Autoloading eine Folge mit 29:38,6, Rest 21,4 s
