@@ -5965,6 +5965,18 @@ Titel (`cc_blockcontents`) eines statischen Blocks - die Kopie wäre leer.  Auf 
 es derzeit keinen statischen Block (186 dynamische), deshalb ohne Auswirkung.  Behebung bei Bedarf:
 Inhalte mit Position, Cue- und Fade-Werten mitkopieren.
 
+**Evaluierung 2026-12-06 (Entscheidung des Operators offen):** Stand 222 Smart Blocks, alle dynamisch;
+15 davon tragen eine „Generate"-Vorschau (33 Zeilen in `cc_blockcontents`, für die Sendung ohne Belang -
+dynamische Blöcke werden beim Einplanen neu gezogen).  Weg: die Zeilen 1:1 per Propel `copy()` übernehmen
+(Datei, Position, Cue-In/-Out, Cliplänge, Fades, Track-Offset) wie die Kriterien; `addAudioClips` taugt
+nicht, weil es Cue-Werte aus der Datei und Standard-Fades nimmt.  Die Blocklänge (Aggregat-Spalte) folgt
+beim Speichern; ganze Kopie in einer Transaktion (heute ohne: ein Fehler hinterlässt eine halbe Kopie).
+Aufwand ~25 Zeilen PHP, CLI-Probe in einer zurückgerollten Transaktion, ein Satz im Manual LIBRARY ×4,
+1-2 h, keine Migration, kein Neustart (PHP sofort live).  Risiko niedrig: betrifft nur „Duplicate" an
+Smart Blocks, schlimmstenfalls scheitert die Kopie, das Original bleibt unberührt.  Empfehlung **Go**
+(klein, schließt den bekannten Fehler, bevor jemand einen statischen Block anlegt); Frage: Vorschau-Zeilen
+dynamischer Blöcke ebenfalls kopieren (exakte Kopie, empfohlen) oder nur bei statischen.
+
 ### ✅ Line-In-Zombie: Wächter-Schleife start+stop alle 2 s, 404-Flut nach Feeder-Stopp (Befund 2026-11-01) - behoben 2026-11-01 (Operator-Go)
 
 **Befund:** seit 2026-10-29 09:30 `dropped input linein_http_in_N reconnected on its own - reaping (start+stop)` im
@@ -8704,6 +8716,35 @@ Wort.  Vorbedingung: Antwort von CBA, was mit den Angaben geschieht (wird
 AKM-Musik aus der oeffentlichen Fassung entfernt?), und CBA-Stufe 2.
 ~1 Tag.
 
+**Evaluierung 2026-12-06 zusammen mit „Segmente" (Entscheidung des Operators offen):**
+- **Vorfrage beantwortet** durch die CBA-Spezifikation vom 2026-11-03: `regions` sind Kapitel im Beitrag;
+  `remove_copyright_regions` schneidet Abschnitte mit Lizenz `copyright` heraus und legt eine zweite Datei
+  für Download und RSS an; `contains_copyright` sperrt den Download.  CBA-Stufe 2 und 3 sind gebaut.
+- **Archivierung läuft noch nicht für echte Sendungen:** 4 Uploads, alle am 2026-11-03 (Testsendungen);
+  5 Sendungen mit CBA-Konto, alle Testsendungen ohne Episoden in den letzten 30 Tagen; alle 5 schicken
+  `contains_copyright` = true.
+- **Beide Punkte sind ein Feature** („Abschnitte je Episode"): der 7-Tage-Catchup-Player ist seit
+  2026-11-23 verworfen, die Segmente hätten nur noch CBA (und optional Podcast-Kapitel) als Abnehmer.
+- **Datenlage im Sendeverlauf (30 Tage):** 445 h Musikdateien (überwiegend Auto DJ), 104 h vorproduzierte
+  Sendungsdateien (eine Datei je Sendung, innen keine Angaben), 146 h ohne Datei (Live-DJ, Line-In,
+  Webstream), ~21 h Jingles/Teaser/News.  Für Sendungen, die man archivieren würde (live oder
+  vorproduziert), liefert der Verlauf also kaum Abschnitte; brauchbar nur bei Sendungen aus Einzeltiteln
+  (Playlist, Autoloading).
+- **Zeitbezug:** archiviert wird die Aufnahme, schon ab 50 % Abdeckung; bei Teil-Aufnahmen stimmen die
+  Verlaufszeiten nicht - Regionen nur bei voller Aufnahme.
+- **Optionen:** (A) automatisch aus dem Verlauf, ohne Editor: je Musiktitel (Track Type Music) eine Region
+  `music`/`copyright` mit Titel und Interpret, Schalter je Sendung, kein `remove_copyright_regions`;
+  Worker + ein Feld im Archiving-Abschnitt, ~1 Tag.  (B) A + editierbare Abschnitte je Episode im Dialog
+  „Archive Online" (eigene Tabelle, aus dem Verlauf vorbefüllt, Moderierende ergänzen Wort/Titel bei
+  Live-Sendungen, Lizenz je Abschnitt), optional „Musik aus Download/RSS entfernen" je Episode mit
+  Warnung; ~3 Tage, Migration, Manual ×4.  (C) Defer.
+- **Risiko:** für den Sendebetrieb keines (nur Worker/Legacy-UI, kein Playout).  Fachlich: unvollständige
+  Regionen + `remove_copyright_regions` -> AKM-Musik im freien Download/RSS, deshalb nie automatisch;
+  CBA hat keinen Update-Endpunkt, falsche Regionen lassen sich nur auf cba.media korrigieren.
+- **Empfehlung: Defer (C)**, bis eine echte Sendung regelmäßig archiviert wird; dann A als erster
+  Schritt, B nur, wenn Moderierende Kapitel tatsächlich pflegen wollen.  `remove_copyright_regions`
+  automatisch: No-Go.
+
 ### 💡 Segmente fuers 7-Days-Back-Archiv: Beschreibungen je Abschnitt einer Sendung (Operator 2026-11-02: vorerst Backlog)
 
 Operator-Notiz: Medienbeschreibung fuer Cue-Punkt-Abschnitte (oder ueber den
@@ -8711,6 +8752,8 @@ Sendeverlauf editierbar), damit das Catch-up-Archiv Segmente innerhalb einer
 Sendung darstellen kann.  Skizze: eigene Tabelle (Instanz, Von, Bis, Titel,
 Text), aus cc_playout_history vorbefuellt, im Kalender editierbar, Ausgabe im
 Catch-up-Widget und optional als Kapitelmarken im Feed.  ~500 Zeilen, 2 Tage.
+**2026-12-06:** mit „CBA: Musik- und Wortabschnitte als `regions`" zusammen evaluiert (dort Option B);
+der Catch-up-Player als Abnehmer ist seit 2026-11-23 verworfen.
 Siehe auch "Record-per-Hour (Vorstufe fuer 7-Tage-Catchup)" oben.
 
 ## Operator-Punkte 2026-11-03 (Jahresbericht, Alarme, Instanz-Autoloading)
