@@ -20,7 +20,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | # | Punkt | Stand |
 |---|-------|-------|
 | 1 | ~~Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ~~ | ✅ A + B GEBAUT 2026-11-30 (Go des Operators, §23.141, ARCHITECTURE 0.174): Start nach STOP_PENDING + kein geplanter Neustart, solange ein DJ verbunden ist; wirksam nach dem PLAYOUT-Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“) | Abnahme beim nächsten geplanten Neustart |
-| 2 | ~~Firewall-Wächter (d) + (c)~~ | ✅ GEBAUT 2026-12-06 (Go des Operators: (d) Wiederholung zählt einmal, (c) 1 h; §23.147); PLAYOUT-Neustart offen |
+| 2 | ~~Firewall-Wächter (d) + (c)~~ | ✅ GEBAUT 2026-12-06 (Go des Operators: (d) Wiederholung zählt einmal, (c) 1 h; §23.147); LIVE seit PLAYOUT-Neustart 2026-12-06 14:55 (Wächter-Teil seit 10:52), Abnahme beim nächsten echten Fall |
 | 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 🟡 evaluiert 2026-12-06: seit 2026-11-27 nicht mehr aufgetreten (0 von 90 Slots); Defer, Nachprüfung 2026-12-20 mit `C:/Temp/optd/offair_scan.py`, Variante B bereit |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
 | 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); in Betrieb seit 2026-12-02 14:35 (Relays abgezogen, beide externen Mounts OK) |
@@ -283,7 +283,9 @@ HMAC mit Zufallsschlüssel je Prozess, nur im Speicher, nie im Log); Wiederholun
 40 min mit demselben alten Passwort weiterwählt, erreicht die Wächter-Schwelle trotzdem (Rückhalt gegen den
 Speicherverbrauch, dazu die Warnung §23.142).  (c) eigene Sperrdauer für DJ-Passwörter (Vorschlag 1 h statt
 24 h, Parameter `-BadPasswordBlockHours`), Scanner / 4xx bleiben 24 h.  Mit (d) wäre am 2026-11-21 (Encoder-Wiederholung, also dasselbe Passwort) auch die
-erste Sperre (12:12) nicht entstanden.
+erste Sperre (12:12) nicht entstanden.  **Live:** Wächter-Teil (c) seit dem Lauf 2026-12-06 10:52 (Skript im Repo),
+PLAYOUT-Teil (d) seit dem PLAYOUT-Neustart des Operators 2026-12-06 14:55 (Liquidsoap lief weiter, Catch-up sauber,
+keine Fehlerzeile).  Abnahme beim nächsten echten Tippfehler eines DJs (Log zeigt dann `repeated - not counted`).
 
 ### ✅ Kalender als PDF exportieren (Monat / Woche / Tag) - GEBAUT 2026-11-21 (Go B in zwei Stufen, Zeit + Sendung, A4 quer, kein Monatsraster; §23.124)
 
