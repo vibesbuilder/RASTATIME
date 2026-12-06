@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hat.  Vertrag `docs/integration/RASTAREWIND_EXPORT.md` angepasst (Fenster einstellbar, Stunden ohne
   Cue-Datei).  Braucht die Migration 0092, einen Neustart von RASTATIME-WORKER (lädt auch den Zeitzonen-Fix
   §23.152) und von Apache (Übersetzungen).  ARCHITECTURE 0.184 (§23.151), Manual RECORD_PER_HOUR x4 und
-  LOCAL_MACHINE x4, TEST_PLAN A2.27.
+  LOCAL_MACHINE x4, TEST_PLAN A2.27 (912ea48e).
 
 - **24/7-Stunden kopieren, Original nach geprüfter Kopie löschen (2026-12-06, Go des Operators für P1)** -
   „Copy finished recordings to“ gab es nur für Sendungsaufnahmen.  Jetzt hat die 24/7-Aufnahme ein eigenes
