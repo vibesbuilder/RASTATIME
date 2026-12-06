@@ -271,7 +271,7 @@ el programa se rechaza pero nunca se cuenta: solo cuenta una contraseña
 equivocada.  Los escáneres de Internet persistentes se bloquean 24 horas
 en el cortafuegos de Windows mediante una tarea vigilante (cada
 5 minutos; 50 peticiones rechazadas en 60 minutos, 3 rutas típicas de
-escáner o 5 contraseñas de DJ equivocadas) y aparecen en la misma lista.
+escáner o 5 contraseñas de DJ equivocadas, estas solo 1 hora, véase más abajo) y aparecen en la misma lista.
 Una respuesta «sin sesión» (401) nunca cuenta: es lo que recibe una
 pestaña con la sesión caducada en sus consultas de fondo, y desde el
 07/10/2026 una pestaña así deja de consultar a la primera.
@@ -287,6 +287,20 @@ erróneas de un DJ tampoco cuentan una vez que esa dirección ha iniciado
 sesión con éxito.  Los fallos nuevos posteriores vuelven a contar desde
 cero.  El registro del vigilante (`logs\firewall-watch.log`) indica
 *spared* cuando solo esto mantuvo una dirección por debajo de su límite.
+
+**Una contraseña de DJ mal escrita cuesta un intento y como mucho una
+hora (desde el 06/12/2026).**  Un codificador rechazado suele volver a
+marcar al instante con la misma contraseña: cinco rechazos en dos
+segundos.  El playout cuenta ahora la misma contraseña errónea del mismo
+usuario desde la misma dirección solo una vez cada 10 minutos; las
+repeticiones aparecen en `logs\playout-stdout.log` como *repeated - not
+counted*, y el vigilante tampoco las cuenta.  Las contraseñas distintas
+cuentan como antes.  Un codificador que sigue marcando mucho tiempo con
+una contraseña antigua alcanza igualmente los límites al final, y el
+aviso de inicios de sesión de DJ rechazados lo señala.  Cuando el
+vigilante bloquea una dirección por contraseñas de DJ erróneas, el
+bloqueo dura **1 hora** en lugar de 24; los escáneres y las peticiones
+rechazadas siguen bloqueados 24 horas.
 
 **Direcciones permitidas (desde el 08/10/2026).**  Junto a **Unblock**,
 cada dirección bloqueada tiene **Allow**: se desbloquea en todos los

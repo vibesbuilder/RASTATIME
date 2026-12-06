@@ -270,7 +270,7 @@ einwählt, wird abgewiesen, aber nie gezählt: Nur ein falsches Passwort
 zählt.  Hartnäckige Internet-Scanner sperrt ein Wächter-Task für
 24 Stunden in der Windows-Firewall (alle 5 Minuten; 50 abgewiesene
 Anfragen in 60 Minuten, 3 typische Scanner-Pfade oder 5 falsche
-DJ-Passwörter); sie erscheinen in derselben Liste.  Eine Antwort „nicht
+DJ-Passwörter - diese nur für 1 Stunde, siehe unten); sie erscheinen in derselben Liste.  Eine Antwort „nicht
 angemeldet“ (401) zählt nie: Sie bekommt ein Browser-Tab mit
 abgelaufener Sitzung für seine Hintergrundabfragen, und seit 07.10.2026
 hört ein solcher Tab beim ersten Mal auf abzufragen.
@@ -287,6 +287,19 @@ Adresse erfolgreich angemeldet hat.  Neue Fehlversuche danach zählen
 wieder ab null.  Das Protokoll des Wächters (`logs\firewall-watch.log`)
 schreibt *spared*, wenn nur das eine Adresse unter ihrer Grenze gehalten
 hat.
+
+**Ein vertipptes DJ-Passwort kostet einen Versuch und höchstens eine
+Stunde (seit 06.12.2026).**  Ein abgewiesener Encoder wählt oft sofort
+mit demselben Passwort neu - fünf Ablehnungen in zwei Sekunden.  Das
+Playout zählt dasselbe falsche Passwort desselben Logins von derselben
+Adresse jetzt nur einmal in 10 Minuten; die Wiederholungen stehen in
+`logs\playout-stdout.log` als *repeated - not counted*, und auch der
+Wächter zählt sie nicht.  Verschiedene Passwörter zählen wie bisher.
+Ein Encoder, der lange mit einem alten Passwort weiterwählt, erreicht
+die Grenzen am Ende trotzdem, und die Warnung zu abgelehnten DJ-Logins
+meldet ihn.  Sperrt der Wächter eine Adresse wegen falscher
+DJ-Passwörter, gilt die Sperre **1 Stunde** statt 24; Scanner und
+abgewiesene Anfragen bleiben 24 Stunden gesperrt.
 
 **Erlaubte Adressen (seit 08.10.2026).**  Neben **Unblock** hat jede
 gesperrte Adresse **Allow**: Sie wird auf jeder Ebene entsperrt und in

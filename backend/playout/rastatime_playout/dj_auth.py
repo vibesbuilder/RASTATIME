@@ -27,9 +27,12 @@ is down.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import ipaddress
 import logging
 import os
+import secrets
 import threading
 import time
 from pathlib import Path
@@ -106,7 +109,13 @@ class RejectThrottle:
     protection): after ``limit`` rejections inside ``window`` seconds the
     address is refused for ``block`` seconds without asking the web
     application.  In-memory, per playout process; a restart forgets it,
-    which is fine for a brake.  Operator thresholds: 5 / 10 min / 15 min."""
+    which is fine for a brake.  Operator thresholds: 5 / 10 min / 15 min.
+
+    RASTATIME 2026-12-06 (§23.147) - a wrong password counts once per window:
+    an encoder that retries at once with the same wrong password (five
+    rejections in 2 s on 2026-11-21) is one mistake, not five guesses.
+    ``first_in_window`` recognises a repetition by a fingerprint the caller
+    computes; a guesser tries different passwords and is counted as before."""
 
     def __init__(
         self, limit: int = 5, window: float = 600.0, block: float = 900.0, clock=None
@@ -117,6 +126,35 @@ class RejectThrottle:
         self._clock = clock or time.monotonic
         self._rejections: dict[str, list[float]] = {}
         self._blocked_until: dict[str, float] = {}
+        # address -> {fingerprint: first seen}; the listener answers harbor
+        # callbacks on several threads
+        self._seen: dict[str, dict[bytes, float]] = {}
+        self._seen_lock = threading.Lock()
+
+    def first_in_window(self, address: str, fingerprint: bytes) -> bool:
+        """True when this wrong password (``fingerprint``) is new for the
+        address inside the window, False for a repetition.  A repetition does
+        not extend the window: the same wrong password counts again once the
+        window since its first sighting is over, so an encoder that keeps
+        dialling with an old password still reaches the limits in the end."""
+        key = address or ""
+        now = self._clock()
+        with self._seen_lock:
+            for addr in list(self._seen):
+                fresh = {fp: t for fp, t in self._seen[addr].items() if now - t <= self.window}
+                if fresh:
+                    self._seen[addr] = fresh
+                else:
+                    del self._seen[addr]
+            seen = self._seen.setdefault(key, {})
+            if fingerprint in seen:
+                return False
+            seen[fingerprint] = now
+            return True
+
+    def _forget_seen(self, key: str) -> None:
+        with self._seen_lock:
+            self._seen.pop(key, None)
 
     def blocked_for(self, address: str) -> float:
         """Seconds the address still has to wait, 0 when it may try."""
@@ -145,6 +183,7 @@ class RejectThrottle:
     def accepted(self, address: str) -> None:
         self._rejections.pop(address or "", None)
         self._blocked_until.pop(address or "", None)
+        self._forget_seen(address or "")
 
     def unblock(self, address: str) -> bool:
         """Operator action (System Status / rt-blocks.ps1): forget the
@@ -153,6 +192,7 @@ class RejectThrottle:
         had = key in self._blocked_until or bool(self._rejections.get(key))
         self._rejections.pop(key, None)
         self._blocked_until.pop(key, None)
+        self._forget_seen(key)
         return had
 
     def snapshot(self) -> list[dict[str, object]]:
@@ -353,6 +393,16 @@ class DjAuthenticator:
         # is the connected one)
         self._accepted_lock = threading.Lock()
         self._last_accepted: dict[str, str] = {}
+        # RASTATIME 2026-12-06 (§23.147) - key of the repetition fingerprint,
+        # random per process and kept in memory only
+        self._fingerprint_key = secrets.token_bytes(32)
+
+    def _fingerprint(self, user: str, password: str) -> bytes:
+        """Keyed digest of login and password, only to recognise the same
+        wrong password again (``RejectThrottle.first_in_window``).  Neither
+        the password nor the digest is logged or shown anywhere."""
+        data = f"{user}\0{password}".encode("utf-8", "surrogatepass")
+        return hmac.new(self._fingerprint_key, data, hashlib.sha256).digest()
 
     def last_accepted(self, source: str) -> Optional[str]:
         """The login last accepted for ``source`` (master / show), or None."""
@@ -465,6 +515,12 @@ class DjAuthenticator:
             return self._denied(source, user, address, reason)
         if allowed:
             logger.info("dj-auth: %s rejected (bad password; allowed address, not counted)", who)
+        elif not self._throttle.first_in_window(address, self._fingerprint(user, password)):
+            # RASTATIME 2026-12-06 (§23.147) - the same wrong password again
+            # inside the window: neither the brake nor the firewall watcher
+            # counts it (its pattern needs "(bad password)" right after the
+            # address, this wording does not match)
+            logger.info("dj-auth: %s rejected (bad password, repeated - not counted)", who)
         elif self._throttle.rejected(address):
             logger.warning(
                 "dj-auth: %s rejected (bad password) - address blocked for "

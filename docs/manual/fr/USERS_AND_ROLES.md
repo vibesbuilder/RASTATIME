@@ -279,7 +279,7 @@ l'émission est refusé mais jamais compté : seul un mauvais mot de passe
 compte.  Les scanners Internet persistants sont bloqués 24 heures dans
 le pare-feu Windows par une tâche de surveillance (toutes les
 5 minutes ; 50 requêtes refusées en 60 minutes, 3 chemins typiques de
-scanner ou 5 mauvais mots de passe DJ) et apparaissent dans la même
+scanner ou 5 mauvais mots de passe DJ - ceux-ci pour 1 heure seulement, voir plus bas) et apparaissent dans la même
 liste.  Une réponse « non connecté » (401) ne compte jamais : c'est ce
 que reçoit un onglet dont la session a expiré pour ses requêtes en
 arrière-plan, et depuis le 07/10/2026 un tel onglet arrête ses requêtes
@@ -297,6 +297,20 @@ plus dès que cette adresse s'est connectée avec succès.  Les nouveaux
 échecs ensuite comptent de nouveau à partir de zéro.  Le journal du
 surveillant (`logs\firewall-watch.log`) indique *spared* quand seule
 cette règle a maintenu une adresse sous sa limite.
+
+**Un mot de passe DJ mal saisi coûte une tentative et au plus une heure
+(depuis le 06/12/2026).**  Un encodeur refusé recompose souvent aussitôt
+avec le même mot de passe - cinq refus en deux secondes.  Le playout ne
+compte plus le même mauvais mot de passe du même identifiant depuis la
+même adresse qu'une fois par tranche de 10 minutes ; les répétitions
+apparaissent dans `logs\playout-stdout.log` comme *repeated - not
+counted*, et le surveillant ne les compte pas non plus.  Des mots de
+passe différents comptent comme avant.  Un encodeur qui continue
+longtemps avec un ancien mot de passe atteint quand même les limites à
+la fin, et l'avertissement sur les connexions DJ refusées le signale.
+Quand le surveillant bloque une adresse pour de mauvais mots de passe
+DJ, le blocage dure **1 heure** au lieu de 24 ; les scanners et les
+requêtes refusées restent bloqués 24 heures.
 
 **Adresses autorisées (depuis le 08/10/2026).**  À côté de **Unblock**,
 chaque adresse bloquée a **Allow** : elle est débloquée à tous les

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Vertipptes DJ-Passwort: Wiederholung zählt einmal, Firewall-Sperre 1 h statt 24 h (2026-12-06, Go des
+  Operators für (c) + (d))** - Am 2026-11-21 schickte der Encoder eines DJs ein falsches Passwort und wählte
+  sofort neu (fünf Ablehnungen in rund 2 s, zweimal); PLAYOUT-Bremse und Firewall-Wächter sperrten die
+  Adresse, der Wächter für 24 Stunden samt Website.  Jetzt zählt PLAYOUT dasselbe falsche Passwort
+  desselben Logins von derselben Adresse innerhalb von 10 min nur einmal (Vergleich über einen HMAC mit
+  Zufallsschlüssel je Prozess, nur im Speicher; weder Passwort noch Fingerabdruck im Log); Wiederholungen
+  loggen `rejected (bad password, repeated - not counted)` und zählen damit auch im Wächter nicht.
+  Verschiedene Passwörter zählen wie bisher.  Der Wächter sperrt wegen DJ-Passwörtern nur noch 1 Stunde
+  (`-BadPasswordBlockHours`), Scanner und 4xx bleiben 24 Stunden.  ARCHITECTURE 0.179 (§23.147), Manual
+  USERS_AND_ROLES x4, TEST_PLAN A2.23.
+
 ## [1.15.0] - 2026-12-03
 
 ### Added

@@ -197,8 +197,8 @@ def test_empty_password_is_recorded(recorded):
 def test_braked_address_is_recorded(recorded):
     session = _session(reason="bad-password")
     auth = _auth(session, recorded)
-    for _ in range(5):
-        auth.check("show", "dj1", "wrong", ADDRESS)
+    for i in range(5):
+        auth.check("show", "dj1", f"wrong{i}", ADDRESS)  # five different guesses
     recorded.reset_mock()
     assert auth.check("show", "dj1", "wrong", ADDRESS) == "denied"
     recorded.record.assert_called_once_with("show", "dj1", ADDRESS, "brake")

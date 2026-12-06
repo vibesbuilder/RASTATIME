@@ -20,8 +20,8 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 | # | Punkt | Stand |
 |---|-------|-------|
 | 1 | ~~Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ~~ | ✅ A + B GEBAUT 2026-11-30 (Go des Operators, §23.141, ARCHITECTURE 0.174): Start nach STOP_PENDING + kein geplanter Neustart, solange ein DJ verbunden ist; wirksam nach dem PLAYOUT-Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“) | Abnahme beim nächsten geplanten Neustart |
-| 2 | Firewall-Wächter (d): Retry-Serie desselben Encoders zählt als ein Versuch, dazu (c): DJ-Fehlpasswörter der PLAYOUT-Bremse überlassen oder milder behandeln | offen seit 2026-11-21 (Eintrag „Firewall-Wächter sperrt nach Unblock …“); Evaluierung |
-| 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 💡 neu 2026-11-23 (Eintrag nach der ICY-Abnahme); Evaluierung |
+| 2 | ~~Firewall-Wächter (d) + (c)~~ | ✅ GEBAUT 2026-12-06 (Go des Operators: (d) Wiederholung zählt einmal, (c) 1 h; §23.147); PLAYOUT-Neustart offen |
+| 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 🟡 evaluiert 2026-12-06: seit 2026-11-27 nicht mehr aufgetreten (0 von 90 Slots); Defer, Nachprüfung 2026-12-20 mit `C:/Temp/optd/offair_scan.py`, Variante B bereit |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
 | 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); in Betrieb seit 2026-12-02 14:35 (Relays abgezogen, beide externen Mounts OK) |
 
@@ -248,7 +248,7 @@ Versionen, dann den CI-Pin anheben.
 **Vorbedingung:** vor jedem ffmpeg-Update auf dem Studiorechner (nächste Komponentenrunde) oder
 wenn 9.0 aus der Pflege fällt.
 
-### ✅ Firewall-Wächter sperrt nach „Unblock" und nach erfolgreichem Login erneut - (a) + (b) GEBAUT 2026-11-21 (Go, §23.125); (c) und (d) offen (Befund 2026-11-21 Mittag)
+### ✅ Firewall-Wächter sperrt nach „Unblock" und nach erfolgreichem Login erneut - (a) + (b) GEBAUT 2026-11-21 (Go, §23.125); (c) + (d) GEBAUT 2026-12-06 (Go, §23.147) (Befund 2026-11-21 Mittag)
 
 Ein DJ (Show Source) wurde viermal nach 1-3 Minuten getrennt.  Ablauf: sein Encoder schickte
 um 12:10 und 12:48 ein falsches Passwort und wiederholte sofort - je fünf Ablehnungen in rund
@@ -274,7 +274,7 @@ Vorbedingung: Evaluierung und Go des Operators.
 5-Minuten-Fenster) und von 10:00 bis 10:26 (nach dem Sendungsende) alle 2 s erneut - 756 Abweisungen,
 alle `not-host, not counted`; der Wächter zählt nur `rejected (bad password)`, keine Sperre.  Retry-Serien
 ohne Passwortfehler sind also schon unschädlich; (d) betrifft nur echte Fehlpasswörter.
-**Evaluierung (c) + (d) 2026-12-06 - Empfehlung Go für beide, wartet auf Entscheidung:** Bestand seit dem
+**Evaluierung (c) + (d) 2026-12-06 - Go des Operators am selben Tag ((c) mit 1 h), GEBAUT (§23.147):** Bestand seit dem
 Go-Live: 5 Firewall-Sperren wegen DJ-Passwort - eine Probe (Test-Adresse 2026-10-06) und vier am 2026-11-21
 (derselbe DJ); kein echter Rateversuch, dagegen 711 Scanner-Sperren.  (d) PLAYOUT zählt dasselbe falsche
 Passwort desselben Logins von derselben Adresse innerhalb von 10 min nur einmal (Vergleich über einen
@@ -949,9 +949,9 @@ Port und Windows ließ eine zweite Instanz denselben Port binden - Läufe ungül
   geplante Neustart steht); live nur ein PLAYOUT-Neustart (Skript unverändert, kein Liquidsoap-Neustart).
   Echte STOP_PENDING-Abnahme nur mit einem Wegwerf-nssm-Dienst (Admin, Operator) oder beim nächsten Fall.
 
-### 💡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23)
+### 🟡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23) - Defer bis 2026-12-20 (Operator 2026-12-06: beobachten)
 
-**Status:** 💡 Operator-Vorgabe 2026-11-23, Punkt 3 der Liste „Als Nächstes“; keine Evaluierung, kein Go.
+**Status:** 🟡 Operator-Vorgabe 2026-11-23; evaluiert 2026-12-06, Operator: Defer bis 2026-12-20 (beobachten; Variante B nur, wenn es wieder auftritt).
 **Vorbedingungen:** Evaluierung (sechs Punkte + Risiko) mit Replik-Probe; Liquidsoap-Neustart nur in
 einem ruhigen Sendefenster.
 
@@ -972,7 +972,7 @@ warum die Off-Air-Verzögerung von 5 s (§23.118) hier nicht greift.
 Webstream-Slot-Beginn über mehrere Tage (`C:/Temp/optd/icy_acceptance.py` erweitern).
 
 **Messung 2026-12-06 (Evaluierung, nur lesend; jede Live-Text-Zeile „Back on air soon“ aus den Playout-Logs
-samt Archiv neben den Gate-Ereignissen ±10 s, Skript `offair_scan.py` im Scratchpad der Sitzung):**
+samt Archiv neben den Gate-Ereignissen ±10 s, Skript `C:/Temp/optd/offair_scan.py [Startzeit]`):**
 - vor der 5-s-Regel (bis 2026-11-16 11:52): an fast jedem Webstream-Ende und an vielen Anfängen / Line-In-Starts.
 - 2026-11-16 12:00 bis 2026-11-27: 9 kurze Anzeigen an Webstream-Grenzen bei ~128 Slots - 5 am Slot-Beginn
   (0,1-2,8 s; viermal der 05:01-Slot: zwischen Ende des Intros und Öffnen des Gates lagen ≥ 5 s echte

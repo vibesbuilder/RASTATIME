@@ -257,7 +257,7 @@ The same list is available in PowerShell: `infra\scripts\rt-blocks.ps1`
 **before** the show starts is refused but never counted: only a wrong
 password counts.  Persistent internet scanners are blocked for 24 hours
 in the Windows Firewall by a watcher task (every 5 minutes; 50 refused
-requests in 60 minutes, 3 typical scanner paths, or 5 wrong DJ passwords)
+requests in 60 minutes, 3 typical scanner paths, or 5 wrong DJ passwords - those for 1 hour only, see below)
 and appear in the same list.  A "not signed in" answer (401) never
 counts: it is what a browser tab with an expired session gets for its
 background polls, and since 2026-10-07 such a tab stops polling on the
@@ -273,6 +273,19 @@ count; a DJ's wrong passwords also stop counting once that address has
 logged in successfully.  New failures after that count again from zero.
 The watcher's log (`logs\firewall-watch.log`) says *spared* when only
 this kept an address below its limit.
+
+**A mistyped DJ password costs one attempt and at most an hour (since
+2026-12-06).**  An encoder that is refused often dials again at once
+with the same password - five refusals in two seconds.  The playout now
+counts the same wrong password of the same login from the same address
+only once in 10 minutes; the repetitions appear in
+`logs\playout-stdout.log` as *repeated - not counted*, and the watcher
+does not count them either.  Different passwords count as before.  An
+encoder that keeps dialling with an old password for a long time still
+reaches the limits in the end, and the warning about refused DJ logins
+reports it.  When the watcher blocks an address for wrong DJ passwords,
+the block lasts **1 hour** instead of 24; scanners and refused requests
+stay blocked for 24 hours.
 
 **Allowed addresses (since 2026-10-08).**  Next to **Unblock** every
 blocked address has **Allow**: it is unblocked on every layer and put on

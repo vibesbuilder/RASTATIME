@@ -12,7 +12,7 @@
                        C:\RASTATIME\logs\https-access-YYYYMMDD.log (port 443,
                        daily rotatelogs slices since 2026-10-09),
       * the playout log C:\RASTATIME\logs\playout-stdout.log (DJ harbor),
-    and blocks a remote address for 24 hours when it
+    and blocks a remote address for 24 hours (DJ passwords: 1 hour) when it
       * answered 4xx 50 times or more (401 "not signed in" does not count:
         a browser tab whose session expired polls the dashboard every
         minute and collected 60 x 401 in an hour - operator locked out
@@ -21,7 +21,14 @@
         locked the operator out at 10:47), or
       * asked for 3 or more typical scanner paths (/.git, /.env, /wp-, ...), or
       * had 5 or more DJ logins rejected for a WRONG PASSWORD
-        (too-early logins - "no-show" / "not-host" - never count).
+        (too-early logins - "no-show" / "not-host" - never count) - blocked
+        for 1 hour only (-BadPasswordBlockHours, since 2026-12-06): the
+        playout brake already holds the address for 15 minutes, and a DJ
+        who mistyped should not lose the web site and the harbor for a day.
+        The playout logs a repetition of the same wrong password inside
+        10 minutes as "rejected (bad password, repeated - not counted)"
+        (2026-12-06, an encoder retrying at once); that wording is not
+        counted here either.
     Not counted (2026-11-21, after a DJ was cut off four times because every
     run found the same old lines again): lines of an address up to its last
     Unblock (System Status or rt-blocks.ps1 write config\unblocked.txt), and
@@ -41,6 +48,7 @@
 param(
     [int] $WindowMinutes = 60,   # 2026-10-06: 10 caught nothing, scanners knock spread out
     [int] $BlockHours = 24,
+    [int] $BadPasswordBlockHours = 1,   # 2026-12-06 (operator): a DJ's wrong passwords, not 24 h
     [int] $ErrorLimit = 50,
     [int] $ScannerLimit = 3,
     [int] $BadPasswordLimit = 5,
@@ -199,9 +207,12 @@ foreach ($line in (Read-Tail $PlayoutLog 5000)) {
 
 # ---- 4. decide and block -----------------------------------------------------
 $candidates = @{}
-foreach ($ip in $errors.Keys)  { if ($errors[$ip]  -ge $ErrorLimit)       { $candidates[$ip] = "4xx x$($errors[$ip]) in $WindowMinutes min" } }
-foreach ($ip in $scanner.Keys) { if ($scanner[$ip] -ge $ScannerLimit)     { $candidates[$ip] = "scanner paths x$($scanner[$ip])" } }
-foreach ($ip in $badpw.Keys)   { if ($badpw[$ip]   -ge $BadPasswordLimit) { $candidates[$ip] = "DJ bad password x$($badpw[$ip])" } }
+$candidateHours = @{}
+# 2026-12-06 - DJ passwords first: an address that is also a scanner or
+# collected 4xx gets that reason and its 24 h instead
+foreach ($ip in $badpw.Keys)   { if ($badpw[$ip]   -ge $BadPasswordLimit) { $candidates[$ip] = "DJ bad password x$($badpw[$ip])"; $candidateHours[$ip] = $BadPasswordBlockHours } }
+foreach ($ip in $errors.Keys)  { if ($errors[$ip]  -ge $ErrorLimit)       { $candidates[$ip] = "4xx x$($errors[$ip]) in $WindowMinutes min"; $candidateHours[$ip] = $BlockHours } }
+foreach ($ip in $scanner.Keys) { if ($scanner[$ip] -ge $ScannerLimit)     { $candidates[$ip] = "scanner paths x$($scanner[$ip])"; $candidateHours[$ip] = $BlockHours } }
 
 # 2026-11-21 - say so when only an Unblock / a successful DJ login kept an
 # address below its limit (once per run while the old lines are in the window)
@@ -222,7 +233,7 @@ foreach ($ip in $candidates.Keys) {
     if ($active.ContainsKey($ip)) { continue }
     if (-not ($ip -as [ipaddress])) { continue }
     if (Test-AllowedAddress $ip) { Write-Log "skipped $ip (allowed address; $($candidates[$ip]))"; continue }
-    $until = $now.AddHours($BlockHours)
+    $until = $now.AddHours($candidateHours[$ip])
     $desc = "until=$($until.ToString('yyyy-MM-ddTHH:mm:ss')); reason=$($candidates[$ip])"
     if ($DryRun) {
         Write-Log "DRY RUN would block $ip ($desc)"

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.178
-Date: 2026-12-03
+Draft version: 0.179
+Date: 2026-12-06
 
 > **Revision history**
+> - **0.179 (2026-12-06)** - DJ harbor: the same wrong password of a login from an address
+>   counts once per brake window (keyed fingerprint in memory); the firewall watcher blocks for
+>   wrong DJ passwords 1 hour instead of 24 (§23.147).
 > - **0.178 (2026-12-03)** - The dead-air alert and its all-clear name the show in the calendar
 >   and a connected DJ (§23.145); Library: Duplicate for webstreams and line inputs, every
 >   duplicate action POST-only with the rights of Edit (§23.146).
@@ -13114,3 +13117,58 @@ Edit.
 per role, 403 / 405 / 404 for all four actions without writing, the
 webstream copy with every column in a rolled-back transaction, the
 line-in read through the API); TEST_PLAN A2.22.
+
+### 23.147 A Repeated Wrong DJ Password Counts Once; Firewall Block for DJ Passwords 1 Hour (2026-12-06)
+
+**Context.**  2026-11-21 a DJ's encoder sent a wrong password and retried
+at once - five rejections in about 2 s, twice.  The playout brake
+(`RejectThrottle`, 5 wrong passwords in 10 min → 15 min) blocked the
+address, and the firewall watcher (`rt-firewall-watch.ps1`, 5 lines
+`rejected (bad password)` in 60 min) turned the same lines into a Windows
+Firewall rule for 24 hours, which also closes the web site for that
+address.  §23.125 stopped the re-blocking after Unblock and after a
+successful login (items a, b); the first block remained.  Since the
+go-live the watcher blocked for DJ passwords only in that case (and once
+for a test address), never for a real guesser.
+
+**Decision (operator Go 2026-12-06, items c and d of the BACKLOG entry).**
+- **(d) Repetition counts once.**  `DjAuthenticator` computes a keyed
+  fingerprint of login and password (HMAC-SHA256, key
+  `secrets.token_bytes(32)` per process, memory only; neither password nor
+  fingerprint is logged or shown).  `RejectThrottle.first_in_window(address,
+  fingerprint)` answers False for the same fingerprint from the same
+  address inside the brake window (10 min since its first sighting; a
+  repetition does not extend it).  A repetition is logged as
+  `rejected (bad password, repeated - not counted)` and does not reach
+  `rejected()`; the watcher's pattern needs `(bad password)` right after
+  the address, so it does not count it either.  Accept and Unblock forget
+  the fingerprints of the address.  Different passwords are counted as
+  before; the dj_login_rejections runs (§23.142) still see every
+  rejection.
+- **(c) Milder firewall block for DJ passwords.**  New parameter
+  `-BadPasswordBlockHours` (default **1**); scanner paths and 4xx keep
+  `-BlockHours` 24.  An address that is a candidate for several reasons
+  gets the scanner / 4xx reason and its 24 hours.
+- Not chosen: leaving DJ passwords to the playout brake alone - the
+  firewall is the only layer that keeps a hammering client away from
+  Liquidsoap (every rejected harbor login costs it memory, §23.142) and it
+  survives a PLAYOUT restart.
+
+**Consequences.**  An encoder that keeps dialling with an old password
+counts again every 10 minutes: the playout brake (5 in 10 min) no longer
+triggers on it, the watcher (5 in 60 min) blocks it after about 40 minutes
+for 1 hour, and the dj_login_rejections warning names it after 15 minutes.
+A guesser trying different passwords is braked after 5 as before.
+
+**Risk.**  Low.  A repetition gives an attacker nothing; the fingerprint
+key never leaves the process.  The watcher change is live at its next
+run; the playout part needs a PLAYOUT restart (rastatime.liq unchanged,
+Liquidsoap keeps running).
+
+**Checks.**  `backend/playout/tests/test_dj_auth_repeat.py` (9: repetition
+inside / after the window, stale entries, accept / unblock, an encoder
+burst counts once and the watcher's pattern matches one line, different
+passwords and other logins still braked, a stuck encoder counts again,
+nothing secret in log or snapshot, key per instance); dry run of the
+watcher on synthetic logs (DJ passwords → 1 h, scanner → 24 h, repeated
+lines not counted); TEST_PLAN A2.23.

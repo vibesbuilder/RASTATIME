@@ -68,8 +68,8 @@ def test_authenticator_refuses_blocked_address_without_calling_the_web_app(caplo
     throttle = RejectThrottle(limit=2, window=600, block=900, clock=clock)
     session = _session(401, "0")
     auth = DjAuthenticator("http://127.0.0.1", session=session, throttle=throttle)
-    assert auth.check("show", "dj", "wrong", "9.9.9.9") == "denied"
-    assert auth.check("show", "dj", "wrong", "9.9.9.9") == "denied"  # triggers the block
+    assert auth.check("show", "dj", "wrong1", "9.9.9.9") == "denied"
+    assert auth.check("show", "dj", "wrong2", "9.9.9.9") == "denied"  # triggers the block
     calls = session.post.call_count
     with caplog.at_level("WARNING"):
         assert auth.check("show", "dj", "right?", "9.9.9.9") == "denied"
@@ -123,8 +123,8 @@ def test_no_show_and_not_host_do_not_count(caplog):
     auth3 = DjAuthenticator(
         "http://127.0.0.1", session=_session_reason("bad-password"), throttle=throttle
     )
-    auth3.check("show", "dj", "pw", "4.4.4.4")
-    auth3.check("show", "dj", "pw", "4.4.4.4")
+    auth3.check("show", "dj", "pw1", "4.4.4.4")
+    auth3.check("show", "dj", "pw2", "4.4.4.4")
     assert throttle.blocked_for("4.4.4.4") > 0
 
 
@@ -168,8 +168,8 @@ def test_allowed_address_is_never_braked_and_reloads_the_file(tmp_path, caplog):
     assert "allowed address, not counted" in caplog.text
 
     # a blocked address becomes allowed when the UI rewrites the file
-    assert auth.check("show", "dj", "wrong", "198.51.100.1") == "denied"
-    assert auth.check("show", "dj", "wrong", "198.51.100.1") == "denied"
+    assert auth.check("show", "dj", "wrong1", "198.51.100.1") == "denied"
+    assert auth.check("show", "dj", "wrong2", "198.51.100.1") == "denied"
     assert throttle.blocked_for("198.51.100.1") > 0
     import os
     import time
