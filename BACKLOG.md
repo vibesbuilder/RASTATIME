@@ -9873,3 +9873,49 @@ Datei-Zeile die Quelle auch unter dem DJ; der Fall "Lücke danach"
 bleibt.  Vor einer Änderung zuerst in Logs prüfen, ob der Fall je
 vorkam (Webstream bis zur vollen Stunde, Live-Sendung ab der vollen
 Stunde).  Gehört zu Stufe 2/3.
+
+## 💡 24/7-Aufnahmen kopieren, Original löschen, Export an RASTAREWIND, Segmente = Sendeverlauf (Evaluierung 2026-12-06) - Entscheidung des Operators offen
+
+**Wünsche des Operators 2026-12-06:**
+1. „Copy finished recordings to" auch für die 24/7-Aufnahme.
+2. Bei Show- und 24/7-Aufnahme wählbar, ob das Original auf der Maschine bleibt.
+3. Export-Job per SFTP auf den VPS des 7-Tage-zurück-Players **RASTAREWIND** (eigenes Projekt des
+   Operators auf einer anderen Maschine): Stundendateien + Cue-Dateien.
+4. Sendeverlauf und CBA-Abschnitte synchron, egal wo man bearbeitet.
+5. Die Segmente später ebenfalls an RASTAREWIND.
+
+**Schnittstelle laut RASTAREWIND-Seite (Operator 2026-12-06, fest für beide Seiten):** Ordner wie im Studio
+(`<Datum>/<Datum HH>-00.mp3` + `.cues.json`), erst nach Abschluss der Stunde; Upload als `.part`, dann
+umbenennen (RASTAREWIND ignoriert `.part`); je Audiodatei eine Begleitdatei mit Erstell-, Änderungszeit und
+Größe (Pflicht); ein Datenauszug als JSON, bei jedem Lauf vollständig ersetzt (Sender mit Name und
+Zeitzone, Sendungen, Episoden, Sendeverlauf der letzten Tage, später Segmente; nur öffentlich erlaubte
+Felder nach §23.90; mit Versionsnummer); jede Datei einmal hochladen, nie aus der Ferne löschen (Löschen
+macht der VPS).  SFTP-Konto auf dem VPS nur mit Sicht auf den Eingangsordner (Sache der VPS-Seite).
+
+**Befunde:**
+- 24/7 läuft (MP3 128 kbps ≈ 58 MB/h ≈ 1,4 GB/Tag, Löschen nach 10 Tagen, Tagesordner, `.cues.json` wird
+  während der Stunde atomar ersetzt und ist nach Stundenende fertig; zweiter Teil `HH-00.2.mp3` nach
+  Neustart oder in der doppelten Herbststunde).
+- Show-Kopie = Windows-Task RASTATIME-RecordingCopy (`recording_copy.py`, flach, einmal je Datei,
+  Ledger, nie löschen am Ziel).  Aufnahme-Ordner sind **nicht** im Backup.
+- Windows-OpenSSH 9.5 ist vorhanden (`sftp.exe`, `ssh-keyscan.exe`); paramiko ist nicht installiert.
+- Sendeverlauf: 10.633 Zeilen mit Datei, 376 ohne (Webstream/Line-In mit Namen als Titel) in 30 Tagen;
+  von Hand eingetragene Zeilen haben keine Kennung.  Record Start = 0,0 s (die Ableitung der Abschnitte
+  rechnet den Versatz noch nicht ein - bei einem Wert ≠ 0 verrutschen sie; kleine Korrektur fällig).
+
+**Pakete (Details in der Antwort an den Operator 2026-12-06):**
+- **P1 24/7 kopieren + Original löschen (beide):** RecordingCopy um die 24/7-Quelle erweitern
+  (Tagesordner behalten, Audio + Cues, erst nach Stundenende); Kästchen „Original nach dem Kopieren löschen"
+  je Art, Standard aus; löschen nur nach geprüfter Kopie (Größe + SHA-256 am Ziel), bei Show-Aufnahmen
+  erst nach dem Library-Import, bei 24/7 erst nach dem RASTAREWIND-Upload, falls aktiv.  ~1-1,5 Tage.
+- **P2 Export an RASTAREWIND:** neuer Job im RASTATIME-WORKER mit `sftp.exe` (Schlüssel, gepinnter
+  Host-Key, kein neues Paket), Ledger-Tabelle, Upload-Limit, Statuszeile; Vertragsdokument
+  `docs/integration/RASTAREWIND_EXPORT.md`.  ~2,5-3 Tage.
+- **P3 Segmente = Sendeverlauf:** Option B (Musik-Abschnitte SIND Verlaufszeilen, Wort-Abschnitte und
+  Zusatzangaben in `cc_episode_region` mit `history_id`); A = Hinweis + Abgleich-Knopf; C = zwei Kopien
+  synchronisieren (nicht empfohlen).  ~2-3 Tage (B).
+- **P4 Segmente im Datenauszug:** nach P2 + P3, ~0,5 Tage.
+
+**Vorbedingungen P2:** SFTP-Konto auf dem VPS (Host, Port, Benutzer, Eingangsordner, Host-Key-Fingerabdruck);
+Schlüsselpaar auf der Studiomaschine (öffentlicher Teil an die VPS-Seite); Vertragsdokument von beiden
+Seiten bestätigt.
