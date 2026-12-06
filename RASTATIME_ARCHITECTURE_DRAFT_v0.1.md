@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.182
+Draft version: 0.183
 Date: 2026-12-06
 
 > **Revision history**
+> - **0.183 (2026-12-06)** - Archiving fix: the worker takes the station time zone from
+>   rastatime.conf (`general.timezone`) instead of a cc_pref row that never existed - CBA posts
+>   carried broadcast date and time in UTC since §23.80 (§23.152).
 > - **0.182 (2026-12-06)** - Recording copy: the 24/7 hours too (day folders, cue sidecar, only
 >   after the hour), every copy read back and compared by SHA-256, optional deletion of the
 >   original after a verified copy (show recordings: only once the library import exists) (§23.150).
@@ -13396,3 +13399,42 @@ the cut one False; the 24/7 candidates of six hours in order); the save
 actions with the new parameters in one rolled-back transaction (20:
 store, keep when absent, refusals, switch off, status keys); TEST_PLAN
 A2.26.
+
+### 23.152 Archiving: the Station Time Zone Comes from rastatime.conf (2026-12-06)
+
+(§23.151 is the catch-up export to RASTAREWIND, built in parallel and
+documented with its own commit.)
+
+**Finding.**  `archive_jobs.station_timezone()` read a cc_pref row
+`timezone` (subjid NULL).  No such row exists: the station time zone is
+`general.timezone` of rastatime.conf, which the legacy frontend reads
+through `Application_Model_Preference::GetDefaultTimezone()`
+(`Config::get('general.timezone')`); cc_pref holds only the per-user
+`user_timezone`.  The function therefore always fell back to UTC, and
+`load_episode()` built `cba.Episode.starts_local` and `today_local` in
+UTC.  Every post since stage 2 (§23.80, 2026-11-03) carried
+`broadcast_date` one hour early in winter and two in summer; for an
+episode starting shortly after local midnight the broadcast day - and with
+it the default production date, the fallback title "<show> <day>" and the
+production-date-in-the-future check - would have been the day before.
+The link mail (§23.134) takes date and time from the same value.  On the
+reference machine this affected the four test posts of the stage 2/3
+acceptance on 2026-11-03 (13:15-18:00 local, no day change); no other
+upload has run since.
+
+**Fix.**  `station_timezone()` reads `settings.CONFIG.general.timezone`
+(validated by the config model at start).  A missing config (dev
+settings) or an unknown name still falls back to UTC, the latter with a
+warning in the worker log.  No other backend code reads a cc_pref
+`timezone` key.  The CBA API has no update endpoint, so posts already on
+cba.media are not touched; whether the test posts are corrected by hand
+is an operator decision (BACKLOG).  Takes effect after restarting
+RASTATIME-WORKER.
+
+**Checks.**  `tests/unit/worker/test_archive_timezone.py` 6 (zone from
+the config without a cc_pref read, unknown name and missing config ->
+UTC, winter start 12:15 UTC -> 13:15 Europe/Berlin, summer start 22:30
+UTC -> 00:30 the next day with broadcast date, production date, fallback
+title and today in the station zone, a UTC station unchanged); worker
+suite 181 passed.  Read-only check on the live database: no cc_pref
+`timezone` row, config zone Europe/Berlin, five upload jobs, four posts.

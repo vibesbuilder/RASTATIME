@@ -53,6 +53,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Archivierung auf cba.media: Sendezeit in der Zeitzone der Station statt in UTC (2026-12-06)** - Der
+  Worker suchte die Zeitzone der Station in einer cc_pref-Zeile `timezone`, die es nicht gibt (die
+  Zeitzone steht in rastatime.conf unter `general.timezone`, dort liest sie auch das Legacy-Frontend), und
+  nahm darum immer UTC.  Seit der Archivierung (2026-11-03) trug jeder Beitrag Sendedatum und -zeit in
+  UTC: im Winter eine Stunde zu früh, im Sommer zwei; bei Sendungen kurz nach Mitternacht wären auch
+  Sendetag, Standard-Produktionsdatum und Ersatztitel „<Sendung> <Tag>“ der Vortag gewesen, ebenso Datum
+  und Uhrzeit der Link-Mail.  Jetzt liest der Worker `general.timezone`; ein unbekannter Name fällt wie
+  bisher auf UTC zurück, jetzt mit Warnung im Log.  Betroffen waren nur die vier Test-Beiträge der
+  Abnahme vom 2026-11-03 (je eine Stunde zu früh, kein Tageswechsel); die CBA-API kann bestehende Beiträge
+  nicht ändern, über eine Korrektur von Hand entscheidet der Operator (BACKLOG).  Wirksam nach einem
+  Neustart von RASTATIME-WORKER.  ARCHITECTURE 0.183 (§23.152).
+
 - **Duplicate eines Smart Blocks übernimmt seine Titel (2026-12-06, Go des Operators)** - Die Kopie eines
   statischen Smart Blocks war leer: Duplicate übernahm Typ, Beschreibung und Kriterien, aber nicht die
   festen Titel.  Jetzt werden die Zeilen unverändert mitkopiert (Datei, Reihenfolge, Cue-Punkte,

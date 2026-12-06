@@ -107,11 +107,24 @@ def _set_pref(key: str, value: str) -> None:
 
 
 def station_timezone():
+    """
+    The station time zone: ``general.timezone`` of rastatime.conf, the value
+    the legacy frontend uses as well (``Application_Model_Preference::
+    GetDefaultTimezone()`` = ``Config::get('general.timezone')``).
+
+    RASTATIME 2026-12-06 - this read a cc_pref ``timezone`` row before, which
+    does not exist: every CBA post carried its broadcast date and time in
+    UTC.  A missing or unknown name still falls back to UTC (with a warning).
+    """
     from zoneinfo import ZoneInfo  # noqa: PLC0415
 
+    from django.conf import settings  # noqa: PLC0415 - Django is set up by the caller
+
+    name = getattr(getattr(getattr(settings, "CONFIG", None), "general", None), "timezone", None)
     try:
-        return ZoneInfo(_pref("timezone") or "UTC")
+        return ZoneInfo(name or "UTC")
     except Exception:  # noqa: BLE001 - an unknown zone name falls back to UTC
+        logger.warning("archive: unknown station time zone %r - using UTC", name)
         return ZoneInfo("UTC")
 
 
