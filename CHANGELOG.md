@@ -63,7 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bisher auf UTC zurück, jetzt mit Warnung im Log.  Betroffen waren nur die vier Test-Beiträge der
   Abnahme vom 2026-11-03 (je eine Stunde zu früh, kein Tageswechsel); die CBA-API kann bestehende Beiträge
   nicht ändern, über eine Korrektur von Hand entscheidet der Operator (BACKLOG).  Wirksam nach einem
-  Neustart von RASTATIME-WORKER.  ARCHITECTURE 0.183 (§23.152).
+  Neustart von RASTATIME-WORKER.  ARCHITECTURE 0.183 (§23.152) (94dc735d).
 
 - **Duplicate eines Smart Blocks übernimmt seine Titel (2026-12-06, Go des Operators)** - Die Kopie eines
   statischen Smart Blocks war leer: Duplicate übernahm Typ, Beschreibung und Kriterien, aber nicht die
