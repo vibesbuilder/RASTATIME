@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Einträge, die der Playout-History-Editor neu anlegt, gelten als von Hand erfasst.  Braucht die
   Migration 0093, gleich danach einen Neustart von RASTATIME-API, dann RASTATIME-WORKER und Apache
   (Übersetzungen).  ARCHITECTURE 0.185 (§23.153), Manual ARCHIVING x4, TEST_PLAN A2.28 (23c2cc98).
+  Live seit 2026-12-07 10:05 (Migration 0093 + Neustarts), Abnahme A2.28 am 2026-12-07 bestanden.
 
 - **Vertipptes DJ-Passwort: Wiederholung zählt einmal, Firewall-Sperre 1 h statt 24 h (2026-12-06, Go des
   Operators für (c) + (d))** - Am 2026-11-21 schickte der Encoder eines DJs ein falsches Passwort und wählte
