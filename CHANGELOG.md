@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-07
+
 ### Added
 
 - **Nachhör-Export an RASTAREWIND (2026-12-06, Go des Operators für P2)** - der Nachhör-Player
@@ -11931,7 +11933,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.12.0...v1.13.0
