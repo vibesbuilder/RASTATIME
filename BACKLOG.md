@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟢 Datenbank voll: „Verbindungen für SUPERUSER reserviert“ (Befund 2026-12-07) - Pakete 1-3 GEBAUT + LIVE 2026-12-08 (Go, §23.154), Abnahme A2.29 (2000-Zeilen-Seite) offen
+### 🟢 Datenbank voll: „Verbindungen für SUPERUSER reserviert“ (Befund 2026-12-07) - Pakete 1-3 GEBAUT + LIVE 2026-12-08 (Go, §23.154), A2.29 ABGENOMMEN 2026-12-08
 
 Analyse 2026-12-08 (nur lesend): 4.152 Zeilen in `legacy.log` (15.11. 14:10-14:51, 22.11. 08:32-08:37,
 02.12. 22:10-22:15; knapp daneben 01.12. 08:26 und 06.12. 16:31).  Jedes Mal lud EIN Browser auf
@@ -117,11 +117,11 @@ den Fenstern gescheitert (22.11. 08:37 API 500).
   im selben Titel, Liquidsoap blieb).  Verbindungen der Rolle: vorher 14-16 (mehrere seit Stunden ungenutzt,
   am 2026-12-08 vormittags bis 33), danach 5-8; über drei Titelwechsel und die Sendungsgrenze 13:15 mit neuem
   Live Text konstant 6 (kurz 8, nach einer Minute wieder 6).
-- **Offen:** A2.29 im Browser (Library mit 2000 Zeilen blättern, Cover kommen von `cover.php`, kein neuer
-  "verbleibende Verbindungen"-Eintrag in `legacy.log`).
-- **Nebenbefund für den Operator:** am 22.11. 08:37:38 lieferte die API für Datei 1708 einen 500er
-  (während der Lösch-Aktion); die Datei ist bis heute in der Library und nicht versteckt - sollte sie
-  gelöscht werden?
+- **A2.29 ABGENOMMEN 2026-12-08** (Operator, Library mit 2000 Zeilen geblättert).  Gegencheck 14:48:
+  heute 4.924 `cover.php`-Abrufe (4.923 × 200, 1 × 304, kein 4xx), letzter `/library/artwork`-Abruf 11:53
+  vor dem Merge, letzter "verbleibende Verbindungen"-Eintrag in `legacy.log` am 02.12. 22:15, 6 Verbindungen.
+- **Nebenbefund:** am 22.11. 08:37:38 lieferte die API für Datei 1708 einen 500er (während der
+  Lösch-Aktion); die Datei blieb in der Library.  Vom Operator geprüft 2026-12-08 - erledigt.
 
 ### 🟡 `max_connections` auf 200 - Defer (Evaluierung 2026-12-08)
 
