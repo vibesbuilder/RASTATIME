@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   und einen PLAYOUT-Neustart in einem ruhigen Fenster.  Nicht gemacht: `max_connections` 200 (Defer),
   `idle_session_timeout` (No-Go), eine gemeinsame Verbindung für Zend_Db und Propel (Defer),
   `application_name` je Dienst (Idee) - siehe BACKLOG.  ARCHITECTURE 0.186 (§23.154), INSTALL_APACHE,
-  Manual LIBRARY x4, TEST_PLAN A2.29.
+  Manual LIBRARY x4, TEST_PLAN A2.29 (568d2b3c).
 
 ## [1.16.0] - 2026-12-07
 
