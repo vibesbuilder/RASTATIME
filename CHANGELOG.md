@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Datenbank voll durch Library-Cover (Befund 2026-12-07, Go des Operators für die Pakete 1-3 am
+  2026-12-08)** - `legacy.log` zeigte 4.152 Zeilen „die verbleibenden Verbindungen sind für Rollen mit
+  dem SUPERUSER-Attribut reserviert“ (15.11., 22.11., 02.12.).  Ursache: eine Library-Seite mit bis zu
+  2000 Zeilen lud jedes Cover einzeln über `/library/artwork` (bis 136 pro Sekunde), jede Anfrage startete
+  die ganze Legacy-Anwendung und hielt zwei Datenbankverbindungen (Session + Propel); dazu ließ PLAYOUT
+  19-31 Verbindungen kurzlebiger Threads offen.  In diesen Fenstern wären auch DJ-Logins und API-Aufrufe
+  gescheitert.  (1) Die Library-Tabelle holt Cover jetzt über einen signierten Link `cover.php?...`, den
+  der Server ohne Anwendung, Session und Datenbank beantwortet (HMAC aus `general.secret_key`, Pfad nur
+  unterhalb des Speicherorts, nie eine 4xx-Antwort wegen des Firewall-Wächters, sonst das No-Cover-Bild);
+  ein solcher Link zeigt dieses eine Cover auch ohne Anmeldung.  (2) Apache startet höchstens 25 php-cgi
+  (`FcgidMaxProcessesPerClass 25`, 50 Verbindungen), der Rest bleibt PLAYOUT, API, Worker und Analyzer.
+  (3) Jeder PLAYOUT-Thread schließt am Ende seine eigene Datenbankverbindung (`db_threads.py`; Probe gegen
+  PostgreSQL: 5 von 5 Verbindungen blieben offen, jetzt 0).  Braucht einen Apache-Neustart (httpd.conf)
+  und einen PLAYOUT-Neustart in einem ruhigen Fenster.  Nicht gemacht: `max_connections` 200 (Defer),
+  `idle_session_timeout` (No-Go), eine gemeinsame Verbindung für Zend_Db und Propel (Defer),
+  `application_name` je Dienst (Idee) - siehe BACKLOG.  ARCHITECTURE 0.186 (§23.154), INSTALL_APACHE,
+  Manual LIBRARY x4, TEST_PLAN A2.29.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added

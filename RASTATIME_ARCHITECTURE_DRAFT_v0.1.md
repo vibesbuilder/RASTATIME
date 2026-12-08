@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.185
-Date: 2026-12-06
+Draft version: 0.186
+Date: 2026-12-08
 
 > **Revision history**
+> - **0.186 (2026-12-08)** - Database connections: library covers come from a signed
+>   `cover.php` URL answered without the application, session or database; at most 25 php-cgi
+>   (`FcgidMaxProcessesPerClass`); PLAYOUT threads close their own connections when they end
+>   (§23.154).
 > - **0.185 (2026-12-06)** - Sections in step with the broadcast log: the music sections of the
 >   Archive Online dialog are the history rows, edits go back into the log, removing one only
 >   marks it "not a chapter"; spoken word and per-row extras stay in `cc_episode_region`
@@ -13708,3 +13712,106 @@ CLI in three modes (unlinked, linked, API down) and run in a browser
 harness with stubbed requests: locks per row, hide / restore, new music
 row, payload of Save, answer and error, Fill replacing only spoken word;
 TEST_PLAN A2.28.
+
+### 23.154 Database Connections: Covers Without the Application, a php-cgi Cap, Threads Close Their Connections (2026-12-08)
+
+**Context.**  `legacy.log` held 4,152 lines "FATAL: remaining connection
+slots are reserved for roles with the SUPERUSER attribute" in three
+windows (2026-11-15 14:10-14:51, 2026-11-22 08:32-08:37, 2026-12-02
+22:10-22:15; near misses 2026-12-01 and 2026-12-06).  Analysis
+(read-only, 2026-12-08): in every window ONE browser on `/showbuilder`
+loaded thousands of `/library/artwork` requests, peaks of 104-136 per
+second over HTTP/2 - the library table allows up to 2000 rows per page
+and every row fetches its cover (§ library feed, 2026-11-06).  Each such
+request ran the whole application and held two connections (the
+`Zend_Db` session handler on `sessions` and Propel for `findPk`).
+mod_fcgid had no class limit (default 100 php-cgi).  At the same time
+PLAYOUT held 19 to 31 connections, most of them left behind by
+short-lived threads.  `max_connections` is 100, 3 reserved: 97 for the
+role.  When the database was full, DJ logins (harbor -> PLAYOUT
+`/dj-auth` -> legacy PHP) and API calls failed as well (2026-11-22
+08:37, the API answered 500).  No dead air could be traced to it.
+Operator Go 2026-12-08 for packages 1-3 of the evaluation.
+
+**Decision 1 - covers without the application** (the cause).
+`Application_Common_CoverUrl` signs the cover of a feed row:
+`cover.php?r=<storage root>&f=<cc_files.artwork>&v=<version>&t=<mac>`,
+MAC = HMAC-SHA256 over the JSON array `[root, artwork, version]`,
+truncated to 128 bit, base64url; the key is derived from
+`general.secret_key` (`HMAC(secret, "rastatime-library-cover-v1")`).
+`public/cover.php` (served directly, the front-controller rewrite
+passes existing files) loads only `conf.php` and the helper: no Zend
+bootstrap, no session, no database.  It checks the MAC with
+`hash_equals`, the size against 32/64/128/256/512 (else 32), and that
+the `realpath` of `<root>/<artwork>-<size>.jpg` lies under the
+`realpath` of the root (separator-aware, case-insensitive on Windows).
+The root has to travel in the URL because it is a cc_pref setting
+(`local_storage_folder`, §storage location) that cover.php cannot read
+without the database.  Answers as `library/artwork` did: the cover with
+`Cache-Control: private, max-age=31536000, immutable`, `Last-Modified`
+and 304 on `If-Modified-Since`; anything else (wrong MAC, missing file,
+no parameters) gets the no-cover image with `max-age=3600` - **never a
+4xx**, because the firewall watcher blocks an address after 50 4xx per
+hour and a page asks for up to 2000 covers.  The URL is a capability:
+whoever has it sees that one cover without a sign-in (the feed itself
+still needs one).  A new `secret_key` or a storage move turns old URLs
+into the no-cover image until the next draw hands out new ones.
+`library/artwork` stays for links already in browsers.  Cost: the feed
+row grows from ~40 to a median 119 characters (max 299).
+
+**Decision 2 - `FcgidMaxProcessesPerClass 25`** (the guard).  At most
+25 php-cgi, 25 x 2 = 50 connections, the rest is left to PLAYOUT, API
+(waitress, 8 threads), worker and analyzer.  A request that finds all
+25 busy waits for one (mod_fcgid retries in 1-s steps) instead of
+failing at the database.  `FcgidMinProcessesPerClass 8` (§ warm pool)
+stays.  In `httpd.conf` and `docs/operator/INSTALL_APACHE.md`; raise it
+only together with `max_connections`.
+
+**Decision 3 - PLAYOUT threads close their connections**
+(`rastatime_playout/db_threads.py`).  Django's connection handler is
+thread-local; a thread that read `cc_pref` (a `threading.Timer` per
+start / stop / queue-ahead, live text, ICY metadata, TuneIn, alerts, one
+thread per request of the source switcher's HTTP listener) left its
+connection open after it ended, because the `DatabaseWrapper` sits in a
+reference cycle - only the cyclic garbage collector closed it, minutes
+or hours later (oldest idle 8 h).  `install()` wraps
+`threading.Thread.run` and `threading.Timer.run` once, right after
+`django.setup()` and before any thread starts: after the thread's work
+`connections.close_all()` closes that thread's initialised connections.
+Long-lived threads keep their one connection; subclasses with their own
+`run` (stats collector, recording retention) are long-lived and not
+wrapped.  A failure to close is logged at debug and never ends the
+thread with an error.
+
+**Not done.**  `max_connections` 200 (Defer: PostgreSQL restart, PLAYOUT,
+API and worker afterwards; only moves the limit), `idle_session_timeout`
+(No-Go: would cut the long-lived PLAYOUT connections), one connection for
+Zend_Db and Propel (Defer: session writes and Propel transactions would
+interleave), `application_name` per service (idea) - all in BACKLOG.
+Persistent PDO connections and `CONN_MAX_AGE` were no cause (PDO is not
+persistent, the API runs with 0).
+
+**Rollout.**  Code (legacy PHP is live on the next request), then the
+Apache restart (`rt-apache-restart.ps1`, httpd.conf), then a PLAYOUT
+restart in a quiet window (Liquidsoap starts itself only if
+`rastatime.liq` changed).
+
+**Risk.**  Low.  Covers: the path cannot be chosen by a visitor (MAC);
+a fault shows the no-cover image, never an error page.  The cap: big
+library pages draw a little slower if PHP is busy elsewhere.  Threads:
+a thread that hands a live cursor to another thread would lose it (none
+does); every thread that touches the database now opens a fresh
+connection, which it did before as well.
+
+**Checks.**  `backend/playout/tests/test_db_threads.py` 9 (closed once in
+the worker thread, Timer, cancelled Timer, work raising, close failing,
+install twice, inherited `run`, hook order in `main()`), PLAYOUT suite
+1202; `C:/Temp/optd/db_threads_probe.py` against PostgreSQL (prod
+settings, garbage collector off): 5 threads -> 5 backends alive after
+join without the hook, 0 with it; `C:/Temp/optd/cover_url_probe.php`
+over all 18,388 cover rows (new resolution identical to the old one,
+MAC / version / path / root changed, array and NUL parameters, sizes,
+`../` out of the root and a sibling folder with the root as name prefix,
+another secret key); `C:/Temp/optd/cover_cgi_test.sh` through php-cgi
+(cover, 304, bad MAC and no parameters -> no-cover 200, size 64, HEAD);
+TEST_PLAN A2.29.

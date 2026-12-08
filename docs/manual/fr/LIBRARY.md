@@ -189,7 +189,13 @@ exécute tout le fichier de bout en bout.
 > JPG (32 à 512 px) sous `imported/artwork/` ; rien d'autre n'est
 > écrit pour elle depuis le 2026-10-24.  Les petites vignettes de la
 > bibliothèque et de l'éditeur sont construites à partir de ces JPG
-> quand la page les demande.
+> quand la page les demande.  Depuis le 2026-12-08, le tableau de la
+> bibliothèque charge chaque vignette par un lien signé
+> (`cover.php?...`) auquel le serveur répond sans connexion à la base
+> de données ; une longue page du tableau (jusqu'à 2000 lignes) ne
+> prend donc plus de capacité de base de données aux connexions des DJ
+> et au playout.  Un tel lien montre cette seule pochette à quiconque
+> le possède, sans connexion ; il change quand la pochette change.
 
 #### 2.2 Dossier d'import local (lot)
 

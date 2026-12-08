@@ -185,7 +185,13 @@ Datei von Anfang bis Ende prüft.
 > (32 bis 512 px) unter `imported/artwork/` gespeichert; mehr wird
 > seit dem 2026-10-24 dafür nicht geschrieben.  Die kleinen
 > Cover-Vorschauen in Bibliothek und Editor entstehen aus diesen JPGs,
-> wenn die Seite sie anfordert.
+> wenn die Seite sie anfordert.  Seit dem 2026-12-08 lädt die
+> Bibliothekstabelle jede Vorschau über einen signierten Link
+> (`cover.php?...`), den der Server ohne Datenbankverbindung
+> beantwortet; eine lange Tabellenseite (bis zu 2000 Zeilen) nimmt
+> DJ-Anmeldungen und dem Playout damit keine Datenbank-Kapazität mehr
+> weg.  Ein solcher Link zeigt dieses eine Cover jedem, der ihn hat,
+> ohne Anmeldung; er ändert sich, wenn sich das Cover ändert.
 
 #### 2.2 Lokaler Import-Ordner (Batch)
 

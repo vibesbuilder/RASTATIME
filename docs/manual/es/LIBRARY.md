@@ -129,7 +129,13 @@ subida.
 > JPG (32 a 512 px) bajo `imported/artwork/`; desde el 2026-10-24 no
 > se escribe nada más para ella.  Las miniaturas pequeñas de la
 > biblioteca y del editor se generan a partir de esos JPG cuando la
-> página las pide.
+> página las pide.  Desde el 2026-12-08, la tabla de la biblioteca
+> carga cada miniatura mediante un enlace firmado (`cover.php?...`)
+> que el servidor responde sin conexión a la base de datos; una
+> página larga de la tabla (hasta 2000 filas) ya no quita capacidad
+> de base de datos a los inicios de sesión de los DJ ni al playout.
+> Un enlace así muestra esa única portada a quien lo tenga, sin
+> iniciar sesión; cambia cuando cambia la portada.
 
 #### 2.2 Carpeta de importación local (lote)
 

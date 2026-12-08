@@ -171,7 +171,12 @@ to-end.
 > (32 to 512 px) under `imported/artwork/`; nothing else is written
 > for it since 2026-10-24.  The small cover thumbnails in the
 > library and the editor are built from those JPGs when the page
-> asks for them.
+> asks for them.  Since 2026-12-08 the library table loads each
+> thumbnail through a signed link (`cover.php?...`) that the server
+> answers without a database connection, so a long table page (up to
+> 2000 rows) no longer takes database capacity from DJ logins and the
+> playout.  Such a link shows that one cover to anyone who has it,
+> without a sign-in; it changes when the cover changes.
 
 #### 2.2 Local Import Folder (batch)
 

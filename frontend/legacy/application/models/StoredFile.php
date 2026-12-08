@@ -2061,8 +2061,16 @@ SQL;
                 // URIs were 72 % of a 330 KB feed and travelled again with
                 // every draw.  v changes with the cover (path + mtime), so
                 // the browser may keep the image; no cover -> no request.
+                // 2026-12-08: a signed cover.php URL - answered without the
+                // application, session or database (library/artwork took two
+                // connections per cover; 2000 rows filled the database)
                 $row['artwork_data'] = ($row['artwork'] !== null && $row['artwork'] !== '')
-                    ? $basePath . 'library/artwork?id=' . $row['id'] . '&v=' . substr(md5($row['artwork'] . '|' . $row['mtime']), 0, 8)
+                    ? Application_Common_CoverUrl::url(
+                        $basePath,
+                        Application_Common_Storage::root(),
+                        $row['artwork'],
+                        substr(md5($row['artwork'] . '|' . $row['mtime']), 0, 8)
+                    )
                     : null;
 
                 // for audio preview

@@ -95,6 +95,51 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 🟢 Datenbank voll: „Verbindungen für SUPERUSER reserviert“ (Befund 2026-12-07) - Pakete 1-3 GEBAUT 2026-12-08 (Go, §23.154), Abnahme A2.29 offen
+
+Analyse 2026-12-08 (nur lesend): 4.152 Zeilen in `legacy.log` (15.11. 14:10-14:51, 22.11. 08:32-08:37,
+02.12. 22:10-22:15; knapp daneben 01.12. 08:26 und 06.12. 16:31).  Jedes Mal lud EIN Browser auf
+`/showbuilder` tausende `/library/artwork` (bis 136/s über HTTP/2, bis zu 2000 Zeilen je Seite), jede
+Anfrage = ganze Legacy-Anwendung mit zwei Verbindungen (Session + Propel), mod_fcgid ohne Obergrenze
+(Standard 100).  PLAYOUT hielt 19-31 Verbindungen, meist von beendeten kurzlebigen Threads.
+`max_connections` 100, davon 3 Superuser → 97.  Kein Sendeausfall nachweisbar; DJ-Logins und API wären in
+den Fenstern gescheitert (22.11. 08:37 API 500).
+- **Paket 1:** `FcgidMaxProcessesPerClass 25` in httpd.conf + INSTALL_APACHE (höchstens 50 PHP-Verbindungen).
+- **Paket 2:** Cover über signierten Link `cover.php` ohne Anwendung, Session und Datenbank; nie 4xx
+  (Firewall-Wächter); `library/artwork` bleibt für alte Links.
+- **Paket 3:** PLAYOUT-Threads schließen am Ende ihre Verbindung (`db_threads.py`, Probe 5 → 0).
+- Live: Code mit dem Merge auf master, httpd.conf + Apache-Neustart, PLAYOUT-Neustart in einem ruhigen
+  Fenster.  Abnahme A2.29: 2000-Zeilen-Seite blättern, `pg_stat_activity` beobachten, PLAYOUT-Anteil über
+  Sendungswechsel.
+- **Nebenbefund für den Operator:** am 22.11. 08:37:38 lieferte die API für Datei 1708 einen 500er
+  (während der Lösch-Aktion); die Datei ist bis heute in der Library und nicht versteckt - sollte sie
+  gelöscht werden?
+
+### 🟡 `max_connections` auf 200 - Defer (Evaluierung 2026-12-08)
+
+Mehr Luft, verschiebt das Limit aber nur.  **Vorbedingungen:** nach den Paketen 1-3 (§23.154) nähert
+sich die Verbindungszahl trotzdem 97; PostgreSQL-Neustart in einem ruhigen Fenster mit frischem Backup;
+danach PLAYOUT, API und Worker neu starten (langlebige Threads behalten sonst tote Verbindungen);
+`FcgidMaxProcessesPerClass` dann mit anheben.
+
+### 🟡 Zend_Db und Propel teilen sich eine Verbindung - Defer (Evaluierung 2026-12-08)
+
+Würde den Bedarf je Legacy-Anfrage halbieren.  **Vorbedingungen:** Paket 1 reicht nicht (Anfragen warten
+spürbar auf php-cgi); Konzept, wie Session-Schreiben und Propel-Transaktionen sich nicht ineinander
+verhaken (Session-Write am Request-Ende innerhalb einer offenen Propel-Transaktion); Probe mit
+Rollback-Fällen.
+
+### 🔴 `idle_session_timeout` in PostgreSQL - No-Go (Evaluierung 2026-12-08)
+
+Würde auch die langlebigen PLAYOUT-, API- und Worker-Verbindungen kappen, die dann mit Fehlern
+abbrechen.  Nur neu bewerten, wenn alle Dienste getrennte Verbindungen sauber neu aufbauen.
+
+### 💡 `application_name` je Dienst (Idee 2026-12-08)
+
+PLAYOUT, API, Worker, Analyzer und Legacy setzen `application_name` (Django `OPTIONS`, PDO-DSN), damit
+`pg_stat_activity` die Verbraucher direkt zeigt (die Analyse vom 2026-12-08 musste Ports Prozessen
+zuordnen).  Klein; Vorbedingung: nächster ruhiger Neustart aller Dienste.
+
 ### ✅ Dead-Air-Alarm mit Sendung und DJ + Webstreams / Line Inputs duplizieren - GEBAUT 2026-12-03 (§23.145, §23.146), ABGENOMMEN
 
 Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwarnung und DJ-Info“.

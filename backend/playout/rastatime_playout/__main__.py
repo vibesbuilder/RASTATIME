@@ -1499,6 +1499,13 @@ def main() -> None:
 
     # 3. Bootstrap Django ORM (non-fatal if it fails)
     django_ok = _setup_django()
+    if django_ok:
+        # RASTATIME 2026-12-08 - a thread closes its own database connections
+        # when it ends; short-lived threads left them open until the garbage
+        # collector ran (19-31 of 97 slots held) - before any thread starts
+        from rastatime_playout.db_threads import install as close_db_at_thread_end  # noqa: PLC0415
+
+        close_db_at_thread_end()
 
     # 4. Read Icecast stream settings from cc_pref
     stream_outputs: list[dict] = []

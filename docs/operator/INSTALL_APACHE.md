@@ -140,8 +140,22 @@ LoadModule fcgid_module modules/mod_fcgid.so
     FcgidMinProcessesPerClass 8
     FcgidIdleTimeout 300
     FcgidProcessLifeTime 600
+    # RASTATIME 2026-12-08: at most 25 php-cgi.  A legacy request holds two
+    # database connections (session table + Propel); mod_fcgid starts up
+    # to 100 by default, and a burst of requests took every connection
+    # PostgreSQL allows (max_connections 100, 3 reserved for superusers).
+    # 25 x 2 = 50 leaves the rest to PLAYOUT, API, worker and analyzer.
+    # Raise it only together with max_connections.  Default: 100.
+    FcgidMaxProcessesPerClass 25
 </IfModule>
 ```
+
+`FcgidMaxProcessesPerClass` is a guard, not a brake for normal use:
+a request that finds all 25 busy waits for a free one (mod_fcgid
+retries in 1-s steps) instead of failing at the database.  The library
+covers do not count against it in practice - `public/cover.php` answers
+them without the application and without a database connection (see
+ARCHITECTURE §23.154).
 
 ### .htaccess
 
