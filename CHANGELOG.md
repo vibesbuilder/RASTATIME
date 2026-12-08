@@ -30,6 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kennt (10b7c377).  Live seit 2026-12-08 (Apache 12:17, PLAYOUT 12:18): 5-8 statt 14-33 Verbindungen,
   über die Sendungsgrenze 13:15 konstant.
 
+### Security
+
+- **Legacy-PHP-Pakete aktualisiert (2026-12-08, Go des Operators)** - Dependabot meldete
+  `symfony/config` (XXE in `XmlUtils::parse()`), `composer audit` zusätzlich `symfony/yaml` (lange
+  Parse-Zeiten), `symfony/filesystem` (Pfad verlässt den Basisordner) und `phpseclib` (Rechenlast beim
+  Einlesen verschlüsselter Schlüssel).  Keine der vier Stellen war für Angreifer erreichbar (XmlUtils nur
+  in den Tests, YAML nur die eigene `rastatime.conf`, Path und Schlüssel-Parser ungenutzt).  Jetzt
+  symfony/config 5.4.56, symfony/yaml 5.4.57, symfony/filesystem 6.4.50, phpseclib 3.0.59;
+  `composer audit` sauber (1b1ffcaf).  Ausgerollt ohne Ausfall: `vendor/` neu und vollständig als
+  Dist-Pakete in einem ignorierten Ordner unter dem Checkout aufgebaut, dort mit App-Start und
+  Library-Feed geprüft, dann per Umbenennen getauscht (4 ms Lücke).  Die alten Git-Checkouts in
+  `vendor/` sind damit weg; COMPONENTS.md beschreibt den neuen Ablauf.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added

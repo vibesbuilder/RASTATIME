@@ -148,6 +148,13 @@ PLAYOUT, API, Worker, Analyzer und Legacy setzen `application_name` (Django `OPT
 `pg_stat_activity` die Verbraucher direkt zeigt (die Analyse vom 2026-12-08 musste Ports Prozessen
 zuordnen).  Klein; Vorbedingung: nächster ruhiger Neustart aller Dienste.
 
+### 💡 Apache „ran out of threads“ beobachten (Idee 2026-12-08)
+
+`http-error` meldet vereinzelt `AH00326: Server ran out of threads` (mpm_winnt, 64 Threads): 02.12.,
+04.12. und 08.12. 12:29 - also schon vor der php-cgi-Obergrenze (§23.154), am 08.12. ohne Cover-Ansturm.
+Anfragen warten dann, statt zu scheitern.  Vorbedingung für eine Evaluierung (`ThreadsPerChild` anheben,
+Keep-Alive-Zeiten): die Meldung wird häufiger oder fällt mit spürbar langsamer UI / DJ-Logins zusammen.
+
 ### ✅ Dead-Air-Alarm mit Sendung und DJ + Webstreams / Line Inputs duplizieren - GEBAUT 2026-12-03 (§23.145, §23.146), ABGENOMMEN
 
 Evaluierung 2026-12-03, Go des Operators für 1 und 2 „mit Absicherung, Entwarnung und DJ-Info“.
