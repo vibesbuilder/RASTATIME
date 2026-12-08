@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-08
+
 ### Fixed
 
 - **Datenbank voll durch Library-Cover (Befund 2026-12-07, Go des Operators für die Pakete 1-3 am
@@ -11969,7 +11971,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.1...HEAD
+[1.16.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.13.0...v1.14.0
