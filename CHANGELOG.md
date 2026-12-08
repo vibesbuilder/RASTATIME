@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Catch-up Export: „Create key pair“ scheiterte im Webserver (2026-12-08)** - Der Knopf unter Settings →
+  Local Machine → Catch-up Export meldete „ssh-keygen could not create the key pair (OpenSSH client
+  installed?)“, obwohl der OpenSSH-Client da ist.  Ursache: Apache (mod_fcgid) startet php-cgi mit nur
+  sieben Umgebungsvariablen, ohne `PROGRAMDATA`; Windows-OpenSSH liest dort seine Konfiguration und
+  beendet sich ohne diese Variable stumm mit Code 255.  Die Proben zu P2 liefen mit voller Umgebung und
+  sahen das nicht.  Jetzt bekommen ssh-keygen und icacls eine eigene Umgebung aus den Windows-Variablen
+  des Prozesses (nie Werte der Anfrage), `PROGRAMDATA` und `SystemRoot` notfalls ergänzt.  Dazu meldet
+  das Legacy-Log beim ersten Schlüsselpaar keinen ERR mehr für das Löschen eines alten Schlüssels, den es
+  noch nicht gibt.  RASTATIME-WORKER (sftp, ssh-keyscan) läuft mit der vollen Dienst-Umgebung und war
+  nicht betroffen.  Wirkt sofort (PHP).
+
 ## [1.16.1] - 2026-12-08
 
 ### Fixed

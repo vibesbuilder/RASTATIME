@@ -138,12 +138,12 @@ class Application_Model_RewindExport
             return ['ok' => false, 'error' => sprintf(_('The folder %s could not be created.'), $dir)];
         }
         $new = $key . '.new';
-        @unlink($new);
-        @unlink($new . '.pub');
+        self::remove($new);
+        self::remove($new . '.pub');
         $code = self::run([self::openSshTool('ssh-keygen.exe'), '-q', '-t', 'ed25519', '-N', '', '-C', self::KEY_COMMENT, '-f', $new]);
         if ($code !== 0 || !is_file($new) || !is_file($new . '.pub')) {
-            @unlink($new);
-            @unlink($new . '.pub');
+            self::remove($new);
+            self::remove($new . '.pub');
             Logging::warn('RewindExport::createKey: ssh-keygen exited ' . $code);
 
             return ['ok' => false, 'error' => _('ssh-keygen could not create the key pair (OpenSSH client installed?).')];
@@ -153,15 +153,15 @@ class Application_Model_RewindExport
             // refuses a private key that other accounts could read
             $code = self::run(['icacls', $new, '/inheritance:r', '/grant:r', '*S-1-5-18:F', '*S-1-5-32-544:F']);
             if ($code !== 0) {
-                @unlink($new);
-                @unlink($new . '.pub');
+                self::remove($new);
+                self::remove($new . '.pub');
                 Logging::warn('RewindExport::createKey: icacls exited ' . $code);
 
                 return ['ok' => false, 'error' => _('The access rights of the new private key could not be restricted - nothing was changed.')];
             }
         }
-        @unlink($key);
-        @unlink($key . '.pub');
+        self::remove($key);
+        self::remove($key . '.pub');
         if (!@rename($new, $key) || !@rename($new . '.pub', $key . '.pub')) {
             return ['ok' => false, 'error' => _('The new key pair could not be put in place.')];
         }
@@ -169,6 +169,18 @@ class Application_Model_RewindExport
         Logging::info('RewindExport: key pair ' . ($replace ? 'replaced' : 'created') . ' (' . self::fingerprint($public) . ')');
 
         return ['ok' => true, 'public_key' => $public, 'fingerprint' => self::fingerprint($public)];
+    }
+
+    /**
+     * Deletes a file when it is there.  A missing one is no error, and
+     * @unlink alone is not enough: the legacy shutdown logger reports the
+     * suppressed warning as ERR (seen 2026-12-08 on the first key pair).
+     */
+    private static function remove(string $path): void
+    {
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
 
     private static function openSshTool(string $exe): string
@@ -186,8 +198,41 @@ class Application_Model_RewindExport
     {
         $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
         $pipes = [];
-        $process = @proc_open($command, [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']], $pipes);
+        $process = @proc_open(
+            $command,
+            [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']],
+            $pipes,
+            null,
+            self::childEnvironment()
+        );
 
         return is_resource($process) ? proc_close($process) : -1;
+    }
+
+    /**
+     * RASTATIME 2026-12-08 - environment of ssh-keygen / icacls.  mod_fcgid
+     * starts php-cgi with seven variables only (COMSPEC, PATH, PATHEXT,
+     * PHPRC, SYSTEMROOT, WINDIR and its shutdown event); Win32-OpenSSH exits
+     * 255 without a word when PROGRAMDATA is missing (its configuration lives
+     * in %PROGRAMDATA%\ssh).  Only variables of the process itself are passed
+     * on (getenv local_only), never the FastCGI request values.  Null = inherit
+     * (not Windows).
+     */
+    private static function childEnvironment(): ?array
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return null;
+        }
+        $env = [];
+        foreach (['SystemRoot', 'WINDIR', 'SystemDrive', 'PATH', 'PATHEXT', 'COMSPEC', 'TEMP', 'TMP', 'PROGRAMDATA'] as $name) {
+            $value = getenv($name, true);
+            if (is_string($value) && $value !== '') {
+                $env[$name] = $value;
+            }
+        }
+        $env['SystemRoot'] = $env['SystemRoot'] ?? 'C:\Windows';
+        $env['PROGRAMDATA'] = $env['PROGRAMDATA'] ?? (substr($env['SystemRoot'], 0, 2) . '\ProgramData');
+
+        return $env;
     }
 }
