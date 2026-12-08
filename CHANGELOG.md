@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   des Prozesses (nie Werte der Anfrage), `PROGRAMDATA` und `SystemRoot` notfalls ergänzt.  Dazu meldet
   das Legacy-Log beim ersten Schlüsselpaar keinen ERR mehr für das Löschen eines alten Schlüssels, den es
   noch nicht gibt.  RASTATIME-WORKER (sftp, ssh-keyscan) läuft mit der vollen Dienst-Umgebung und war
-  nicht betroffen.  Wirkt sofort (PHP).
+  nicht betroffen.  Wirkt sofort (PHP) (d276794f).
 
 ## [1.16.1] - 2026-12-08
 
