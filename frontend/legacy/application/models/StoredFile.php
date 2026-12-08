@@ -2008,6 +2008,9 @@ SQL;
         $utcTimezone = new DateTimeZone('UTC');
 
         $basePath = Config::getBasePath();
+        // 2026-12-08 - loaded by hand: the composer classmap of an installed
+        // vendor/ knows a new class only after "composer dump-autoload"
+        require_once __DIR__ . '/../common/CoverUrl.php';
 
         foreach ($results['aaData'] as &$row) {
             $row['id'] = intval($row['id']);
