@@ -13756,7 +13756,11 @@ hour and a page asks for up to 2000 covers.  The URL is a capability:
 whoever has it sees that one cover without a sign-in (the feed itself
 still needs one).  A new `secret_key` or a storage move turns old URLs
 into the no-cover image until the next draw hands out new ones.
-`library/artwork` stays for links already in browsers.  Cost: the feed
+`library/artwork` stays for links already in browsers.  The feed loads
+`CoverUrl.php` with `require_once`: the composer classmap of an installed
+`vendor/` knows a new class only after `composer dump-autoload` - without
+it the feed failed with "class not found" for about a minute after the
+rollout (10b7c377; nobody drew the library in that minute).  Cost: the feed
 row grows from ~40 to a median 119 characters (max 299).
 
 **Decision 2 - `FcgidMaxProcessesPerClass 25`** (the guard).  At most
