@@ -95,6 +95,50 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 🟢 Passwortstärke für Benutzerkonten - Empfehlung Go (Evaluierung 2026-12-09, wartet auf Operator-Go)
+
+Heute prüft RASTATIME nur „nicht leer“.  Passwörter entstehen an vier Stellen, alle im Legacy-PHP:
+Users-Seite (`AddUser`), eigenes Profil (`EditUser`, Platzhalter `xxxxxx` = unverändert), Zurücksetzen
+per Mail (`PasswordChange`) und Import `users.csv` (nur neue Konten; leer = Zufallspasswort).  Die API
+setzt keine Passwörter (nur `createsuperuser` mit den Django-Validatoren, Standard 8 Zeichen).
+- **Vorschlag:** mindestens 12 Zeichen (Einstellung, 8-64), höchstens 72 Byte, keine Zeichenart-Regeln,
+  Leerzeichen erlaubt (Passphrasen), Sperrliste der 20.000 häufigsten Passwörter (liegt mit Django schon
+  lokal vor, BSD-Lizenz, kein Download), nicht Login, Vor-/Nachname oder E-Mail-Name, kein Ablaufzwang.
+  Gilt beim Setzen; bestehende Passwörter bleiben.  Stufe 2 (eigene Entscheidung): beim nächsten Login
+  prüfen und zum Ändern auffordern (DJ-Streaming-Programme laufen mit dem alten Passwort bis dahin weiter).
+- **Befund 72 Byte:** PHP `password_hash` schneidet bcrypt-Passwörter still nach 72 Byte ab (gemessen mit
+  PHP 8.5.12), Python `bcrypt` 5.0 lehnt sie ab (`verify_password` → False).  Ein längeres Passwort ginge
+  im Legacy-Login, aber nicht über die API.  Die Obergrenze löst das mit.
+- **Aufwand:** Prüfklasse, vier Aufrufstellen, Einstellung, Sperrliste im Repo, Probe, Manual ×4; etwa
+  1 Arbeitstag.  Risiko gering (betrifft nur neu gesetzte Passwörter).
+
+### 🟢 Deaktivierte Tracks in der Library ausgegraut - Empfehlung Go (Evaluierung 2026-12-09, wartet auf Operator-Go)
+
+`disabled` steckt schon in jeder Feed-Zeile (`getLibraryColumns`, auch wenn die Spalte ausgeblendet ist).
+Zeile im `fnRowCallback` markieren (Library, Playlist-Builder, Kalender-Inhalte): grauer Text, halbe
+Deckkraft, Auswahl bleibt erkennbar; Tooltip mit Grund (von Hand / abgelaufen / Enabled From in der
+Zukunft) aus den vorhandenen Feldern.  Etwa 1-2 Stunden + Browser-Test + Manual ×4.  Risiko sehr gering.
+
+### 🟡 24/7-Recorder: Encoder läuft über den Stundenwechsel, Vorlauf je Datei - Defer empfohlen (Evaluierung 2026-12-09)
+
+Messung 2026-12-09 an einer temporären Liquidsoap-Instanz (2.4.6, Dateiwechsel alle 5 s, Proben
+`C:/Temp/optd/rec247_seamless/`): Heute startet `output.file` je Stunde einen neuen Encoder.  An jeder
+Stoßstelle springt die Zeitachse um 9-25 ms, je Wechsel verschieden (mit dem üblichen Trimmen gehen
+1-17 ms verloren, ohne Trimmen kommen bis 25 ms Encoder-Vorlauf dazu) - beim Durchhören ein kleiner Hüpfer.
+- **Machbar (Stufe 1):** `ffmpeg.encode.audio` codiert einmal, `output.file` mit `%audio.copy` wechselt nur
+  die Datei.  Gemessen: Stoßstelle exakt 0 Samples, wenn die Dateien als Bytes aneinandergehängt (oder ohne
+  Trimmen dekodiert) werden.  Einzeln dekodiert fehlen weiter 529 Samples Decoder-Verzögerung (12 ms) plus
+  der Anlauf des Decoders (ohne Bit-Reservoir ~7 ms, mit ~20 ms).
+- **Vorlauf (Stufe 2):** 1 MP3-Frame (26,1 ms bei 44,1 kHz, fast genau die vorgeschlagenen 25 ms) vor
+  jeder Datei würde den Anlauf abfangen.  Einstellung nur in ganzen Frames sinnvoll.  Braucht zwei
+  abwechselnde Ausgaben oder eine Nachbearbeitung, verschiebt die Cue-Zeiten und braucht ein neues Feld im
+  Vertrag (z. B. `preroll_samples`), damit RASTAREWIND den Vorlauf überspringt.
+- **Vorbedingungen:** RASTAREWIND sagt, wie es Stunden aneinanderhängt (Bytes / MSE → Stufe 1 reicht,
+  Vorlauf unnötig; je Datei dekodiert → Stufe 1 + 2 mit genauer Vertragsregel).  Nur MP3 und AAC (Ogg/Opus
+  haben Kopfdaten je Datei).  Recorder auf eigener Clock, damit ein Encoder-Fehler den Sendebus nicht
+  anhält.  Liquidsoap-Neustart in einem ruhigen Fenster.
+- **Aufwand:** Stufe 1 etwa 1 Tag + 24-h-Probe an einer temporären Instanz; Stufe 2 etwa 2-3 Tage.
+
 ### 🟢 Datenbank voll: „Verbindungen für SUPERUSER reserviert“ (Befund 2026-12-07) - Pakete 1-3 GEBAUT + LIVE 2026-12-08 (Go, §23.154), A2.29 ABGENOMMEN 2026-12-08
 
 Analyse 2026-12-08 (nur lesend): 4.152 Zeilen in `legacy.log` (15.11. 14:10-14:51, 22.11. 08:32-08:37,
