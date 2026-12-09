@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Vertrag RASTAREWIND: 192 kbps statt 128 kbps (2026-12-09)** - Die 24/7-Aufnahme läuft seit
+  2026-12-06 22:35 gewollt mit MP3 192 kbps; der Vertrag `docs/integration/RASTAREWIND_EXPORT.md` nannte
+  noch 128 kbps und 58 MB pro Stunde.  Entwurfsrevision c: aktuelle Einstellung 192 kbps, Mengen dafür
+  (86 MB pro Stunde, 2,1 GB pro Tag, Fenster 7 Tage ≈ 17 GB, 30 Tage ≈ 64 GB, 60 Tage ≈ 127 GB), Größe des
+  Datenauszugs mit vollem 7-Tage-Fenster gemessen (≈ 1 MB, wächst mit dem Fenster), und die Stunde einer
+  Format-/Bitratenänderung hat zwei Teile.  Nur Doku, der Export selbst ist unverändert.
+
 ### Fixed
 
 - **Catch-up Export: „Create key pair“ scheiterte im Webserver (2026-12-08)** - Der Knopf unter Settings →

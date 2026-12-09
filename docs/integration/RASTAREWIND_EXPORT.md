@@ -1,9 +1,12 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Draft revision 2026-12-06 b: the window
-length is a studio setting (default 7 days, section 2); hours without a
-cue file (section 5); the sender is built (RASTATIME 23.151).
+confirmed it (section 12).**  Draft revision 2026-12-09 c: the 24/7
+recording runs at MP3 192 kbps since 2026-12-06 (section 4), volume
+figures for it and the extract size measured with a full 7-day window
+(section 10).  Revision 2026-12-06 b: the window length is a studio
+setting (default 7 days, section 2); hours without a cue file
+(section 5); the sender is built (RASTATIME 23.151).
 
 RASTATIME (the studio) pushes the 24/7 recording and a data extract by
 SFTP into an inbox on the VPS of RASTAREWIND, a catch-up player
@@ -119,8 +122,12 @@ calendar day, plus the extract at the top:
   wall clock** (the studio machine runs in the station time zone).  File
   names contain a space.
 - `<ext>` is the 24/7 recording format set in the studio: `mp3`
-  (current setting, 128 kbps), `aac` (raw ADTS stream), `ogg` (Vorbis)
-  or `opus`.  The format may change; the extension always tells.
+  (current setting, 192 kbps since 2026-12-06; 128 kbps before),
+  `aac` (raw ADTS stream), `ogg` (Vorbis) or `opus`.  The format may
+  change; the extension always tells.  A change of format or bitrate
+  takes effect at the next track boundary (the studio restarts its
+  recorder for it), so the hour in which it happens has two parts that
+  differ (2026-12-06 22-00: part 1 128 kbps, part `.2` 192 kbps).
 - A second part `.2` exists when the recorder restarted within the hour
   (the recorder never truncates an existing file) and in the repeated
   hour of the autumn clock change.  A normal hour has one part.
@@ -392,15 +399,20 @@ to `t - offset` in it.  A track spanning the top of the hour has its
 
 ## 10. Volume
 
-At the current setting (MP3 128 kbps): about 58 MB per hour, 1.4 GB per
-day, plus a few KB per hour for meta and cue files and up to about 1 MB
-per extract (about 250 KB for 2 days at the time of writing).
+At the current setting (MP3 192 kbps): about 86 MB per hour, 2.1 GB per
+day, plus a few KB per hour for meta and cue files.  The extract is
+replaced every hour, so only one copy is stored; it grows with N -
+about 1 MB for a full 7-day window (measured 2026-12-09: 207 episodes,
+2,824 history rows), so roughly 4 MB at 30 days and 8 MB at 60 days.
 
-| Window N | Days stored | 128 kbps | 320 kbps |
-|---|---|---|---|
-| 7 (default) | 8 | about 11 GB | about 28 GB |
-| 30 | 31 | about 43 GB | about 107 GB |
-| 60 (maximum) | 61 | about 85 GB | about 211 GB |
+| Window N | Days stored | 128 kbps | 192 kbps (current) | 320 kbps |
+|---|---|---|---|---|
+| 7 (default) | 8 | about 11 GB | about 17 GB | about 28 GB |
+| 30 | 31 | about 43 GB | about 64 GB | about 107 GB |
+| 60 (maximum) | 61 | about 85 GB | about 127 GB | about 211 GB |
+
+Hours recorded before 2026-12-06 22:35 are 128 kbps; at a 7-day window
+they have all left the window by 2026-12-14.
 
 The first start - and every raise of N - uploads the part of the window
 still present at the studio (backfill, oldest first); RASTATIME can
