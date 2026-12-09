@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in den Track-Tabellen (Library-Seite / Dashboard, Kalender-Dialog Schedule Tracks) blass, die Checkbox
   bleibt voll sichtbar und eine ausgewählte Zeile behält ihre Farbe.  Die Spalte *Disabled* nennt den
   Grund: *Yes (expired)*, *Yes (not yet enabled)* oder *Yes (by hand)*.  Bisher sah man den Zustand nur
-  mit der ausgeblendeten Spalte.  Wirkt sofort (JS/CSS) (§23.155).
+  mit der ausgeblendeten Spalte.  Wirkt sofort (JS/CSS) (§23.155, e3d9dbb3).
 
 ### Security
 
@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (Passphrasen).  Die 72-Byte-Grenze behebt nebenbei, dass PHP längere bcrypt-Passwörter still
   abschnitt, während die API sie ablehnte.  Bestehende Passwörter bleiben gültig (auch für DJ-Software);
   `createsuperuser` verlangt ebenfalls 12 Zeichen.  Neue Übersetzungen nach dem Apache-Neustart
-  (§23.155).
+  (§23.155, e3d9dbb3).
 
 ### Changed
 
