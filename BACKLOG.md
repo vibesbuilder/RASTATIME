@@ -95,10 +95,13 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); Abnahme A2.30 offen
+### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); A2.30 ABGENOMMEN 2026-12-09
 
 Gebaut wie vorgeschlagen (Stufe 1).  **Stufe 2** (beim nächsten Login prüfen und zum Ändern
 auffordern) ist nicht gebaut und bräuchte eine eigene Entscheidung.
+- **A2.30 ABGENOMMEN 2026-12-09** (Operator, nach dem Apache-Neustart).  Feinschliff vorher: Erklärung
+  als Tooltip-Symbol, Label ohne Doppelpunkt (fd60543f).  Gegencheck: Settings → General gespeichert
+  16:05 (200), der Wert steht in `cc_pref`, kein Eintrag in `legacy.log` / `error.log`.
 
 Heute prüft RASTATIME nur „nicht leer“.  Passwörter entstehen an vier Stellen, alle im Legacy-PHP:
 Users-Seite (`AddUser`), eigenes Profil (`EditUser`, Platzhalter `xxxxxx` = unverändert), Zurücksetzen
@@ -115,10 +118,11 @@ setzt keine Passwörter (nur `createsuperuser` mit den Django-Validatoren, Stand
 - **Aufwand:** Prüfklasse, vier Aufrufstellen, Einstellung, Sperrliste im Repo, Probe, Manual ×4; etwa
   1 Arbeitstag.  Risiko gering (betrifft nur neu gesetzte Passwörter).
 
-### ✅ Deaktivierte Tracks in der Library ausgegraut - GEBAUT 2026-12-09 (Go des Operators; §23.155); Abnahme A2.30 offen
+### ✅ Deaktivierte Tracks in der Library ausgegraut - GEBAUT 2026-12-09 (Go des Operators; §23.155); A2.30 ABGENOMMEN 2026-12-09
 
 Gebaut mit Zeilen-Klasse (halbe Deckkraft, Checkbox voll) und dem Grund in der Spalte *Disabled*
-statt eines Tooltips.
+statt eines Tooltips.  **A2.30 ABGENOMMEN 2026-12-09** (Operator); vorher im Browser gemessen: 94 von
+2000 Zeilen blass, Checkbox voll, Auswahlfarbe bleibt, Spalte *Yes (expired)*.
 
 `disabled` steckt schon in jeder Feed-Zeile (`getLibraryColumns`, auch wenn die Spalte ausgeblendet ist).
 Zeile im `fnRowCallback` markieren (Library, Playlist-Builder, Kalender-Inhalte): grauer Text, halbe
