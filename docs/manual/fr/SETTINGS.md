@@ -112,6 +112,7 @@ les champs situés plus bas (Live Text Info, Radioplayer Feed).
 | **Public RASTATIME API** | *Enabled* permet aux widgets intégrés dans d'autres sites web de lire les données de programmation. Nécessaire pour les widgets de programme intégrables. |
 | **Afficher le bouton de connexion sur la page radio ?** | Affiche un bouton de connexion sur la page radio publique. |
 | **Désactiver la page radio publique et rediriger vers la connexion ?** | Les visiteurs de l'adresse de la station arrivent directement à la connexion. |
+| **Longueur minimale des mots de passe** (depuis le 09/12/2026) | Le nombre minimal de caractères d'un nouveau mot de passe de compte utilisateur : de 8 à 64, par défaut 12. Les autres règles de mot de passe (pas de mot de passe courant, ni nom d'utilisateur ni noms, au plus 72 octets) sont dans [Utilisateurs et rôles](./USERS_AND_ROLES.md#règles-de-mot-de-passe-depuis-le-09122026). Les mots de passe déjà définis restent valables. |
 
 ### Styling
 

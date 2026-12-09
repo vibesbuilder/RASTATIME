@@ -109,6 +109,10 @@ class PreferenceController extends Zend_Controller_Action
                 }
                 Application_Model_Preference::setRadioPageDisplayLoginButton($values['radioPageLoginButton']);
                 Application_Model_Preference::setRadioPageDisabled($values['radioPageDisabled']);
+                // RASTATIME 2026-12-09 - password policy (absent = keep the stored value)
+                if (isset($values['passwordMinLength'])) {
+                    Application_Model_Preference::setPasswordMinLength($values['passwordMinLength']);
+                }
                 // RASTATIME 2026-09-29 - UI primary colour ('' = default).
                 Application_Model_Preference::SetUiAccentColor($values['uiAccentColor'] ?? '');
                 // RASTATIME 2026-10-26 - UI secondary colour ('' = default).

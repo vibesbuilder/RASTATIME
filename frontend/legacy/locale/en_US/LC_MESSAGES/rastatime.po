@@ -1801,3 +1801,67 @@ msgstr ""
 #: RASTATIME 2026-12-03 library duplicate webstream / line input
 msgid "The line input could not be duplicated: %s"
 msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password needs at least %d characters."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password may be at most %d bytes long (umlauts and other special characters count as two or more)."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "This password is one of the most common passwords."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "This password is a common password with digits or characters added."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password must not contain the login, the first or last name or the name part of the e-mail address."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password needs at least %d different characters."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A password of digits only is not allowed."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A run of consecutive characters (like abcdef or 123456) is not allowed."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A short part repeated (like abcabc) is not allowed."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "password: %s"
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "Minimum Password Length:"
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "New passwords of user accounts need at least this many characters (%d to %d, default %d). They must also not be one of the most common passwords and must not contain the login, the names or the e-mail name. Passwords already set stay valid."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "Please enter a whole number from %d to %d."
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "by hand"
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "expired"
+msgstr ""
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "not yet enabled"
+msgstr ""

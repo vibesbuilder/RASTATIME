@@ -110,6 +110,7 @@ Feed).
 | **Public RASTATIME API** | *Enabled* permite que widgets integrados en otros sitios web lean los datos de la parrilla. Necesario para los widgets de parrilla integrables. |
 | **¿Mostrar el botón de inicio de sesión en la página de radio?** | Muestra un botón de inicio de sesión en la página de radio pública. |
 | **¿Desactivar la página de radio pública y redirigir al inicio de sesión?** | Quien visita la dirección de la emisora llega directamente al inicio de sesión. |
+| **Longitud mínima de la contraseña** (desde el 09/12/2026) | Cuántos caracteres necesita como mínimo una contraseña nueva de una cuenta de usuario: de 8 a 64, por defecto 12. Las demás reglas de contraseña (ninguna contraseña común, ni nombre de usuario ni nombres, como máximo 72 bytes) están en [Usuarios y roles](./USERS_AND_ROLES.md#reglas-de-contraseña-desde-el-09122026). Las contraseñas ya establecidas siguen siendo válidas. |
 
 ### Styling
 

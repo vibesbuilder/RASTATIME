@@ -107,6 +107,42 @@ var AIRTIME = (function (AIRTIME) {
     PODCAST: "podcast",
   });
 
+  // RASTATIME 2026-12-09 - a disabled track (cc_files.disabled, PostgreSQL
+  // bool: true from PDO, "t" from older paths) is greyed out in the table.
+  mod.isDisabledRow = function (row) {
+    var value = row ? row.disabled : null;
+    return value === true || value === "t" || value === "true" || value === 1 || value === "1";
+  };
+
+  // The cause(s) of a disabled row, as untranslated msgids.  The dates are
+  // compared as YYYY-MM-DD with the browser's date: an Expiry Date counts
+  // from 00:00 of that day, an Enabled From until the day itself.
+  mod.disabledCauses = function (row, today) {
+    if (!today) {
+      var now = new Date();
+      today =
+        now.getFullYear() +
+        "-" +
+        ("0" + (now.getMonth() + 1)).slice(-2) +
+        "-" +
+        ("0" + now.getDate()).slice(-2);
+    }
+    var day = function (value) {
+      return value ? String(value).slice(0, 10) : "";
+    };
+    var causes = [];
+    if (day(row.expires_at) && day(row.expires_at) <= today) {
+      causes.push("expired");
+    }
+    if (day(row.enabled_from) && day(row.enabled_from) > today) {
+      causes.push("not yet enabled");
+    }
+    if (!causes.length) {
+      causes.push("by hand");
+    }
+    return causes;
+  };
+
   mod.placeholder = function (mediaType) {
     switch (mediaType) {
       // TODO: remove duplication in a nice way?
@@ -1029,6 +1065,20 @@ var AIRTIME = (function (AIRTIME) {
       return "<input type='checkbox' name='cb_" + row.id + "'>";
     }
 
+    // RASTATIME 2026-12-09 - the Disabled column names the cause.  disabled
+    // = by hand OR Expiry Date reached (from 00:00 of that day) OR Enabled
+    // From still ahead (StoredFile::DISABLED_SQL); the feed carries the two
+    // dates, so only "by hand" is what remains when neither explains it.
+    function renderDisabled(data, type, row) {
+      if (!mod.isDisabledRow(row)) {
+        return "";
+      }
+      var causes = mod.disabledCauses(row).map(function (cause) {
+        return $.i18n._(cause);
+      });
+      return $.i18n._("Yes") + " (" + causes.join(", ") + ")";
+    }
+
     // image is empty from the backend; the showbuilder's fnRowCallback
     // stores the lock icon there for audio the browser cannot play.
     function renderPreview(data, type, row) {
@@ -1335,9 +1385,11 @@ var AIRTIME = (function (AIRTIME) {
         sClass: "library_modified_time",
         sWidth: "155px",
       },
-      /* Disabled - boolean, narrow column. */ {
+      /* Disabled - boolean, narrow column.  RASTATIME 2026-12-09: says why
+         (the row itself is greyed out, see fnRowCallback). */ {
         sTitle: $.i18n._("Disabled"),
         mDataProp: "disabled",
+        mRender: renderDisabled,
         bVisible: false,
         sClass: "library_disabled",
         sWidth: "70px",
@@ -1658,7 +1710,13 @@ var AIRTIME = (function (AIRTIME) {
           }
         });
       },
-      fnRowCallback: AIRTIME.library.fnRowCallback,
+      // RASTATIME 2026-12-09 - disabled tracks are greyed out on every
+      // library screen.  The class sits on the tr, which a ColReorder
+      // invalidate leaves alone, and fnRowCallback runs on every draw.
+      fnRowCallback: function (nRow, aData) {
+        AIRTIME.library.fnRowCallback.apply(this, arguments);
+        $(nRow).toggleClass("lib-disabled", mod.isDisabledRow(aData));
+      },
       fnCreatedRow: function (nRow, aData, iDataIndex, aCells) {
         // RASTATIME 2026-09-29: the cell contents come from the column
         // renderers (see previewIcons); only the click handlers are bound

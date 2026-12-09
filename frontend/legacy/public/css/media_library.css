@@ -34,6 +34,13 @@
 .lib-selected.odd {
     background-color: var(--rt-accent-light);
 }
+/* RASTATIME 2026-12-09 - disabled tracks are greyed out (library.js
+   fnRowCallback).  The opacity sits on the cells, so the row background -
+   stripes and the selection colour above - stays as it is; the checkbox
+   keeps full strength. */
+tr.lib-disabled > td:not(.library_checkbox) {
+    opacity: 0.45;
+}
 
 #library_content {
 	float: left;

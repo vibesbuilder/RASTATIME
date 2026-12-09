@@ -18,3 +18,4 @@
 *.pdf binary
 *.zip binary
 *.tar.gz binary
+*.gz binary

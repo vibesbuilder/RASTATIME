@@ -138,7 +138,7 @@ diálogo para ese usuario.
 | Campo | Notas |
 |---|---|
 | **Nombre de usuario** | El nombre de inicio de sesión. |
-| **Contraseña** / **Verificar contraseña** | Obligatoria para un usuario nuevo.  Al editar, deje el texto de relleno para conservar la contraseña. |
+| **Contraseña** / **Verificar contraseña** | Obligatoria para un usuario nuevo.  Al editar, deje el texto de relleno para conservar la contraseña.  Una contraseña nueva debe cumplir las [reglas de contraseña](#reglas-de-contraseña-desde-el-09122026). |
 | **Nombre**, **Apellido** | Se muestran en las listas de usuarios y como presentador del programa. |
 | **Correo electrónico** | Dirección de contacto. |
 | **Teléfono móvil**, **Skype**, **Jabber** | Campos de contacto opcionales. |
@@ -161,7 +161,8 @@ de lectura, cambie el tipo a Invitado.
 
 Ajustes → Importar / Exportar incluye los usuarios como `users.csv` -
 sin contraseñas; al importar, solo se asigna una contraseña a las
-cuentas nuevas.  Vea [Importar / Exportar](./IMPORT_EXPORT.md).
+cuentas nuevas, y debe cumplir las [reglas de contraseña](#reglas-de-contraseña-desde-el-09122026)
+(si no, la vista previa rechaza la fila).  Vea [Importar / Exportar](./IMPORT_EXPORT.md).
 
 ---
 
@@ -229,6 +230,35 @@ puntos de montaje figuran en el capítulo [Streams](./STREAMS.md).
   recargarse (F5) antes de guardar.
 
 ---
+
+### Reglas de contraseña (desde el 09/12/2026)
+
+Toda contraseña que se **establece** - un usuario nuevo, una contraseña
+nueva en Ajustes → Usuarios o en Mi Perfil, el enlace de
+restablecimiento de la página de inicio de sesión y la columna de
+contraseña de `users.csv` - debe cumplir estas reglas; si no, el campo
+indica por qué se rechazó y no se guarda nada:
+
+- al menos **12 caracteres** (Ajustes → General → Station →
+  *Longitud mínima de la contraseña*, de 8 a 64);
+- como máximo **72 bytes** - las letras con tilde y otros caracteres
+  especiales cuentan como dos o más (bcrypt, con el que se guardan las
+  contraseñas, no lee más allá);
+- no es una de las aproximadamente 20.000 **contraseñas más comunes**,
+  ni una de ellas con solo cifras o caracteres añadidos al principio o
+  al final (`password1234`);
+- no contiene el **nombre de usuario**, el **nombre o el apellido** ni
+  la **parte del nombre de la dirección de correo** (cada uno a partir
+  de 4 caracteres);
+- al menos 5 caracteres distintos, no solo cifras, ninguna serie como
+  `abcdefghijkl` y ninguna parte corta repetida como `abcabcabcabc`.
+
+No hay reglas sobre mayúsculas, cifras o símbolos, y se permiten
+espacios: una frase de varias palabras (`prado verde junto al río`) es
+la contraseña fuerte más sencilla.  Las contraseñas establecidas antes
+del 09/12/2026 siguen siendo válidas - las reglas se aplican la próxima
+vez que se establece una contraseña - y el software de streaming de un
+DJ sigue funcionando con la contraseña que tiene guardada.
 
 ### Cómo se guardan las contraseñas (desde el 27/10/2026)
 

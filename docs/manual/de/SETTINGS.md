@@ -110,6 +110,7 @@ konnte ein solches Speichern die weiter unten liegenden Felder leeren
 | **Public RASTATIME API** | *Enabled* erlaubt Widgets, die in andere Websites eingebettet sind, die Sendeplan-Daten zu lesen. Nötig für die einbettbaren Sendeplan-Widgets. |
 | **Login-Knopf auf der Radio-Seite anzeigen?** | Zeigt einen Anmelde-Knopf auf der öffentlichen Radio-Seite. |
 | **Öffentliche Radio-Seite abschalten und zur Anmeldung umleiten?** | Besucher der Stationsadresse landen direkt bei der Anmeldung. |
+| **Mindestlänge für Passwörter** (seit 09.12.2026) | Wie viele Zeichen ein neues Passwort eines Benutzerkontos mindestens braucht: 8 bis 64, Standard 12. Die übrigen Passwortregeln (keine häufigen Passwörter, kein Benutzername und keine Namen, höchstens 72 Byte) stehen unter [Benutzer und Rollen](./USERS_AND_ROLES.md#passwortregeln-seit-09122026). Bereits gesetzte Passwörter bleiben gültig. |
 
 ### Styling
 

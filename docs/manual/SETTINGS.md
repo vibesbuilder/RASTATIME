@@ -105,6 +105,7 @@ again.  Before, such a save could empty the fields further down
 | **Public RASTATIME API** | *Enabled* lets external widgets embedded in other websites read the schedule data. Required for the embeddable schedule widgets. |
 | **Display login button on your Radio Page?** | Shows a login button on the public radio page. |
 | **Disable the public radio page and redirect to the login page?** | Visitors of the station address go straight to the login. |
+| **Minimum Password Length** (since 2026-12-09) | How many characters a new password of a user account needs at least: 8 to 64, default 12. The other password rules (no common passwords, no user name or names, at most 72 bytes) are in [Users and Roles](./USERS_AND_ROLES.md#password-rules-since-2026-12-09). Passwords already set stay valid. |
 
 ### Styling
 

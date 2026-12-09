@@ -372,6 +372,32 @@ class Application_Form_GeneralPreferences extends Zend_Form_SubForm
         $radioPageDisabled->setValue($radioPageDisabledValue);
         $this->addElement($radioPageDisabled);
 
+        // RASTATIME 2026-12-09 - password policy (Application_Model_PasswordPolicy)
+        $this->addElement('text', 'passwordMinLength', [
+            'class' => 'input_text',
+            'label' => _('Minimum Password Length:'),
+            'description' => sprintf(
+                _('New passwords of user accounts need at least this many characters (%d to %d, default %d). They must also not be one of the most common passwords and must not contain the login, the names or the e-mail name. Passwords already set stay valid.'),
+                Application_Model_PasswordPolicy::MIN_LENGTH_LOW,
+                Application_Model_PasswordPolicy::MIN_LENGTH_HIGH,
+                Application_Model_PasswordPolicy::MIN_LENGTH_DEFAULT
+            ),
+            'required' => true,
+            'filters' => ['StringTrim'],
+            'validators' => [
+                ['regex', false, ['/^\d{1,2}$/', 'messages' => sprintf(
+                    _('Please enter a whole number from %d to %d.'),
+                    Application_Model_PasswordPolicy::MIN_LENGTH_LOW,
+                    Application_Model_PasswordPolicy::MIN_LENGTH_HIGH
+                )]],
+                Application_Form_Helper_ValidationTypes::overrideBetweenValidator(
+                    Application_Model_PasswordPolicy::MIN_LENGTH_LOW,
+                    Application_Model_PasswordPolicy::MIN_LENGTH_HIGH
+                ),
+            ],
+            'value' => Application_Model_Preference::getPasswordMinLength(),
+        ]);
+
         // RASTATIME 2026-05-15 - Feature Previews removed: phantom setting, never
         // consumed by any code path. Form element + render + Preference accessors
         // + PreferenceController save line all deleted. cc_pref row left in place

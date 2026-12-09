@@ -9,15 +9,15 @@ class Application_Form_PasswordChange extends Zend_Form
         ]);
 
         $notEmptyValidator = Application_Form_Helper_ValidationTypes::overrideNotEmptyValidator();
-        $stringLengthValidator = Application_Form_Helper_ValidationTypes::overrideStringLengthValidator(6, 80);
 
+        // RASTATIME 2026-12-09 - the length (6..80 characters before) is part
+        // of the password policy now, see isValid().
         $this->addElement('password', 'password', [
             'label' => _('Password'),
             'required' => true,
             'filters' => ['stringTrim'],
             'validators' => [
                 $notEmptyValidator,
-                $stringLengthValidator,
             ],
             'decorators' => [
                 'ViewHelper',
@@ -47,5 +47,37 @@ class Application_Form_PasswordChange extends Zend_Form
                 'ViewHelper',
             ],
         ]);
+    }
+
+    /** @var null|CcSubjs the account of the reset link (login, names, e-mail for the policy) */
+    private $account;
+
+    public function setAccount(?CcSubjs $account): self
+    {
+        $this->account = $account;
+
+        return $this;
+    }
+
+    // RASTATIME 2026-12-09 - password policy (Application_Model_PasswordPolicy).
+    public function isValid($data)
+    {
+        $valid = parent::isValid($data);
+        $password = (string) $this->getValue('password');
+        if ($password !== '') {
+            $context = $this->account ? [
+                'login' => $this->account->getDbLogin(),
+                'first_name' => $this->account->getDbFirstName(),
+                'last_name' => $this->account->getDbLastName(),
+                'email' => $this->account->getDbEmail(),
+            ] : [];
+            $problems = Application_Model_PasswordPolicy::problems($password, $context);
+            if ($problems) {
+                $this->getElement('password')->addErrors($problems);
+                $valid = false;
+            }
+        }
+
+        return $valid;
     }
 }

@@ -91,6 +91,9 @@ refused.
 
 **Passwords never leave the station.** The export writes the
 `password` column empty. On import it sets the password of a new user;
+since 2026-12-09 that password has to meet the
+[password rules](./USERS_AND_ROLES.md#password-rules-since-2026-12-09),
+otherwise the preview refuses the row and names the reason;
 without it the account gets a random password that nobody knows — set
 the real one under Settings → Users before the first login. With
 *replace*, an existing login gets the new names, e-mail, phone, Skype,

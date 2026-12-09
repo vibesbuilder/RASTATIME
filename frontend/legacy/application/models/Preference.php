@@ -3441,6 +3441,26 @@ class Application_Model_Preference
         self::setValue('teaser_soon_one_show_minutes', max(0, min(self::TEASER_MINUTES_MAX, (int) $value)));
     }
 
+    /**
+     * RASTATIME 2026-12-09 - Settings -> General -> Minimum Password Length
+     * (Application_Model_PasswordPolicy); unset or not a number = 12, always
+     * kept within 8..64.
+     */
+    public static function getPasswordMinLength(): int
+    {
+        $raw = self::getValue('password_min_length');
+        if ($raw === '' || $raw === null || !is_numeric($raw)) {
+            return Application_Model_PasswordPolicy::MIN_LENGTH_DEFAULT;
+        }
+
+        return Application_Model_PasswordPolicy::clampMinLength((int) $raw);
+    }
+
+    public static function setPasswordMinLength($value)
+    {
+        self::setValue('password_min_length', Application_Model_PasswordPolicy::clampMinLength((int) $value));
+    }
+
     public static function getTrafficAlertBlockId()
     {
         return (int) self::getValue('traffic_alert_block_id');

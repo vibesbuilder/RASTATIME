@@ -102,7 +102,11 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
+        # RASTATIME 2026-12-09 - the same minimum as the legacy password policy
+        # (Application_Model_PasswordPolicy, default 12); only createsuperuser
+        # and changepassword run these, the web UI sets passwords in PHP.
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 12},
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",

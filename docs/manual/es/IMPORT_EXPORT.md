@@ -97,7 +97,9 @@ sigue rechazándose.
 
 **Las contraseñas nunca salen de la emisora.** La exportación deja
 vacía la columna `password`. Al importar, define la contraseña de un
-usuario nuevo; sin ella, la cuenta recibe una contraseña aleatoria que
+usuario nuevo; desde el 09/12/2026 esa contraseña debe cumplir las
+[reglas de contraseña](./USERS_AND_ROLES.md#reglas-de-contraseña-desde-el-09122026); si no, la vista
+previa rechaza la fila e indica el motivo; sin ella, la cuenta recibe una contraseña aleatoria que
 nadie conoce: defina la real en Ajustes → Usuarios antes del primer
 inicio de sesión. Con *reemplazar*, un login existente recibe los
 nuevos nombres, correo, teléfono, Skype, Jabber y tipo, pero conserva

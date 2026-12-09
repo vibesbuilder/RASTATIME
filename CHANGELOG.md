@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Deaktivierte Tracks in der Library ausgegraut (2026-12-09)** - Tracks mit *Track disabled* erscheinen
+  in den Track-Tabellen (Library-Seite / Dashboard, Kalender-Dialog Schedule Tracks) blass, die Checkbox
+  bleibt voll sichtbar und eine ausgewählte Zeile behält ihre Farbe.  Die Spalte *Disabled* nennt den
+  Grund: *Yes (expired)*, *Yes (not yet enabled)* oder *Yes (by hand)*.  Bisher sah man den Zustand nur
+  mit der ausgeblendeten Spalte.  Wirkt sofort (JS/CSS) (§23.155).
+
+### Security
+
+- **Passwortregeln für Benutzerkonten (2026-12-09)** - Bisher galt nur „nicht leer“.  Jedes neu gesetzte
+  Passwort (Settings → Users, My Profile, Zurücksetzen-Link, `users.csv`) braucht jetzt mindestens 12
+  Zeichen (Settings → General → *Minimum Password Length*, 8-64), höchstens 72 Byte, ist keines der
+  19.640 häufigsten Passwörter (Liste aus Django, BSD) und auch keines mit nur angehängten Ziffern oder
+  Zeichen, enthält weder Login noch Vor-/Nachname noch E-Mail-Namen und hat mindestens 5 verschiedene
+  Zeichen, keine Folge, keine Wiederholung.  Keine Zeichenart-Regeln, Leerzeichen erlaubt
+  (Passphrasen).  Die 72-Byte-Grenze behebt nebenbei, dass PHP längere bcrypt-Passwörter still
+  abschnitt, während die API sie ablehnte.  Bestehende Passwörter bleiben gültig (auch für DJ-Software);
+  `createsuperuser` verlangt ebenfalls 12 Zeichen.  Neue Übersetzungen nach dem Apache-Neustart
+  (§23.155).
+
 ### Changed
 
 - **Vertrag RASTAREWIND: 192 kbps statt 128 kbps (2026-12-09)** - Die 24/7-Aufnahme läuft seit

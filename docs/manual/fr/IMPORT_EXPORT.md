@@ -98,7 +98,9 @@ toujours refusée.
 
 **Les mots de passe ne quittent jamais la station.** L'export laisse
 la colonne `password` vide. À l'import, elle définit le mot de passe
-d'un nouvel utilisateur ; sans elle, le compte reçoit un mot de passe
+d'un nouvel utilisateur ; depuis le 09/12/2026, ce mot de passe doit
+respecter les [règles de mot de passe](./USERS_AND_ROLES.md#règles-de-mot-de-passe-depuis-le-09122026),
+sinon l'aperçu refuse la ligne et en indique la raison ; sans elle, le compte reçoit un mot de passe
 aléatoire que personne ne connaît — définissez le vrai sous Paramètres
 → Utilisateurs avant la première connexion. Avec *remplacer*, un
 identifiant existant reçoit les nouveaux noms, e-mail, téléphone,

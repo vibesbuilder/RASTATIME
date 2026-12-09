@@ -175,7 +175,24 @@ class Application_Service_ImportExportUsers extends Application_Service_ImportEx
         }
         $existing = self::findUser($record['name']);
         if ($existing === null) {
-            return self::ok($record['password'] === '' ? [_('no password in the file - the account gets a random one; set it under Settings -> Users')] : []);
+            if ($record['password'] === '') {
+                return self::ok([_('no password in the file - the account gets a random one; set it under Settings -> Users')]);
+            }
+            // RASTATIME 2026-12-09 - a password from the file meets the same
+            // policy as one typed under Settings -> Users.
+            $problems = Application_Model_PasswordPolicy::problems($record['password'], [
+                'login' => $record['name'],
+                'first_name' => $record['first_name'],
+                'last_name' => $record['last_name'],
+                'email' => $record['email'],
+            ]);
+            if ($problems) {
+                return self::error(array_map(function ($problem) {
+                    return sprintf(_('password: %s'), $problem);
+                }, $problems));
+            }
+
+            return self::ok();
         }
         if ($ctx['conflict'] !== 'replace') {
             return self::skip(sprintf(_('a user with the login "%s" exists already'), $record['name']));

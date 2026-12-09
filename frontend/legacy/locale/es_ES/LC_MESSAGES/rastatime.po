@@ -9878,3 +9878,67 @@ msgstr "¿Reemplazar las %s secciones de palabra de la lista por las del histori
 #: RASTATIME 2026-12-06 sections linked to the broadcast log (P3 B)
 msgid "%s spoken-word section(s) from the broadcast log - check them, then click Save."
 msgstr "%s sección(es) de palabra del historial de emisión - revíselas y haga clic en Guardar."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password needs at least %d characters."
+msgstr "La contraseña necesita al menos %d caracteres."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password may be at most %d bytes long (umlauts and other special characters count as two or more)."
+msgstr "La contraseña puede tener como máximo %d bytes (las vocales acentuadas y otros caracteres especiales cuentan como dos o más)."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "This password is one of the most common passwords."
+msgstr "Esta contraseña es una de las más comunes."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "This password is a common password with digits or characters added."
+msgstr "Esta contraseña es una contraseña común con cifras o caracteres añadidos."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password must not contain the login, the first or last name or the name part of the e-mail address."
+msgstr "La contraseña no debe contener el nombre de usuario, el nombre o el apellido ni la parte del nombre de la dirección de correo."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "The password needs at least %d different characters."
+msgstr "La contraseña necesita al menos %d caracteres distintos."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A password of digits only is not allowed."
+msgstr "No se permite una contraseña solo de cifras."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A run of consecutive characters (like abcdef or 123456) is not allowed."
+msgstr "No se permite una serie de caracteres consecutivos (como abcdef o 123456)."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "A short part repeated (like abcabc) is not allowed."
+msgstr "No se permite repetir una parte corta (como abcabc)."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "password: %s"
+msgstr "contraseña: %s"
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "Minimum Password Length:"
+msgstr "Longitud mínima de la contraseña:"
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "New passwords of user accounts need at least this many characters (%d to %d, default %d). They must also not be one of the most common passwords and must not contain the login, the names or the e-mail name. Passwords already set stay valid."
+msgstr "Las contraseñas nuevas de las cuentas de usuario necesitan al menos este número de caracteres (de %d a %d, por defecto %d). Además, no pueden ser una de las contraseñas más comunes ni contener el nombre de usuario, los nombres o el nombre del correo. Las contraseñas ya establecidas siguen siendo válidas."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "Please enter a whole number from %d to %d."
+msgstr "Introduzca un número entero de %d a %d."
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "by hand"
+msgstr "a mano"
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "expired"
+msgstr "caducado"
+
+#: RASTATIME 2026-12-09 password policy / library disabled cause
+msgid "not yet enabled"
+msgstr "aún no activo"

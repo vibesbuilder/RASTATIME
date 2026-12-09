@@ -135,6 +135,15 @@ the table always opens on page 1. While you scroll through the
 rows, the search line, the column headers and the pager stay in
 view.
 
+**Disabled tracks are greyed out** (since 2026-12-09): a track with
+*Track disabled* is shown faint in the track tables - the Library
+page, the dashboard and the calendar's **Schedule Tracks** dialog;
+a selected row keeps its selection colour.  Switch on the column
+**Disabled** to see why: *Yes (by hand)*, *Yes (expired)* or
+*Yes (not yet enabled)*.  A disabled track is not picked by smart
+blocks (see *Track disabled* under
+[Editing track metadata](#editing-track-metadata)).
+
 ---
 
 ## 2. Tracks

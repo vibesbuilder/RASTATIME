@@ -137,7 +137,7 @@ denselben Dialog für diesen Benutzer.
 | Feld | Hinweise |
 |---|---|
 | **Benutzername** | Der Login-Name. |
-| **Passwort** / **Passwort bestätigen** | Für einen neuen Benutzer Pflicht.  Beim Bearbeiten den Platzhalter stehen lassen, um das Passwort zu behalten. |
+| **Passwort** / **Passwort bestätigen** | Für einen neuen Benutzer Pflicht.  Beim Bearbeiten den Platzhalter stehen lassen, um das Passwort zu behalten.  Ein neues Passwort muss die [Passwortregeln](#passwortregeln-seit-09122026) erfüllen. |
 | **Vorname**, **Nachname** | Erscheinen in den Benutzerlisten und als Sendungs-Host. |
 | **E-Mail** | Kontaktadresse. |
 | **Mobiltelefon**, **Skype**, **Jabber** | Freiwillige Kontaktfelder. |
@@ -160,7 +160,8 @@ Lesezugriff bleiben, ändern Sie den Typ auf Gast.
 
 Einstellungen → Import / Export führt die Benutzer als `users.csv` -
 ohne Passwörter; beim Import wird ein Passwort nur für neue Konten
-gesetzt.  Siehe [Import / Export](./IMPORT_EXPORT.md).
+gesetzt, und es muss die [Passwortregeln](#passwortregeln-seit-09122026) erfüllen (sonst
+lehnt die Vorschau die Zeile ab).  Siehe [Import / Export](./IMPORT_EXPORT.md).
 
 ---
 
@@ -228,6 +229,34 @@ Es gibt **keine persönlichen API-Schlüssel**.
   braucht vor dem Speichern eventuell ein Neuladen (F5).
 
 ---
+
+### Passwortregeln (seit 09.12.2026)
+
+Jedes Passwort, das **gesetzt** wird - ein neuer Benutzer, ein neues
+Passwort unter Einstellungen → Benutzer oder in Mein Profil, der
+Zurücksetzen-Link der Anmeldeseite und die Passwort-Spalte von
+`users.csv` -, muss diese Regeln erfüllen; sonst sagt das Feld, warum
+es abgelehnt wurde, und nichts wird gespeichert:
+
+- mindestens **12 Zeichen** (Einstellungen → Allgemein → Station →
+  *Mindestlänge für Passwörter*, 8 bis 64);
+- höchstens **72 Byte** - Buchstaben mit Umlaut und andere
+  Sonderzeichen zählen doppelt oder mehr (bcrypt, mit dem Passwörter
+  gespeichert werden, liest nicht weiter);
+- keines der etwa 20.000 **häufigsten Passwörter** und auch keines, an
+  das vorne oder hinten nur Ziffern oder Zeichen angehängt sind
+  (`password1234`);
+- enthält weder den **Benutzernamen** noch den **Vor- oder Nachnamen**
+  noch den **Namensteil der E-Mail-Adresse** (jeweils ab 4 Zeichen);
+- mindestens 5 verschiedene Zeichen, nicht nur Ziffern, keine Folge wie
+  `abcdefghijkl` und kein wiederholter kurzer Teil wie `abcabcabcabc`.
+
+Regeln zu Großbuchstaben, Ziffern oder Sonderzeichen gibt es nicht, und
+Leerzeichen sind erlaubt: Ein Merksatz aus mehreren Wörtern
+(`grüne Wiese am Fluss`) ist das einfachste starke Passwort.  Vor dem
+09.12.2026 gesetzte Passwörter bleiben gültig - die Regeln greifen beim
+nächsten Setzen eines Passworts -, und die Streaming-Software eines DJs
+funktioniert mit dem gespeicherten Passwort weiter.
 
 ### Wie Passwörter gespeichert werden (seit 27.10.2026)
 

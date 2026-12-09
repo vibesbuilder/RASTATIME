@@ -1,10 +1,15 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.186
-Date: 2026-12-08
+Draft version: 0.187
+Date: 2026-12-09
 
 > **Revision history**
+> - **0.187 (2026-12-09)** - Password policy for user accounts: every password that is set
+>   (Settings -> Users, My profile, reset link, users.csv) needs 12+ characters (setting 8-64),
+>   at most 72 bytes (bcrypt), is not a common password or one with characters added, holds no
+>   login / name / e-mail name; stored passwords stay valid.  Disabled tracks are greyed out in
+>   the library tables, the Disabled column names the cause (§23.155).
 > - **0.186 (2026-12-08)** - Database connections: library covers come from a signed
 >   `cover.php` URL answered without the application, session or database; at most 25 php-cgi
 >   (`FcgidMaxProcessesPerClass`); PLAYOUT threads close their own connections when they end
@@ -13819,3 +13824,100 @@ MAC / version / path / root changed, array and NUL parameters, sizes,
 another secret key); `C:/Temp/optd/cover_cgi_test.sh` through php-cgi
 (cover, 304, bad MAC and no parameters -> no-cover 200, size 64, HEAD);
 TEST_PLAN A2.29.
+
+### 23.155 Password Policy for User Accounts; Disabled Tracks Greyed Out in the Library (2026-12-09)
+
+**Context.**  Up to now RASTATIME only checked that a password was not
+empty (the reset link: 6-80 characters).  Passwords are set in four
+places, all in the legacy PHP: Settings -> Users (`AddUser`), My profile
+(`EditUser`, placeholder `xxxxxx` = unchanged), the reset link of the
+login page (`PasswordChange`) and the `users.csv` import (new accounts
+only; empty = random password).  The API sets no passwords; only the
+management commands (`createsuperuser`, `changepassword`) run Django's
+`AUTH_PASSWORD_VALIDATORS`.  A measured side finding: PHP's
+`password_hash` cuts bcrypt input after 72 bytes without a word (PHP
+8.5.12), while Python `bcrypt` 5.0 refuses it (`verify_password` ->
+False) - an account with a longer password could log in on the web but
+not through the API's Basic Auth.  Second request: tracks with *Track
+disabled* (§23.98-23.100) were not visible as such in the library unless
+the hidden *Disabled* column was switched on.  Operator Go 2026-12-09 for
+both ("12 characters"); the 24/7 recorder from the same evaluation stays
+Defer (BACKLOG).
+
+**Decision 1 - one policy class** (`Application_Model_PasswordPolicy`,
+a model so Zend autoloads it without the composer classmap).
+`problems($password, $context, $minLength = null)` returns the
+translated reasons, empty = acceptable:
+- at least *Minimum Password Length* characters (cc_pref
+  `password_min_length`, Settings -> General -> Station, default 12,
+  clamped to 8-64; counted with `mb_strlen`);
+- at most 72 bytes (`strlen`) - the bcrypt limit, which also removes the
+  PHP / Python difference above;
+- not one of the 19,640 common passwords Django 5.2 ships
+  (`application/data/common-passwords.txt.gz`, copied from the local
+  Django install - no download - with its BSD licence beside it),
+  compared lowercased; also not when the "core" (letters only, digits /
+  symbols / spaces stripped at both ends, 4+ characters) is on the list
+  (`password1234`, `iloveyou2026!`);
+- not containing the login, first name, last name or the part of the
+  e-mail address before `@` (each from 4 characters on, case-insensitive);
+- at least 5 different characters, not digits only, not one run of
+  +1 / -1 steps over the whole string, not one short part repeated.
+
+No rules about capitals, digits or symbols, spaces allowed, no expiry:
+pass phrases are the intended strong password (current NIST SP 800-63B
+direction).  The password itself is never logged or returned; an
+unreadable list only logs a warning and skips that check.
+
+**Decision 2 - checked where a password is set, never at login.**
+`AddUser::isValid` (new user, or an existing one whose field is not the
+placeholder; the login of an existing user is read from `cc_subjs`
+because the field is read-only), `EditUser::isValid` (not the
+placeholder), `PasswordChange` (`setAccount()` from
+`LoginController::passwordChangeAction`; the old `StringLength(6, 80)`
+is gone - the policy covers the bounds), and
+`ImportExportUsers::validate` (a new user with a password; the reasons
+come back as `password: ...` and the preview refuses the row).  The
+reasons appear under the field as form errors.  Stored passwords stay
+valid: a DJ's streaming software keeps its password, and the rules apply
+the next time a password is set.  Prompting at the next login to change a
+weak password (stage 2 of the evaluation) is not built.
+
+**Decision 3 - the Django side follows.**  `MinimumLengthValidator`
+gets `min_length: 12` in `settings/_internal.py`, so `createsuperuser`
+asks for the same minimum.  The other Django validators (similarity,
+common, numeric) were already active there.
+
+**Decision 4 - greyed-out rows** (`library.js`, `media_library.css`).
+The library feed carries `disabled`, `expires_at` and `enabled_from` in
+every row, also when the column is hidden.  The table's
+`fnRowCallback` toggles `tr.lib-disabled` (the row class, because
+ColReorder's invalidate rewrites cell content), CSS
+`tr.lib-disabled > td:not(.library_checkbox) { opacity: 0.45 }` - the
+checkbox stays fully visible and a selected row keeps its colour.  The
+*Disabled* column gets a renderer: *Yes (expired)* when the expiry date
+is reached, *Yes (not yet enabled)* when the enable date lies ahead,
+otherwise *Yes (by hand)* (both dates can apply), compared with the
+browser's date.  This covers the tables built by `libraryInit()`: the
+Library page / dashboard and the calendar's Schedule Tracks dialog.
+
+**Rollout.**  PHP, JS and CSS are live with the next request (asset URLs
+carry a checksum).  The new translations (`rastatime.mo` de / fr / es)
+need the Apache restart (php-cgi caches the catalog); until then the new
+texts appear in English.  The Django setting matters only for the next
+`createsuperuser`.
+
+**Risk.**  Low.  Only newly set passwords are affected; nobody is locked
+out.  An admin who types a short password for a new user gets the
+reasons under the field instead of a saved account.  The list check is a
+hash lookup (19,640 entries, read once per request that sets a
+password).  The greying is presentation only.
+
+**Checks.**  `C:/Temp/optd/password_policy_probe.php [de_DE]` 48/48
+(22 policy cases incl. umlauts, 72 bytes, core, context, run, repetition;
+clamp; stored minimum; `AddUser` new / placeholder / existing user with
+the login from the database; `EditUser`; `PasswordChange` with the
+rendered reasons; `users.csv` validate; the settings element and its view
+script; nothing written); the JS cause logic checked in the browser
+against the served `library.js` (12 cases); 195 disabled tracks in the
+library at the time (194 expired, 1 by hand).  TEST_PLAN A2.30.

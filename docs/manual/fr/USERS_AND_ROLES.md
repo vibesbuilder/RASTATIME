@@ -142,7 +142,7 @@ ligne ouvre la même boîte pour cet utilisateur.
 | Champ | Remarques |
 |---|---|
 | **Nom d'utilisateur** | Le nom de connexion. |
-| **Mot de passe** / **Vérifier le mot de passe** | Obligatoire pour un nouvel utilisateur.  En modification, laissez le texte de remplacement pour garder le mot de passe. |
+| **Mot de passe** / **Vérifier le mot de passe** | Obligatoire pour un nouvel utilisateur.  En modification, laissez le texte de remplacement pour garder le mot de passe.  Un nouveau mot de passe doit respecter les [règles de mot de passe](#règles-de-mot-de-passe-depuis-le-09122026). |
 | **Prénom**, **Nom** | Affichés dans les listes d'utilisateurs et comme animateur d'émission. |
 | **E-mail** | Adresse de contact. |
 | **Téléphone mobile**, **Skype**, **Jabber** | Champs de contact facultatifs. |
@@ -166,7 +166,8 @@ pour ne laisser qu'un accès en lecture, passez le type à Invité.
 
 Paramètres → Import / Export contient les utilisateurs sous forme de
 `users.csv` - sans mots de passe ; à l'import, un mot de passe n'est
-défini que pour les nouveaux comptes.  Voir
+défini que pour les nouveaux comptes, et il doit respecter les
+[règles de mot de passe](#règles-de-mot-de-passe-depuis-le-09122026) (sinon l'aperçu refuse la ligne).  Voir
 [Import / Export](./IMPORT_EXPORT.md).
 
 ---
@@ -237,6 +238,37 @@ Il n'existe **pas de clés API personnelles**.
   nécessiter un rechargement (F5) avant d'enregistrer.
 
 ---
+
+### Règles de mot de passe (depuis le 09/12/2026)
+
+Tout mot de passe qui est **défini** - un nouvel utilisateur, un nouveau
+mot de passe sous Paramètres → Utilisateurs ou dans Mon profil, le lien
+de réinitialisation de la page de connexion et la colonne mot de passe
+de `users.csv` - doit respecter ces règles ; sinon, le champ indique
+pourquoi il a été refusé et rien n'est enregistré :
+
+- au moins **12 caractères** (Paramètres → Général → Station →
+  *Longueur minimale des mots de passe*, de 8 à 64) ;
+- au plus **72 octets** - les lettres accentuées et autres caractères
+  spéciaux comptent pour deux ou plus (bcrypt, qui sert à stocker les
+  mots de passe, ne lit pas au-delà) ;
+- pas l'un des quelque 20 000 **mots de passe les plus courants**, ni
+  l'un d'eux auquel on a seulement ajouté des chiffres ou des caractères
+  au début ou à la fin (`password1234`) ;
+- ne contient ni le **nom d'utilisateur**, ni le **prénom ou le nom**,
+  ni la **partie nom de l'adresse e-mail** (chacun à partir de
+  4 caractères) ;
+- au moins 5 caractères différents, pas uniquement des chiffres, pas de
+  suite comme `abcdefghijkl` et pas de courte séquence répétée comme
+  `abcabcabcabc`.
+
+Il n'y a pas de règle sur les majuscules, les chiffres ou les symboles,
+et les espaces sont autorisés : une phrase de passe de plusieurs mots
+(`prairie verte au bord du fleuve`) est le mot de passe fort le plus
+simple.  Les mots de passe définis avant le 09/12/2026 restent
+valables - les règles s'appliquent la prochaine fois qu'un mot de passe
+est défini - et le logiciel de diffusion d'un DJ continue de fonctionner
+avec le mot de passe qu'il contient.
 
 ### Comment les mots de passe sont stockés (depuis le 27/10/2026)
 

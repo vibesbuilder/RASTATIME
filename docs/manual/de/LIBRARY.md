@@ -147,6 +147,16 @@ gemerkt — die Tabelle öffnet immer auf Seite 1. Beim Scrollen
 durch die Zeilen bleiben Suchzeile, Spaltenüberschriften und
 Seitenleiste sichtbar.
 
+**Deaktivierte Tracks sind ausgegraut** (seit 2026-12-09): Ein Track
+mit *Track deaktiviert* erscheint in den Track-Tabellen blass - auf
+der Library-Seite, im Dashboard und im Kalender-Dialog
+**Sendungsinhalte verwalten**; eine ausgewählte Zeile behält ihre
+Auswahlfarbe.  Blenden Sie die Spalte **Deaktiviert** ein, um den
+Grund zu sehen: *Ja (von Hand)*, *Ja (abgelaufen)* oder *Ja (noch
+nicht aktiv)*.  Ein deaktivierter Track wird von Smart Blocks nicht
+ausgewählt (siehe *Track deaktiviert* unter
+[Track-Metadaten bearbeiten](#track-metadaten-bearbeiten)).
+
 ---
 
 ## 2. Tracks

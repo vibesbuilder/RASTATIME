@@ -30,6 +30,9 @@
 
         <?php echo $this->element->getElement('radioPageDisabled')->renderViewHelper() ?>
         <?php echo $this->element->getElement('radioPageDisabled')->renderLabel() ?>
+
+        <?php /* RASTATIME 2026-12-09 - password policy */ ?>
+        <?php echo $this->element->getElement('passwordMinLength')->render() ?>
         </dl>
     </fieldset>
 </div>

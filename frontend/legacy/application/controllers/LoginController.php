@@ -215,6 +215,7 @@ class LoginController extends Zend_Controller_Action
             $this->_helper->redirector('index', 'login');
         }
 
+        $form->setAccount($user);
         if ($request->isPost() && $form->isValid($request->getPost())) {
             $user->setDbPass(Application_Model_Password::hash((string) $form->password->getValue()));
             $user->save();

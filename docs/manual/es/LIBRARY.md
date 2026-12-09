@@ -97,6 +97,16 @@ página actual no se recuerdan — la tabla siempre abre en la
 página 1. Al desplazarse por las filas, la línea de búsqueda,
 los encabezados de columna y el paginador permanecen visibles.
 
+**Las pistas desactivadas aparecen en gris** (desde el 2026-12-09):
+una pista con *Pista desactivada* se ve tenue en las tablas de
+pistas - la página Biblioteca, el panel y el diálogo
+**Programar pistas** del calendario; una fila seleccionada conserva
+su color de selección.  Muestre la columna **Desactivado** para ver
+el motivo: *Sí (a mano)*, *Sí (caducado)* o *Sí (aún no activo)*.
+Una pista desactivada no la eligen los bloques inteligentes (vea
+*Pista desactivada* en
+[Editar metadatos de pista](#editar-metadatos-de-pista)).
+
 ---
 
 ## 2. Pistas

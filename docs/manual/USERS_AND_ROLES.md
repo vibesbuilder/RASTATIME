@@ -132,7 +132,7 @@ for that user.
 | Field | Notes |
 |---|---|
 | **Username** | The login name. |
-| **Password** / **Verify password** | Required for a new user.  When editing, leave the placeholder to keep the password. |
+| **Password** / **Verify password** | Required for a new user.  When editing, leave the placeholder to keep the password.  A new password has to meet the [password rules](#password-rules-since-2026-12-09). |
 | **First name**, **Last name** | Shown in the user lists and as show host. |
 | **E-mail** | Contact address. |
 | **Mobile phone**, **Skype**, **Jabber** | Optional contact fields. |
@@ -154,7 +154,9 @@ the type to Guest.
 ### Users in Import / Export
 
 Settings → Import / Export carries the users as `users.csv` - without
-passwords; on import a password is set only for new accounts.  See
+passwords; on import a password is set only for new accounts, and it
+has to meet the [password rules](#password-rules-since-2026-12-09)
+(otherwise the preview refuses the row).  See
 [Import / Export](./IMPORT_EXPORT.md).
 
 ---
@@ -219,6 +221,32 @@ There are **no personal API keys**.
   reload (F5) before saving.
 
 ---
+
+### Password rules (since 2026-12-09)
+
+Every password that is **set** - a new user, a new password under
+Settings → Users or in My Profile, the reset link of the login page and
+the password column of `users.csv` - has to meet these rules; otherwise
+the field says why it was refused and nothing is saved:
+
+- at least **12 characters** (Settings → General → Station → *Minimum
+  Password Length*, 8 to 64);
+- at most **72 bytes** - letters with umlauts and other special
+  characters count as two or more (bcrypt, the way passwords are stored,
+  reads no further);
+- not one of the about 20,000 **most common passwords**, and not one with
+  digits or characters merely added at the start or the end
+  (`password1234`);
+- not containing the **user name**, the **first or last name** or the
+  **name part of the e-mail address** (each from 4 characters on);
+- at least 5 different characters, not digits only, no run like
+  `abcdefghijkl` and no short part repeated like `abcabcabcabc`.
+
+There are no rules about capitals, digits or symbols, and spaces are
+allowed: a pass phrase of several words (`green meadow by the river`) is
+the easiest strong password.  Passwords set before 2026-12-09 stay
+valid - the rules apply the next time a password is set - and a DJ's
+streaming software keeps working with the password it has.
 
 ### How passwords are stored (since 2026-10-27)
 

@@ -133,6 +133,31 @@ class Application_Form_AddUser extends Zend_Form
         );
         $this->getElement('passwordVerify')->addValidator($passwordIdenticalValidator);
 
-        return parent::isValid($data);
+        $valid = parent::isValid($data);
+
+        // RASTATIME 2026-12-09 - password policy for a new password.  An
+        // existing user saved with the placeholder keeps the stored one
+        // (UserController); a new user always gets the check.
+        $password = (string) ($data['password'] ?? '');
+        $userId = (string) ($data['user_id'] ?? '');
+        if ($password !== '' && ($password !== 'xxxxxx' || $userId === '')) {
+            $login = (string) ($data['login'] ?? '');
+            if ($login === '' && $userId !== '') {
+                $existing = CcSubjsQuery::create()->findPk((int) $userId);
+                $login = $existing ? (string) $existing->getDbLogin() : '';
+            }
+            $problems = Application_Model_PasswordPolicy::problems($password, [
+                'login' => $login,
+                'first_name' => $data['first_name'] ?? '',
+                'last_name' => $data['last_name'] ?? '',
+                'email' => $data['email'] ?? '',
+            ]);
+            if ($problems) {
+                $this->getElement('password')->addErrors($problems);
+                $valid = false;
+            }
+        }
+
+        return $valid;
     }
 }

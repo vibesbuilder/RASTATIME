@@ -95,7 +95,10 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟢 Passwortstärke für Benutzerkonten - Empfehlung Go (Evaluierung 2026-12-09, wartet auf Operator-Go)
+### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); Abnahme A2.30 offen
+
+Gebaut wie vorgeschlagen (Stufe 1).  **Stufe 2** (beim nächsten Login prüfen und zum Ändern
+auffordern) ist nicht gebaut und bräuchte eine eigene Entscheidung.
 
 Heute prüft RASTATIME nur „nicht leer“.  Passwörter entstehen an vier Stellen, alle im Legacy-PHP:
 Users-Seite (`AddUser`), eigenes Profil (`EditUser`, Platzhalter `xxxxxx` = unverändert), Zurücksetzen
@@ -112,14 +115,17 @@ setzt keine Passwörter (nur `createsuperuser` mit den Django-Validatoren, Stand
 - **Aufwand:** Prüfklasse, vier Aufrufstellen, Einstellung, Sperrliste im Repo, Probe, Manual ×4; etwa
   1 Arbeitstag.  Risiko gering (betrifft nur neu gesetzte Passwörter).
 
-### 🟢 Deaktivierte Tracks in der Library ausgegraut - Empfehlung Go (Evaluierung 2026-12-09, wartet auf Operator-Go)
+### ✅ Deaktivierte Tracks in der Library ausgegraut - GEBAUT 2026-12-09 (Go des Operators; §23.155); Abnahme A2.30 offen
+
+Gebaut mit Zeilen-Klasse (halbe Deckkraft, Checkbox voll) und dem Grund in der Spalte *Disabled*
+statt eines Tooltips.
 
 `disabled` steckt schon in jeder Feed-Zeile (`getLibraryColumns`, auch wenn die Spalte ausgeblendet ist).
 Zeile im `fnRowCallback` markieren (Library, Playlist-Builder, Kalender-Inhalte): grauer Text, halbe
 Deckkraft, Auswahl bleibt erkennbar; Tooltip mit Grund (von Hand / abgelaufen / Enabled From in der
 Zukunft) aus den vorhandenen Feldern.  Etwa 1-2 Stunden + Browser-Test + Manual ×4.  Risiko sehr gering.
 
-### 🟡 24/7-Recorder: Encoder läuft über den Stundenwechsel, Vorlauf je Datei - Defer empfohlen (Evaluierung 2026-12-09)
+### 🟡 24/7-Recorder: Encoder läuft über den Stundenwechsel, Vorlauf je Datei - DEFER (Operator 2026-12-09, Evaluierung 2026-12-09)
 
 Messung 2026-12-09 an einer temporären Liquidsoap-Instanz (2.4.6, Dateiwechsel alle 5 s, Proben
 `C:/Temp/optd/rec247_seamless/`): Heute startet `output.file` je Stunde einen neuen Encoder.  An jeder

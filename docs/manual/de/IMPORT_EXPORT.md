@@ -98,7 +98,9 @@ ist, wird weiterhin abgewiesen.
 
 **Passwörter verlassen die Station nie.** Der Export lässt die Spalte
 `password` leer. Beim Import setzt sie das Passwort eines neuen
-Benutzers; ohne sie erhält das Konto ein Zufallspasswort, das niemand
+Benutzers; seit 09.12.2026 muss dieses Passwort die
+[Passwortregeln](./USERS_AND_ROLES.md#passwortregeln-seit-09122026) erfüllen,
+sonst lehnt die Vorschau die Zeile ab und nennt den Grund; ohne sie erhält das Konto ein Zufallspasswort, das niemand
 kennt — vergeben Sie das echte unter Einstellungen → Benutzer vor der
 ersten Anmeldung. Mit *ersetzen* bekommt ein bestehender Login die
 neuen Namen, E-Mail, Telefon, Skype, Jabber und Typ, behält aber sein

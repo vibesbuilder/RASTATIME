@@ -586,6 +586,11 @@ final class LocaleController extends Zend_Controller_Action
             'No matching track types found' => _('No matching track types found'),
             'Enabled' => _('Enabled'),
             'Disabled' => _('Disabled'),
+            // RASTATIME 2026-12-09 - library.js: the Disabled column names the cause
+            'Yes' => _('Yes'),
+            'by hand' => _('by hand'),
+            'expired' => _('expired'),
+            'not yet enabled' => _('not yet enabled'),
             // RASTATIME 2026-11-16 - show types (Settings -> Show Types, showtype.js)
             'Delete this show type? The shows using it keep no show type.' => _('Delete this show type? The shows using it keep no show type.'),
             'Delete this show type?' => _('Delete this show type?'),

@@ -151,6 +151,16 @@ page 1. Pendant le défilement des lignes, la ligne de
 recherche, les en-têtes de colonnes et la pagination restent
 visibles.
 
+**Les pistes désactivées sont grisées** (depuis le 2026-12-09) : une
+piste avec *Piste désactivée* apparaît pâle dans les tableaux de
+pistes - la page Bibliothèque, le tableau de bord et la boîte de
+dialogue **Ajouter des pistes** du calendrier ; une ligne
+sélectionnée garde sa couleur de sélection.  Affichez la colonne
+**Désactivé** pour voir pourquoi : *Oui (manuellement)*,
+*Oui (expiré)* ou *Oui (pas encore actif)*.  Une piste désactivée
+n'est pas choisie par les blocs intelligents (voir *Piste désactivée*
+sous [Modifier les métadonnées de piste](#modifier-les-métadonnées-de-piste)).
+
 ---
 
 ## 2. Pistes

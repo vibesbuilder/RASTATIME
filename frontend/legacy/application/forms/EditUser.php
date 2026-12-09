@@ -159,6 +159,24 @@ class Application_Form_EditUser extends Zend_Form
             $this->getElement('cu_passwordVerify')->addValidator($passwordIdenticalValidator);
         }
 
-        return parent::isValid($data);
+        $valid = parent::isValid($data);
+
+        // RASTATIME 2026-12-09 - password policy, only for a new password
+        // (the placeholder keeps the stored one, see UserController).
+        $password = (string) ($data['cu_password'] ?? '');
+        if ($password !== '' && $password !== 'xxxxxx') {
+            $problems = Application_Model_PasswordPolicy::problems($password, [
+                'login' => $data['cu_login'] ?? '',
+                'first_name' => $data['cu_first_name'] ?? '',
+                'last_name' => $data['cu_last_name'] ?? '',
+                'email' => $data['cu_email'] ?? '',
+            ]);
+            if ($problems) {
+                $this->getElement('cu_password')->addErrors($problems);
+                $valid = false;
+            }
+        }
+
+        return $valid;
     }
 }
