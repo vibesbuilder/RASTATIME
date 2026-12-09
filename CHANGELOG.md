@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-09
+
 ### Added
 
 - **Deaktivierte Tracks in der Library ausgegraut (2026-12-09)** - Tracks mit *Track disabled* erscheinen
@@ -12016,7 +12018,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.1...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.14.0...v1.15.0
