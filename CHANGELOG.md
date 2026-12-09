@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   noch 128 kbps und 58 MB pro Stunde.  Entwurfsrevision c: aktuelle Einstellung 192 kbps, Mengen dafür
   (86 MB pro Stunde, 2,1 GB pro Tag, Fenster 7 Tage ≈ 17 GB, 30 Tage ≈ 64 GB, 60 Tage ≈ 127 GB), Größe des
   Datenauszugs mit vollem 7-Tage-Fenster gemessen (≈ 1 MB, wächst mit dem Fenster), und die Stunde einer
-  Format-/Bitratenänderung hat zwei Teile.  Nur Doku, der Export selbst ist unverändert.
+  Format-/Bitratenänderung hat zwei Teile.  Nur Doku, der Export selbst ist unverändert (18bbc1e5).
 
 ### Fixed
 
