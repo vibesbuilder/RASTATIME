@@ -98,7 +98,10 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 ### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); A2.30 ABGENOMMEN 2026-12-09
 
 Gebaut wie vorgeschlagen (Stufe 1).  **Stufe 2** (beim nächsten Login prüfen und zum Ändern
-auffordern) ist nicht gebaut und bräuchte eine eigene Entscheidung.
+auffordern): **nicht gewünscht (Operator 2026-12-09)**, wird nicht gebaut.  Skizze zur Einordnung: nur
+beim Login ist das Klartext-Passwort bekannt; Varianten wären Hinweis-Banner, Zwang zur Änderung oder
+Admin-Übersicht.  Haken: DJs nutzen dasselbe Passwort in der Streaming-Software, eine Änderung in der
+UI muss dort nachgezogen werden; reine Streaming-DJs melden sich nie im Web an.
 - **A2.30 ABGENOMMEN 2026-12-09** (Operator, nach dem Apache-Neustart).  Feinschliff vorher: Erklärung
   als Tooltip-Symbol, Label ohne Doppelpunkt (fd60543f).  Gegencheck: Settings → General gespeichert
   16:05 (200), der Wert steht in `cc_pref`, kein Eintrag in `legacy.log` / `error.log`.
