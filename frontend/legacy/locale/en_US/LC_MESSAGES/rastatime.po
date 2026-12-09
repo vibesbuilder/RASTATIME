@@ -1843,7 +1843,7 @@ msgid "password: %s"
 msgstr ""
 
 #: RASTATIME 2026-12-09 password policy / library disabled cause
-msgid "Minimum Password Length:"
+msgid "Minimum Password Length"
 msgstr ""
 
 #: RASTATIME 2026-12-09 password policy / library disabled cause

@@ -9920,8 +9920,8 @@ msgid "password: %s"
 msgstr "contraseña: %s"
 
 #: RASTATIME 2026-12-09 password policy / library disabled cause
-msgid "Minimum Password Length:"
-msgstr "Longitud mínima de la contraseña:"
+msgid "Minimum Password Length"
+msgstr "Longitud mínima de la contraseña"
 
 #: RASTATIME 2026-12-09 password policy / library disabled cause
 msgid "New passwords of user accounts need at least this many characters (%d to %d, default %d). They must also not be one of the most common passwords and must not contain the login, the names or the e-mail name. Passwords already set stay valid."

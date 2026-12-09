@@ -278,6 +278,8 @@ $(document).ready(function () {
       "podcastAlbumOverride",
       "podcastAutoSmartblock",
       "thirdPartyApi",
+      // password rules (2026-12-09)
+      "passwordMinLength",
       // Live Text Info (2026-09-28)
       "live_text_file_path",
       "live_text_ftp_port",
