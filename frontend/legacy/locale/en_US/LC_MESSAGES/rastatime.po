@@ -1865,3 +1865,8 @@ msgstr ""
 #: RASTATIME 2026-12-09 password policy / library disabled cause
 msgid "not yet enabled"
 msgstr ""
+
+#: RASTATIME 2026-12-10 show form: the conflict of 'Cannot schedule overlapping shows'
+#, php-format
+msgid "%1$s, %2$s-%3$s: overlaps \"%4$s\" (%5$s-%6$s)"
+msgstr ""

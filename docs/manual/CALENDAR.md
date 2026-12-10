@@ -183,7 +183,7 @@ Common reasons:
 
 | Error | Cause |
 |---|---|
-| "Cannot schedule overlapping shows." | Another show already occupies one or more seconds of the slot. RASTATIME does not allow overlapping shows. |
+| "Cannot schedule overlapping shows." | Another show already occupies one or more seconds of the slot. RASTATIME does not allow overlapping shows. Since 2026-12-10 a second line names the conflict: date and times of the episode, the show in the way and its times. |
 | "Start time must be in the future." | One-off shows must start at least 1 minute from now. |
 | "End time must be after start time." | Self-explanatory; check duration and end date. |
 | "You are not allowed to schedule show *X*." | You tried to add content to a show you are not a host of. DJs schedule into the shows they host; Program Managers and Admins into every show. |
@@ -230,6 +230,26 @@ Click the show → context menu → choose an action.
 > definition edit but does not propagate to siblings.
 > (*Edit Episode* / *Delete Episode* were called *Edit Instance* /
 > *Delete Instance* until 2026-11-10.)
+
+### Deleted episodes when you edit the show (since 2026-12-10)
+
+Some changes in **Edit Show** delete all future episodes and create
+them anew: a new **start date** for a show that repeats every 2, 3 or
+4 weeks or monthly, a different **repeat type**, and switching
+**repeats** on or off.  Two rules apply to such a change:
+
+- **Every date is checked.**  If a new episode would overlap another
+  show, the form refuses with "Cannot schedule overlapping shows" and
+  names the date - also on a date where you had deleted the episode
+  (for example to make room for a special).  Move the start date or
+  the special first.
+- **Deleted episodes stay deleted.**  An episode removed with
+  **Delete → Delete Episode** is deleted again on the same date after
+  the save, so it does not come back in a free slot either.
+
+Until 2026-12-10 such an edit could bring a deleted episode back on
+top of another show: the check skipped the date because of the
+deleted episode, the save created the episode anew.
 
 ### What "Edit Episode" cannot do
 

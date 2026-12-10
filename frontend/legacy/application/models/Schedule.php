@@ -1267,15 +1267,44 @@ SQL;
         Application_Common_Database::prepareAndExecute($sql, [':file_id' => $fileId], 'execute');
     }
 
+    /**
+     * RASTATIME 2026-12-10 - the episode the last checkOverlappingShows()
+     * call found in the way (id, starts, ends in UTC), or null.  The show
+     * form names it in its error message.
+     *
+     * @var null|array
+     */
+    public static $lastOverlap;
+
+    /**
+     * RASTATIME 2026-12-10 - $keepDeletedEpisodes = false switches off the
+     * shortcut "this show's own episode at that time was deleted, so nothing
+     * can overlap".  The shortcut only holds while that deleted episode
+     * survives the save; an edit that deletes and recreates all episodes
+     * (ShowService::editRebuildsEpisodes) must check every date.  Before,
+     * such an edit brought a deleted episode back on top of another show.
+     *
+     * @param mixed $show_start
+     * @param mixed $show_end
+     * @param mixed $update
+     * @param mixed $instanceId
+     * @param mixed $showId
+     * @param bool  $keepDeletedEpisodes
+     */
     public static function checkOverlappingShows(
         $show_start,
         $show_end,
         $update = false,
         $instanceId = null,
-        $showId = null
+        $showId = null,
+        $keepDeletedEpisodes = true
     ) {
+        self::$lastOverlap = null;
+        $ccShowInstance = null;
         // if the show instance does not exist or was deleted, return false
-        if (!is_null($showId)) {
+        if (!$keepDeletedEpisodes) {
+            // every date counts, see above
+        } elseif (!is_null($showId)) {
             $ccShowInstance = CcShowInstancesQuery::create()
                 ->filterByDbShowId($showId)
                 ->filterByDbStarts($show_start->format(DEFAULT_TIMESTAMP_FORMAT))
@@ -1355,6 +1384,7 @@ SQL;
                 && $show_end->getTimestamp() > $start->getTimestamp()
             ) {
                 $overlapping = true;
+                self::$lastOverlap = ['id' => (int) $row['id'], 'starts' => $row['starts'], 'ends' => $row['ends']];
 
                 break;
             }

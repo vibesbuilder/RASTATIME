@@ -264,16 +264,28 @@ class Application_Form_AddShowWhen extends Zend_Form_SubForm
                     return Application_Service_ShowService::monthSelected($monthMask, $local);
                 };
 
+                // RASTATIME 2026-12-10 - an edit that deletes and recreates all
+                // episodes (start date of a 2-weekly show, repeat type, ...)
+                // checks every date: an episode deleted for another show does
+                // not stay deleted by itself (operator: 24.12. overlap)
+                $keepDeleted = !($update && Application_Service_ShowService::editRebuildsEpisodes(
+                    $formData['add_show_id'],
+                    $formData
+                ));
+
                 /* Check first show
                  * Continue if the first show does not overlap
                  */
+                $conflictStart = $showStartDateTime;
+                $conflictEnd = $showEndDateTime;
                 if ($update) {
                     $overlapping = Application_Model_Schedule::checkOverlappingShows(
                         $showStartDateTime,
                         $showEndDateTime,
                         $update,
                         null,
-                        $formData['add_show_id']
+                        $formData['add_show_id'],
+                        $keepDeleted
                     );
                 } else {
                     $overlapping = Application_Model_Schedule::checkOverlappingShows(
@@ -336,13 +348,16 @@ class Application_Form_AddShowWhen extends Zend_Form_SubForm
                                     $repeatShowEnd,
                                     $update,
                                     null,
-                                    $formData['add_show_id']
+                                    $formData['add_show_id'],
+                                    $keepDeleted
                                 );
                             }
 
                             if ($overlapping) {
                                 $valid = false;
-                                $this->getElement('add_show_duration')->setErrors([_('Cannot schedule overlapping shows')]);
+                                $this->getElement('add_show_duration')->setErrors(
+                                    $this->overlapErrors($repeatShowStart, $repeatShowEnd, $showTimezone)
+                                );
 
                                 break;
                             }
@@ -381,18 +396,68 @@ class Application_Form_AddShowWhen extends Zend_Form_SubForm
                     }
                 } else {
                     $valid = false;
-                    $this->getElement('add_show_duration')->setErrors([_('Cannot schedule overlapping shows')]);
+                    $this->getElement('add_show_duration')->setErrors(
+                        $this->overlapErrors($conflictStart, $conflictEnd, $showTimezone)
+                    );
                 }
             } else {
                 $overlapping = Application_Model_Schedule::checkOverlappingShows($showStartDateTime, $showEndDateTime, $update, $instanceId);
                 if ($overlapping) {
-                    $this->getElement('add_show_duration')->setErrors([_('Cannot schedule overlapping shows')]);
+                    $this->getElement('add_show_duration')->setErrors(
+                        $this->overlapErrors($showStartDateTime, $showEndDateTime, $showTimezone)
+                    );
                     $valid = false;
                 }
             }
         }
 
         return $valid;
+    }
+
+    /**
+     * RASTATIME 2026-12-10 - "Cannot schedule overlapping shows" plus a second
+     * line naming the date and the show in the way, taken from the last
+     * overlap check.  Before, the operator had to search the calendar for
+     * the conflict.  The form view echoes the messages unescaped, so the
+     * show name is escaped here.
+     */
+    private function overlapErrors(DateTime $start, DateTime $end, DateTimeZone $tz): array
+    {
+        $errors = [_('Cannot schedule overlapping shows')];
+        $hit = Application_Model_Schedule::$lastOverlap;
+        if (!$hit) {
+            return $errors;
+        }
+        $instance = CcShowInstancesQuery::create()->findPk($hit['id']);
+        $show = $instance ? $instance->getCcShow() : null;
+        if (!$show) {
+            return $errors;
+        }
+        $local = function ($value) use ($tz) {
+            $d = $value instanceof DateTime ? clone $value : new DateTime($value, new DateTimeZone('UTC'));
+            $d->setTimezone($tz);
+
+            return $d;
+        };
+        $s = $local($start);
+        $e = $local($end);
+        $os = $local($hit['starts']);
+        $oe = $local($hit['ends']);
+        $day = $s->format('Y-m-d');
+        $fmt = function (DateTime $d, $sameDay) {
+            return $d->format($sameDay ? 'H:i' : 'Y-m-d H:i');
+        };
+        $errors[] = sprintf(
+            _('%1$s, %2$s-%3$s: overlaps "%4$s" (%5$s-%6$s)'),
+            $day,
+            $s->format('H:i'),
+            $fmt($e, $e->format('Y-m-d') === $day),
+            htmlspecialchars($show->getDbName(), ENT_QUOTES, 'UTF-8'),
+            $fmt($os, $os->format('Y-m-d') === $day),
+            $fmt($oe, $oe->format('Y-m-d') === $os->format('Y-m-d'))
+        );
+
+        return $errors;
     }
 
     public function checkRebroadcastDates($repeatShowStart, $formData, $hours, $minutes, $showEdit = false)

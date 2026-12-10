@@ -203,7 +203,7 @@ Raisons courantes :
 
 | Erreur | Cause |
 |---|---|
-| "Cannot schedule overlapping shows." | Une autre émission occupe déjà une ou plusieurs secondes du créneau. RASTATIME n'autorise pas les émissions qui se chevauchent. |
+| "Cannot schedule overlapping shows." | Une autre émission occupe déjà une ou plusieurs secondes du créneau. RASTATIME n'autorise pas les émissions qui se chevauchent. Depuis le 2026-12-10, une deuxième ligne indique le conflit : date et heures de l'épisode, l'émission qui gêne et ses heures. |
 | "Start time must be in the future." | Les émissions ponctuelles doivent commencer au moins 1 minute à partir de maintenant. |
 | "End time must be after start time." | Auto-explicatif ; vérifiez la durée et la date de fin. |
 | "You are not allowed to schedule show *X*." | Vous avez voulu programmer du contenu dans une émission dont vous n'êtes pas animateur. Les DJ programment dans les émissions qu'ils animent ; les Program Managers et les Admins dans toutes. |
@@ -258,6 +258,29 @@ action.
 > déjà modifié seul d'une émission récurrente n'affiche que
 > **Modifier l'épisode** / **Supprimer l'épisode** (appelés
 > *Edit Instance* / *Delete Instance* jusqu'au 2026-11-10).
+
+### Épisodes supprimés lors de la modification de l'émission (depuis le 2026-12-10)
+
+Certaines modifications dans **Modifier l'émission** suppriment tous les
+épisodes à venir et les recréent : une nouvelle **date de début** pour
+une émission répétée toutes les 2, 3 ou 4 semaines ou chaque mois, un
+autre **type de répétition**, et l'activation ou la désactivation de la
+**répétition**.  Deux règles s'appliquent à une telle modification :
+
+- **Chaque date est vérifiée.**  Si un nouvel épisode chevauchait une
+  autre émission, le formulaire refuse avec "Cannot schedule overlapping
+  shows" et indique la date - même un jour où vous aviez supprimé
+  l'épisode (par exemple pour faire place à une émission spéciale).
+  Déplacez d'abord la date de début ou l'émission spéciale.
+- **Les épisodes supprimés restent supprimés.**  Un épisode retiré avec
+  **Supprimer → Supprimer l'épisode** est de nouveau supprimé à la même
+  date après l'enregistrement ; il ne revient pas non plus dans un
+  créneau libre.
+
+Jusqu'au 2026-12-10, une telle modification pouvait faire revenir un
+épisode supprimé par-dessus une autre émission : la vérification sautait
+la date à cause de l'épisode supprimé, l'enregistrement recréait
+l'épisode.
 
 ### Ce que "Modifier l'épisode" ne peut pas faire
 

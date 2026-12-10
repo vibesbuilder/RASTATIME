@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.187
-Date: 2026-12-09
+Draft version: 0.188
+Date: 2026-12-10
 
 > **Revision history**
+> - **0.188 (2026-12-10)** - Show edits that delete and recreate all episodes (start date of a
+>   2/3/4-weekly or monthly show, repeat type, repeat on/off) check every date for overlaps -
+>   a deleted episode no longer skips its date - and keep episodes deleted one by one deleted;
+>   the overlap message names the conflict (§23.156).
 > - **0.187 (2026-12-09)** - Password policy for user accounts: every password that is set
 >   (Settings -> Users, My profile, reset link, users.csv) needs 12+ characters (setting 8-64),
 >   at most 72 bytes (bcrypt), is not a common password or one with characters added, holds no
@@ -13921,3 +13925,80 @@ rendered reasons; `users.csv` validate; the settings element and its view
 script; nothing written); the JS cause logic checked in the browser
 against the served `library.js` (12 cases); 195 disabled tracks in the
 library at the time (194 expired, 1 by hand).  TEST_PLAN A2.30.
+
+### 23.156 Deleted Episodes and Show Edits That Recreate All Episodes (2026-12-10)
+
+**Finding.**  On 2026-12-24 a special (10:07-12:00) and an episode of a
+show that repeats every 2 weeks (11:00-12:00) overlapped.  The 2-weekly
+episode of that day had been deleted on 2026-12-01 to make room for the
+special (`modified_instance = true`, backup of 2026-12-09 03:30).  On
+2026-12-09 22:09 the operator moved the show's start date from 29.10. to
+10.12. in Edit Show.
+
+Two parts inherited from LibreTime disagree:
+
+- `Application_Model_Schedule::checkOverlappingShows()` (the form's
+  check, `AddShowWhen::checkReliantFields`) returns "no overlap" for a
+  date on which the edited show has a deleted episode: the deleted
+  episode was meant to stay deleted.
+- `ShowService::delegateInstanceCleanup()` deletes ALL future episodes
+  (CC-2351) when the start date of a 2/3/4-weekly or monthly repeat
+  changes, when the repeat type changes, and (all repeats) when repeat
+  is switched on or off.  `delegateInstanceCreation()` then creates the
+  pattern anew - the deleted episode came back as a new row
+  (`created` 2026-12-09 21:09:18 UTC) on top of the special.
+
+Weekly shows were not affected: their edit updates the existing rows,
+deleted ones keep their flag (`getInstance()` finds them).
+
+**Fix.**
+
+- `ShowService::editRebuildsEpisodes($showId, $formData)` mirrors the
+  three cases of `delegateInstanceCleanup()`.  The form computes it once;
+  for such an edit `checkOverlappingShows(..., $keepDeletedEpisodes =
+  false)` skips the "deleted own episode" shortcut, so every date of the
+  new pattern is checked.  The operator's requirement: such a plan must be
+  refused with "Cannot schedule overlapping shows".  The shortcut stays
+  for every other edit, where it is correct.
+- `rememberDeletedEpisodes()` (before each delete-all in
+  `delegateInstanceCleanup()`) records the local dates (show timezone) of
+  the future deleted episodes; `restoreDeletedEpisodes()` (in
+  `addUpdateShow()` after `delegateInstanceCreation()`, same
+  transaction) deletes the recreated episode of such a date again -
+  `modified_instance`, its `cc_schedule` rows, the rebroadcasts of a
+  recorded one; not `deleteShowInstances()`, whose "delete the show when
+  nothing is left" step must not run here.  Matched by local date, so a
+  changed start time keeps the deletion too.  Logged as "edit recreated
+  all episodes, deleted episodes kept deleted".
+- `checkOverlappingShows()` keeps the episode it found in
+  `Application_Model_Schedule::$lastOverlap`; `AddShowWhen::overlapErrors()`
+  adds a second message "%1$s, %2$s-%3$s: overlaps "%4$s" (%5$s-%6$s)"
+  (date and times in the show's timezone, the other show's times with
+  its date when that differs).  The form view echoes messages unescaped,
+  so the show name is escaped there.  New msgid in de / fr / es.
+
+**Repair of the case.**  The 24.12. episode was deleted again through
+`ShowService::deleteShow($id, true)` (the calendar's Delete Episode).  A
+read-only scan of all future episodes found no other overlapping pair,
+and comparing the 4,625 future deleted episodes of the 2026-12-09 backup
+with the live table found no other one that had come back.
+
+**Rollout.**  PHP is live with the next request; the second message line
+is English until the next Apache restart loads the new `rastatime.mo`.
+No migration.
+
+**Risk.**  Low.  The validator becomes stricter only for edits that
+recreate all episodes; an operator who meets the refusal moves the start
+date or the other show first.  The restore step touches only fresh rows
+of the edited show on dates that were deleted before.
+
+**Checks.**  `C:/Temp/optd/overlap_rebuild_probe.php` 25/25 in one
+rolled-back transaction with the operator's form data of 2026-12-09:
+shortcut on/off at unit level, `$lastOverlap` and its reset,
+`editRebuildsEpisodes` for unchanged form / start date / repeat type /
+repeat off / start time only / a weekly show, the form refusing the
+first-date and the repeat-date conflict with the named special, a start
+date outside the conflict accepted, and the save path recreating
+24.12. and 07.01. as deleted episodes; after the rollback the calendar
+was unchanged.  `overlap_scan_future.php` 0 pairs.  The edit dialog
+loads in the browser (populate-show-form 200).  TEST_PLAN A2.31.

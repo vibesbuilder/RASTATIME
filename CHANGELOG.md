@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kalender: gelöschte Episode kam beim Bearbeiten über einer anderen Sendung zurück (Befund 2026-12-10)** -
+  Eine 14-tägige Sendung, deren Episode am 24.12. für eine Sondersendung gelöscht war, bekam ein neues
+  Startdatum.  Die Prüfung übersprang den 24.12. („eigene Episode gelöscht, also keine Überlappung“),
+  das Speichern löschte aber bei geändertem Startdatum einer 2-/3-/4-wöchigen oder monatlichen Sendung
+  alle künftigen Episoden und legte sie neu an - die gelöschte Episode kam zurück und überlappte die
+  Sondersendung.  Geerbt aus LibreTime (CC-2351 gegen die Abkürzung in `checkOverlappingShows`).  Jetzt:
+  eine Änderung, die alle Episoden neu anlegt (neues Startdatum bei 2-/3-/4-wöchig/monatlich, andere
+  Wiederholungsart, Wiederholung ein/aus), prüft jeden Termin und wird mit „Cannot schedule overlapping
+  shows“ abgelehnt (Wunsch des Operators); einzeln gelöschte Episoden werden nach dem Speichern am selben
+  Tag wieder gelöscht und kommen auch in einem freien Sendeplatz nicht zurück; die Meldung nennt in einer
+  zweiten Zeile Datum, Zeiten und die Sendung im Weg.  Die Episode am 24.12. ist wieder gelöscht, im
+  künftigen Kalender gibt es keine Überlappung, sonst kam keine gelöschte Episode zurück (Abgleich mit
+  dem Backup vom 09.12. 03:30).  Wirkt sofort (PHP), die Übersetzung der zweiten Zeile nach dem nächsten
+  Apache-Neustart (§23.156).
+
 ## [1.17.0] - 2026-12-09
 
 ### Added

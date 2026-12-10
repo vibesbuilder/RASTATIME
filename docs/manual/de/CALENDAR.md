@@ -199,7 +199,7 @@ Häufige Gründe:
 
 | Fehler | Ursache |
 |---|---|
-| "Cannot schedule overlapping shows." | Eine andere Sendung belegt bereits eine oder mehrere Sekunden des Slots. RASTATIME erlaubt keine überlappenden Sendungen. |
+| "Cannot schedule overlapping shows." | Eine andere Sendung belegt bereits eine oder mehrere Sekunden des Slots. RASTATIME erlaubt keine überlappenden Sendungen. Seit 2026-12-10 nennt eine zweite Zeile den Konflikt: Datum und Zeiten der Episode, die Sendung, die im Weg ist, und deren Zeiten. |
 | "Start time must be in the future." | Einmalige Sendungen müssen mindestens 1 Minute ab jetzt starten. |
 | "End time must be after start time." | Selbsterklärend; prüfen Sie Dauer und Enddatum. |
 | "You are not allowed to schedule show *X*." | Sie wollten Inhalte in eine Sendung einplanen, deren Host Sie nicht sind. DJs planen in die Sendungen ein, deren Host sie sind; Program Manager und Admins in jede Sendung. |
@@ -251,6 +251,28 @@ die Einträge *Instanz bearbeiten* / *Instanz löschen*).
 > diese eine Woche ist der Host anders). Die Episoden-
 > Übersteuerung überlebt die nächste Definitionsbearbeitung,
 > propagiert sich aber nicht auf Geschwister.
+
+### Gelöschte Episoden beim Bearbeiten der Sendung (seit 2026-12-10)
+
+Manche Änderungen in **Sendung bearbeiten** löschen alle künftigen
+Episoden und legen sie neu an: ein neues **Startdatum** bei einer
+Sendung, die alle 2, 3 oder 4 Wochen oder monatlich wiederholt wird,
+eine andere **Wiederholungsart** und das Ein- oder Ausschalten der
+**Wiederholung**.  Für eine solche Änderung gelten zwei Regeln:
+
+- **Jeder Termin wird geprüft.**  Würde eine neue Episode eine andere
+  Sendung überlappen, lehnt das Formular mit "Cannot schedule
+  overlapping shows" ab und nennt den Termin - auch an einem Tag, an
+  dem Sie die Episode gelöscht hatten (etwa für eine Sondersendung).
+  Verschieben Sie zuerst das Startdatum oder die Sondersendung.
+- **Gelöschte Episoden bleiben gelöscht.**  Eine mit **Löschen →
+  Episode löschen** entfernte Episode ist nach dem Speichern am selben
+  Tag wieder gelöscht und kommt auch in einem freien Sendeplatz nicht
+  zurück.
+
+Bis 2026-12-10 konnte eine solche Änderung eine gelöschte Episode über
+einer anderen Sendung zurückbringen: Die Prüfung übersprang den Termin
+wegen der gelöschten Episode, das Speichern legte die Episode neu an.
 
 ### Was "Episode bearbeiten" nicht kann
 

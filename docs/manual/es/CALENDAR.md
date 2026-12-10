@@ -143,7 +143,7 @@ El formulario se divide en secciones plegables. **Qué** y
 
 | Error | Causa |
 |---|---|
-| "Cannot schedule overlapping shows." | Otro programa ya ocupa parte del slot. |
+| "Cannot schedule overlapping shows." | Otro programa ya ocupa parte del slot. Desde el 2026-12-10, una segunda línea indica el conflicto: fecha y horas del episodio, el programa que estorba y sus horas. |
 | "Start time must be in the future." | Programas puntuales deben empezar al menos 1 minuto desde ahora. |
 | "End time must be after start time." | Auto-explicativo. |
 | "You are not allowed to schedule show *X*." | Intentó planificar contenido en un programa del que no es presentador. Los DJ planifican en los programas que presentan; los Program Managers y los Admins en todos. |
@@ -182,6 +182,28 @@ acción.
 > por episodio.
 > (*Editar episodio* / *Eliminar episodio* se llamaban *Edit Instance* /
 > *Delete Instance* hasta 2026-11-10.)
+
+### Episodios eliminados al editar el programa (desde el 2026-12-10)
+
+Algunos cambios en **Editar programa** eliminan todos los episodios
+futuros y los crean de nuevo: una nueva **fecha de inicio** en un
+programa que se repite cada 2, 3 o 4 semanas o cada mes, otro **tipo
+de repetición**, y activar o desactivar la **repetición**.  Para un
+cambio así rigen dos reglas:
+
+- **Se comprueba cada fecha.**  Si un episodio nuevo se solapara con
+  otro programa, el formulario lo rechaza con "Cannot schedule
+  overlapping shows" e indica la fecha, también en un día en el que
+  usted había eliminado el episodio (por ejemplo, para dejar sitio a un
+  programa especial).  Mueva primero la fecha de inicio o el programa
+  especial.
+- **Los episodios eliminados siguen eliminados.**  Un episodio retirado
+  con **Eliminar → Eliminar episodio** vuelve a quedar eliminado en la
+  misma fecha después de guardar; tampoco regresa en un hueco libre.
+
+Hasta el 2026-12-10, un cambio así podía devolver un episodio eliminado
+encima de otro programa: la comprobación se saltaba la fecha por el
+episodio eliminado y al guardar se creaba el episodio de nuevo.
 
 ### Lo que "Editar episodio" no puede hacer
 

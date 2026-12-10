@@ -290,6 +290,12 @@ class Application_Service_ShowService
             // create new ccShowInstances
             $this->delegateInstanceCreation($daysAdded);
 
+            // RASTATIME 2026-12-10 - episodes deleted one by one stay deleted
+            // when the edit recreated all episodes (see rememberDeletedEpisodes)
+            if ($this->isUpdate) {
+                $this->restoreDeletedEpisodes();
+            }
+
             if ($this->isUpdate) {
                 /* If the show is repeating and the start date changes we need
                  * to ignore that difference when re-calculating schedule start times.
@@ -620,6 +626,118 @@ SQL;
      *
      * @param $showData edit show form values in raw form
      */
+    /**
+     * RASTATIME 2026-12-10 - true when saving $formData for the show deletes
+     * all its future episodes and creates them anew.  Mirrors the three cases
+     * of delegateInstanceCleanup() below: repeat switched on or off, repeat
+     * type changed, start date of a 2/3/4-weekly or monthly repeat changed.
+     * The overlap check of the form (AddShowWhen) then checks every date:
+     * a deleted episode does not "stay deleted" by itself in that case.
+     *
+     * @param mixed $showId
+     */
+    public static function editRebuildsEpisodes($showId, array $formData): bool
+    {
+        $ccShow = CcShowQuery::create()->findPk($showId);
+        if (!$ccShow || $ccShow->getCcShowDayss()->isEmpty()) {
+            return false;
+        }
+        $day = $ccShow->isRepeating() ? $ccShow->getFirstRepeatingCcShowDay() : $ccShow->getFirstCcShowDay();
+        if (!$day) {
+            return false;
+        }
+        $repeats = !empty($formData['add_show_repeats']);
+        if ($repeats != $day->isRepeating()) {
+            return true;
+        }
+        if (!$repeats) {
+            return false;
+        }
+        $newType = ($formData['add_show_repeat_type'] ?? null) == 2
+            ? ($formData['add_show_monthly_repeat_type'] ?? null)
+            : ($formData['add_show_repeat_type'] ?? null);
+        $deleteRepeatTypes = [
+            REPEAT_BI_WEEKLY, REPEAT_TRI_WEEKLY, REPEAT_QUAD_WEEKLY, REPEAT_MONTHLY_MONTHLY,
+            REPEAT_MONTHLY_WEEKLY,
+        ];
+        if (
+            in_array($newType, $deleteRepeatTypes)
+            && ($formData['add_show_start_date'] ?? '') != $day->getLocalStartDateAndTime()->format('Y-m-d')
+        ) {
+            return true;
+        }
+        $currentType = $day->getDbRepeatType();
+
+        return $currentType != -1 && $newType != $currentType;
+    }
+
+    /**
+     * RASTATIME 2026-12-10 - local dates (show timezone) of the future
+     * episodes that were deleted one by one ("Delete this instance"), taken
+     * before an edit deletes all episodes.  restoreDeletedEpisodes() deletes
+     * the recreated episode of such a date again, so a deliberately removed
+     * episode does not come back with the edit.
+     *
+     * @var null|string[]
+     */
+    private $deletedEpisodeDates;
+
+    private function rememberDeletedEpisodes($showId, $timezone)
+    {
+        if ($this->deletedEpisodeDates !== null) {
+            return;
+        }
+        $rows = Application_Common_Database::prepareAndExecute(
+            'SELECT starts FROM cc_show_instances
+              WHERE show_id = :showId AND starts > :now::TIMESTAMP
+                AND modified_instance = TRUE AND rebroadcast = 0',
+            [':showId' => $showId, ':now' => gmdate(DEFAULT_TIMESTAMP_FORMAT)],
+            'all'
+        );
+        $this->deletedEpisodeDates = [];
+        foreach ($rows as $row) {
+            $local = new DateTime($row['starts'], new DateTimeZone('UTC'));
+            $local->setTimezone(new DateTimeZone($timezone));
+            $this->deletedEpisodeDates[$local->format('Y-m-d')] = true;
+        }
+    }
+
+    private function restoreDeletedEpisodes()
+    {
+        if (empty($this->deletedEpisodeDates)) {
+            return;
+        }
+        $showId = $this->ccShow->getDbId();
+        // fresh query: setCcShowDays() rewrote the rows after the cleanup
+        $day = CcShowDaysQuery::create()->filterByDbShowId($showId)->orderByDbId()->findOne();
+        $timezone = new DateTimeZone($day ? $day->getDbTimezone() : Application_Model_Preference::GetDefaultTimezone());
+        $episodes = CcShowInstancesQuery::create()
+            ->filterByDbShowId($showId)
+            ->filterByDbModifiedInstance(false)
+            ->filterByDbRebroadcast(0)
+            ->filterByDbStarts(gmdate(DEFAULT_TIMESTAMP_FORMAT), Criteria::GREATER_THAN)
+            ->find();
+        $kept = [];
+        foreach ($episodes as $episode) {
+            $local = new DateTime($episode->getDbStarts(), new DateTimeZone('UTC'));
+            $local->setTimezone($timezone);
+            if (!isset($this->deletedEpisodeDates[$local->format('Y-m-d')])) {
+                continue;
+            }
+            // the same steps as "Delete this instance" (deleteShowInstances),
+            // without its "delete the show when nothing is left" part
+            $episode->setDbModifiedInstance(true)->save();
+            if ($episode->isRecorded()) {
+                CcShowInstancesQuery::create()->filterByDbOriginalShow($episode->getDbId())->delete();
+            }
+            CcScheduleQuery::create()->filterByDbInstanceId($episode->getDbId())->delete();
+            $kept[] = $local->format('Y-m-d H:i');
+        }
+        if ($kept) {
+            Logging::info("Show {$showId}: edit recreated all episodes, deleted episodes kept deleted: " . implode(', ', $kept));
+        }
+    }
+
     private function delegateInstanceCleanup($showData)
     {
         $showId = $this->ccShow->getDbId();
@@ -644,6 +762,7 @@ SQL;
 
         // repeat option was toggled
         if ($showData['add_show_repeats'] != $currentShowDay->isRepeating()) {
+            $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
             $this->deleteAllRepeatInstances($currentShowDay, $showId);
 
             if (!$showData['add_show_repeats']) {
@@ -675,6 +794,7 @@ SQL;
                 // Start date has changed when repeat type is bi-weekly or monthly.
                 // This screws up the repeating positions of show instances, so
                 // we need to delete them (CC-2351)
+                $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
                 $this->deleteAllInstances($showId);
             }
 
@@ -682,6 +802,7 @@ SQL;
             // only delete instances if the show being edited was already repeating
             // and the repeat type changed
             if ($currentRepeatType != -1 && $this->repeatType != $currentRepeatType) {
+                $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
                 $this->deleteAllInstances($showId);
                 $this->deleteAllShowDays($showId);
 
