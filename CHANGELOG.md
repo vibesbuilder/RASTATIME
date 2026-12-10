@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seit 2026-10-24 hatten Folgen neu angelegt.  Kein gelöschter Termin aus den Backups 11.11.-09.12. ist
   live, der Kalender hat keine Überlappung.  Offen (B2): Liegt die erste Folge zurück, füllt der Dialog die
   nächste Folge als Startdatum ein, und Speichern zählt bei 2-/3-/4-wöchig/monatlich als neues Startdatum
-  (§23.157).
+  (§23.157, b3d8d6ca).
 
 - **Kalender: gelöschte Episode kam beim Bearbeiten über einer anderen Sendung zurück (Befund 2026-12-10)** -
   Eine 14-tägige Sendung, deren Episode am 24.12. für eine Sondersendung gelöscht war, bekam ein neues
