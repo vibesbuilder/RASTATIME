@@ -3162,17 +3162,26 @@ class Application_Model_Preference
     public const REWIND_KBIT_MAX = 1000000;
 
     /**
+     * The two picture switches (2026-12-10, contract revision d, 23.159):
+     * show_images = pictures of shows and the station logo, track_covers =
+     * the covers of played library files.  Both off until the station sets
+     * them.
+     *
      * @return array{enabled: bool, host: string, port: int, user: string, inbox: string,
-     *               host_key: string, window_days: int, kbit: int}
+     *               host_key: string, window_days: int, kbit: int, show_images: bool,
+     *               track_covers: bool}
      */
     public static function getRewindExportSettings()
     {
         $p = self::REWIND_EXPORT . '_';
         $port = (int) self::getValue($p . 'port');
         $window = trim((string) self::getValue($p . 'window_days'));
+        $on = function ($key) use ($p) {
+            return in_array(strtolower(trim((string) self::getValue($p . $key))), ['true', '1', 'on', 'yes'], true);
+        };
 
         return [
-            'enabled' => in_array(strtolower(trim((string) self::getValue($p . 'enabled'))), ['true', '1', 'on', 'yes'], true),
+            'enabled' => $on('enabled'),
             'host' => trim((string) self::getValue($p . 'host')),
             'port' => $port >= 1 && $port <= 65535 ? $port : 22,
             'user' => trim((string) self::getValue($p . 'user')),
@@ -3181,6 +3190,8 @@ class Application_Model_Preference
             'window_days' => $window === '' ? self::REWIND_WINDOW_DEFAULT
                 : max(1, min(self::REWIND_WINDOW_MAX, (int) $window)),
             'kbit' => max(0, min(self::REWIND_KBIT_MAX, (int) self::getValue($p . 'kbit'))),
+            'show_images' => $on('show_images'),
+            'track_covers' => $on('track_covers'),
         ];
     }
 
@@ -3188,7 +3199,9 @@ class Application_Model_Preference
     public static function setRewindExportSettings(array $values)
     {
         $p = self::REWIND_EXPORT . '_';
-        self::setValue($p . 'enabled', !empty($values['enabled']) ? 'true' : 'false');
+        foreach (['enabled', 'show_images', 'track_covers'] as $key) {
+            self::setValue($p . $key, !empty($values[$key]) ? 'true' : 'false');
+        }
         foreach (['host', 'user', 'inbox', 'host_key'] as $key) {
             self::setValue($p . $key, (string) $values[$key]);
         }
@@ -3201,7 +3214,8 @@ class Application_Model_Preference
      * The worker's last report for the status line.
      *
      * @return array{last_run: ?string, ok: ?bool, message: string, pending: int, last_hour: ?string,
-     *               last_delivered_at: ?string, delivered_total: int, last_extract_at: ?string}
+     *               last_delivered_at: ?string, delivered_total: int, last_extract_at: ?string,
+     *               images_named: int, images_message: string}
      */
     public static function getRewindExportStatus()
     {
@@ -3220,6 +3234,8 @@ class Application_Model_Preference
             'last_delivered_at' => $text('last_delivered_at'),
             'delivered_total' => (int) ($state['delivered_total'] ?? 0),
             'last_extract_at' => $text('last_extract_at'),
+            'images_named' => (int) ($state['images_named'] ?? 0),
+            'images_message' => (string) ($state['images_message'] ?? ''),
         ];
     }
 

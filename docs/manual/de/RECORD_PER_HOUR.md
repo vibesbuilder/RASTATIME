@@ -288,7 +288,10 @@ Minuten nach dem Ende der Stunde:
   Line-In-Bezeichnungen;
 - einen Datenauszug `rastatime-export.json` mit dem Sendernamen, den
   Sendungen, den Episoden und dem Sendeprotokoll des Zeitfensters -
-  nur öffentliche Felder, keine Personen, Logins oder Serverpfade.
+  nur öffentliche Felder, keine Personen, Logins oder Serverpfade;
+- mit den Kästchen unter **Bilder** *(seit 2026-12-10)*: die Bilder der
+  Sendungen, das Senderlogo und die Cover der gespielten Tracks (siehe
+  „Bilder“ unten).
 
 Jede Datei kommt als `.part` an und bekommt ihren richtigen Namen, wenn
 sie vollständig ist.  RASTATIME löscht auf dem Server nie etwas;
@@ -324,6 +327,43 @@ zuletzt gesendet wurde - oder den Fehler des letzten Laufs.
 | **Window (days)** | heute plus so viele volle Tage davor; 1-60, Standard 7 (an einem Sonntag ist der ganze Sonntag der Vorwoche noch da).  Ältere Stunden werden nicht gesendet |
 | **Upload limit (kbit/s)** | 0 = keine Grenze; zum Beispiel lässt 4000 bei einem Uplink mit 10 Mbit/s dem Stream genug Luft |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Das Ersetzen sperrt den Export aus, bis der neue öffentliche Schlüssel auf dem Server eingetragen ist |
+| **Pictures** | **Send show pictures and the station logo** / **Send track covers**, beide anfangs aus - siehe „Bilder“ unten |
+
+### Bilder *(seit 2026-12-10)*
+
+Der Player von RASTAREWIND kann das Bild jeder Sendung zeigen und, in
+einer späteren Stufe, das Cover jedes gespielten Tracks.  Zwei
+Kästchen unter **Bilder** (**Pictures**) entscheiden, was hinausgeht;
+beide bleiben aus, bis Sie sie anhaken:
+
+- **Sendungsbilder und Senderlogo senden** - das Bild, das im Kalender
+  für eine Sendung gesetzt ist, und das Logo aus Einstellungen →
+  Allgemein;
+- **Track-Cover senden** - das 512-Pixel-Cover jeder Datei der
+  Mediathek, die im Zeitfenster gespielt wurde.  Cover von
+  Veröffentlichungen sind Werke anderer: Ob sie im Netz gezeigt werden
+  dürfen, ist eine Frage der Rechte und die Entscheidung des Senders.
+
+Haken Sie ein Kästchen erst an, wenn der Betreiber von RASTAREWIND
+gemeldet hat, dass der Empfang Bilder annimmt.  Dann gilt:
+
+- Die Bilder kommen in einen Ordner `images/` auf dem Server, direkt
+  vor dem Datenauszug, jedes benannt nach seiner Prüfsumme - der Name
+  verrät nichts über das Studio.
+- Gesendet werden nur JPEG, PNG und WebP bis 2 MB; andere Formate,
+  größere und fehlende Dateien bleiben weg, die Sendung oder der Track
+  hat dann kein Bild.
+- Ein Bild geht einmal hinaus; erneut, wenn es sich geändert hat, wenn
+  es nach einer Pause zurückkommt, bei einem neuen Ziel oder wenn Sie
+  sein Kästchen aus- und wieder einschalten.
+- Die erste Lieferung für ein Zeitfenster von 7 Tagen mit Covern hat
+  etwa 150 MB, danach einige MB am Tag (Sendungsbilder und Logo:
+  wenige MB); das **Upload limit** gilt auch für Bilder.
+- Ein Problem mit Bildern hält nie eine Stunde oder den Datenauszug
+  auf: Die Zeile unter **Aktivieren** zeigt dann in Orange „Bilder
+  nicht gesendet: …“, und die Bilder folgen mit dem nächsten
+  Datenauszug.  Sonst zeigt sie, wie viele Bilder der letzte Auszug
+  nennt.
 
 ### Gut zu wissen
 

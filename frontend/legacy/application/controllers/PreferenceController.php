@@ -1160,7 +1160,9 @@ class PreferenceController extends Zend_Controller_Action
         foreach (['host', 'port', 'user', 'inbox', 'host_key', 'window_days', 'kbit'] as $key) {
             $posted[$key] = (string) $this->_getParam($key, '');
         }
-        $posted['enabled'] = $this->_getParam('enabled', 'false') === 'true';
+        foreach (['enabled', 'show_images', 'track_covers'] as $key) {
+            $posted[$key] = $this->_getParam($key, 'false') === 'true';
+        }
         [$values, $error] = Application_Model_RewindExport::validate(
             $posted,
             Application_Model_RewindExport::hasKey(),
@@ -1173,11 +1175,13 @@ class PreferenceController extends Zend_Controller_Action
         }
         Application_Model_Preference::setRewindExportSettings($values);
         Logging::info(sprintf(
-            'Catch-up export saved: enabled=%s port=%d window=%dd limit=%dk target %s',
+            'Catch-up export saved: enabled=%s port=%d window=%dd limit=%dk pictures=%s covers=%s target %s',
             $values['enabled'] ? '1' : '0',
             $values['port'],
             $values['window_days'],
             $values['kbit'],
+            $values['show_images'] ? '1' : '0',
+            $values['track_covers'] ? '1' : '0',
             $values['host'] === '' ? '(none)' : 'set'
         ));
         $this->_helper->json->sendJson(['ok' => true, 'settings' => Application_Model_Preference::getRewindExportSettings()]);

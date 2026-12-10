@@ -1,7 +1,12 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Draft revision 2026-12-09 c: the 24/7
+confirmed it (section 12).**  Revision 2026-12-10 d (proposed by the
+RASTAREWIND side, taken over by RASTATIME): pictures of shows, the
+station logo and the covers of tracks in a folder `images/`, named by
+their checksum, and three optional `image` keys in the extract
+(section 13; additions to sections 1, 4, 7, 10, 11, 12).  Draft
+revision 2026-12-09 c: the 24/7
 recording runs at MP3 192 kbps since 2026-12-06 (section 4), volume
 figures for it and the extract size measured with a full 7-day window
 (section 10).  Revision 2026-12-06 b: the window length is a studio
@@ -26,6 +31,7 @@ recommendation, **MAY** is optional.
 | Transport | connects by SFTP with its key, checks the pinned host key | runs the SFTP account (section 3) |
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
 | Data extract | replaces `rastatime-export.json` (section 7) | reads it, ignores unknown keys |
+| Pictures | uploads the pictures the extract names into `images/`, before the extract, each once (section 13) | checks name against content, takes real pictures only, deletes what no extract names any more |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
 | Window | uploads today + the N full days before (setting, default 7) | keeps at least that much (`window.start` of the extract) |
 
@@ -101,6 +107,8 @@ calendar day, plus the extract at the top:
 ```
 <inbox>/
   rastatime-export.json
+  images/
+    9f2c41d0...ab41.jpg
   2026-12-06/
     2026-12-06 14-00.mp3
     2026-12-06 14-00.mp3.meta.json
@@ -117,6 +125,7 @@ calendar day, plus the extract at the top:
 | Meta file | `<audio file name>.meta.json` | times, size and checksum of that audio part (section 6) |
 | Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8); only for an hour in which something started or ended |
 | Data extract | `rastatime-export.json` | station, shows, episodes, history (section 7) |
+| Picture | `images/<sha256>.<jpg\|png\|webp>` | a picture of a show, the station logo or the cover of a track (section 13) |
 
 - The date and hour in folder and file names are the **station's local
   wall clock** (the studio machine runs in the station time zone).  File
@@ -243,7 +252,8 @@ it moves when the studio changes N.
   },
   "station": {
     "name": "Example Radio",
-    "timezone": "Europe/Berlin"
+    "timezone": "Europe/Berlin",
+    "image": "5b1e09c7...77aa.png"
   },
   "shows": [
     {
@@ -253,7 +263,8 @@ it moves when the studio changes N.
       "genre": "Talk",
       "url": "https://example.org/morning",
       "color": "ffffff",
-      "background_color": "3366cc"
+      "background_color": "3366cc",
+      "image": "9f2c41d0...ab41.jpg"
     }
   ],
   "episodes": [
@@ -276,7 +287,8 @@ it moves when the studio changes N.
       "album": "Example Album",
       "composer": "Example Composer",
       "track_type": "music",
-      "source": "library"
+      "source": "library",
+      "image": "0d77e8a3...53e0.jpg"
     }
   ]
 }
@@ -284,7 +296,7 @@ it moves when the studio changes N.
 
 **`station`**: `name` = station name as set in RASTATIME;
 `timezone` = IANA time zone of the station (also the zone of the file
-names).
+names); `image` = the station logo or null (section 13).
 
 **`shows`**: the shows of the episodes in the extract.
 
@@ -294,6 +306,7 @@ names).
 | `name` | string | show name (the same name the cue file uses) |
 | `description`, `genre`, `url` | string or null | as published by the station |
 | `color`, `background_color` | string or null | calendar colours, hex without `#` |
+| `image` | string or null | the picture of the show in `images/` (section 13) |
 
 **`episodes`**: every episode (one airing of a show) that overlaps the
 window, ordered by `starts`.  Deleted episodes are not listed.
@@ -319,6 +332,7 @@ RASTATIME after the fact; the next extract carries the correction.
 | `title`, `artist`, `album`, `composer` | string or null | credit information; for a stream entry `title` is the name of the stream |
 | `track_type` | string or null | short code of the track type as defined by the station (e.g. `music`, `jngl`, `news`, `ads`, `teasr`); null for streams and untyped files |
 | `source` | string | `library` = a file of the media library, `external` = webstream / line input |
+| `image` | string or null | the cover of the file in `images/`; only for `source` = `library` (section 13) |
 
 **Never in the extract** (data protection, §23.90 of the RASTATIME
 architecture): persons (hosts, DJs, users, logins, e-mail addresses),
@@ -414,6 +428,13 @@ about 1 MB for a full 7-day window (measured 2026-12-09: 207 episodes,
 Hours recorded before 2026-12-06 22:35 are 128 kbps; at a 7-day window
 they have all left the window by 2026-12-14.
 
+Pictures (section 13), measured 2026-12-10 for a 7-day window: the
+pictures of 88 shows are 32 files (shows share pictures) plus the
+logo, 6.6 MB; the covers of the played library files are 902 files of
+about 160 KB, 142 MB at the first delivery, then a few MB per day.  The
+`image` keys make the extract about 13 % larger (1.18 MB instead of
+1.05 MB).
+
 The first start - and every raise of N - uploads the part of the window
 still present at the studio (backfill, oldest first); RASTATIME can
 limit the upload rate (setting "Upload limit", kbit/s).  The studio
@@ -436,6 +457,9 @@ after an outage.
 - If the studio deletes its own 24/7 originals after copying them to a
   network folder, it waits until the hour has been delivered here (or
   has left the window).
+- Two switches decide about the pictures (section 13): "Send show
+  pictures and the station logo" and "Send track covers", both off
+  until the station sets them.
 - The key pair is created on the studio machine from the settings page;
   the private key never leaves it and is never shown or logged.  The
   host key is checked with `ssh-keyscan` + the configured fingerprint and
@@ -458,6 +482,10 @@ host, user and inbox should not be published):
 From the studio to the RASTAREWIND side: the public key (one line,
 `ssh-ed25519 AAAA... rastatime-export`).
 
+For the pictures (section 13): the RASTAREWIND side reports when the
+receiver in operation takes them; the station then decides which of
+the two switches it sets.
+
 Points both sides confirm:
 
 - [ ] Window length N (default 7) and the storage it needs (sections 2, 10).
@@ -470,8 +498,120 @@ Points both sides confirm:
       line-in `name` (section 8).
 - [ ] `posix-rename@openssh.com` available on the VPS (section 3).
 - [ ] Deleting is done by the VPS only, including stale `.part` files.
+- [ ] Pictures: names, formats, the 2 MB limit and the delivery rule
+      (section 13).
 
 | | Name / date |
 |---|---|
 | RASTATIME (studio) | |
 | RASTAREWIND | |
+
+---
+
+## 13. Pictures (revision d)
+
+The player shows the picture of a show - in its lists, beside the
+controls, on the lock screen of a phone - and, at a later stage, the
+cover of a track that was played.  RASTATIME keeps both; since
+revision d the export sends them.
+
+### 13.1 The folder `images/`
+
+| File | Name | Content |
+|---|---|---|
+| Picture | `<sha256>.<ext>` - the SHA-256 of the file as 64 lowercase hex characters, and `jpg`, `png` or `webp` | the picture of a show, the cover of a track or the logo of the station |
+
+- **The name is the checksum of the file.**  A picture needs no meta
+  file; a picture used more than once (the cover of an album, a picture
+  shared by several shows) exists once; a changed picture is a new
+  file and an existing file never changes; the name tells nothing about
+  the studio - no path, no file id, no title.
+- **Formats:** JPEG, PNG or WebP; the extension tells what the content
+  is (the studio reads it from the first bytes of the file, not from
+  its old name).  A picture the studio keeps in another format (GIF,
+  BMP, TIFF) is left out - it is not converted; SVG is never sent.  Of
+  an animated picture the receiver uses the first frame.
+- **Size:** a file **MUST NOT** be larger than 2 MB (2,097,152 bytes);
+  a larger picture is left out.  Its longer side SHOULD be at most 1024
+  pixels; the studio does not scale - a few show pictures are larger
+  (up to about 1700 pixels, all below 2 MB), the receiver makes its own
+  sizes.  For the cover of a track the studio sends the 512-pixel
+  version it keeps (JPEG).
+- **Shape:** none is asked for; the receiver cuts nothing off.
+- **Embedded data** (camera, place, comments) is sent as the file has
+  it; the receiver carries none of it over (13.5).
+- The folder is made like a day folder (`-mkdir`, an existing one is
+  fine), and every picture is uploaded like every file: as
+  `<name>.part`, then renamed (section 5).
+
+### 13.2 In the data extract
+
+Three keys (section 7), `null` meaning "no picture": `station.image`
+(the logo of the station), `shows[].image` (the picture the station set
+for the show), `history[].image` (the cover of the file that was
+played; only for `source` = `library`).  The value is the file name in
+`images/`, without the folder.  A value that is not a name as in 13.1
+is treated like `null`.  The keys are always there; with a switch off
+(13.4) the keys it governs are `null`.
+
+### 13.3 When a picture arrives
+
+- The pictures are uploaded **before the extract that names them**, in
+  sessions of their own right before the session that replaces the
+  extract (at most 32 MB or 200 pictures per session).
+- **A picture is sent when the extract names it and it is not known to
+  be on the server.**  The studio remembers the names that are on the
+  server *and* named by its last delivered extract (a file next to its
+  key pair, per target); a name counts as on the server once the
+  session that uploaded it succeeded.  So a picture that stays named is
+  not sent again, and a picture that left the extract (a show that
+  paused, a track that left the window) is sent again when it comes
+  back.
+- After a **broken picture session** its pictures are sent again with
+  the next extract; the extract itself still goes out, so it can name
+  a picture that has not arrived yet.  The receiver **MUST cope with a
+  name whose file is not there** (not yet, or never): it shows no
+  picture for it and looks again at its next run.  Pictures that are
+  sent before an extract names them do no harm; the receiver keeps
+  them at least until the next extract.
+- A **new target** (section 11), a lost studio file or switching a
+  switch off and on again sends every named picture again.  **A
+  repeated delivery is harmless**: the same name is the same content,
+  and the rename replaces the identical file.
+- RASTATIME never deletes or replaces a picture remotely (section 1).
+  RASTAREWIND keeps a picture as long as the extract in use names it
+  and MAY delete it after that.
+- A picture the studio cannot read, or that changed between being
+  named and being sent, is left out of that round; a picture problem
+  never holds up an hour or the extract.
+
+### 13.4 What may go out is decided at the studio
+
+The pictures of shows are the station's own.  Covers of releases are
+the work of others; whether they may be shown on the web is a matter
+of rights, and of the station.  RASTATIME therefore has two switches,
+both off until the station sets them: **Send show pictures and the
+station logo** (`shows[].image`, `station.image`) and **Send track
+covers** (`history[].image`).  With a switch off, the keys it governs
+are `null` and their pictures are not uploaded.
+
+The addition is additive: `schema_version` stays 1.  A receiver
+without it ignores the three keys and leaves `images/` alone.  The
+station sets the switches **after the RASTAREWIND side has said that
+its receiver in operation takes pictures** (section 12).
+
+### 13.5 Receiver side (for information, from the proposal)
+
+- A delivered picture is refused - moved aside and reported, the show
+  or track then has no picture - when its name is not as in 13.1, when
+  the SHA-256 of its content is not its name, when its content is not a
+  picture of the format its extension tells, when it is larger than
+  2 MB, or when a side is longer than 8192 pixels.
+- RASTAREWIND makes its own files from a picture it has taken, in the
+  sizes the player shows (at present at most 512 pixels on the longer
+  side, JPEG, or PNG where the picture can be seen through).  Only
+  these are public; nothing embedded in the delivered file is carried
+  over.
+- The player shows the pictures of shows.  The covers of tracks are
+  taken and kept from the start and shown once the player shows what
+  was played within an episode - a later stage.

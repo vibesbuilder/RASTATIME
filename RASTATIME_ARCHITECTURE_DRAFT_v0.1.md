@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.190
+Draft version: 0.191
 Date: 2026-12-10
 
 > **Revision history**
+> - **0.191 (2026-12-10)** - Catch-up export: pictures of shows, the station logo and track covers
+>   go to RASTAREWIND in `images/`, named by their SHA-256, right before the extract, which names
+>   them in three `image` keys; two switches, both off; contract revision d (§23.159).
 > - **0.190 (2026-12-10)** - Edit Show: the dialog fills in the next episode of the repeating series
 >   at the series time, and the save compares the start date with that value too - an unchanged
 >   form no longer counts as a new start date (CC-2351 rebuild of 2/3/4-weekly and monthly shows,
@@ -14156,3 +14159,86 @@ their ids; 2-weekly: still a CC-2351 rebuild).  `net_null_day_probe.php`
 pairs.  TEST_PLAN A2.33, accepted by the operator on 2026-12-10
 (cross-check: the dialog filled in the series date and time, the save
 recreated no episode, one-off episodes and scheduled content stayed).
+
+### 23.159 Catch-up Export: Pictures of Shows and Tracks (Contract Revision d, 2026-12-10)
+
+**Why.**  The RASTAREWIND side proposed a revision d of the export
+contract (2026-12-10): its player shows the picture of a show and, at a
+later stage, the cover of a track.  Operator Go the same day after the
+evaluation (no migration, no new dependency, switches off by default).
+The text is taken into `docs/integration/RASTAREWIND_EXPORT.md`
+(section 13, additions to sections 1, 4, 7, 10-12).
+
+**Design.**
+- *Switches.*  cc_pref `rewind_export_show_images` (pictures of the
+  shows of the extract and the station logo) and
+  `rewind_export_track_covers` (covers of played library files), both
+  `false` until set; saved with the section (`rewind-export-save`), the
+  worker reads them with the other keys every minute.
+- *Which file.*  Show: `cc_show.image_path`, root-relative or absolute,
+  resolved like `Application_Common_Storage::toAbsolute` with
+  `get_storage_root()`.  Cover: `cc_files.artwork` + `-512.jpg` (the
+  version the analyzer always writes).  Logo: cc_pref `logoImage`
+  (base64, a `data:` prefix tolerated).  Only `history` rows with a file
+  get a cover.
+- *Name.*  `<sha256>.<jpg|png|webp>`, the kind from the first bytes
+  (JPEG `FF D8 FF`, PNG signature, `RIFF....WEBP`), never from the old
+  name; another kind, an empty file or one above 2,097,152 bytes is left
+  out - no conversion (no Pillow in the venv; none of the stock needs
+  it), no scaling (1024 px is a SHOULD; four show pictures are larger,
+  all below 2 MB).  `PictureIndex` keeps `(path, size, mtime_ns) ->
+  name` for the life of the worker (cap 50,000), so a run hashes only
+  new or changed files: 935 pictures named in 1.0 s cold, 0.02 s warm.
+- *Extract.*  `station.image`, `shows[].image`, `history[].image`
+  (library only) are always present, `null` with the switch off or
+  without a usable picture.  About 13 % more bytes (1.18 MB instead of
+  1.05 MB for 7 days).
+- *Delivery.*  Whenever the extract goes (after a delivered hour, at
+  least hourly): `name_pictures()` -> `deliver_pictures()` -> the
+  extract.  Pictures go in sessions of their own (`-mkdir "<inbox>/
+  images"`, `put` `.part` + `rename`, at most 32 MB or 200 files per
+  session), copied first to the temp folder under their hash name (no
+  path of the studio in the batch; content checked against the name -
+  a file changed since naming waits for the next round).  A name counts
+  as on the server once its session succeeded and is written at once to
+  `<config dir>/rewind/images_delivered.json` (`destination` + names);
+  after the extract the file keeps only the names this extract has, so
+  a picture that leaves the extract is sent again when it comes back.
+  Another target, a lost file or a switch turned off and on sends
+  everything again (contract 13.3).
+- *Failures.*  A failed picture session ends the picture round but not
+  the run: the extract still goes (the receiver copes with a name whose
+  file is missing), the run stays OK, and the state carries
+  `images_message`, shown in orange in the status line ("Pictures not
+  sent: ..."), logged once per new message; the pictures follow with the
+  next extract.  `images_named` = pictures named by the last extract
+  (shown in the status line).  A stop of the service between sessions
+  skips the extract of that run.
+- *Settings UI.*  Local Machine -> Catch-up Export: row "Pictures" with
+  the two boxes and their tooltips (rtTooltip), 7 strings DE/FR/ES.
+
+**Rollout.**  PHP live with the next request; the worker part after a
+restart of RASTATIME-WORKER.  Nothing goes out until a box is ticked,
+which waits for the RASTAREWIND side to report that its receiver in
+operation takes pictures (contract section 12).
+
+**Risk.**  Low.  Pictures run after the hours, in their own sessions;
+no picture problem can hold up an hour or the extract.  The first
+delivery with covers is about 150 MB (measured 142 MB + 6.6 MB) under
+the upload limit.  Rights to covers are the station's decision (the
+switch stays off otherwise).
+
+**Checks.**  `tests/unit/worker/test_rewind_export.py` 48 (13 new: kind
+and name, storage path, logo, index cache, the two switches, extract
+keys, pictures before the extract and once, a picture that comes back,
+a new target, a failed picture session that does not stop the
+extract, several sessions and a changed file, switches off = no file,
+and end to end with `sftp.exe` against the fake server: `images/`
+holds the three pictures with their content, no `.part`, no remove).
+`C:/Temp/optd/rewind_pictures_settings_probe.php` 7/7 (validate, set /
+get round trip and stored values in a rolled-back transaction, status
+keys).  Read-only dry run on the live data (`pictures_dry.py` in the
+session scratchpad): 88 of 113 shows of the window with a picture (32
+files + logo, 6.6 MB), 1,969 history rows with a cover (902 files,
+142 MB).  The page live-checked in the browser (row, boxes off, the
+tooltips).  TEST_PLAN A2.34.

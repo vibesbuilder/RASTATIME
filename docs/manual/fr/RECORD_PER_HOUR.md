@@ -292,7 +292,10 @@ l'enregistrement 24/7, environ deux minutes après la fin de l'heure :
 - un extrait de données `rastatime-export.json` avec le nom de la
   station, les émissions, les épisodes et le journal de diffusion de
   la fenêtre - champs publics uniquement, ni personnes, ni
-  identifiants de connexion, ni chemins du serveur.
+  identifiants de connexion, ni chemins du serveur ;
+- avec les cases sous **Images** *(depuis le 2026-12-10)* : les images
+  des émissions, le logo de la station et les pochettes des titres
+  diffusés (voir « Images » ci-dessous).
 
 Chaque fichier arrive d'abord en `.part` et ne reçoit son vrai nom
 qu'une fois complet.  RASTATIME ne supprime jamais rien sur le
@@ -326,6 +329,44 @@ envoi de l'extrait de données - ou l'erreur de la dernière exécution.
 | **Window (days)** | aujourd'hui plus ce nombre de jours complets précédents ; 1-60, défaut 7 (un dimanche, tout le dimanche de la semaine précédente est encore là).  Les heures plus anciennes ne sont pas envoyées |
 | **Upload limit (kbit/s)** | 0 = aucune limite ; par exemple 4000 sur une liaison montante de 10 Mbit/s laisse de la place pour le flux |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Le remplacement bloque l'export jusqu'à ce que la nouvelle clé publique soit saisie sur le serveur |
+| **Pictures** | **Send show pictures and the station logo** / **Send track covers**, décochées par défaut - voir « Images » ci-dessous |
+
+### Images *(depuis le 2026-12-10)*
+
+Le lecteur de RASTAREWIND peut afficher l'image de chaque émission et,
+dans une étape ultérieure, la pochette de chaque titre diffusé.  Deux
+cases sous **Images** (**Pictures**) décident de ce qui est envoyé ;
+elles restent décochées jusqu'à ce que vous les cochiez :
+
+- **Envoyer les images des émissions et le logo de la station** -
+  l'image définie pour une émission dans le calendrier, et le logo de
+  Paramètres → Général ;
+- **Envoyer les pochettes des titres** - la pochette de 512 pixels de
+  chaque fichier de la médiathèque diffusé dans la fenêtre.  Les
+  pochettes sont l'œuvre d'autres personnes : leur affichage sur le
+  web est une question de droits et relève de la décision de la
+  station.
+
+Ne cochez une case que lorsque l'opérateur de RASTAREWIND a confirmé
+que la réception accepte les images.  Ensuite :
+
+- les images arrivent dans un dossier `images/` sur le serveur, juste
+  avant l'extrait de données, chacune nommée d'après sa somme de
+  contrôle - le nom ne révèle rien du studio ;
+- seuls les fichiers JPEG, PNG et WebP jusqu'à 2 Mo sont envoyés ; les
+  autres formats, les fichiers plus grands et les fichiers manquants
+  sont laissés de côté, et l'émission ou le titre n'a alors pas
+  d'image ;
+- une image est envoyée une fois ; elle l'est de nouveau si elle a
+  changé, si elle revient après une pause, pour une nouvelle cible ou
+  si vous décochez puis recochez sa case ;
+- la première livraison d'une fenêtre de 7 jours avec pochettes fait
+  environ 150 Mo, ensuite quelques Mo par jour (images des émissions et
+  logo : quelques Mo) ; l'**Upload limit** s'applique aussi aux images ;
+- un problème d'images ne retient jamais une heure ni l'extrait de
+  données : la ligne sous **Activer** affiche alors en orange « Images
+  non envoyées : … », et les images suivent avec le prochain extrait.
+  Sinon elle indique combien d'images le dernier extrait nomme.
 
 ### Bon à savoir
 

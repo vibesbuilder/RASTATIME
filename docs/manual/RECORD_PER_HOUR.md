@@ -269,7 +269,10 @@ minutes after the hour ended:
 - the cue sidecar, reduced: no stream addresses, no line-in labels;
 - a data extract `rastatime-export.json` with the station name, the
   shows, the episodes and the broadcast log of the window - public
-  fields only, no people, logins or server paths.
+  fields only, no people, logins or server paths;
+- with the boxes under **Pictures** *(since 2026-12-10)*: the pictures
+  of the shows, the station logo and the covers of the played tracks
+  (see "Pictures" below).
 
 Every file arrives as `.part` and gets its real name when it is
 complete.  RASTATIME never deletes anything on the server;
@@ -302,6 +305,40 @@ the error of the last run.
 | **Window (days)** | today plus this many full days before; 1-60, default 7 (on a Sunday, last week's whole Sunday is still there).  Older hours are not sent |
 | **Upload limit (kbit/s)** | 0 = no limit; for example 4000 on a 10 Mbit/s uplink keeps room for the stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Replacing locks the export out until the new public key is entered on the server |
+| **Pictures** | **Send show pictures and the station logo** / **Send track covers**, both off by default - see "Pictures" below |
+
+### Pictures *(since 2026-12-10)*
+
+The player of RASTAREWIND can show the picture of each show and, at a
+later stage, the cover of each track that was played.  Two boxes under
+**Pictures** decide what goes out; both stay off until you tick them:
+
+- **Send show pictures and the station logo** - the picture set for a
+  show in the calendar, and the logo from Settings → General;
+- **Send track covers** - the 512-pixel cover of every library file
+  played in the window.  Covers of releases are the work of others:
+  whether they may be shown on the web is a matter of rights, and the
+  station's decision.
+
+Tick a box only once the RASTAREWIND operator has said that the
+receiver takes pictures.  Then:
+
+- the pictures go into a folder `images/` on the server, right before
+  the data extract, each named by its checksum - the name tells nothing
+  about the studio;
+- only JPEG, PNG and WebP up to 2 MB are sent; other formats, larger
+  files and missing files are left out, and the show or track then has
+  no picture;
+- a picture is sent once; it is sent again when it changed, when it
+  comes back after a pause, for a new target, or when you switch its
+  box off and on again;
+- the first delivery of a 7-day window with covers is about 150 MB,
+  after that a few MB a day (show pictures and logo: a few MB); the
+  **Upload limit** applies to pictures too;
+- a picture problem never holds up an hour or the data extract: the
+  line under **Enable** then shows "Pictures not sent: …" in orange,
+  and the pictures follow with the next data extract.  Otherwise it
+  shows how many pictures the last extract named.
 
 ### Good to know
 

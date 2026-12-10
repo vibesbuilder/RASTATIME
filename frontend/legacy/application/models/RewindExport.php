@@ -84,6 +84,8 @@ class Application_Model_RewindExport
             'host_key' => trim((string) ($in['host_key'] ?? '')),
             'window_days' => trim((string) ($in['window_days'] ?? '')),
             'kbit' => trim((string) ($in['kbit'] ?? '')),
+            'show_images' => !empty($in['show_images']),
+            'track_covers' => !empty($in['track_covers']),
         ];
         $v['port'] = $v['port'] === '' ? 22 : $v['port'];
         $v['window_days'] = $v['window_days'] === '' ? Application_Model_Preference::REWIND_WINDOW_DEFAULT : $v['window_days'];

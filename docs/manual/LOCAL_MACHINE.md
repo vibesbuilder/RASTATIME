@@ -741,7 +741,9 @@ an upload limit.  **Create key pair** makes the SSH key on this
 machine and shows the public key for the RASTAREWIND operator; the
 private key is never shown.  The export runs in the service
 RASTATIME-WORKER; the line under **Enable** shows its last run.
-Details in
+Under **Pictures** two boxes, both off by default, also send the show
+pictures with the station logo and the covers of the played tracks
+*(since 2026-12-10)*.  Details in
 [24/7 Recording, section 6.6](./RECORD_PER_HOUR.md#66-catch-up-export-to-rastarewind-since-2026-12-06).
 
 Neither folder is a candidate for the Library — recordings are

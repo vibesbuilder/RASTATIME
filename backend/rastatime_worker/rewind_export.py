@@ -20,7 +20,15 @@ RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
    succeeded, a failed batch is sent again next run;
 4. replaces ``rastatime-export.json`` (station, shows, episodes, broadcast
    log of the window) after a run that delivered an hour and at least once
-   an hour.
+   an hour;
+5. right before the extract, uploads the pictures it names into
+   ``images/`` (contract revision d, section 13, ARCHITECTURE §23.159):
+   the pictures of shows and the station logo, and the 512-pixel covers of
+   played library files - each behind its own switch, both off by default.
+   A picture is named by the SHA-256 of its content; only names the last
+   delivered extract did not name are sent (``images_delivered.json`` next
+   to the key pair).  A picture problem leaves out the picture, never the
+   hour or the extract.
 
 Never deletes anything on the VPS.  Authentication by key only: the key pair
 lives in ``<config dir>/rewind/`` (created from the settings page by the web
@@ -100,6 +108,15 @@ CUE_TOP_KEYS = (
     "marks",
 )
 CUE_PART_KEYS = ("file", "start", "offset")
+#: pictures (contract section 13)
+IMAGES_DIR = "images"
+IMAGE_MAX_BYTES = 2_097_152
+IMAGE_NAME = re.compile(r"^[0-9a-f]{64}\.(?:jpg|png|webp)$")
+IMAGES_FILE = "images_delivered.json"
+COVER_SUFFIX = "-512.jpg"
+IMAGE_BATCH_BYTES = 32 * 1024 * 1024  # one sftp session carries at most this much
+IMAGE_BATCH_FILES = 200
+ABSOLUTE = re.compile(r"^([A-Za-z]:/|//|/)")
 CUE_MARK_KEYS = ("t", "kind", "event", "show", "item", "title", "artist")
 
 
@@ -134,6 +151,8 @@ class Settings:
     host_key: str = ""
     window_days: int = WINDOW_DEFAULT
     kbit: int = 0
+    show_images: bool = False  # pictures of shows and the station logo
+    track_covers: bool = False  # covers of played library files
 
     @property
     def destination(self) -> str:
@@ -164,6 +183,8 @@ def settings_from(prefs: dict) -> Settings:
         host_key=str(prefs.get("host_key") or "").strip(),
         window_days=_int(prefs.get("window_days"), WINDOW_DEFAULT, 1, WINDOW_MAX),
         kbit=_int(prefs.get("kbit"), 0, 0, 10_000_000),
+        show_images=_truthy(prefs.get("show_images")),
+        track_covers=_truthy(prefs.get("track_covers")),
     )
 
 
@@ -326,15 +347,22 @@ def extract_document(
     shows: Iterable[dict],
     episodes: Iterable[dict],
     history: Iterable[dict],
+    images: Optional[dict] = None,
 ) -> dict:
-    """``rastatime-export.json`` from plain rows (contract section 7)."""
+    """
+    ``rastatime-export.json`` from plain rows (contract section 7); the
+    ``image`` keys (section 13) come from :func:`name_pictures`.
+    """
     episode_rows = list(episodes)
     episode_ids = {int(e["id"]) for e in episode_rows}
+    images = images or {}
+    show_images = images.get("shows") or {}
+    history_images = images.get("history") or {}
     return {
         "schema_version": SCHEMA_VERSION,
         "generated": rfc3339(generated, tz),
         "window": {"start": rfc3339(window_start, tz), "end": rfc3339(generated, tz)},
-        "station": {"name": station_name, "timezone": tz_name},
+        "station": {"name": station_name, "timezone": tz_name, "image": images.get("station")},
         "shows": [
             {
                 "id": int(s["id"]),
@@ -344,6 +372,7 @@ def extract_document(
                 "url": _text(s.get("url")),
                 "color": _text(s.get("color")),
                 "background_color": _text(s.get("background_color")),
+                "image": show_images.get(int(s["id"])),
             }
             for s in sorted(shows, key=lambda s: int(s["id"]))
         ],
@@ -373,10 +402,142 @@ def extract_document(
                 "composer": _text(h.get("composer")),
                 "track_type": _text(h.get("track_type")) if h.get("file_id") else None,
                 "source": "library" if h.get("file_id") else "external",
+                "image": history_images.get(int(h["id"])) if h.get("file_id") else None,
             }
             for h in history
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# pictures (contract section 13)
+# ---------------------------------------------------------------------------
+
+
+def image_kind(head: bytes) -> Optional[str]:
+    """``jpg`` / ``png`` / ``webp`` from the first bytes of a file, else None."""
+    if head[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if head[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def picture_name(data: bytes) -> Optional[str]:
+    """``<sha256>.<ext>`` of a picture that may go out (format and size), else None."""
+    if not data or len(data) > IMAGE_MAX_BYTES:
+        return None
+    kind = image_kind(data[:16])
+    return f"{hashlib.sha256(data).hexdigest()}.{kind}" if kind else None
+
+
+@dataclass(frozen=True)
+class Picture:
+    name: str  # "<sha256>.<ext>"
+    source: Optional[Path] = None  # a file on disk ...
+    data: Optional[bytes] = None  # ... or the bytes (the logo lives in the database)
+
+
+class PictureIndex:
+    """
+    Names pictures by their content.  Remembers ``(path, size, mtime) ->
+    name`` between runs, so a file is read again only when it changed.
+    """
+
+    MAX_ENTRIES = 50_000
+
+    def __init__(self):  # noqa: D107
+        self._names: dict[tuple[str, int, int], Optional[str]] = {}
+
+    def of_file(self, path: Optional[Path]) -> Optional[Picture]:
+        if path is None:
+            return None
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        if not path.is_file() or not 0 < stat.st_size <= IMAGE_MAX_BYTES:
+            return None
+        key = (str(path), stat.st_size, stat.st_mtime_ns)
+        if key not in self._names:
+            try:
+                name = picture_name(path.read_bytes())
+            except OSError:
+                return None
+            if len(self._names) >= self.MAX_ENTRIES:
+                self._names.clear()
+            self._names[key] = name
+        name = self._names[key]
+        return Picture(name, source=path) if name else None
+
+    @staticmethod
+    def of_bytes(data: Optional[bytes]) -> Optional[Picture]:
+        name = picture_name(data or b"")
+        return Picture(name, data=data) if name else None
+
+
+def storage_path(value: Optional[str], root: str) -> Optional[Path]:
+    """Absolute path of a database path (as ``Application_Common_Storage::toAbsolute``)."""
+    norm = str(value or "").strip().replace("\\", "/")
+    if not norm:
+        return None
+    if ABSOLUTE.match(norm) and not norm.lower().startswith("/imported/"):
+        return Path(norm)
+    return Path(root.replace("\\", "/").rstrip("/") + "/" + norm.lstrip("/"))
+
+
+def logo_bytes(value: Optional[str]) -> Optional[bytes]:
+    """The station logo (cc_pref ``logoImage``, base64) as bytes, None when unusable."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text.startswith("data:") and "," in text:
+        text = text.split(",", 1)[1]
+    try:
+        return base64.b64decode(text, validate=True)
+    except ValueError:
+        return None
+
+
+def name_pictures(
+    rows: dict, settings: Settings, index: PictureIndex, resolve: Callable[[str], Optional[Path]]
+) -> tuple[dict, dict[str, Picture]]:
+    """
+    ``({"station": name, "shows": {show id: name}, "history": {history id:
+    name}}, {name: picture})`` for the extract, by the two switches.  A
+    picture that is missing, too large or of another format is left out.
+    """
+    images: dict[str, Any] = {"station": None, "shows": {}, "history": {}}
+    pictures: dict[str, Picture] = {}
+
+    def keep(picture: Optional[Picture]) -> Optional[str]:
+        if picture is None:
+            return None
+        pictures.setdefault(picture.name, picture)
+        return picture.name
+
+    if settings.show_images:
+        images["station"] = keep(index.of_bytes(logo_bytes(rows.get("logo"))))
+        for show in rows.get("shows", []):
+            name = keep(index.of_file(resolve(show.get("image_path"))))
+            if name:
+                images["shows"][int(show["id"])] = name
+    if settings.track_covers:
+        covers: dict[str, Optional[str]] = {}
+        for entry in rows.get("history", []):
+            artwork = str(entry.get("artwork") or "").strip()
+            if not entry.get("file_id") or not artwork:
+                continue
+            if artwork not in covers:
+                base = resolve(artwork)
+                covers[artwork] = keep(
+                    index.of_file(base.with_name(base.name + COVER_SUFFIX) if base else None)
+                )
+            if covers[artwork]:
+                images["history"][int(entry["id"])] = covers[artwork]
+    return images, pictures
 
 
 def content_digest(document: dict) -> str:
@@ -677,6 +838,8 @@ def empty_state() -> dict:
         "delivered_total": 0,
         "last_extract_at": None,
         "destination": "",
+        "images_named": 0,
+        "images_message": "",
     }
 
 
@@ -714,6 +877,8 @@ class Context:
     hour_finished: Optional[Callable[[str, datetime], bool]] = None
     stop: Optional[threading.Event] = None
     log: Callable[[str], None] = logger.info
+    pictures: PictureIndex = field(default_factory=PictureIndex)
+    resolve: Callable[[Optional[str]], Optional[Path]] = lambda v: Path(v) if v else None
 
 
 def _hour_finished_default(name: str, local_now: datetime) -> bool:
@@ -782,6 +947,84 @@ def deliver_hour(ctx: Context, group: HourGroup, todo: list[tuple[str, str, Path
         ctx.transport.put(ctx.settings, ctx.key, ctx.known_hosts, batch, total)
     ctx.ledger.record(entries)
     return total
+
+
+def load_delivered(path: Path, destination: str) -> set[str]:
+    """Names of the pictures on the server for this target; empty when unknown."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    if not isinstance(data, dict) or data.get("destination") != destination:
+        return set()
+    return {n for n in data.get("names") or [] if isinstance(n, str) and IMAGE_NAME.match(n)}
+
+
+def save_delivered(path: Path, destination: str, names: Iterable[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(
+        json.dumps({"destination": destination, "names": sorted(set(names))}), encoding="utf-8"
+    )
+    os.replace(tmp, path)
+
+
+def deliver_pictures(
+    ctx: Context, pictures: dict[str, Picture], known: set[str]
+) -> tuple[set[str], Optional[str], int]:
+    """
+    Upload the pictures not in ``known`` into ``images/`` - sessions of at
+    most :data:`IMAGE_BATCH_BYTES` / :data:`IMAGE_BATCH_FILES`, each picture
+    as ``.part`` then renamed.  A name counts as on the server once its
+    session succeeded (written to ``images_delivered.json`` at once).
+    Returns ``(names on the server, error of a failed session or None,
+    pictures sent)``; a picture that cannot be read or changed since it was
+    named is left out, a failed session ends the round.
+    """
+    on_server = set(known)
+    todo = [pictures[n] for n in sorted(pictures) if n not in on_server]
+    if not todo:
+        return on_server, None, 0
+    path = ctx.known_hosts.with_name(IMAGES_FILE)
+    sent = 0
+    with tempfile.TemporaryDirectory(prefix="rt-rewind-") as tmp:
+        chunk: list[tuple[Path, str]] = []
+        size = 0
+
+        def send() -> None:
+            nonlocal chunk, size, sent
+            batch = batch_text(chunk, ctx.settings.inbox, mkdirs=[IMAGES_DIR])
+            ctx.transport.put(ctx.settings, ctx.key, ctx.known_hosts, batch, size)
+            on_server.update(local.name for local, _rel in chunk)
+            save_delivered(path, ctx.settings.destination, on_server)
+            sent += len(chunk)
+            for local, _rel in chunk:
+                local.unlink(missing_ok=True)
+            chunk, size = [], 0
+
+        try:
+            for picture in todo:
+                if ctx.stop is not None and ctx.stop.is_set():
+                    return on_server, None, sent
+                data = picture.data
+                if data is None and picture.source is not None:
+                    try:
+                        data = picture.source.read_bytes()
+                    except OSError:
+                        continue
+                if data is None or picture_name(data) != picture.name:
+                    continue  # changed since it was named: the next extract names it anew
+                local = Path(tmp) / picture.name
+                local.write_bytes(data)
+                chunk.append((local, f"{IMAGES_DIR}/{picture.name}"))
+                size += len(data)
+                if size >= IMAGE_BATCH_BYTES or len(chunk) >= IMAGE_BATCH_FILES:
+                    send()
+            if chunk:
+                send()
+        except (ExportError, OSError) as exc:
+            return on_server, str(exc), sent
+    return on_server, None, sent
 
 
 def deliver_extract(ctx: Context, document: dict) -> int:
@@ -904,8 +1147,14 @@ def run(
     if delivered or extract_due:
         window_start = datetime.combine(first_day, datetime.min.time()).replace(tzinfo=ctx.tz)
         generated = datetime.fromtimestamp(now, tz=UTC)
+        images_file = ctx.known_hosts.with_name(IMAGES_FILE)
         try:
             rows = ctx.load_extract(window_start, generated)
+            images, pictures = name_pictures(rows, ctx.settings, ctx.pictures, ctx.resolve)
+            known = load_delivered(images_file, ctx.settings.destination)
+            on_server, picture_error, sent = deliver_pictures(ctx, pictures, known)
+            if ctx.stop is not None and ctx.stop.is_set():
+                return succeed()  # the extract follows in the next run
             document = extract_document(
                 station_name=ctx.station_name,
                 tz_name=ctx.tz_name,
@@ -915,11 +1164,26 @@ def run(
                 shows=rows.get("shows", []),
                 episodes=rows.get("episodes", []),
                 history=rows.get("history", []),
+                images=images,
             )
             deliver_extract(ctx, document)
         except (ExportError, OSError) as exc:
             return fail(f"{EXTRACT_NAME}: {exc}")
         new["last_extract_at"] = utc_iso(now)
+        # what the delivered extract names and the server has (contract section 13)
+        keep = on_server & set(pictures)
+        if keep != known or images_file.exists():
+            try:
+                save_delivered(images_file, ctx.settings.destination, keep)
+            except OSError as exc:
+                picture_error = picture_error or f"{IMAGES_FILE}: {exc}"
+        if sent:
+            ctx.log(f"pictures: {sent} sent, {len(pictures)} named in the extract")
+        message = f"{picture_error}"[:MAX_MESSAGE] if picture_error else ""
+        if message and message != state.get("images_message"):
+            ctx.log(f"ERROR pictures: {message}")
+        new["images_named"] = len(pictures)
+        new["images_message"] = message
     return succeed()
 
 
@@ -992,15 +1256,15 @@ def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
     show_ids = sorted({int(e["show_id"]) for e in episodes})
     shows = (
         rows(
-            "SELECT id, name, description, genre, url, color, background_color FROM cc_show"
-            " WHERE id = ANY(%s)",
+            "SELECT id, name, description, genre, url, color, background_color, image_path"
+            " FROM cc_show WHERE id = ANY(%s)",
             [show_ids],
         )
         if show_ids
         else []
     )
     history = rows(
-        "SELECT h.id, h.starts, h.ends, h.instance_id, h.file_id,"
+        "SELECT h.id, h.starts, h.ends, h.instance_id, h.file_id, f.artwork,"
         " COALESCE(NULLIF(f.track_title, ''), mt.value) AS title,"
         " COALESCE(NULLIF(f.artist_name, ''), ma.value) AS artist,"
         " f.album_title AS album,"
@@ -1015,7 +1279,17 @@ def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
         " WHERE h.starts >= %s AND h.starts < %s ORDER BY h.starts, h.id",
         [start, end],
     )
-    return {"shows": shows, "episodes": episodes, "history": history}
+    logo = rows("SELECT valstr FROM cc_pref WHERE keystr = 'logoImage' AND subjid IS NULL", [])
+    return {
+        "shows": shows,
+        "episodes": episodes,
+        "history": history,
+        "logo": logo[0]["valstr"] if logo else None,
+    }
+
+
+#: picture names between runs (a cover is read again only when it changed)
+_PICTURE_INDEX = PictureIndex()
 
 
 def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]:
@@ -1027,7 +1301,9 @@ def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]
     if not settings.enabled:
         return None
     from rastatime_api.storage.recording_copy import SETTLE_SECONDS, is_locked  # noqa: PLC0415
+    from rastatime_api.storage.root import get_storage_root  # noqa: PLC0415
 
+    root = get_storage_root() if settings.show_images or settings.track_covers else ""
     tz_name, tz = station_zone()
     folder = (prefs.get("local_247_recording_folder") or "").strip()
     keys = key_dir()
@@ -1045,6 +1321,8 @@ def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]
         locked=is_locked,
         settle=SETTLE_SECONDS,
         stop=stop,
+        pictures=_PICTURE_INDEX,
+        resolve=lambda value: storage_path(value, root),
     )
 
 

@@ -288,7 +288,10 @@ de la grabación 24/7, unos dos minutos después de que termine la hora:
 - un extracto de datos `rastatime-export.json` con el nombre de la
   emisora, los programas, los episodios y el registro de emisión de la
   ventana - solo campos públicos, sin personas, nombres de inicio de
-  sesión ni rutas del servidor.
+  sesión ni rutas del servidor;
+- con las casillas bajo **Imágenes** *(desde 2026-12-10)*: las imágenes
+  de los programas, el logotipo de la emisora y las carátulas de las
+  pistas emitidas (véase «Imágenes» más abajo).
 
 Cada archivo llega como `.part` y recibe su nombre definitivo cuando
 está completo.  RASTATIME nunca borra nada en el servidor; RASTAREWIND
@@ -321,6 +324,43 @@ extracto de datos, o bien el error de la última ejecución.
 | **Window (days)** | hoy más este número de días completos anteriores; 1-60, 7 por defecto (un domingo sigue disponible todo el domingo de la semana anterior).  Las horas más antiguas no se envían |
 | **Upload limit (kbit/s)** | 0 = sin límite; por ejemplo, 4000 con una subida de 10 Mbit/s deja margen para el stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Sustituir el par de claves bloquea la exportación hasta que la nueva clave pública esté registrada en el servidor |
+| **Pictures** | **Send show pictures and the station logo** / **Send track covers**, desactivadas por defecto; véase «Imágenes» más abajo |
+
+### Imágenes *(desde 2026-12-10)*
+
+El reproductor de RASTAREWIND puede mostrar la imagen de cada programa
+y, en una etapa posterior, la carátula de cada pista emitida.  Dos
+casillas bajo **Imágenes** (**Pictures**) deciden qué se envía; ambas
+siguen desactivadas hasta que usted las marque:
+
+- **Enviar las imágenes de los programas y el logotipo de la emisora**:
+  la imagen asignada a un programa en el calendario y el logotipo de
+  Ajustes → General;
+- **Enviar las carátulas de las pistas**: la carátula de 512 píxeles de
+  cada archivo de la biblioteca emitido en la ventana.  Las carátulas
+  son obra de otros: si pueden mostrarse en la web es una cuestión de
+  derechos y una decisión de la emisora.
+
+Marque una casilla solo cuando el operador de RASTAREWIND haya
+confirmado que la recepción acepta imágenes.  Entonces:
+
+- las imágenes van a una carpeta `images/` en el servidor, justo antes
+  del extracto de datos, cada una con su suma de comprobación como
+  nombre; el nombre no revela nada del estudio;
+- solo se envían JPEG, PNG y WebP de hasta 2 MB; los demás formatos y
+  los archivos más grandes o que faltan se omiten, y el programa o la
+  pista se quedan sin imagen;
+- una imagen se envía una vez; de nuevo, si ha cambiado, si vuelve tras
+  una pausa, para un destino nuevo o si desactiva y vuelve a activar su
+  casilla;
+- la primera entrega de una ventana de 7 días con carátulas ocupa unos
+  150 MB; después, unos pocos MB al día (imágenes de los programas y
+  logotipo: pocos MB); el **Upload limit** también se aplica a las
+  imágenes;
+- un problema con las imágenes nunca retiene una hora ni el extracto de
+  datos: la línea bajo **Activar** muestra entonces en naranja
+  «Imágenes no enviadas: …», y las imágenes llegan con el siguiente
+  extracto.  Si no, indica cuántas imágenes nombra el último extracto.
 
 ### A tener en cuenta
 

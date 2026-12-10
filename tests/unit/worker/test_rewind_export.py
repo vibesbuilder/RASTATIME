@@ -3,7 +3,9 @@ RASTATIME 2026-12-06 - catch-up export to RASTAREWIND (§23.151,
 backend/rastatime_worker/rewind_export.py): window, hour selection, meta and
 cue files, extract, host key pinning, batch text, the run with a fake
 transport and an in-memory ledger - and end to end with the real
-``sftp.exe`` against ``fake_sftp_server.py`` (Windows only).
+``sftp.exe`` against ``fake_sftp_server.py`` (Windows only).  Since
+2026-12-10 also the pictures of shows and tracks (contract revision d,
+§23.159).
 """
 
 from __future__ import annotations
@@ -356,7 +358,9 @@ def test_extract_document():
     assert doc["schema_version"] == 1 and doc["station"] == {
         "name": "Station",
         "timezone": "Europe/Berlin",
+        "image": None,
     }
+    assert doc["shows"][0]["image"] is None and doc["history"][0]["image"] is None
     assert doc["window"] == {
         "start": "2026-11-29T00:00:00.000+01:00",
         "end": "2026-12-06T12:05:00.000+01:00",
@@ -694,3 +698,291 @@ def test_run_logs_a_problem_once_and_the_recovery(tmp_path):
     ctx.transport.fail_on = ""
     rx.run(ctx, state, now=NOW + 120, local_now=LOCAL_NOW)
     assert messages[-1] == "working again"
+
+
+# --- pictures (contract revision d, section 13) ----------------------------------------
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 40
+JPG = b"\xff\xd8\xff\xe0" + b"\x01" * 40
+WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"\x02" * 30
+
+
+def pic(data: bytes) -> str:
+    return rx.picture_name(data)
+
+
+def test_image_kind_and_picture_name():
+    assert rx.image_kind(PNG) == "png" and rx.image_kind(JPG) == "jpg"
+    assert rx.image_kind(WEBP) == "webp" and rx.image_kind(b"GIF89a....") is None
+    assert pic(PNG) == hashlib.sha256(PNG).hexdigest() + ".png"
+    assert rx.IMAGE_NAME.match(pic(JPG)) and rx.IMAGE_NAME.match(pic(WEBP))
+    assert pic(b"GIF89a" + b"\x00" * 10) is None and pic(b"") is None
+    too_big = PNG + b"\x00" * rx.IMAGE_MAX_BYTES
+    assert pic(too_big) is None and pic(PNG + b"\x00" * (rx.IMAGE_MAX_BYTES - len(PNG)))
+
+
+def test_storage_path():
+    assert rx.storage_path("imported/1/a.png", "D:/stor/") == Path("D:/stor/imported/1/a.png")
+    assert rx.storage_path("/imported/1/a.png", "D:\\stor") == Path("D:/stor/imported/1/a.png")
+    assert rx.storage_path("E:\\pics\\a.png", "D:/stor") == Path("E:/pics/a.png")
+    assert rx.storage_path("", "D:/stor") is None and rx.storage_path(None, "D:/stor") is None
+
+
+def test_logo_bytes():
+    raw = base64.b64encode(PNG).decode()
+    assert rx.logo_bytes(raw) == PNG and rx.logo_bytes("data:image/png;base64," + raw) == PNG
+    assert rx.logo_bytes("") is None and rx.logo_bytes("not base64 !") is None
+
+
+def test_picture_index_reads_a_file_again_only_when_it_changed(tmp_path, monkeypatch):
+    path = tmp_path / "a.png"
+    path.write_bytes(PNG)
+    index = rx.PictureIndex()
+    first = index.of_file(path)
+    assert first.name == pic(PNG) and first.source == path
+    reads = []
+    original = Path.read_bytes
+
+    def counting(self):
+        reads.append(self)
+        return original(self)
+
+    monkeypatch.setattr(Path, "read_bytes", counting)
+    assert index.of_file(path).name == first.name and reads == []
+    path.write_bytes(JPG)
+    os.utime(path, ns=(time.time_ns(), time.time_ns() + 10_000_000))
+    assert index.of_file(path).name == pic(JPG) and len(reads) == 1
+    monkeypatch.undo()
+    (tmp_path / "b.gif").write_bytes(b"GIF89a" + b"\x00" * 10)
+    assert index.of_file(tmp_path / "b.gif") is None and index.of_file(tmp_path / "none") is None
+    assert index.of_file(None) is None and index.of_bytes(None) is None
+
+
+def picture_rows(tmp_path: Path) -> dict:
+    store = tmp_path / "stor"
+    (store / "shows").mkdir(parents=True, exist_ok=True)
+    (store / "art").mkdir(exist_ok=True)
+    (store / "shows" / "4.png").write_bytes(PNG)
+    (store / "art" / "cover1-512.jpg").write_bytes(JPG)
+    (store / "art" / "cover2-512.jpg").write_bytes(b"BM not a picture")
+    return {
+        "shows": [
+            {"id": 4, "name": "Morning", "image_path": "shows/4.png"},
+            {"id": 5, "name": "Noon", "image_path": "shows/missing.png"},
+            {"id": 6, "name": "Night", "image_path": None},
+        ],
+        "episodes": [],
+        "history": [
+            {
+                "id": 1,
+                "starts": datetime(2026, 12, 6, 8, 1),
+                "file_id": 10,
+                "artwork": "art/cover1",
+            },
+            {
+                "id": 2,
+                "starts": datetime(2026, 12, 6, 8, 2),
+                "file_id": 11,
+                "artwork": "art/cover1",
+            },
+            {
+                "id": 3,
+                "starts": datetime(2026, 12, 6, 8, 3),
+                "file_id": 12,
+                "artwork": "art/cover2",
+            },
+            {"id": 4, "starts": datetime(2026, 12, 6, 8, 4), "file_id": 13, "artwork": None},
+            {
+                "id": 5,
+                "starts": datetime(2026, 12, 6, 8, 5),
+                "file_id": None,
+                "artwork": "art/cover1",
+            },
+        ],
+        "logo": base64.b64encode(WEBP).decode(),
+    }
+
+
+def resolver(tmp_path: Path):
+    root = str(tmp_path / "stor")
+    return lambda value: rx.storage_path(value, root)
+
+
+def test_name_pictures_by_the_two_switches(tmp_path):
+    rows = picture_rows(tmp_path)
+    index, resolve = rx.PictureIndex(), resolver(tmp_path)
+    images, pictures = rx.name_pictures(rows, settings(), index, resolve)
+    assert images == {"station": None, "shows": {}, "history": {}} and pictures == {}
+    images, pictures = rx.name_pictures(rows, settings(show_images=True), index, resolve)
+    assert images["station"] == pic(WEBP) and images["shows"] == {4: pic(PNG)}
+    assert images["history"] == {} and set(pictures) == {pic(WEBP), pic(PNG)}
+    assert pictures[pic(WEBP)].data == WEBP and pictures[pic(PNG)].source.name == "4.png"
+    images, pictures = rx.name_pictures(rows, settings(track_covers=True), index, resolve)
+    assert images["station"] is None and images["shows"] == {}
+    assert images["history"] == {1: pic(JPG), 2: pic(JPG)} and set(pictures) == {pic(JPG)}
+
+
+def test_extract_document_names_the_pictures():
+    start = datetime(2026, 11, 29, tzinfo=TZ)
+    now = datetime(2026, 12, 6, 11, 5, tzinfo=UTC)
+    doc = rx.extract_document(
+        station_name="Station",
+        tz_name="Europe/Berlin",
+        tz=TZ,
+        window_start=start,
+        generated=now,
+        shows=[{"id": 4, "name": "Morning"}, {"id": 5, "name": "Noon"}],
+        episodes=[],
+        history=[
+            {"id": 1, "starts": datetime(2026, 12, 6, 8, 1), "file_id": 10},
+            {"id": 2, "starts": datetime(2026, 12, 6, 8, 4), "file_id": None},
+        ],
+        images={"station": "s.png", "shows": {4: "a.png"}, "history": {1: "c.jpg", 2: "x.jpg"}},
+    )
+    assert doc["station"]["image"] == "s.png"
+    assert [s["image"] for s in doc["shows"]] == ["a.png", None]
+    assert [h["image"] for h in doc["history"]] == ["c.jpg", None]
+
+
+def picture_context(tmp_path: Path, folder: Path, **kw) -> rx.Context:
+    rows = picture_rows(tmp_path)
+    kw.setdefault("settings", settings(show_images=True, track_covers=True))
+    ctx = context(tmp_path, folder, resolve=resolver(tmp_path), **kw)
+    ctx.load_extract = lambda start, now: rows
+    return ctx
+
+
+def picture_puts(batch: str) -> list[str]:
+    return [
+        line.split('" "')[1].rstrip('"')
+        for line in batch.splitlines()
+        if line.startswith("put") and "/images/" in line
+    ]
+
+
+def test_run_sends_the_pictures_before_the_extract_and_once(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = picture_context(tmp_path, folder)
+    state = run(ctx)
+    batches = ctx.transport.batches
+    assert state["ok"] is True and state["images_named"] == 3 and state["images_message"] == ""
+    assert len(batches) == 2 and batches[0].startswith('-mkdir "inbox/images"\n')
+    assert sorted(picture_puts(batches[0])) == sorted(
+        f"inbox/images/{pic(d)}.part" for d in (PNG, JPG, WEBP)
+    )
+    assert f'rename "inbox/images/{pic(PNG)}.part" "inbox/images/{pic(PNG)}"' in batches[0]
+    assert '"inbox/rastatime-export.json"' in batches[1] and "images" not in batches[1]
+    stored = json.loads((ctx.known_hosts.with_name(rx.IMAGES_FILE)).read_text(encoding="utf-8"))
+    assert stored == {
+        "destination": ctx.settings.destination,
+        "names": sorted([pic(PNG), pic(JPG), pic(WEBP)]),
+    }
+    batches.clear()
+    later = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert later["ok"] is True and len(batches) == 1 and "images" not in batches[0]
+
+
+def test_run_sends_a_picture_again_when_it_comes_back(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = picture_context(tmp_path, folder)
+    state = run(ctx)
+    rows = ctx.load_extract(None, None)
+    shows = rows["shows"]
+    rows["shows"] = []  # the show paused: its picture leaves the extract
+    ctx.transport.batches.clear()
+    state = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert state["images_named"] == 2 and len(ctx.transport.batches) == 1
+    assert pic(PNG) not in rx.load_delivered(
+        ctx.known_hosts.with_name(rx.IMAGES_FILE), ctx.settings.destination
+    )
+    rows["shows"] = shows
+    ctx.transport.batches.clear()
+    rx.run(ctx, state, now=NOW + 7400, local_now=LOCAL_NOW)
+    assert picture_puts(ctx.transport.batches[0]) == [f"inbox/images/{pic(PNG)}.part"]
+
+
+def test_run_new_target_sends_every_picture_again(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = picture_context(tmp_path, folder)
+    state = run(ctx)
+    ctx.settings = settings(show_images=True, track_covers=True, inbox="other")
+    ctx.transport.batches.clear()
+    rx.run(ctx, state, now=NOW + 60, local_now=LOCAL_NOW)
+    assert len(picture_puts(ctx.transport.batches[0])) == 3
+
+
+def test_run_a_failed_picture_session_does_not_stop_the_extract(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 09-00")
+    messages = []
+    ctx = picture_context(
+        tmp_path, folder, transport=FakeTransport(fail_on="inbox/images"), log=messages.append
+    )
+    state = run(ctx)
+    assert state["ok"] is True and state["last_hour"] == "2026-12-06 09-00"
+    assert state["images_message"].startswith("sftp:") and state["last_extract_at"]
+    assert any('"inbox/rastatime-export.json"' in b for b in ctx.transport.batches)
+    assert [m for m in messages if m.startswith("ERROR")] == [
+        f"ERROR pictures: {state['images_message']}"
+    ]
+    assert not ctx.known_hosts.with_name(rx.IMAGES_FILE).exists()
+    ctx.transport.fail_on = ""
+    ctx.transport.batches.clear()
+    again = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert again["images_message"] == "" and len(picture_puts(ctx.transport.batches[0])) == 3
+
+
+def test_deliver_pictures_in_several_sessions_and_skips_a_changed_file(tmp_path, monkeypatch):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = picture_context(tmp_path, folder)
+    monkeypatch.setattr(rx, "IMAGE_BATCH_FILES", 2)
+    images, pictures = rx.name_pictures(
+        ctx.load_extract(None, None), ctx.settings, ctx.pictures, ctx.resolve
+    )
+    (tmp_path / "stor" / "shows" / "4.png").write_bytes(PNG + b"changed")
+    on_server, error, sent = rx.deliver_pictures(ctx, pictures, set())
+    assert error is None and sent == 2 and on_server == {pic(JPG), pic(WEBP)}
+    assert len(ctx.transport.batches) == 1
+    monkeypatch.setattr(rx, "IMAGE_BATCH_FILES", 1)
+    ctx.transport.batches.clear()
+    on_server, error, sent = rx.deliver_pictures(ctx, pictures, set())
+    assert sent == 2 and len(ctx.transport.batches) == 2
+
+
+def test_both_switches_off_send_no_picture_and_write_no_file(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = picture_context(tmp_path, folder, settings=settings())
+    state = run(ctx)
+    assert state["images_named"] == 0 and len(ctx.transport.batches) == 1
+    assert not ctx.known_hosts.with_name(rx.IMAGES_FILE).exists()
+    extract_batch = ctx.transport.batches[0]
+    assert "images" not in extract_batch
+
+
+@needs_sftp
+def test_end_to_end_pictures_with_sftp_exe(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 09-00")
+    remote = tmp_path / "vps"
+    (remote / "inbox").mkdir(parents=True)
+    wrapper, log = fake_ssh(tmp_path, remote)
+    ctx = picture_context(tmp_path, folder, transport=rx.Transport(ssh_program=str(wrapper)))
+    ctx.known_hosts.write_text(
+        f"# rastatime {ctx.settings.host} {ctx.settings.port} {FINGERPRINT}\n", "utf-8"
+    )
+    state = run(ctx)
+    assert state["ok"] is True and state["images_message"] == "", state
+    images = remote / "inbox" / "images"
+    assert sorted(p.name for p in images.iterdir()) == sorted(pic(d) for d in (PNG, JPG, WEBP))
+    assert (images / pic(PNG)).read_bytes() == PNG
+    extract = json.loads((remote / "inbox" / "rastatime-export.json").read_text(encoding="utf-8"))
+    assert extract["station"]["image"] == pic(WEBP)
+    assert {s["id"]: s["image"] for s in extract["shows"]} == {4: pic(PNG), 5: None, 6: None}
+    ops = server_log(log)
+    assert not [o for o in ops if o["op"] in ("violation", "unsupported")]
+    assert not list(remote.rglob("*.part"))

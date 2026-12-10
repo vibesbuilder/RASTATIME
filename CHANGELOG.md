@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Nachhör-Export: Bilder von Sendungen und Tracks (RASTAREWIND-Vertrag Revision d, 2026-12-10)** - Unter
+  Settings → Local Machine → Catch-up Export gibt es zwei Kästchen, beide anfangs aus: „Send show pictures
+  and the station logo“ und „Send track covers“.  Eingeschaltet lädt der Export die Bilder, die der
+  Datenauszug nennt, direkt vor dem Auszug in den Ordner `images/` auf dem Server - jedes nach der SHA-256
+  seines Inhalts benannt, nur JPEG/PNG/WebP bis 2 MB, das Cover in der 512-Pixel-Version; im Auszug stehen
+  `station.image`, `shows[].image` und `history[].image`.  Ein Bild geht einmal hinaus (die Namen auf dem
+  Server stehen in `config\rewind\images_delivered.json`), erneut nur, wenn es sich geändert hat, nach einer
+  Pause zurückkommt oder bei einem neuen Ziel.  Ein Bildproblem hält nie eine Stunde oder den Auszug auf;
+  die Statuszeile meldet es in Orange.  Keine Migration, keine neue Abhängigkeit; wirksam nach einem
+  Neustart von RASTATIME-WORKER.  Einschalten erst, wenn RASTAREWIND meldet, dass sein Empfang Bilder
+  annimmt; über die Cover entscheidet die Station (Rechte).  Gemessen bei 7 Tagen: 32 Sendungsbilder +
+  Logo 6,6 MB, 902 Cover 142 MB bei der ersten Lieferung (§23.159).
+
 ## [1.17.1] - 2026-12-10
 
 ### Fixed

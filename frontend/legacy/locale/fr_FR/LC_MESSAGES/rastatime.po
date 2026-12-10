@@ -10111,3 +10111,33 @@ msgstr "pas encore actif"
 #, php-format
 msgid "%1$s, %2$s-%3$s: overlaps \"%4$s\" (%5$s-%6$s)"
 msgstr "%1$s, %2$s-%3$s : chevauche « %4$s » (%5$s-%6$s)"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures not sent: %s"
+msgstr "Images non envoyées : %s"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures in the extract: %d."
+msgstr "Images dans l'extrait : %d."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Pictures"
+msgstr "Images"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send show pictures and the station logo"
+msgstr "Envoyer les images des émissions et le logo de la station"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The picture set for each show of the extract and the station logo (Settings -> General) go to RASTAREWIND, which shows them in its player.  Only JPEG, PNG and WebP up to 2 MB are sent, named by their checksum; a picture is sent once, and again only when it changed or came back after a pause.  Switch it on once the RASTAREWIND operator has said that the receiver takes pictures."
+msgstr "L'image de chaque émission de l'extrait et le logo de la station (Paramètres -> Général) sont envoyés à RASTAREWIND, qui les affiche dans son lecteur.  Seuls les fichiers JPEG, PNG et WebP jusqu'à 2 Mo sont envoyés, nommés d'après leur somme de contrôle ; une image est envoyée une fois, puis seulement si elle a changé ou revient après une pause.  À activer lorsque l'opérateur de RASTAREWIND a confirmé que la réception accepte les images."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send track covers"
+msgstr "Envoyer les pochettes des titres"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The 512-pixel cover of every library file played in the window.  Covers of releases are the work of others: whether they may be shown on the web is a matter of rights and the station's decision.  The first delivery of a 7-day window is about 150 MB, after that a few MB a day.  Switching a box off and on again sends its pictures anew."
+msgstr "La pochette de 512 pixels de chaque fichier de la médiathèque diffusé dans la fenêtre.  Les pochettes sont l'œuvre d'autres personnes : leur affichage sur le web est une question de droits et relève de la décision de la station.  La première livraison d'une fenêtre de 7 jours fait environ 150 Mo, ensuite quelques Mo par jour.  Désactiver puis réactiver une case renvoie ses images."

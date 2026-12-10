@@ -757,7 +757,10 @@ empreinte de la clé d'hôte, **Fenêtre (jours)** (aujourd'hui plus 1 à
 affiche la clé publique pour l'opérateur de RASTAREWIND ; la clé
 privée n'est jamais affichée.  L'export tourne dans le service
 RASTATIME-WORKER ; la ligne sous **Activer** montre sa dernière
-exécution.  Détails dans
+exécution.  Sous **Images**, deux cases, décochées par défaut,
+envoient en plus les images des émissions avec le logo de la station
+et les pochettes des titres diffusés *(depuis le 2026-12-10)*.
+Détails dans
 [Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06).
 
 Aucun des deux dossiers n'est candidat pour la Bibliothèque —

@@ -738,7 +738,10 @@ host, **Ventana (días)** (hoy más de 1 a 60 días completos anteriores,
 clave SSH en esta máquina y muestra la clave pública para el operador
 de RASTAREWIND; la clave privada nunca se muestra.  La exportación se
 ejecuta en el servicio RASTATIME-WORKER; la línea bajo **Activar**
-muestra su última ejecución.  Detalles en
+muestra su última ejecución.  Bajo **Imágenes**, dos casillas,
+desactivadas por defecto, envían además las imágenes de los programas
+con el logotipo de la emisora y las carátulas de las pistas emitidas
+*(desde 2026-12-10)*.  Detalles en
 [Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06).
 
 Ninguna de las dos carpetas es candidata para la Biblioteca —

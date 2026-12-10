@@ -9754,3 +9754,33 @@ msgstr "noch nicht aktiv"
 #, php-format
 msgid "%1$s, %2$s-%3$s: overlaps \"%4$s\" (%5$s-%6$s)"
 msgstr "%1$s, %2$s-%3$s: überschneidet sich mit „%4$s“ (%5$s-%6$s)"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures not sent: %s"
+msgstr "Bilder nicht gesendet: %s"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures in the extract: %d."
+msgstr "Bilder im Auszug: %d."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Pictures"
+msgstr "Bilder"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send show pictures and the station logo"
+msgstr "Sendungsbilder und Senderlogo senden"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The picture set for each show of the extract and the station logo (Settings -> General) go to RASTAREWIND, which shows them in its player.  Only JPEG, PNG and WebP up to 2 MB are sent, named by their checksum; a picture is sent once, and again only when it changed or came back after a pause.  Switch it on once the RASTAREWIND operator has said that the receiver takes pictures."
+msgstr "Das Bild jeder Sendung im Auszug und das Senderlogo (Einstellungen -> Allgemein) gehen an RASTAREWIND, das sie im Player zeigt.  Gesendet werden nur JPEG, PNG und WebP bis 2 MB, benannt nach ihrer Prüfsumme; ein Bild geht einmal hinaus und erst wieder, wenn es sich geändert hat oder nach einer Pause zurückkommt.  Erst einschalten, wenn der Betreiber von RASTAREWIND gemeldet hat, dass der Empfang Bilder annimmt."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send track covers"
+msgstr "Track-Cover senden"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The 512-pixel cover of every library file played in the window.  Covers of releases are the work of others: whether they may be shown on the web is a matter of rights and the station's decision.  The first delivery of a 7-day window is about 150 MB, after that a few MB a day.  Switching a box off and on again sends its pictures anew."
+msgstr "Das 512-Pixel-Cover jeder Datei der Mediathek, die im Fenster gespielt wurde.  Cover von Veröffentlichungen sind Werke anderer: Ob sie im Netz gezeigt werden dürfen, ist eine Frage der Rechte und die Entscheidung des Senders.  Die erste Lieferung für ein Fenster von 7 Tagen hat etwa 150 MB, danach einige MB am Tag.  Ein Kästchen aus- und wieder einschalten sendet dessen Bilder neu."

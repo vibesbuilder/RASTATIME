@@ -95,7 +95,18 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 💡 RASTAREWIND-Export: Bilder von Sendungen und Tracks (Vorschlag der Gegenseite 2026-12-10, Revision d) - Evaluierung 2026-12-10: Empfehlung Go, wartet auf Operator
+### ✅ RASTAREWIND-Export: Bilder von Sendungen und Tracks (Vorschlag der Gegenseite 2026-12-10, Revision d) - GEBAUT 2026-12-10 (Go des Operators; §23.159, ARCHITECTURE 0.191, TEST_PLAN A2.34); Einschalten wartet auf RASTAREWIND
+
+- **Gebaut wie geplant:** zwei Kästchen unter Settings → Local Machine → Catch-up Export (beide aus), Bilder
+  in eigenen Sitzungen direkt vor dem Auszug, Namensliste `config\rewind\images_delivered.json`, Vertrag
+  Revision d (Abschnitt 13), Manual × 4, 48 Tests (13 neu, inkl. `sftp.exe` gegen den Fake-Server).
+  Abweichung vom Vorschlag: Ein gescheiterter Bild-Durchlauf hält den Auszug nicht auf (der Empfang muss
+  fehlende Namen ohnehin vertragen); die Bilder folgen mit dem nächsten Auszug.  Messung im Fenster
+  (7 Tage, Leseprobe): 88 von 113 Sendungen mit Bild = 32 Dateien + Logo, 6,6 MB; 902 Cover, 142 MB.
+- **Offen:** WORKER-Neustart durch den Operator; Kästchen erst nach Meldung von RASTAREWIND (P5); Abnahme
+  A2.34.  Nebenbefund bleibt: einige laufende Sendungen verweisen auf eine fehlende Bilddatei.
+
+Evaluierung 2026-12-10 (Grundlage):
 
 - **Vorschlag:** Ordner `images/` im Eingang, Dateiname = SHA-256 des Inhalts (`jpg`/`png`/`webp`, ≤ 2 MB,
   längere Seite möglichst ≤ 1024 px); im Auszug `station.image`, `shows[].image`, `history[].image`
@@ -118,7 +129,15 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 - **Vorbedingungen fürs Einschalten (nicht fürs Bauen):** RASTAREWIND meldet, dass sein Empfänger im
   Betrieb Bilder nimmt (P5); die Station entscheidet über die Rechte an Covern (Schalter bleibt sonst aus).
 
-### 🟡 RASTAREWIND-Statistik in RASTATIME: Analytics → „Listen Again“ (Vorschlag der Gegenseite 2026-12-10) - Evaluierung 2026-12-10: Empfehlung Defer, wartet auf Operator
+### 🟢 RASTAREWIND-Statistik in RASTATIME: Analytics → „Listen Again“ (Vorschlag der Gegenseite 2026-12-10) - GO 2026-12-10 mit Option A (Tabellen per Migration), eigener Schalter zusätzlich zum Export; in Arbeit
+
+- **Operator 2026-12-10:** Go nach den Bildern, Speicher Option A; die Funktion soll sich zusätzlich zum
+  Nachhör-Export ein- und ausschalten lassen.
+- **S11.3 erledigt 2026-12-10:** `get` von `outbox/stats.json` von Hand mit dem Studio-Konto vom Studio-PC
+  aus geklappt (3,2 KB, Format `rastarewind-stats` Version 1, gezählt seit 2026-12-09, Summen stimmig:
+  Episoden je Tag = Tageswert, `hours[]` = Summe der Wiedergaben).  RASTAREWIND zählt also schon.
+
+Evaluierung 2026-12-10 (Grundlage):
 
 - **Vorschlag:** RASTAREWIND legt `outbox/stats.json` ab (Summen der letzten 30 Tage: Tage, Episoden,
   Stunden des Tages; keine Adressen, keine Geräte-Werte, nur IDs von RASTATIME).  RASTATIME holt die Datei

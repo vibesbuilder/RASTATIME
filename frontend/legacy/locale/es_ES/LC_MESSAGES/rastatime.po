@@ -9947,3 +9947,33 @@ msgstr "aún no activo"
 #, php-format
 msgid "%1$s, %2$s-%3$s: overlaps \"%4$s\" (%5$s-%6$s)"
 msgstr "%1$s, %2$s-%3$s: se solapa con «%4$s» (%5$s-%6$s)"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures not sent: %s"
+msgstr "Imágenes no enviadas: %s"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+#, php-format
+msgid "Pictures in the extract: %d."
+msgstr "Imágenes en el extracto: %d."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Pictures"
+msgstr "Imágenes"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send show pictures and the station logo"
+msgstr "Enviar las imágenes de los programas y el logotipo de la emisora"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The picture set for each show of the extract and the station logo (Settings -> General) go to RASTAREWIND, which shows them in its player.  Only JPEG, PNG and WebP up to 2 MB are sent, named by their checksum; a picture is sent once, and again only when it changed or came back after a pause.  Switch it on once the RASTAREWIND operator has said that the receiver takes pictures."
+msgstr "La imagen de cada programa del extracto y el logotipo de la emisora (Ajustes -> General) se envían a RASTAREWIND, que los muestra en su reproductor.  Solo se envían JPEG, PNG y WebP de hasta 2 MB, con su suma de comprobación como nombre; una imagen se envía una vez y de nuevo solo si ha cambiado o vuelve tras una pausa.  Actívelo cuando el operador de RASTAREWIND haya confirmado que la recepción acepta imágenes."
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "Send track covers"
+msgstr "Enviar las carátulas de las pistas"
+
+#: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
+msgid "The 512-pixel cover of every library file played in the window.  Covers of releases are the work of others: whether they may be shown on the web is a matter of rights and the station's decision.  The first delivery of a 7-day window is about 150 MB, after that a few MB a day.  Switching a box off and on again sends its pictures anew."
+msgstr "La carátula de 512 píxeles de cada archivo de la biblioteca emitido en la ventana.  Las carátulas son obra de otros: si pueden mostrarse en la web es una cuestión de derechos y una decisión de la emisora.  La primera entrega de una ventana de 7 días ocupa unos 150 MB; después, unos pocos MB al día.  Desactivar y volver a activar una casilla envía de nuevo sus imágenes."

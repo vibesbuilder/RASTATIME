@@ -837,6 +837,17 @@ $rtTip = function ($text) {
             if ($rwStatus['last_extract_at'] !== null) {
                 $rwText .= ' ' . sprintf(_('Data extract sent %s.'), $rcLocal($rwStatus['last_extract_at']));
             }
+            // 2026-12-10 - pictures (contract revision d, 23.159): a failed
+            // picture session never stops the hours or the extract, so it is
+            // reported here and not as the run's error.
+            if ($rwStatus['images_message'] !== '') {
+                $rwText .= ' ' . sprintf(_('Pictures not sent: %s'), $rwStatus['images_message']);
+                if ($rwStatus['ok'] !== false) {
+                    $rwColor = '#c98a1b';
+                }
+            } elseif ($rwStatus['images_named'] > 0 && ($rwSettings['show_images'] || $rwSettings['track_covers'])) {
+                $rwText .= ' ' . sprintf(_('Pictures in the extract: %d.'), $rwStatus['images_named']);
+            }
         }
     }
     ?>
@@ -892,6 +903,15 @@ $rtTip = function ($text) {
             <dd>
                 <input id="rewind_kbit" name="rewind_kbit" type="number" min="0" step="64" class="input_text" style="width: 8em;"
                        value="<?php echo (int) $rwSettings['kbit']; ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("0 = no limit.  An hour at 128 kbps is about 58 MB; a limit keeps the uplink free for the stream, for example 4000 when the line has 10 Mbit/s up.")); ?>"></span>
+            </dd>
+
+            <dt><label for="rewind_show_images"><?php echo _("Pictures") ?></label></dt>
+            <dd style="padding-top: 0.4em;">
+                <input id="rewind_show_images" name="rewind_show_images" type="checkbox" value="1"<?php echo $rwSettings['show_images'] ? ' checked="checked"' : ''; ?> />
+                <label for="rewind_show_images" style="font-weight: normal; color: #666;"><?php echo _("Send show pictures and the station logo") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("The picture set for each show of the extract and the station logo (Settings -> General) go to RASTAREWIND, which shows them in its player.  Only JPEG, PNG and WebP up to 2 MB are sent, named by their checksum; a picture is sent once, and again only when it changed or came back after a pause.  Switch it on once the RASTAREWIND operator has said that the receiver takes pictures.")); ?>"></span>
+                <br />
+                <input id="rewind_track_covers" name="rewind_track_covers" type="checkbox" value="1"<?php echo $rwSettings['track_covers'] ? ' checked="checked"' : ''; ?> />
+                <label for="rewind_track_covers" style="font-weight: normal; color: #666;"><?php echo _("Send track covers") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("The 512-pixel cover of every library file played in the window.  Covers of releases are the work of others: whether they may be shown on the web is a matter of rights and the station's decision.  The first delivery of a 7-day window is about 150 MB, after that a few MB a day.  Switching a box off and on again sends its pictures anew.")); ?>"></span>
             </dd>
 
             <dt><label for="rewind_public_key"><?php echo _("Key pair") ?></label><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("RASTATIME logs in with an SSH key pair created on this machine.  Give the public key (the line below) to the RASTAREWIND operator; the private key never leaves this machine and is shown nowhere.  Replacing the key pair locks the export out until the new public key is entered on the server.")); ?>"></span></dt>
@@ -1222,7 +1242,7 @@ $rtTip = function ($text) {
 
         // RASTATIME 2026-12-06 - Catch-up Export (RASTAREWIND, 23.151)
         var rewindSection = RtPageSave.register("rewind_export",
-            "#rewind_enabled, #rewind_host, #rewind_port, #rewind_user, #rewind_inbox, #rewind_host_key, #rewind_window_days, #rewind_kbit", function () {
+            "#rewind_enabled, #rewind_host, #rewind_port, #rewind_user, #rewind_inbox, #rewind_host_key, #rewind_window_days, #rewind_kbit, #rewind_show_images, #rewind_track_covers", function () {
             var done = $.Deferred();
             var msg = $("#rewind_status_msg");
             msg.text("…").css("color", "#666");
@@ -1237,6 +1257,8 @@ $rtTip = function ($text) {
                     host_key: $("#rewind_host_key").val(),
                     window_days: $("#rewind_window_days").val(),
                     kbit: $("#rewind_kbit").val(),
+                    show_images: $("#rewind_show_images").is(":checked") ? "true" : "false",
+                    track_covers: $("#rewind_track_covers").is(":checked") ? "true" : "false",
                     csrf_token: $("#csrf").val()
                 },
                 function (resp) {
