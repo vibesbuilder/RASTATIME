@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Zahlen und den Hinweis „ausgeliefert, nicht gehört“.  Eine fehlende oder ungültige Datei und ein
   Datenbankfehler halten nie eine Stunde oder den Auszug auf (Statuszeile in Orange).  Rollen wie Listener
   Stats.  Wirksam nach Migration 0094, einem Neustart von RASTATIME-WORKER und Apache (Übersetzungen)
-  (§23.160).
+  (§23.160, 71e277fb).
 
 - **Nachhör-Export: Bilder von Sendungen und Tracks (RASTAREWIND-Vertrag Revision d, 2026-12-10)** - Unter
   Settings → Local Machine → Catch-up Export gibt es zwei Kästchen, beide anfangs aus: „Send show pictures
