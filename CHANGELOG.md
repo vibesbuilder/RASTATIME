@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-10
+
 ### Fixed
 
 - **Kalender: unverändertes Speichern zählte als neues Startdatum (B2, 2026-12-10)** - Liegt die erste Folge
@@ -52,9 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dem Backup vom 09.12. 03:30).  Wirkt sofort (PHP), die Übersetzung der zweiten Zeile nach dem nächsten
   Apache-Neustart (§23.156, 8e395870).  **A2.31 abgenommen 2026-12-10** (Operator).  Nachtrag zum Auslöser:
   Der Dialog füllt bei einer Sendung, deren erste Folge vorbei ist, die nächste Folge als Startdatum ein -
-  das Speichern zählte deshalb auch ohne Änderung als „neues Startdatum“.  Offen (BACKLOG): monatliche
-  Sendungen nach Wochentag bauen bei jedem Speichern alle Folgen neu auf, auf einem Weg, den dieser Fix
-  nicht abdeckt.
+  das Speichern zählte deshalb auch ohne Änderung als „neues Startdatum“.  Am selben Tag behoben: monatliche
+  Sendungen nach Wochentag bauten bei jedem Speichern alle Folgen neu auf, auf einem Weg, den dieser Fix
+  nicht abdeckte (§23.157), und unverändertes Speichern zählte als neues Startdatum (§23.158).
 
 ## [1.17.0] - 2026-12-09
 
@@ -12067,7 +12069,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...v1.16.1
 [1.16.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.15.0...v1.16.0
