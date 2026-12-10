@@ -95,6 +95,46 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 💡 RASTAREWIND-Export: Bilder von Sendungen und Tracks (Vorschlag der Gegenseite 2026-12-10, Revision d) - Evaluierung 2026-12-10: Empfehlung Go, wartet auf Operator
+
+- **Vorschlag:** Ordner `images/` im Eingang, Dateiname = SHA-256 des Inhalts (`jpg`/`png`/`webp`, ≤ 2 MB,
+  längere Seite möglichst ≤ 1024 px); im Auszug `station.image`, `shows[].image`, `history[].image`
+  (nur `library`); Bilder vor dem Auszug hochladen, geliefert wird, was der letzte gelieferte Auszug noch
+  nicht nannte; RASTATIME löscht nie.  Zwei Schalter, beide aus: Sendungsbilder + Logo, Cover.  Additiv,
+  `schema_version` bleibt 1.
+- **Bestand (Messung 2026-12-10, nur lesend):** 157 von 221 Sendungen mit Episoden in -7..+30 Tagen haben
+  ein Bild; 150 Dateien vorhanden (145 PNG, 5 JPEG, größte 1,29 MB, 4 mit längerer Seite > 1024 px bis
+  1667 px), **7 Bilddateien fehlen** (Nebenbefund).  Cover: 1.347 verschiedene in 7 Tagen gespielt, alle
+  haben die 512er-Version (JPEG, Median 159 KB, max. 336 KB, längere Seite ≤ 729 px).  Logo: PNG
+  600 × 441, 85 KB, base64 in `cc_pref logoImage`.  Erstlieferung Cover bei 7 Tagen ≈ 215 MB (Vorschlag
+  schätzte < 150 MB), danach wenige MB bis einige zehn MB pro Tag; Sendungsbilder ≈ 10-20 MB.
+- **Plan bei Go:** Worker `rewind_export.py` (Bilder finden, Format am Inhalt erkennen, SHA-256 mit
+  Zwischenspeicher, Namensliste des letzten Auszugs als Datei unter `config\rewind\`, Batch: Bilder vor
+  dem Auszug), drei Schlüssel im Auszug, zwei Schalter unter Settings → Local Machine → Catch-up Export
+  (+ Übersetzungen), Vertrag Revision d, Manual × 4, Tests mit dem Fake-SFTP-Server.  **Keine Migration**
+  (der Ledger `cc_rewind_upload` erlaubt nur audio/meta/cues), **keine neue Abhängigkeit**: GIF/BMP/TIFF
+  und > 2 MB werden in Stufe 1 weggelassen statt umgewandelt (heute keiner), Verkleinern auf 1024 px ist
+  nur „SHOULD“.  Ein Bildproblem lässt das Bild weg, nie die Stunde.  WORKER-Neustart nötig.
+- **Vorbedingungen fürs Einschalten (nicht fürs Bauen):** RASTAREWIND meldet, dass sein Empfänger im
+  Betrieb Bilder nimmt (P5); die Station entscheidet über die Rechte an Covern (Schalter bleibt sonst aus).
+
+### 🟡 RASTAREWIND-Statistik in RASTATIME: Analytics → „Listen Again“ (Vorschlag der Gegenseite 2026-12-10) - Evaluierung 2026-12-10: Empfehlung Defer, wartet auf Operator
+
+- **Vorschlag:** RASTAREWIND legt `outbox/stats.json` ab (Summen der letzten 30 Tage: Tage, Episoden,
+  Stunden des Tages; keine Adressen, keine Geräte-Werte, nur IDs von RASTATIME).  RASTATIME holt die Datei
+  mit `-get` in der stündlichen SFTP-Sitzung, ersetzt die Tage des Fensters, behält ältere Tage (längere
+  Geschichte als 30 Tage) und zeigt sie unter Analytics.  `listeners`/`visitors` dürfen nicht über Tage
+  summiert werden; Sekunden sind „geliefert“, nicht „gehört“.
+- **Aufwand bei Go:** Worker: `-get` + Prüfung + Speichern (die Stunden-Sitzung gibt es ohnehin, der
+  Auszug geht stündlich); Speicher: Option A Tabellen per Migration 0094 (Operator spielt ein), Option B
+  JSON-Verlaufsdatei ohne Migration (Empfehlung A: abfragbar, im DB-Backup); neue Legacy-Seite mit flot wie
+  Listener Stats (Tage, Rangliste Sendungen, meistgespielte Episoden, Stunde des Tages, Abstand zur
+  Sendung, Alter der Zahlen), Übersetzungen × 3, Rollen wie Listener Stats, Manual × 4.  Etwa 2-3 Tage.
+- **Vorbedingungen:** RASTAREWIND zählt im Betrieb und schreibt die Datei (laut Vorschlag noch nicht
+  eingeschaltet); ein `get` von Hand mit dem Studio-Konto hat geklappt (S11.3, Verbindung nach außen nur
+  mit Zustimmung des Operators); Operator wählt die Speicher-Option.  Bis dahin zeigt RASTAREWIND die
+  Zahlen auf seiner eigenen Seite - es geht nichts verloren.
+
 ### ✅ Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - A + B1 GEBAUT 2026-12-10 (Go des Operators; §23.157, ARCHITECTURE 0.189); B2 GEBAUT 2026-12-10 (§23.158, 0.190); A2.32 + A2.33 ABGENOMMEN 2026-12-10
 
 **Befund** (Frage des Operators nach A2.31, ob das 24.12.-Problem auch monatlich auftreten kann): Ja, und
