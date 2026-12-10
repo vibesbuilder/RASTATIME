@@ -129,7 +129,16 @@ Evaluierung 2026-12-10 (Grundlage):
 - **Vorbedingungen fürs Einschalten (nicht fürs Bauen):** RASTAREWIND meldet, dass sein Empfänger im
   Betrieb Bilder nimmt (P5); die Station entscheidet über die Rechte an Covern (Schalter bleibt sonst aus).
 
-### 🟢 RASTAREWIND-Statistik in RASTATIME: Analytics → „Listen Again“ (Vorschlag der Gegenseite 2026-12-10) - GO 2026-12-10 mit Option A (Tabellen per Migration), eigener Schalter zusätzlich zum Export; in Arbeit
+### ✅ RASTAREWIND-Statistik in RASTATIME: Analytics → „Listen Again“ (Vorschlag der Gegenseite 2026-12-10) - GO 2026-12-10 mit Option A (Tabellen per Migration), eigener Schalter zusätzlich zum Export; GEBAUT 2026-12-10 (§23.160, ARCHITECTURE 0.192)
+
+- **Gebaut wie geplant:** Schalter „Statistics“ unter Settings → Local Machine → Catch-up Export (aus),
+  `-get` am Ende der Sitzung des Auszugs (höchstens alle 15 min), Prüfung, Tabellen `cc_rewind_stats_day` /
+  `cc_rewind_stats_episode` (Migration 0094), Seite Analytics → Listen Again (Menüeintrag nur mit Schalter,
+  Rollen wie Listener Stats), Vertrag Revision e (Abschnitt 14), Manual × 4, 67 Tests (19 neu, inkl.
+  `sftp.exe` gegen den Fake-Server), Proben mit der echten Datei zurückgerollt (15/15, 19/19, 10/10): alle
+  23 Episoden-IDs der Datei sind RASTATIME-Episoden mit gleicher Sendung und Startzeit.
+- **Offen:** Migration 0094 + Neustart RASTATIME-WORKER und Apache durch den Operator, Schalter setzen,
+  Abnahme A2.35 (Summen gegen die RASTAREWIND-Seite).
 
 - **Operator 2026-12-10:** Go nach den Bildern, Speicher Option A; die Funktion soll sich zusätzlich zum
   Nachhör-Export ein- und ausschalten lassen.

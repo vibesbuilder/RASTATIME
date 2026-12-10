@@ -7,7 +7,7 @@
 > le **rétroviseur** — ce qui est réellement passé à l'antenne, et
 > combien de personnes écoutaient pendant ce temps.
 
-Le menu **Analytics** de la barre de navigation regroupe huit
+Le menu **Analytics** de la barre de navigation regroupe neuf
 pages :
 
 | Page | Question à laquelle elle répond |
@@ -20,6 +20,7 @@ pages :
 | **Programme Minutes** (minutes de programme) | Combien de minutes de productions propres sont passées à l'antenne dans une année ? Une année à la fois, CSV. Voir § 5 (depuis le 2026-11-03 ; jusqu'au 2026-11-04, partie du « Yearly Report », le rapport annuel). |
 | **People Involved** (participants) | Combien de personnes ont fait les productions propres de la station dans une année ? Voir § 6 et [Archivage](./ARCHIVING.md) § 6 (depuis le 2026-11-03, entrée de menu propre depuis le 2026-11-04). |
 | **Archive Status** (état de l'archivage) | Chaque épisode est-il arrivé sur cba.media ? Envois en cours et en attente, ce que l'archivage automatique a devant lui, problèmes, historique, CSV. Voir [Archivage](./ARCHIVING.md) § 7 (depuis le 2026-11-04). |
+| **Listen Again** (réécoute) | Combien de fois les épisodes ont-ils été lus dans le lecteur de réécoute RASTAREWIND ? Apparaît dès que son interrupteur est activé. Voir § 8 (depuis le 2026-12-10). |
 
 Les deux premières existent pour la **traçabilité** — déclarations
 de droits d'auteur, journaux réglementaires, appels du type « quel
@@ -320,3 +321,72 @@ commence avec la première diffusion enregistrée de l'installation ; la
 page l'indique s'il commence plus tard dans l'année.
 
 Les Program Managers et les Admins ouvrent cette page.
+
+## 8. Réécoute (depuis le 2026-12-10)
+
+**Analytics → Listen Again** (réécoute) montre combien de fois les
+épisodes ont été lus dans le lecteur de réécoute RASTAREWIND (voir
+[Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06)).  RASTAREWIND compte les
+lectures à partir du journal de son serveur web et dépose les totaux
+dans un fichier sur son serveur ; l'export de réécoute récupère ce
+fichier une fois par heure, dans la session qu'il ouvre de toute façon.
+L'entrée de menu apparaît dès que **Statistics** → *Fetch the listening
+figures* est coché sous Settings → Local Machine → Catch-up Export (la
+migration de base de données 0094 est nécessaire).
+
+Choisissez la **Période** - les 7, 30, 90 ou 365 derniers jours ou tous
+les jours, jusqu'au jour le plus récent avec des chiffres.  La page
+affiche :
+
+- les lectures, les heures livrées, la part des lectures sur téléphones
+  et tablettes, les auditeurs par jour en moyenne et le jour le plus
+  chargé ;
+- un graphique des lectures (barres) et des heures livrées (ligne) par
+  jour ;
+- les émissions classées par lectures, avec les épisodes écoutés ; une
+  émission supprimée depuis apparaît comme « Émission n° id
+  (supprimée) » ;
+- les 20 épisodes les plus écoutés, avec le début de la diffusion et le
+  nombre de jours avec lectures ;
+- combien de jours après la diffusion les lectures ont eu lieu (le jour
+  même, 1 à 6 jours plus tard, 7 jours ou plus) ;
+- les lectures par heure de la journée - sur les jours du dernier
+  fichier récupéré (30 jours), quelle que soit la période choisie ;
+- un tableau par jour : lectures, heures, lectures sur téléphones et
+  tablettes, auditeurs, visiteurs.
+
+Ce que signifient les chiffres :
+
+- Une **lecture** correspond à ce qu'un appareil récupère d'un épisode
+  sans longue pause, dès que cela représente quelques secondes d'audio ;
+  RASTAREWIND fixe les règles exactes.  Sauter à l'intérieur d'un
+  épisode ne crée pas de nouvelle lecture.
+- Les **heures livrées** sont l'audio envoyé aux auditeurs - une limite
+  supérieure de ce qui a été écouté, car les navigateurs chargent à
+  l'avance.
+- Les **auditeurs** sont les appareils ayant au moins une lecture dans
+  la journée, les **visiteurs** les appareils dont le lecteur a récupéré
+  le programme ce jour-là.  Un appareil est une adresse avec un
+  navigateur : deux personnes derrière une même adresse avec le même
+  navigateur comptent une fois, une personne avec un téléphone et un
+  ordinateur deux fois.  Qui écoute cinq jours figure dans cinq chiffres
+  journaliers ; c'est pourquoi les auditeurs ne sont jamais additionnés
+  sur plusieurs jours - la page affiche à la place la moyenne par jour
+  et le jour le plus chargé.
+- Les jours sont des jours calendaires de la station.  Une lecture est
+  comptée quand elle est terminée ; les chiffres d'aujourd'hui et
+  d'hier peuvent donc encore augmenter.
+- Le fichier couvre les 30 derniers jours ; RASTATIME conserve les
+  jours plus anciens, si bien que l'historique dépasse 30 jours à partir
+  de la première récupération.  Avant le premier jour compté, il n'y a
+  pas de chiffres - ce qui n'est pas la même chose que zéro.
+- La page indique quand RASTAREWIND a établi les chiffres et quand ils
+  ont été récupérés.  Si une récupération échoue - pas de fichier sur le
+  serveur (RASTAREWIND ne l'écrit que pendant qu'il compte), un fichier
+  que RASTATIME ne comprend pas -, elle le signale en orange et garde
+  les chiffres existants.
+- Le fichier ne contient que des totaux et les numéros des émissions et
+  des épisodes : ni adresses, ni appareils, ni noms.
+
+Les Hosts, les Program Managers et les Admins ouvrent cette page, comme
+Listener Stats.

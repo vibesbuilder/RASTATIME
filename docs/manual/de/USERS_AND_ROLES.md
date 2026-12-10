@@ -84,7 +84,7 @@ heißt: Der Benutzer ist Host der Sendung.
 | Podcasts abonnieren, bearbeiten, löschen; Episoden | – | – | ✓ | ✓ |
 | Im Stations-Podcast veröffentlichen (Mein Podcast) | – | – | ✓ | ✓ |
 | **Statistiken** | | | | |
-| Hörerstatistiken | – | ✓ | ✓ | ✓ |
+| Hörerstatistiken; Listen Again (Nachhören, seit 2026-12-10) | – | ✓ | ✓ | ✓ |
 | Sendeprotokoll ansehen | – | als Host | ✓ | ✓ |
 | Sendeprotokoll: Einträge anlegen, bearbeiten, löschen | – | als Host | ✓ | ✓ |
 | Verlaufsvorlagen | – | – | – | ✓ |

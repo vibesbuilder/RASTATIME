@@ -760,6 +760,8 @@ RASTATIME-WORKER ; la ligne sous **Activer** montre sa dernière
 exécution.  Sous **Images**, deux cases, décochées par défaut,
 envoient en plus les images des émissions avec le logo de la station
 et les pochettes des titres diffusés *(depuis le 2026-12-10)*.
+**Statistics** récupère les chiffres d'écoute de RASTAREWIND pour
+Analytics → Listen Again (réécoute) *(depuis le 2026-12-10)*.
 Détails dans
 [Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06).
 

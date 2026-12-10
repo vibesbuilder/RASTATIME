@@ -7,7 +7,7 @@
 > **espejo retrovisor** — qué salió realmente al aire y cuántas
 > personas escuchaban mientras tanto.
 
-El menú **Analytics** de la barra de navegación agrupa ocho
+El menú **Analytics** de la barra de navegación agrupa nueve
 páginas:
 
 | Página | Pregunta que responde |
@@ -20,6 +20,7 @@ páginas:
 | **Programme Minutes** (Minutos de programa) | ¿Cuántos minutos de producciones propias salieron al aire en un año? Un año cada vez, CSV. Véase § 5 (desde el 2026-11-03; hasta el 2026-11-04 parte del «Yearly Report», el informe anual). |
 | **People Involved** (Participantes) | ¿Cuántas personas hicieron las producciones propias de la emisora en un año? Véase § 6 y [Archivo](./ARCHIVING.md) § 6 (desde el 2026-11-03, entrada de menú propia desde el 2026-11-04). |
 | **Archive Status** (estado del archivo) | ¿Llegó cada episodio a cba.media? Subidas en curso y en espera, lo que tiene por delante el archivo automático, problemas, historial, CSV. Véase [Archivo](./ARCHIVING.md) § 7 (desde el 2026-11-04). |
+| **Listen Again** (escucha diferida) | ¿Cuántas veces se reprodujeron los episodios en el reproductor de escucha diferida RASTAREWIND? Aparece en cuanto su interruptor está activado. Véase § 8 (desde 2026-12-10). |
 
 Las dos primeras existen para la **rendición de cuentas** —
 informes de derechos de autor, registros para el regulador,
@@ -313,3 +314,70 @@ la primera emisión registrada de la instalación; la página lo indica si
 empieza más tarde en el año.
 
 Program Managers y Admins abren esta página.
+
+## 8. Escucha diferida (desde 2026-12-10)
+
+**Analytics → Listen Again** (escucha diferida) muestra cuántas veces se
+reprodujeron los episodios en el reproductor de escucha diferida
+RASTAREWIND (véase [Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06)).
+RASTAREWIND cuenta las reproducciones a partir del registro de su
+servidor web y deja los totales en un archivo de su servidor; la
+exportación recoge ese archivo una vez por hora, en la sesión que abre
+de todos modos.  La entrada de menú aparece en cuanto se marca
+**Statistics** → *Fetch the listening figures* en Settings → Local
+Machine → Catch-up Export (hace falta la migración de base de datos
+0094).
+
+Elija el **Periodo**: los últimos 7, 30, 90 o 365 días o todos los
+días, hasta el día más reciente con cifras.  La página muestra:
+
+- las reproducciones, las horas entregadas, la proporción de
+  reproducciones en móviles y tabletas, los oyentes por día de media y
+  en el día de más actividad;
+- un gráfico de reproducciones (barras) y horas entregadas (línea) por
+  día;
+- los programas ordenados por reproducciones, con los episodios
+  escuchados; un programa eliminado después aparece como «Programa n.º
+  id (eliminado)»;
+- los 20 episodios más escuchados, con el inicio de la emisión y el
+  número de días con reproducciones;
+- cuántos días después de la emisión se produjeron las reproducciones
+  (el mismo día, 1-6 días después, 7 días o más);
+- las reproducciones por hora del día, sobre los días del último
+  archivo recogido (30 días), sea cual sea el periodo elegido;
+- una tabla por día: reproducciones, horas, reproducciones en móviles y
+  tabletas, oyentes, visitantes.
+
+Qué significan las cifras:
+
+- Una **reproducción** es lo que un dispositivo obtiene de un episodio
+  sin una pausa larga, en cuanto suma unos segundos de audio;
+  RASTAREWIND fija las reglas exactas.  Saltar dentro de un episodio no
+  es una nueva reproducción.
+- Las **horas entregadas** son audio enviado a los oyentes: un límite
+  superior de lo que se escuchó, porque los navegadores cargan por
+  adelantado.
+- Los **oyentes** son los dispositivos con al menos una reproducción en
+  un día; los **visitantes**, los dispositivos cuyo reproductor obtuvo
+  la programación ese día.  Un dispositivo es una dirección con un
+  navegador: dos personas tras una misma dirección con el mismo
+  navegador cuentan una vez, una persona con móvil y ordenador, dos.
+  Quien escucha cinco días está en cinco cifras diarias; por eso los
+  oyentes nunca se suman entre días: la página muestra en su lugar la
+  media por día y el día de más actividad.
+- Los días son días naturales de la emisora.  Una reproducción se
+  cuenta cuando ha terminado, así que las cifras de hoy y de ayer aún
+  pueden crecer.
+- El archivo abarca los últimos 30 días; RASTATIME conserva los días
+  más antiguos, de modo que el historial supera los 30 días a partir de
+  la primera recogida.  Antes del primer día contado no hay cifras, lo
+  que no es lo mismo que cero.
+- La página indica cuándo RASTAREWIND elaboró las cifras y cuándo se
+  recogieron.  Si una recogida falla (no hay archivo en el servidor,
+  porque RASTAREWIND solo lo escribe mientras cuenta, o un archivo que
+  RASTATIME no entiende), lo indica en naranja y conserva las cifras que
+  tiene.
+- El archivo solo contiene totales y los números de programas y
+  episodios: ni direcciones, ni dispositivos, ni nombres.
+
+Hosts, Program Managers y Admins abren esta página, como Listener Stats.

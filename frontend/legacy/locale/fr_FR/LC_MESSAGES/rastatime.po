@@ -10141,3 +10141,185 @@ msgstr "Envoyer les pochettes des titres"
 #: RASTATIME 2026-12-10 catch-up export pictures (RASTAREWIND revision d)
 msgid "The 512-pixel cover of every library file played in the window.  Covers of releases are the work of others: whether they may be shown on the web is a matter of rights and the station's decision.  The first delivery of a 7-day window is about 150 MB, after that a few MB a day.  Switching a box off and on again sends its pictures anew."
 msgstr "La pochette de 512 pixels de chaque fichier de la médiathèque diffusé dans la fenêtre.  Les pochettes sont l'œuvre d'autres personnes : leur affichage sur le web est une question de droits et relève de la décision de la station.  La première livraison d'une fenêtre de 7 jours fait environ 150 Mo, ensuite quelques Mo par jour.  Désactiver puis réactiver une case renvoie ses images."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Show #%d (deleted)"
+msgstr "Émission n° %d (supprimée)"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Last 30 days"
+msgstr "30 derniers jours"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Last 90 days"
+msgstr "90 derniers jours"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Last 365 days"
+msgstr "365 derniers jours"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "All days"
+msgstr "Tous les jours"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Listen Again"
+msgstr "Réécoute"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Plays of the catch-up player RASTAREWIND, counted by RASTAREWIND from the log of its web server and fetched with the hourly catch-up export. A play is what one device fetches of one episode without a long pause. Hours are audio delivered to the listeners - an upper bound of what was heard. Listeners are the devices with at least one play on a day; they are shown per day and as an average per day, never added up over days. Days are calendar days of the station."
+msgstr "Lectures du lecteur de réécoute RASTAREWIND, comptées par RASTAREWIND à partir du journal de son serveur web et récupérées avec l'export de réécoute horaire. Une lecture correspond à ce qu'un appareil récupère d'un épisode sans longue pause. Les heures sont l'audio livré aux auditeurs - une limite supérieure de ce qui a été écouté. Les auditeurs sont les appareils ayant au moins une lecture dans la journée ; ils sont affichés par jour et en moyenne par jour, jamais additionnés sur plusieurs jours. Les jours sont les jours calendaires de la station."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Figures of %1$s, fetched %2$s; counted since %3$s."
+msgstr "Chiffres du %1$s, récupérés le %2$s ; comptés depuis le %3$s."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Fetching the figures is switched off (Settings → Local Machine → Catch-up Export → Statistics). The figures fetched so far stay here."
+msgstr "La récupération des chiffres est désactivée (Paramètres → Local Machine → Export de réécoute → Statistiques). Les chiffres déjà récupérés restent ici."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "The tables for the figures are missing - run the database migration 0094 first."
+msgstr "Les tables des chiffres manquent - exécutez d'abord la migration de base de données 0094."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Last check %1$s: %2$s"
+msgstr "Dernière vérification %1$s : %2$s"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "The figures are older than three hours (last check %s)."
+msgstr "Les chiffres datent de plus de trois heures (dernière vérification %s)."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "No figures yet."
+msgstr "Pas encore de chiffres."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Hours delivered"
+msgstr "Heures livrées"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Plays on phones and tablets"
+msgstr "Lectures sur téléphones et tablettes"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Listeners per day (average)"
+msgstr "Auditeurs par jour (moyenne)"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Listeners on the busiest day (%s)"
+msgstr "Auditeurs le jour le plus chargé (%s)"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Plays and hours delivered per day"
+msgstr "Lectures et heures livrées par jour"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Shows by plays"
+msgstr "Émissions par lectures"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Episodes played"
+msgstr "Épisodes écoutés"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Episodes played most"
+msgstr "Épisodes les plus écoutés"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Broadcast"
+msgstr "Diffusion"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Days with plays"
+msgstr "Jours avec lectures"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "When after the broadcast"
+msgstr "Quand après la diffusion"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Days after the broadcast"
+msgstr "Jours après la diffusion"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Same day"
+msgstr "Le jour même"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "%d days or more"
+msgstr "%d jours ou plus"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "%d day(s) later"
+msgstr "%d jour(s) plus tard"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Plays by hour of the day"
+msgstr "Lectures par heure de la journée"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "By the hour in which a play began, over the days of the last fetched file (%1$s - %2$s), whatever period is chosen above."
+msgstr "Selon l'heure à laquelle une lecture a commencé, sur les jours du dernier fichier récupéré (%1$s - %2$s), quelle que soit la période choisie ci-dessus."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Per day"
+msgstr "Par jour"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "On phones and tablets"
+msgstr "Sur téléphones et tablettes"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Listeners"
+msgstr "Auditeurs"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Visitors"
+msgstr "Visiteurs"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Visitors are the devices whose player fetched the programme on that day, with or without a play."
+msgstr "Les visiteurs sont les appareils dont le lecteur a récupéré le programme ce jour-là, avec ou sans lecture."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Listening figures: %s"
+msgstr "Chiffres d'écoute : %s"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+#, php-format
+msgid "Listening figures fetched %s."
+msgstr "Chiffres d'écoute récupérés %s."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Statistics"
+msgstr "Statistiques"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Fetch the listening figures (Analytics → Listen Again)"
+msgstr "Récupérer les chiffres d'écoute (Analytics → Réécoute)"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "RASTAREWIND counts the plays of its player and leaves the sums (no addresses, no devices) in a file on its server.  With this box ticked, the export fetches that file once an hour in the session it opens anyway, and Analytics → Listen Again shows the figures; days older than the 30 days of the file are kept.  Needs the export to be on and the database migration 0094.  A missing file is no error - RASTAREWIND writes it only while it counts."
+msgstr "RASTAREWIND compte les lectures de son lecteur et dépose les totaux (ni adresses, ni appareils) dans un fichier sur son serveur.  Si cette case est cochée, l'export récupère ce fichier une fois par heure dans la session qu'il ouvre de toute façon, et Analytics → Réécoute affiche les chiffres ; les jours plus anciens que les 30 jours du fichier sont conservés.  Nécessite l'export activé et la migration de base de données 0094.  Un fichier absent n'est pas une erreur - RASTAREWIND ne l'écrit que pendant qu'il compte."
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Catch-up plays"
+msgstr "Lectures"
+
+#: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
+msgid "Share of catch-up plays"
+msgstr "Part des lectures"

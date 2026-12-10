@@ -306,6 +306,7 @@ the error of the last run.
 | **Upload limit (kbit/s)** | 0 = no limit; for example 4000 on a 10 Mbit/s uplink keeps room for the stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Replacing locks the export out until the new public key is entered on the server |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, both off by default - see "Pictures" below |
+| **Statistics** | **Fetch the listening figures (Analytics → Listen Again)**, off by default - see "Listening figures" below |
 
 ### Pictures *(since 2026-12-10)*
 
@@ -339,6 +340,30 @@ receiver takes pictures.  Then:
   line under **Enable** then shows "Pictures not sent: …" in orange,
   and the pictures follow with the next data extract.  Otherwise it
   shows how many pictures the last extract named.
+
+### Listening figures *(since 2026-12-10)*
+
+RASTAREWIND counts the plays of its player and leaves the sums in a
+file `outbox/stats.json` on its server - figures per day and per
+episode with the numbers RASTATIME gave its shows and episodes; no
+addresses, no devices.  With **Statistics** ticked, the export fetches
+that file at the end of the session that sends the data extract, at
+most every 15 minutes - in practice once an hour - and
+**Analytics → Listen Again** shows the figures (see
+[Analytics](./ANALYTICS.md) § 8).
+
+- It needs the export switched on and database migration 0094; until
+  the migration is in, the line under **Enable** says so.
+- A missing file is no error: RASTAREWIND writes it only while it
+  counts.  The line under **Enable** then shows "Listening figures: no
+  outbox/stats.json on the server" in orange; the hours are delivered
+  as usual.
+- A file RASTATIME does not understand (another format or version,
+  figures outside its days) is not taken; the figures fetched before
+  stay.
+- The file covers the last 30 days.  Each fetch replaces those days;
+  older days stay in RASTATIME, so the history grows beyond 30 days.
+- Otherwise the line shows when the figures were last fetched.
 
 ### Good to know
 

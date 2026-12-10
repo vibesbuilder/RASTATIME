@@ -7,7 +7,7 @@
 > behandelt den **Rückspiegel** — was tatsächlich gesendet wurde
 > und wie viele Menschen dabei zugehört haben.
 
-Das Menü **Analytics** in der oberen Navigation bündelt acht
+Das Menü **Analytics** in der oberen Navigation bündelt neun
 Seiten:
 
 | Seite | Frage, die sie beantwortet |
@@ -20,6 +20,7 @@ Seiten:
 | **Programme Minutes** (Sendeminuten) | Wie viele Minuten Eigenproduktion liefen in einem Jahr auf Sendung? Je ein Jahr, CSV. Siehe § 5 (seit 2026-11-03; bis 2026-11-04 Teil des „Jahresberichts"). |
 | **People Involved** (Teilnehmende) | Wie viele Menschen haben die Eigenproduktionen des Senders in einem Jahr gemacht? Siehe § 6 und [Archivierung](./ARCHIVING.md) § 6 (seit 2026-11-03, eigener Menüeintrag seit 2026-11-04). |
 | **Archive Status** (Archiv-Status) | Ist jede Episode auf cba.media angekommen? Laufende und wartende Uploads, was das automatische Archivieren vor sich hat, Probleme, Verlauf, CSV. Siehe [Archivierung](./ARCHIVING.md) § 7 (seit 2026-11-04). |
+| **Listen Again** (Nachhören) | Wie oft wurden die Episoden im Nachhör-Player RASTAREWIND abgespielt? Erscheint, sobald sein Schalter an ist. Siehe § 8 (seit 2026-12-10). |
 
 Die ersten beiden existieren für die **Rechenschaftspflicht** —
 Tantiemen-Meldungen, Sendeprotokolle für Behörden, Anrufe der Art
@@ -311,3 +312,68 @@ protokollierten Ausstrahlung der Installation; beginnt sie später im
 Jahr, sagt die Seite das.
 
 Program Managers und Admins öffnen diese Seite.
+
+## 8. Nachhören (seit 2026-12-10)
+
+**Analytics → Listen Again** (Nachhören) zeigt, wie oft die Episoden im
+Nachhör-Player RASTAREWIND abgespielt wurden (siehe [24/7-Aufnahme,
+Abschnitt 6.6](./RECORD_PER_HOUR.md#66-nachhör-export-an-rastarewind-seit-2026-12-06)).  RASTAREWIND zählt die Wiedergaben aus dem
+Protokoll seines Webservers und legt die Summen in einer Datei auf
+seinem Server ab; der Nachhör-Export holt diese Datei einmal pro Stunde
+in der Sitzung ab, die er ohnehin öffnet.  Der Menüeintrag erscheint,
+sobald unter Settings → Local Machine → Catch-up Export **Statistics** →
+*Fetch the listening figures* angehakt ist (die Datenbank-Migration 0094
+ist nötig).
+
+Wählen Sie den **Zeitraum** - die letzten 7, 30, 90 oder 365 Tage oder
+alle Tage, jeweils bis zum jüngsten Tag mit Zahlen.  Die Seite zeigt:
+
+- die Wiedergaben, die ausgelieferten Stunden, den Anteil der
+  Wiedergaben auf Handys und Tablets, die Hörenden je Tag im
+  Durchschnitt und am stärksten Tag;
+- ein Diagramm der Wiedergaben (Balken) und ausgelieferten Stunden
+  (Linie) je Tag;
+- die Sendungen nach Wiedergaben, mit den gehörten Episoden; eine
+  inzwischen gelöschte Sendung erscheint als „Sendung #id (gelöscht)“;
+- die 20 meistgehörten Episoden mit dem Beginn der Ausstrahlung und der
+  Zahl der Tage mit Wiedergaben;
+- wie viele Tage nach der Ausstrahlung gehört wurde (am selben Tag,
+  1-6 Tage später, 7 Tage oder mehr);
+- die Wiedergaben nach Tagesstunde - über die Tage der zuletzt
+  abgeholten Datei (30 Tage), unabhängig vom gewählten Zeitraum;
+- eine Tabelle je Tag: Wiedergaben, Stunden, Wiedergaben auf Handys und
+  Tablets, Hörende, Besuchende.
+
+Was die Zahlen bedeuten:
+
+- Eine **Wiedergabe** ist, was ein Gerät von einer Episode ohne längere
+  Pause abruft, sobald es einige Sekunden Ton ergibt; die genauen Regeln
+  legt RASTAREWIND fest.  Springen innerhalb einer Episode ist keine neue
+  Wiedergabe.
+- **Ausgelieferte Stunden** sind an die Hörenden gesendeter Ton - eine
+  Obergrenze dessen, was gehört wurde, weil Browser vorausladen.
+- **Hörende** sind die Geräte mit mindestens einer Wiedergabe an einem
+  Tag, **Besuchende** die Geräte, deren Player an diesem Tag das
+  Programm abgerufen hat.  Ein Gerät ist eine Adresse mit einem Browser:
+  Zwei Menschen hinter einer Adresse mit demselben Browser zählen
+  einmal, ein Mensch mit Handy und Computer zweimal.  Wer an fünf Tagen
+  hört, steckt in fünf Tageszahlen - darum werden Hörende nie über Tage
+  zusammengezählt; die Seite zeigt stattdessen den Durchschnitt je Tag
+  und den stärksten Tag.
+- Tage sind Kalendertage des Senders.  Eine Wiedergabe wird gezählt,
+  wenn sie zu Ende ist; die Zahlen von heute und gestern können also
+  noch wachsen.
+- Die Datei umfasst die letzten 30 Tage; RASTATIME behält die älteren
+  Tage, so wächst die Geschichte ab dem ersten Abholen über 30 Tage
+  hinaus.  Vor dem ersten gezählten Tag gibt es keine Zahlen - das ist
+  nicht dasselbe wie null.
+- Die Seite zeigt, wann RASTAREWIND die Zahlen erstellt hat und wann sie
+  abgeholt wurden.  Scheitert ein Abholen - keine Datei auf dem Server
+  (RASTAREWIND schreibt sie nur, solange es zählt), eine Datei, die
+  RASTATIME nicht versteht -, sagt sie das in Orange und behält die
+  vorhandenen Zahlen.
+- Die Datei enthält nur Summen und die Nummern von Sendungen und
+  Episoden: keine Adressen, keine Geräte, keine Namen.
+
+Hosts, Program Managers und Admins öffnen diese Seite, wie Listener
+Stats.

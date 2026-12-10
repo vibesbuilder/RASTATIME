@@ -27,6 +27,10 @@
                         <?php foreach ($page->getPages() as $sub) :
                             if ($sub->getId() == "manage_folder") {
                                 continue;
+                            }
+                            // RASTATIME 2026-12-10 - Listen Again only while its switch is on
+                            if ($sub->getId() == "listen_again" && !Application_Model_Preference::getRewindStatsEnabled()) {
+                                continue;
                             } ?>
 
                             <?php if ($this->navigation()->accept($sub)) : ?>

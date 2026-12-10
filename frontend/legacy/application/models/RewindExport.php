@@ -86,6 +86,7 @@ class Application_Model_RewindExport
             'kbit' => trim((string) ($in['kbit'] ?? '')),
             'show_images' => !empty($in['show_images']),
             'track_covers' => !empty($in['track_covers']),
+            'stats' => !empty($in['stats']),
         ];
         $v['port'] = $v['port'] === '' ? 22 : $v['port'];
         $v['window_days'] = $v['window_days'] === '' ? Application_Model_Preference::REWIND_WINDOW_DEFAULT : $v['window_days'];

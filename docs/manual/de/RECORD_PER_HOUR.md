@@ -328,6 +328,7 @@ zuletzt gesendet wurde - oder den Fehler des letzten Laufs.
 | **Upload limit (kbit/s)** | 0 = keine Grenze; zum Beispiel lässt 4000 bei einem Uplink mit 10 Mbit/s dem Stream genug Luft |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Das Ersetzen sperrt den Export aus, bis der neue öffentliche Schlüssel auf dem Server eingetragen ist |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, beide anfangs aus - siehe „Bilder“ unten |
+| **Statistics** | **Fetch the listening figures (Analytics → Listen Again)**, anfangs aus - siehe „Hörzahlen“ unten |
 
 ### Bilder *(seit 2026-12-10)*
 
@@ -364,6 +365,32 @@ gemeldet hat, dass der Empfang Bilder annimmt.  Dann gilt:
   nicht gesendet: …“, und die Bilder folgen mit dem nächsten
   Datenauszug.  Sonst zeigt sie, wie viele Bilder der letzte Auszug
   nennt.
+
+### Hörzahlen *(seit 2026-12-10)*
+
+RASTAREWIND zählt die Wiedergaben seines Players und legt die Summen in
+einer Datei `outbox/stats.json` auf seinem Server ab - Zahlen je Tag und
+je Episode mit den Nummern, die RASTATIME seinen Sendungen und Episoden
+gegeben hat; keine Adressen, keine Geräte.  Ist **Statistics**
+angehakt, holt der Export diese Datei am Ende der Sitzung ab, die den
+Datenauszug sendet, höchstens alle 15 Minuten - praktisch einmal pro
+Stunde -, und **Analytics → Listen Again** (Nachhören) zeigt die Zahlen
+(siehe [Analytics](./ANALYTICS.md) § 8).
+
+- Nötig sind der eingeschaltete Export und die Datenbank-Migration
+  0094; solange die Migration fehlt, sagt das die Zeile unter
+  **Aktivieren**.
+- Eine fehlende Datei ist kein Fehler: RASTAREWIND schreibt sie nur,
+  solange es zählt.  Die Zeile unter **Aktivieren** zeigt dann in Orange
+  „Hörzahlen: no outbox/stats.json on the server“; die Stunden werden
+  wie gewohnt geliefert.
+- Eine Datei, die RASTATIME nicht versteht (anderes Format oder andere
+  Version, Zahlen außerhalb ihrer Tage), wird nicht übernommen; die
+  vorher abgeholten Zahlen bleiben.
+- Die Datei umfasst die letzten 30 Tage.  Jedes Abholen ersetzt diese
+  Tage; ältere Tage bleiben in RASTATIME, so wächst die Geschichte über
+  30 Tage hinaus.
+- Sonst zeigt die Zeile, wann die Zahlen zuletzt abgeholt wurden.
 
 ### Gut zu wissen
 

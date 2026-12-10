@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.191
+Draft version: 0.192
 Date: 2026-12-10
 
 > **Revision history**
+> - **0.192 (2026-12-10)** - Analytics -> Listen Again: the catch-up export fetches the listening
+>   figures of RASTAREWIND (`outbox/stats.json`, `-get` in the session of the extract, at most every
+>   15 minutes) into two tables (migration 0094) and a new page shows them; a switch of its own;
+>   contract revision e (§23.160).
 > - **0.191 (2026-12-10)** - Catch-up export: pictures of shows, the station logo and track covers
 >   go to RASTAREWIND in `images/`, named by their SHA-256, right before the extract, which names
 >   them in three `image` keys; two switches, both off; contract revision d (§23.159).
@@ -14242,3 +14246,108 @@ session scratchpad): 88 of 113 shows of the window with a picture (32
 files + logo, 6.6 MB), 1,969 history rows with a cover (902 files,
 142 MB).  The page live-checked in the browser (row, boxes off, the
 tooltips).  TEST_PLAN A2.34.
+
+### 23.160 Analytics -> Listen Again: Listening Figures from RASTAREWIND (Contract Revision e, 2026-12-10)
+
+**Why.**  The RASTAREWIND side proposed (2026-12-10) to leave the sums
+of the plays of its player in `outbox/stats.json` for the studio to
+fetch - the first thing that goes from RASTAREWIND to RASTATIME.
+Operator Go the same day after the evaluation: storage option A
+(tables by migration, queryable and in the database backup) and a
+switch of its own in addition to the export.  The manual `get` of S11.3
+with the studio account from the studio machine worked the same day
+(3.2 KB, format `rastarewind-stats` version 1, counting since
+2026-12-09, sums consistent).  The text is taken into
+`docs/integration/RASTAREWIND_EXPORT.md` (section 14, additions to
+sections 1, 3, 4, 10-12).
+
+**Design.**
+- *Switch.*  cc_pref `rewind_export_stats`, saved with the section
+  (`rewind-export-save`); the worker reads it with the other keys.
+  `Application_Model_Preference::getRewindStatsEnabled()` hides the
+  menu entry (`menu.phtml`, navigation id `listen_again`) while off; the
+  page itself stays reachable and shows what was kept.
+- *Fetch.*  `deliver_extract(ctx, document, fetch_stats)` appends
+  `-get "<inbox>/outbox/stats.json" "<tmp>/fetched/stats.json"` after
+  the rename of the extract - the same session, no extra connection, no
+  listing.  The leading minus keeps the session successful when file or
+  folder are missing (end to end with `sftp.exe` against the fake
+  server).  `stats_due()`: at most every 900 s (`stats_checked_at` in
+  the export state), so in practice with the hourly extract; an hour
+  delivered within those 15 minutes sends its extract without the get.
+- *Check.*  `parse_stats()`: at most 20 MB, JSON, format and version 1,
+  `first_day` <= `last_day` at most 400 days apart, `generated` with a
+  time zone, every day of `days[]` / `episodes[]` inside the span,
+  counts whole numbers >= 0 (a bool is none), a repeated (day, episode)
+  added up, unknown keys ignored; `hours` (24 integers),
+  `counted_since`, `counted_until`, `utc_offset` and `rules` kept when
+  well formed, else `null`.
+- *Storage.*  Legacy migration 0094 (`lock_timeout` 5 s):
+  `cc_rewind_stats_day` (day PK; plays, seconds, mobile_plays,
+  listeners, visitors, fetched_at) and `cc_rewind_stats_episode` (PK
+  day + episode_id; show_id, starts, plays, seconds; index show_id,
+  day).  No foreign keys: an episode or show deleted in RASTATIME stays
+  an entry (contract 14.4).  `save_stats_to_db()` in one transaction:
+  DELETE both tables `BETWEEN first_day AND last_day`, INSERT the rows
+  of the file, write cc_pref `rewind_stats_state` (the file's info +
+  `fetched_at`, `checked_at`, `message`).  Without the tables (migration
+  not applied) nothing is stored and the message says so.  A missing or
+  refused file changes only `checked_at` / `message`; the figures stay.
+- *Failures.*  `take_stats()` never raises: no file, a refused file or a
+  database error become `stats_message` in the export state - orange in
+  the status line ("Listening figures: ..."), logged once per new
+  message; the run and the hour stay OK.
+- *Page.*  `ListenagainController` + `Application_Service_
+  ListenAgainService` (read only; `require_once` in the controller
+  because of the composer classmap) + `listenagain/index.phtml`: period
+  7/30/90/365 days or all, ending with the newest day with figures;
+  totals (plays, delivered hours, phone/tablet share, listeners per day
+  as an average and the busiest day - never a sum over days); a flot
+  chart per day (plays as bars, delivered hours as a line on a second
+  axis); shows ranked by plays (LEFT JOIN `cc_show`, deleted ->
+  "Show #id (deleted)", top 50); the 20 episodes played most (start in
+  station time, days with plays); days after the broadcast as
+  `day - (starts AT TIME ZONE <station zone>)::date` in buckets 0..6,
+  7+; plays by hour from the state (the days of the last file, whatever
+  period); a table per day; the age (`generated`, `fetched_at`,
+  `counted_since`), the note that hours are delivered, not heard, and
+  warnings for the switch off, missing tables, the last problem and
+  figures older than three hours.  ACL resource `listenagain` allowed
+  for H, like `listenerstat`.  Own msgids "Catch-up plays", "Share of
+  catch-up plays" and "Show name", because "Plays" already means
+  broadcasts (yearly report) and "Show" is a verb in the Spanish
+  catalogue; 43 strings DE/FR/ES.
+- *Settings UI.*  Local Machine -> Catch-up Export: row "Statistics"
+  with its box and tooltip (rtTooltip); the status line adds the last
+  fetch or the last problem of the figures.
+
+**Rollout.**  The operator applies migration 0094 (`manage.py migrate`),
+then restarts RASTATIME-WORKER (worker part) and Apache (translations);
+the PHP pages are live with the next request.  Nothing is fetched until
+the box is ticked.
+
+**Risk.**  Low.  The get rides in the session of the extract, after
+everything else; a failed get, a refused file or a database error never
+fails a run, an hour or the extract.  The tables are new and touched by
+nothing else; the migration takes no lock on existing tables.  The page
+reads only.
+
+**Checks.**  `tests/unit/worker/test_rewind_export.py` 67 (19 new:
+parse and normalise, 11 refusals, odd extras tolerated, the 15-minute
+gap, get in the session of the extract and only when due, switch off or
+no storage = no get, a missing or refused file and a storage failure
+keep the delivery OK, end to end with `sftp.exe`: no `outbox/` -> the
+session stays OK and the extract arrives, then the file is fetched, no
+violation, nothing written in `outbox/`).  `tests/unit/api/
+test_migration_baseline.py` (leaf 0094).  `C:/Temp/optd/
+rewind_stats_db_probe.py` 15/15 with the fetched file in a rolled-back
+transaction (tables created inside it: window replaced, an older day
+kept, rows and state as in the file, a missing file keeps the rows; all
+23 episode ids of the file are RASTATIME episodes with the same show and
+start).  `listen_again_probe.php` 19/19 rolled back (service for every
+period, deleted show, buckets add up to the plays, the average is no
+sum, the page renders with both charts and four tables) and
+`rewind_stats_settings_probe.php` 10/10 rolled back (validate, round
+trip, `getRewindStatsEnabled()`, the settings view with the box).
+TEST_PLAN A2.35.
+

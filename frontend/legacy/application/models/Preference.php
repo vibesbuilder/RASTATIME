@@ -3165,11 +3165,12 @@ class Application_Model_Preference
      * The two picture switches (2026-12-10, contract revision d, 23.159):
      * show_images = pictures of shows and the station logo, track_covers =
      * the covers of played library files.  Both off until the station sets
-     * them.
+     * them.  2026-12-10 (23.160): stats = fetch the listening figures of
+     * RASTAREWIND with the export (Analytics -> Listen Again).
      *
      * @return array{enabled: bool, host: string, port: int, user: string, inbox: string,
      *               host_key: string, window_days: int, kbit: int, show_images: bool,
-     *               track_covers: bool}
+     *               track_covers: bool, stats: bool}
      */
     public static function getRewindExportSettings()
     {
@@ -3192,14 +3193,29 @@ class Application_Model_Preference
             'kbit' => max(0, min(self::REWIND_KBIT_MAX, (int) self::getValue($p . 'kbit'))),
             'show_images' => $on('show_images'),
             'track_covers' => $on('track_covers'),
+            'stats' => $on('stats'),
         ];
+    }
+
+    /** RASTATIME 2026-12-10 - the switch "Fetch the listening figures" (menu entry Listen Again). */
+    public static function getRewindStatsEnabled(): bool
+    {
+        return in_array(strtolower(trim((string) self::getValue(self::REWIND_EXPORT . '_stats'))), ['true', '1', 'on', 'yes'], true);
+    }
+
+    /** RASTATIME 2026-12-10 - the worker's report of the last fetch of the figures (cc_pref rewind_stats_state). */
+    public static function getRewindStatsState(): array
+    {
+        $state = json_decode((string) self::getValue('rewind_stats_state'), true);
+
+        return is_array($state) ? $state : [];
     }
 
     /** @param array $values the keys of getRewindExportSettings(), already validated */
     public static function setRewindExportSettings(array $values)
     {
         $p = self::REWIND_EXPORT . '_';
-        foreach (['enabled', 'show_images', 'track_covers'] as $key) {
+        foreach (['enabled', 'show_images', 'track_covers', 'stats'] as $key) {
             self::setValue($p . $key, !empty($values[$key]) ? 'true' : 'false');
         }
         foreach (['host', 'user', 'inbox', 'host_key'] as $key) {

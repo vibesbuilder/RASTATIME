@@ -29,6 +29,7 @@ $ccAcl->add(new Zend_Acl_Resource('library'))
     ->add(new Zend_Acl_Resource('playouthistorytemplate'))
     ->add(new Zend_Acl_Resource('listenerstat'))
     ->add(new Zend_Acl_Resource('showlistenerstat'))
+    ->add(new Zend_Acl_Resource('listenagain'))  // RASTATIME 2026-12-10 — Analytics → Listen Again (RASTAREWIND figures)
     ->add(new Zend_Acl_Resource('usersettings'))
     ->add(new Zend_Acl_Resource('audiopreview'))
     ->add(new Zend_Acl_Resource('webstream'))
@@ -85,6 +86,7 @@ $ccAcl->allow('G', 'index')
     ->allow('H', 'playouthistory')
     ->allow('H', 'listenerstat')
     ->allow('H', 'showlistenerstat')
+    ->allow('H', 'listenagain')  // RASTATIME 2026-12-10 — the same roles as Listener Stats
     // RASTATIME 2026-10-25 (role audit R7/R8/R10) - show logos, podcasts,
     // webstreams and Line-In sources: Program Managers and Admins (operator;
     // DJs and guests work with tracks only).

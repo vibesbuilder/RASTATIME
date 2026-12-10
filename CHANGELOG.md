@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Analytics → Listen Again: Hörzahlen des Nachhör-Players RASTAREWIND (Vertrag Revision e, 2026-12-10)** -
+  Neue Seite unter Analytics mit eigenem Schalter unter Settings → Local Machine → Catch-up Export →
+  „Statistics“ („Fetch the listening figures“, anfangs aus; der Menüeintrag erscheint nur mit Schalter).
+  Der Export holt `outbox/stats.json` von RASTAREWIND am Ende der Sitzung des Datenauszugs (`-get` mit
+  Minus, höchstens alle 15 Minuten, praktisch stündlich - keine eigene Verbindung), prüft Format, Version
+  und Tage und ersetzt die Tage der Datei in den neuen Tabellen `cc_rewind_stats_day` /
+  `cc_rewind_stats_episode` (Migration 0094); ältere Tage bleiben, so wächst die Geschichte über die
+  30 Tage der Datei hinaus.  Die Seite zeigt je Zeitraum (7/30/90/365 Tage, alle) Wiedergaben,
+  ausgelieferte Stunden, Anteil Handy/Tablet, Hörende je Tag als Durchschnitt und stärksten Tag (nie als
+  Summe über Tage), ein Diagramm je Tag, die Sendungen nach Wiedergaben, die 20 meistgehörten Episoden, den
+  Abstand zur Ausstrahlung, die Wiedergaben nach Tagesstunde und eine Tagestabelle, dazu das Alter der
+  Zahlen und den Hinweis „ausgeliefert, nicht gehört“.  Eine fehlende oder ungültige Datei und ein
+  Datenbankfehler halten nie eine Stunde oder den Auszug auf (Statuszeile in Orange).  Rollen wie Listener
+  Stats.  Wirksam nach Migration 0094, einem Neustart von RASTATIME-WORKER und Apache (Übersetzungen)
+  (§23.160).
+
 - **Nachhör-Export: Bilder von Sendungen und Tracks (RASTAREWIND-Vertrag Revision d, 2026-12-10)** - Unter
   Settings → Local Machine → Catch-up Export gibt es zwei Kästchen, beide anfangs aus: „Send show pictures
   and the station logo“ und „Send track covers“.  Eingeschaltet lädt der Export die Bilder, die der

@@ -321,6 +321,17 @@ $pages[] = [
             'resource' => 'showlistenerstat',
         ],
         [
+            // RASTATIME 2026-12-10 - the listening figures of the catch-up
+            // player RASTAREWIND (23.160); menu.phtml shows it only while
+            // Settings -> Local Machine -> Catch-up Export -> Statistics is on.
+            'label' => 'Listen Again',
+            'id' => 'listen_again',
+            'module' => 'default',
+            'controller' => 'listenagain',
+            'action' => 'index',
+            'resource' => 'listenagain',
+        ],
+        [
             // RASTATIME 2026-11-08 - the music quota: plays and minutes of the
             // music per country (Program Managers and Admins, like
             // Programme Minutes).  Order Music by Country, Programme

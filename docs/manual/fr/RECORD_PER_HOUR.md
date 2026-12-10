@@ -330,6 +330,7 @@ envoi de l'extrait de données - ou l'erreur de la dernière exécution.
 | **Upload limit (kbit/s)** | 0 = aucune limite ; par exemple 4000 sur une liaison montante de 10 Mbit/s laisse de la place pour le flux |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Le remplacement bloque l'export jusqu'à ce que la nouvelle clé publique soit saisie sur le serveur |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, décochées par défaut - voir « Images » ci-dessous |
+| **Statistics** | **Fetch the listening figures (Analytics → Listen Again)**, décochée par défaut - voir « Chiffres d'écoute » ci-dessous |
 
 ### Images *(depuis le 2026-12-10)*
 
@@ -367,6 +368,32 @@ que la réception accepte les images.  Ensuite :
   données : la ligne sous **Activer** affiche alors en orange « Images
   non envoyées : … », et les images suivent avec le prochain extrait.
   Sinon elle indique combien d'images le dernier extrait nomme.
+
+### Chiffres d'écoute *(depuis le 2026-12-10)*
+
+RASTAREWIND compte les lectures de son lecteur et dépose les totaux
+dans un fichier `outbox/stats.json` sur son serveur - des chiffres par
+jour et par épisode avec les numéros que RASTATIME a donnés à ses
+émissions et épisodes ; ni adresses, ni appareils.  Si **Statistics**
+est coché, l'export récupère ce fichier à la fin de la session qui
+envoie l'extrait de données, au plus toutes les 15 minutes - en pratique
+une fois par heure -, et **Analytics → Listen Again** (réécoute) affiche
+les chiffres (voir [Analytics](./ANALYTICS.md) § 8).
+
+- Il faut l'export activé et la migration de base de données 0094 ;
+  tant que la migration manque, la ligne sous **Activer** l'indique.
+- Un fichier absent n'est pas une erreur : RASTAREWIND ne l'écrit que
+  pendant qu'il compte.  La ligne sous **Activer** affiche alors en
+  orange « Chiffres d'écoute : no outbox/stats.json on the server » ;
+  les heures sont livrées comme d'habitude.
+- Un fichier que RASTATIME ne comprend pas (autre format ou autre
+  version, chiffres hors de ses jours) n'est pas repris ; les chiffres
+  récupérés auparavant restent.
+- Le fichier couvre les 30 derniers jours.  Chaque récupération
+  remplace ces jours ; les jours plus anciens restent dans RASTATIME,
+  l'historique dépasse donc 30 jours.
+- Sinon la ligne indique quand les chiffres ont été récupérés pour la
+  dernière fois.
 
 ### Bon à savoir
 

@@ -5,7 +5,8 @@ cue files, extract, host key pinning, batch text, the run with a fake
 transport and an in-memory ledger - and end to end with the real
 ``sftp.exe`` against ``fake_sftp_server.py`` (Windows only).  Since
 2026-12-10 also the pictures of shows and tracks (contract revision d,
-§23.159).
+§23.159), and the listening figures fetched back (contract revision e,
+§23.160).
 """
 
 from __future__ import annotations
@@ -986,3 +987,257 @@ def test_end_to_end_pictures_with_sftp_exe(tmp_path):
     ops = server_log(log)
     assert not [o for o in ops if o["op"] in ("violation", "unsupported")]
     assert not list(remote.rglob("*.part"))
+
+
+# --- listening figures back from RASTAREWIND (contract revision e, section 14) -------
+
+
+def stats_doc(**kw) -> dict:
+    doc = {
+        "format": "rastarewind-stats",
+        "version": 1,
+        "generated": "2026-12-10T23:03:00.000Z",
+        "counted_until": "2026-12-10T23:03:00.000Z",
+        "counted_since": "2026-11-12",
+        "first_day": "2026-12-09",
+        "last_day": "2026-12-10",
+        "utc_offset": 60,
+        "rules": {"play_gap_seconds": 1800, "play_min_seconds": 30, "other": "x"},
+        "days": [
+            {
+                "day": "2026-12-09",
+                "plays": 3,
+                "seconds": 500,
+                "mobile_plays": 1,
+                "listeners": 2,
+                "visitors": 4,
+            },
+            {"day": "2026-12-10", "plays": 2, "seconds": 300, "listeners": 1, "visitors": 1},
+        ],
+        "episodes": [
+            {
+                "day": "2026-12-09",
+                "episode_id": 70,
+                "show_id": 4,
+                "starts": "2026-12-08T16:00:00.000Z",
+                "plays": 3,
+                "seconds": 500,
+            },
+            {
+                "day": "2026-12-10",
+                "episode_id": 71,
+                "show_id": 4,
+                "starts": "2026-12-10T08:00:00+01:00",
+                "plays": 1,
+                "seconds": 100,
+            },
+            {
+                "day": "2026-12-10",
+                "episode_id": 71,
+                "show_id": 4,
+                "starts": "2026-12-10T07:00:00Z",
+                "plays": 1,
+                "seconds": 200,
+            },
+        ],
+        "hours": [0] * 23 + [5],
+        "future_key": {"ignored": True},
+    }
+    doc.update(kw)
+    return doc
+
+
+def raw(doc: dict) -> bytes:
+    return json.dumps(doc).encode("utf-8")
+
+
+def test_parse_stats_normalises_the_file():
+    parsed = rx.parse_stats(raw(stats_doc()))
+    assert parsed["first_day"] == date(2026, 12, 9) and parsed["last_day"] == date(2026, 12, 10)
+    assert parsed["days"][0] == {
+        "day": date(2026, 12, 9),
+        "plays": 3,
+        "seconds": 500,
+        "mobile_plays": 1,
+        "listeners": 2,
+        "visitors": 4,
+    }
+    assert parsed["days"][1]["mobile_plays"] == 0  # a missing count is 0
+    second = parsed["episodes"][1]
+    assert (second["plays"], second["seconds"]) == (2, 300)  # a repeated entry is added up
+    assert second["starts"] == datetime(2026, 12, 10, 7, 0, tzinfo=UTC)
+    info = parsed["info"]
+    assert info["generated"] == "2026-12-10T23:03:00Z" and info["counted_since"] == "2026-11-12"
+    assert info["rules"] == {"play_gap_seconds": 1800, "play_min_seconds": 30}
+    assert info["hours"][23] == 5 and info["utc_offset"] == 60
+
+
+@pytest.mark.parametrize(
+    "change, reason",
+    [
+        ({"format": "other"}, "format"),
+        ({"version": 2}, "version 2"),
+        ({"version": True}, "version"),
+        ({"first_day": "2026-12-11"}, "out of order"),
+        ({"generated": "2026-12-10T23:03:00"}, "no time zone"),
+        ({"days": [{"day": "2026-12-08", "plays": 1}]}, "outside"),
+        ({"days": [{"day": "2026-12-09", "plays": -1}]}, "plays is no count"),
+        ({"days": [{"day": "2026-12-09", "plays": True}]}, "plays is no count"),
+        ({"days": [{"day": "2026-12-09", "seconds": 1.5}]}, "seconds is no count"),
+        ({"episodes": [{"day": "2026-12-09", "show_id": 4, "starts": "x"}]}, "episode_id"),
+        (
+            {"episodes": [{"day": "2026-12-09", "episode_id": 1, "show_id": 4, "starts": "x"}]},
+            "no instant",
+        ),
+    ],
+)
+def test_parse_stats_refuses(change, reason):
+    with pytest.raises(ValueError, match=reason):
+        rx.parse_stats(raw(stats_doc(**change)))
+
+
+def test_parse_stats_refuses_no_json_and_tolerates_odd_extras():
+    with pytest.raises(ValueError, match="no JSON"):
+        rx.parse_stats(b"{not json")
+    with pytest.raises(ValueError, match="format"):
+        rx.parse_stats(b"[1, 2]")
+    info = rx.parse_stats(raw(stats_doc(hours=[1, 2], counted_since="soon", rules=None)))["info"]
+    assert info["hours"] is None and info["counted_since"] is None and info["rules"] == {}
+
+
+def test_stats_due_every_15_minutes():
+    assert rx.stats_due({}, NOW) and rx.stats_due({"stats_checked_at": "garbage"}, NOW)
+    state = {"stats_checked_at": rx.utc_iso(NOW)}
+    assert not rx.stats_due(state, NOW + 600) and rx.stats_due(state, NOW + 900)
+
+
+class StatsTransport(FakeTransport):
+    """A fake that answers ``-get`` with what ``remote`` holds."""
+
+    def __init__(self, remote: dict[str, bytes] | None = None, **kw):
+        super().__init__(**kw)
+        self.remote = remote or {}
+
+    def put(self, settings, key, known_hosts, batch, total):
+        super().put(settings, key, known_hosts, batch, total)
+        for line in batch.splitlines():
+            if line.startswith("-get "):
+                source, target = line[5:].strip('"').split('" "')
+                if source in self.remote:
+                    Path(target).write_bytes(self.remote[source])
+
+
+def stats_context(tmp_path: Path, folder: Path, remote=None, **kw):
+    saved: list[tuple] = []
+
+    def save(parsed, message):
+        saved.append((parsed, message))
+        return message
+
+    kw.setdefault("settings", settings(stats=True))
+    ctx = context(tmp_path, folder, transport=StatsTransport(remote), save_stats=save, **kw)
+    return ctx, saved
+
+
+def test_run_fetches_the_figures_in_the_extract_session(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx, saved = stats_context(
+        tmp_path, folder, remote={"inbox/outbox/stats.json": raw(stats_doc())}
+    )
+    state = run(ctx)
+    assert state["ok"] is True and state["stats_message"] == "" and state["stats_checked_at"]
+    (batch,) = ctx.transport.batches
+    lines = batch.splitlines()
+    assert lines[-1].startswith('-get "inbox/outbox/stats.json" "') and "rename" in lines[-2]
+    parsed, message = saved[0]
+    assert message == "" and parsed["days"][0]["plays"] == 3
+    # 10 minutes later an hour is delivered: the extract goes, the figures wait
+    make_hour(folder, "2026-12-06 09-00")
+    ctx.transport.batches.clear()
+    again = rx.run(ctx, state, now=NOW + 600, local_now=LOCAL_NOW)
+    assert again["ok"] is True and len(saved) == 1
+    assert not any("-get" in b for b in ctx.transport.batches)
+    rx.run(ctx, again, now=NOW + 4300, local_now=LOCAL_NOW)  # the next hourly extract
+    assert len(saved) == 2
+
+
+def test_run_without_the_switch_or_the_storage_fetches_nothing(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx, saved = stats_context(tmp_path, folder, settings=settings())
+    state = run(ctx)
+    assert saved == [] and "-get" not in ctx.transport.batches[0]
+    assert state["stats_checked_at"] is None
+    plain = context(tmp_path, folder, settings=settings(stats=True))
+    run(plain)
+    assert "-get" not in plain.transport.batches[0]
+
+
+def test_run_missing_or_bad_file_keeps_the_delivery_ok(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    messages = []
+    ctx, saved = stats_context(tmp_path, folder, log=messages.append)
+    state = run(ctx)
+    assert state["ok"] is True and state["stats_message"] == "no outbox/stats.json on the server"
+    assert saved == [(None, "no outbox/stats.json on the server")]
+    assert messages == ["listening figures: no outbox/stats.json on the server"]
+    ctx.transport.remote["inbox/outbox/stats.json"] = raw(stats_doc(version=2))
+    later = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert later["ok"] is True and later["stats_message"].startswith(
+        "outbox/stats.json not taken: version 2"
+    )
+    assert saved[-1][0] is None
+
+
+def test_run_a_storage_failure_keeps_the_delivery_ok(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+
+    def broken(parsed, message):
+        raise RuntimeError("database gone")
+
+    ctx = context(
+        tmp_path,
+        folder,
+        transport=StatsTransport({"inbox/outbox/stats.json": raw(stats_doc())}),
+        settings=settings(stats=True),
+        save_stats=broken,
+    )
+    state = run(ctx)
+    assert state["ok"] is True
+    assert state["stats_message"] == "the figures could not be stored: database gone"
+
+
+@needs_sftp
+def test_end_to_end_stats_get_with_sftp_exe(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    remote = tmp_path / "vps"
+    (remote / "inbox").mkdir(parents=True)
+    wrapper, log = fake_ssh(tmp_path, remote)
+    saved = []
+    ctx = context(
+        tmp_path,
+        folder,
+        transport=rx.Transport(ssh_program=str(wrapper)),
+        settings=settings(stats=True),
+        save_stats=lambda parsed, message: saved.append((parsed, message)) or message,
+    )
+    ctx.known_hosts.write_text(
+        f"# rastatime {ctx.settings.host} {ctx.settings.port} {FINGERPRINT}\n", "utf-8"
+    )
+    # no outbox yet: the leading minus keeps the session (and the extract) OK
+    state = run(ctx)
+    assert state["ok"] is True, state["message"]
+    assert state["stats_message"] == "no outbox/stats.json on the server"
+    assert (remote / "inbox" / "rastatime-export.json").is_file()
+    (remote / "inbox" / "outbox").mkdir()
+    (remote / "inbox" / "outbox" / "stats.json").write_bytes(raw(stats_doc()))
+    later = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert later["ok"] is True and later["stats_message"] == ""
+    assert saved[-1][0]["info"]["generated"] == "2026-12-10T23:03:00Z"
+    ops = server_log(log)
+    assert not [o for o in ops if o["op"] in ("violation", "unsupported")]
+    assert sorted(p.name for p in (remote / "inbox" / "outbox").iterdir()) == ["stats.json"]

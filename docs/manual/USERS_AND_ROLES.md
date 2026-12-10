@@ -82,7 +82,7 @@ of the show.
 | Subscribe to, edit and delete podcasts; episodes | – | – | ✓ | ✓ |
 | Publish to the station podcast (My Podcast) | – | – | ✓ | ✓ |
 | **Analytics** | | | | |
-| Listener statistics | – | ✓ | ✓ | ✓ |
+| Listener statistics; Listen Again (catch-up plays, since 2026-12-10) | – | ✓ | ✓ | ✓ |
 | Playout history: view | – | hosted shows | ✓ | ✓ |
 | Playout history: add, edit, delete entries | – | hosted shows | ✓ | ✓ |
 | History templates | – | – | – | ✓ |

@@ -86,7 +86,7 @@ signifie que l'utilisateur est animateur (host) de l'émission.
 | S'abonner à des podcasts, les modifier, les supprimer ; épisodes | – | – | ✓ | ✓ |
 | Publier dans le podcast de la station (Section Podcast) | – | – | ✓ | ✓ |
 | **Statistiques** | | | | |
-| Statistiques des auditeurs | – | ✓ | ✓ | ✓ |
+| Statistiques des auditeurs ; Listen Again (réécoute, depuis le 2026-12-10) | – | ✓ | ✓ | ✓ |
 | Historique de diffusion : consulter | – | émissions animées | ✓ | ✓ |
 | Historique de diffusion : ajouter, modifier, supprimer des entrées | – | émissions animées | ✓ | ✓ |
 | Modèles d'historique | – | – | – | ✓ |

@@ -325,6 +325,7 @@ extracto de datos, o bien el error de la última ejecución.
 | **Upload limit (kbit/s)** | 0 = sin límite; por ejemplo, 4000 con una subida de 10 Mbit/s deja margen para el stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Sustituir el par de claves bloquea la exportación hasta que la nueva clave pública esté registrada en el servidor |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, desactivadas por defecto; véase «Imágenes» más abajo |
+| **Statistics** | **Fetch the listening figures (Analytics → Listen Again)**, desactivada por defecto; véase «Cifras de escucha» más abajo |
 
 ### Imágenes *(desde 2026-12-10)*
 
@@ -361,6 +362,33 @@ confirmado que la recepción acepta imágenes.  Entonces:
   datos: la línea bajo **Activar** muestra entonces en naranja
   «Imágenes no enviadas: …», y las imágenes llegan con el siguiente
   extracto.  Si no, indica cuántas imágenes nombra el último extracto.
+
+### Cifras de escucha *(desde 2026-12-10)*
+
+RASTAREWIND cuenta las reproducciones de su reproductor y deja los
+totales en un archivo `outbox/stats.json` de su servidor: cifras por día
+y por episodio con los números que RASTATIME dio a sus programas y
+episodios; ni direcciones ni dispositivos.  Con **Statistics** marcada,
+la exportación recoge ese archivo al final de la sesión que envía el
+extracto de datos, como mucho cada 15 minutos (en la práctica una vez
+por hora), y **Analytics → Listen Again** (escucha diferida) muestra las
+cifras (véase [Analytics](./ANALYTICS.md) § 8).
+
+- Requiere la exportación activada y la migración de base de datos
+  0094; mientras falte la migración, la línea bajo **Activar** lo
+  indica.
+- Que falte el archivo no es un error: RASTAREWIND solo lo escribe
+  mientras cuenta.  La línea bajo **Activar** muestra entonces en
+  naranja «Cifras de escucha: no outbox/stats.json on the server»; las
+  horas se entregan como siempre.
+- Un archivo que RASTATIME no entiende (otro formato u otra versión,
+  cifras fuera de sus días) no se acepta; las cifras recogidas antes se
+  conservan.
+- El archivo abarca los últimos 30 días.  Cada recogida sustituye esos
+  días; los más antiguos se quedan en RASTATIME, así que el historial
+  supera los 30 días.
+- Si no, la línea indica cuándo se recogieron las cifras por última
+  vez.
 
 ### A tener en cuenta
 

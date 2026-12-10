@@ -7,7 +7,7 @@
 > **rear-view mirror** — what actually went on air, and how many
 > people were listening while it did.
 
-The **Analytics** menu in the top navigation bundles eight pages:
+The **Analytics** menu in the top navigation bundles nine pages:
 
 | Page | Question it answers |
 |---|---|
@@ -19,6 +19,7 @@ The **Analytics** menu in the top navigation bundles eight pages:
 | **Programme Minutes** | How many minutes of own productions went on air in a year? One year at a time, CSV. See § 5 (since 2026-11-03; until 2026-11-04 part of the "Yearly Report"). |
 | **People Involved** | How many people made the station's own productions in a year? See § 6 and [Archiving](./ARCHIVING.md) § 6 (since 2026-11-03, own menu entry since 2026-11-04). |
 | **Archive Status** | Did every episode reach cba.media? Uploads running and waiting, what the automatic archiving has ahead, problems, history, CSV. See [Archiving](./ARCHIVING.md) § 7 (since 2026-11-04). |
+| **Listen Again** | How often were the episodes played in the catch-up player RASTAREWIND? Appears once its switch is on. See § 8 (since 2026-12-10). |
 
 The first two exist for **accountability** — royalty reporting,
 regulator log sheets, "what was that track at 14:32?" phone calls.
@@ -278,3 +279,59 @@ The history begins with the first play logged on the installation; the
 page says so when it starts later in the year.
 
 Program Managers and Admins open this page.
+
+## 8. Listen Again (since 2026-12-10)
+
+**Analytics → Listen Again** shows how often the episodes were played
+in the catch-up player RASTAREWIND (see [24/7 Recording, section
+6.6](./RECORD_PER_HOUR.md#66-catch-up-export-to-rastarewind-since-2026-12-06)).  RASTAREWIND counts the plays from the log of its web
+server and leaves the sums in a file on its server; the catch-up export
+fetches that file once an hour, in the session it opens anyway.  The
+menu entry appears once **Statistics** → *Fetch the listening figures*
+is ticked under Settings → Local Machine → Catch-up Export (database
+migration 0094 is needed).
+
+Choose the **Period** - the last 7, 30, 90 or 365 days or all days, up
+to the newest day with figures.  The page shows:
+
+- the plays, the hours delivered, the share of plays on phones and
+  tablets, the listeners per day on average and on the busiest day;
+- a chart of plays (bars) and hours delivered (line) per day;
+- the shows ranked by plays, with the episodes played; a show deleted
+  since appears as "Show #id (deleted)";
+- the 20 episodes played most, with the start of the broadcast and the
+  number of days with plays;
+- how many days after the broadcast the plays happened (same day,
+  1-6 days later, 7 days or more);
+- the plays by hour of the day - over the days of the last fetched file
+  (30 days), whatever period is chosen;
+- a table per day: plays, hours, plays on phones and tablets,
+  listeners, visitors.
+
+What the figures mean:
+
+- A **play** is what one device fetches of one episode without a long
+  pause, once it amounts to a few seconds of audio; RASTAREWIND sets the
+  exact rules.  Jumping within an episode is no new play.
+- **Hours delivered** are audio sent to the listeners - an upper bound
+  of what was heard, because browsers fetch ahead of what they play.
+- **Listeners** are the devices with at least one play on a day,
+  **visitors** the devices whose player fetched the programme that day.
+  A device is an address with a browser: two people behind one address
+  with the same browser count once, one person on a phone and a
+  computer twice.  Someone who listens on five days is in five of the
+  daily numbers, so listeners are never added up over days - the page
+  shows the average per day and the busiest day instead.
+- Days are calendar days of the station.  A play is counted when it
+  has ended, so the figures of today and yesterday can still grow.
+- The file covers the last 30 days; RASTATIME keeps the older days, so
+  the history grows beyond 30 days from the first fetch on.  Before the
+  first counted day there are no figures, which is not the same as zero.
+- The page shows when RASTAREWIND made the figures and when they were
+  fetched.  When a fetch fails - no file on the server (RASTAREWIND
+  writes it only while it counts), a file RASTATIME does not understand
+  - it says so in orange and keeps the figures it has.
+- The file holds only sums and the numbers of shows and episodes: no
+  addresses, no devices, no names.
+
+Hosts, Program Managers and Admins open this page, like Listener Stats.

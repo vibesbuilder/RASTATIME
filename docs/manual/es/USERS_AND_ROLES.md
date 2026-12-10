@@ -85,7 +85,7 @@ el usuario es presentador (host) del programa.
 | Suscribirse a podcasts, editarlos, eliminarlos; episodios | – | – | ✓ | ✓ |
 | Publicar en el podcast de la emisora (Mi Podcast) | – | – | ✓ | ✓ |
 | **Estadísticas** | | | | |
-| Estadísticas de oyentes | – | ✓ | ✓ | ✓ |
+| Estadísticas de oyentes; Listen Again (escucha diferida, desde 2026-12-10) | – | ✓ | ✓ | ✓ |
 | Historial de reproducción: ver | – | programas presentados | ✓ | ✓ |
 | Historial de reproducción: añadir, editar, eliminar entradas | – | programas presentados | ✓ | ✓ |
 | Plantillas de historial | – | – | – | ✓ |

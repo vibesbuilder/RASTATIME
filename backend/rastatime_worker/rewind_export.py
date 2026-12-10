@@ -28,7 +28,14 @@ RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
    A picture is named by the SHA-256 of its content; only names the last
    delivered extract did not name are sent (``images_delivered.json`` next
    to the key pair).  A picture problem leaves out the picture, never the
-   hour or the extract.
+   hour or the extract;
+6. with the switch "Fetch the listening figures" on, fetches
+   ``outbox/stats.json`` in the session of the extract (``-get``, at most
+   every 15 minutes; contract revision e, section 14, ARCHITECTURE
+   §23.160) and replaces the figures of the days it covers in
+   ``cc_rewind_stats_day`` / ``cc_rewind_stats_episode`` (legacy migration
+   0094) for Analytics -> Listen Again.  A missing or invalid file never
+   fails the delivery.
 
 Never deletes anything on the VPS.  Authentication by key only: the key pair
 lives in ``<config dir>/rewind/`` (created from the settings page by the web
@@ -117,6 +124,17 @@ COVER_SUFFIX = "-512.jpg"
 IMAGE_BATCH_BYTES = 32 * 1024 * 1024  # one sftp session carries at most this much
 IMAGE_BATCH_FILES = 200
 ABSOLUTE = re.compile(r"^([A-Za-z]:/|//|/)")
+#: listening figures back from RASTAREWIND (contract section 14)
+STATS_REMOTE = "outbox/stats.json"
+STATS_FORMAT = "rastarewind-stats"
+STATS_VERSION = 1
+STATS_MIN_GAP = 900.0  # fetched at most every 15 minutes
+STATS_MAX_BYTES = 20 * 1024 * 1024
+STATS_MAX_DAYS = 400
+STATS_DAY_TABLE = "cc_rewind_stats_day"
+STATS_EPISODE_TABLE = "cc_rewind_stats_episode"
+STATS_STATE_KEY = "rewind_stats_state"
+STATS_COUNTS = ("plays", "seconds", "mobile_plays", "listeners", "visitors")
 CUE_MARK_KEYS = ("t", "kind", "event", "show", "item", "title", "artist")
 
 
@@ -153,6 +171,7 @@ class Settings:
     kbit: int = 0
     show_images: bool = False  # pictures of shows and the station logo
     track_covers: bool = False  # covers of played library files
+    stats: bool = False  # fetch the listening figures (outbox/stats.json)
 
     @property
     def destination(self) -> str:
@@ -185,6 +204,7 @@ def settings_from(prefs: dict) -> Settings:
         kbit=_int(prefs.get("kbit"), 0, 0, 10_000_000),
         show_images=_truthy(prefs.get("show_images")),
         track_covers=_truthy(prefs.get("track_covers")),
+        stats=_truthy(prefs.get("stats")),
     )
 
 
@@ -540,6 +560,147 @@ def name_pictures(
     return images, pictures
 
 
+# ---------------------------------------------------------------------------
+# listening figures (contract section 14)
+# ---------------------------------------------------------------------------
+
+
+def _count(entry: dict, key: str) -> int:
+    value = entry.get(key, 0)
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{key} is no count: {value!r}")
+    return value
+
+
+def _stats_day(value: Any, what: str) -> date:
+    try:
+        return date.fromisoformat(str(value))
+    except ValueError as exc:
+        raise ValueError(f"{what} is no day: {value!r}") from exc
+
+
+def _stats_instant(value: Any, what: str) -> datetime:
+    try:
+        moment = datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{what} is no instant: {value!r}") from exc
+    if moment.tzinfo is None:
+        raise ValueError(f"{what} has no time zone: {value!r}")
+    return moment.astimezone(UTC)
+
+
+def _iso_z(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_stats(raw: bytes) -> dict:
+    """
+    ``outbox/stats.json`` checked and normalised (contract section 14).
+    Raises ValueError with the reason when the file is not to be taken:
+    not JSON, another format, an unknown version, days outside
+    ``first_day .. last_day``, a count that is no whole number >= 0.
+    Unknown keys are ignored; a repeated (day, episode) entry is added up.
+    """
+    if len(raw) > STATS_MAX_BYTES:
+        raise ValueError("larger than 20 MB")
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"no JSON ({exc})") from exc
+    if not isinstance(doc, dict) or doc.get("format") != STATS_FORMAT:
+        raise ValueError(f"the format is not {STATS_FORMAT}")
+    if doc.get("version") != STATS_VERSION or isinstance(doc.get("version"), bool):
+        raise ValueError(f"version {doc.get('version')!r} is unknown")
+    first = _stats_day(doc.get("first_day"), "first_day")
+    last = _stats_day(doc.get("last_day"), "last_day")
+    if last < first or (last - first).days > STATS_MAX_DAYS:
+        raise ValueError(f"first_day {first} / last_day {last} out of order")
+    generated = _stats_instant(doc.get("generated"), "generated")
+
+    days: dict[date, dict] = {}
+    for entry in doc.get("days") or []:
+        if not isinstance(entry, dict):
+            raise ValueError("a days[] entry is no object")
+        day = _stats_day(entry.get("day"), "days[].day")
+        if not first <= day <= last:
+            raise ValueError(f"days[] has {day}, outside first_day .. last_day")
+        days[day] = {"day": day, **{k: _count(entry, k) for k in STATS_COUNTS}}
+
+    episodes: dict[tuple[date, int], dict] = {}
+    for entry in doc.get("episodes") or []:
+        if not isinstance(entry, dict):
+            raise ValueError("an episodes[] entry is no object")
+        day = _stats_day(entry.get("day"), "episodes[].day")
+        if not first <= day <= last:
+            raise ValueError(f"episodes[] has {day}, outside first_day .. last_day")
+        episode_id, show_id = entry.get("episode_id"), entry.get("show_id")
+        if not all(isinstance(v, int) and not isinstance(v, bool) for v in (episode_id, show_id)):
+            raise ValueError("an episodes[] entry without episode_id / show_id")
+        row = episodes.setdefault(
+            (day, episode_id),
+            {
+                "day": day,
+                "episode_id": episode_id,
+                "show_id": show_id,
+                "starts": _stats_instant(entry.get("starts"), "episodes[].starts"),
+                "plays": 0,
+                "seconds": 0,
+            },
+        )
+        row["plays"] += _count(entry, "plays")
+        row["seconds"] += _count(entry, "seconds")
+
+    hours = doc.get("hours")
+    if not (
+        isinstance(hours, list)
+        and len(hours) == 24
+        and all(isinstance(h, int) and not isinstance(h, bool) and h >= 0 for h in hours)
+    ):
+        hours = None
+    try:
+        counted_since = (
+            _stats_day(doc["counted_since"], "counted_since").isoformat()
+            if doc.get("counted_since")
+            else None
+        )
+    except ValueError:
+        counted_since = None
+    try:
+        counted_until = (
+            _iso_z(_stats_instant(doc["counted_until"], "counted_until"))
+            if doc.get("counted_until")
+            else None
+        )
+    except ValueError:
+        counted_until = None
+    offset = doc.get("utc_offset")
+    rules = doc.get("rules") if isinstance(doc.get("rules"), dict) else {}
+    return {
+        "first_day": first,
+        "last_day": last,
+        "days": [days[d] for d in sorted(days)],
+        "episodes": sorted(
+            episodes.values(), key=lambda r: (r["day"], r["starts"], r["episode_id"])
+        ),
+        "info": {
+            "generated": _iso_z(generated),
+            "counted_until": counted_until,
+            "counted_since": counted_since,
+            "first_day": first.isoformat(),
+            "last_day": last.isoformat(),
+            "utc_offset": offset
+            if isinstance(offset, int) and not isinstance(offset, bool)
+            else None,
+            "rules": {
+                k: rules[k]
+                for k in ("play_gap_seconds", "play_min_seconds")
+                if isinstance(rules.get(k), int) and not isinstance(rules.get(k), bool)
+            },
+            "hours": hours,
+        },
+    }
+
+
 def content_digest(document: dict) -> str:
     """Checksum of an extract without its time stamps (to see whether it changed)."""
     body = {k: v for k, v in document.items() if k not in ("generated", "window")}
@@ -840,6 +1001,8 @@ def empty_state() -> dict:
         "destination": "",
         "images_named": 0,
         "images_message": "",
+        "stats_checked_at": None,
+        "stats_message": "",
     }
 
 
@@ -879,6 +1042,8 @@ class Context:
     log: Callable[[str], None] = logger.info
     pictures: PictureIndex = field(default_factory=PictureIndex)
     resolve: Callable[[Optional[str]], Optional[Path]] = lambda v: Path(v) if v else None
+    #: (parsed file or None, message) -> the message stored; None = no figures here
+    save_stats: Optional[Callable[[Optional[dict], str], str]] = None
 
 
 def _hour_finished_default(name: str, local_now: datetime) -> bool:
@@ -1027,14 +1192,53 @@ def deliver_pictures(
     return on_server, None, sent
 
 
-def deliver_extract(ctx: Context, document: dict) -> int:
+def deliver_extract(ctx: Context, document: dict, fetch_stats: bool = False) -> Optional[bytes]:
+    """
+    Replace the extract; with ``fetch_stats`` the same session ends with
+    ``-get outbox/stats.json`` (the leading minus: a missing file is no
+    error).  Returns the fetched bytes, None when nothing came.
+    """
     data = json.dumps(document, ensure_ascii=False, indent=1).encode("utf-8")
     with tempfile.TemporaryDirectory(prefix="rt-rewind-") as tmp:
         local = Path(tmp) / EXTRACT_NAME
         local.write_bytes(data)
         batch = batch_text([(local, EXTRACT_NAME)], ctx.settings.inbox)
+        fetched = Path(tmp) / "fetched" / "stats.json"
+        if fetch_stats:
+            fetched.parent.mkdir()
+            remote = remote_path(ctx.settings.inbox, STATS_REMOTE)
+            batch += f"-get {_quoted(remote)} {_quoted(fetched.as_posix())}\n"
         ctx.transport.put(ctx.settings, ctx.key, ctx.known_hosts, batch, len(data))
-    return len(data)
+        if fetch_stats and fetched.is_file() and fetched.stat().st_size <= STATS_MAX_BYTES:
+            return fetched.read_bytes()
+    return None
+
+
+def stats_due(state: dict, now: float) -> bool:
+    """At most every :data:`STATS_MIN_GAP` seconds (contract 14.2)."""
+    try:
+        last = datetime.fromisoformat(
+            str(state.get("stats_checked_at") or "").replace("Z", "+00:00")
+        ).timestamp()
+    except ValueError:
+        return True
+    return now - last >= STATS_MIN_GAP
+
+
+def take_stats(ctx: Context, raw: Optional[bytes]) -> str:
+    """Check and store the fetched file; returns the problem ('' = taken).  Never raises."""
+    parsed, message = None, ""
+    if raw is None:
+        message = f"no {STATS_REMOTE} on the server"
+    else:
+        try:
+            parsed = parse_stats(raw)
+        except ValueError as exc:
+            message = f"{STATS_REMOTE} not taken: {exc}"[:MAX_MESSAGE]
+    try:
+        return ctx.save_stats(parsed, message) if ctx.save_stats else message
+    except Exception as exc:  # noqa: BLE001 - e.g. the database; the delivery stays OK
+        return f"the figures could not be stored: {exc}"[:MAX_MESSAGE]
 
 
 def run(
@@ -1148,6 +1352,8 @@ def run(
         window_start = datetime.combine(first_day, datetime.min.time()).replace(tzinfo=ctx.tz)
         generated = datetime.fromtimestamp(now, tz=UTC)
         images_file = ctx.known_hosts.with_name(IMAGES_FILE)
+        want_stats = ctx.settings.stats and ctx.save_stats is not None and stats_due(state, now)
+        fetched = None
         try:
             rows = ctx.load_extract(window_start, generated)
             images, pictures = name_pictures(rows, ctx.settings, ctx.pictures, ctx.resolve)
@@ -1166,7 +1372,7 @@ def run(
                 history=rows.get("history", []),
                 images=images,
             )
-            deliver_extract(ctx, document)
+            fetched = deliver_extract(ctx, document, fetch_stats=want_stats)
         except (ExportError, OSError) as exc:
             return fail(f"{EXTRACT_NAME}: {exc}")
         new["last_extract_at"] = utc_iso(now)
@@ -1184,6 +1390,14 @@ def run(
             ctx.log(f"ERROR pictures: {message}")
         new["images_named"] = len(pictures)
         new["images_message"] = message
+        if want_stats:
+            stats_message = take_stats(ctx, fetched)
+            if stats_message and stats_message != state.get("stats_message"):
+                ctx.log(f"listening figures: {stats_message}")
+            elif not stats_message and fetched is not None:
+                ctx.log(f"listening figures fetched ({len(fetched)} bytes)")
+            new["stats_checked_at"] = utc_iso(now)
+            new["stats_message"] = stats_message
     return succeed()
 
 
@@ -1288,6 +1502,84 @@ def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
     }
 
 
+def stats_tables_ready() -> bool:
+    from django.db import connection  # noqa: PLC0415
+
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT count(*) FROM information_schema.tables"
+            " WHERE table_schema = current_schema() AND table_name IN (%s, %s)",
+            [STATS_DAY_TABLE, STATS_EPISODE_TABLE],
+        )
+        return cur.fetchone()[0] == 2
+
+
+def save_stats_to_db(parsed: Optional[dict], message: str) -> str:
+    """
+    Replace the figures of the days the file covers (one transaction) and
+    write ``rewind_stats_state``; with ``parsed`` None only the message and
+    the time of the check change - the figures stay.  Returns the message
+    stored.
+    """
+    from django.db import connection, transaction  # noqa: PLC0415
+
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT valstr FROM cc_pref WHERE keystr = %s AND subjid IS NULL", [STATS_STATE_KEY]
+        )
+        row = cur.fetchone()
+    try:
+        state = json.loads(row[0]) if row and row[0] else {}
+    except ValueError:
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
+    if parsed is not None and not stats_tables_ready():
+        parsed, message = None, "the tables are missing - legacy migration 0094 has to be applied"
+    now = utc_iso(time.time())
+    with transaction.atomic(), connection.cursor() as cur:
+        if parsed is not None:
+            span = [parsed["first_day"], parsed["last_day"]]
+            cur.execute(f"DELETE FROM {STATS_DAY_TABLE} WHERE day BETWEEN %s AND %s", span)
+            cur.execute(f"DELETE FROM {STATS_EPISODE_TABLE} WHERE day BETWEEN %s AND %s", span)
+            if parsed["days"]:
+                cur.executemany(
+                    f"INSERT INTO {STATS_DAY_TABLE} (day, plays, seconds, mobile_plays, listeners,"
+                    " visitors) VALUES (%s, %s, %s, %s, %s, %s)",
+                    [[d["day"], *(d[k] for k in STATS_COUNTS)] for d in parsed["days"]],
+                )
+            if parsed["episodes"]:
+                cur.executemany(
+                    f"INSERT INTO {STATS_EPISODE_TABLE} (day, episode_id, show_id, starts, plays,"
+                    " seconds) VALUES (%s, %s, %s, %s, %s, %s)",
+                    [
+                        [
+                            e["day"],
+                            e["episode_id"],
+                            e["show_id"],
+                            e["starts"],
+                            e["plays"],
+                            e["seconds"],
+                        ]
+                        for e in parsed["episodes"]
+                    ],
+                )
+            state.update(parsed["info"])
+            state["fetched_at"] = now
+        state["checked_at"] = now
+        state["message"] = message
+        value = json.dumps(state)
+        cur.execute(
+            "UPDATE cc_pref SET valstr = %s WHERE keystr = %s AND subjid IS NULL",
+            [value, STATS_STATE_KEY],
+        )
+        if cur.rowcount == 0:
+            cur.execute(
+                "INSERT INTO cc_pref (keystr, valstr) VALUES (%s, %s)", [STATS_STATE_KEY, value]
+            )
+    return message
+
+
 #: picture names between runs (a cover is read again only when it changed)
 _PICTURE_INDEX = PictureIndex()
 
@@ -1323,6 +1615,7 @@ def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]
         stop=stop,
         pictures=_PICTURE_INDEX,
         resolve=lambda value: storage_path(value, root),
+        save_stats=save_stats_to_db,
     )
 
 

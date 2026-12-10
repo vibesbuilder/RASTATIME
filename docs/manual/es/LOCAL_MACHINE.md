@@ -741,7 +741,9 @@ ejecuta en el servicio RASTATIME-WORKER; la línea bajo **Activar**
 muestra su última ejecución.  Bajo **Imágenes**, dos casillas,
 desactivadas por defecto, envían además las imágenes de los programas
 con el logotipo de la emisora y las carátulas de las pistas emitidas
-*(desde 2026-12-10)*.  Detalles en
+*(desde 2026-12-10)*.  **Statistics** recoge las cifras de escucha de
+RASTAREWIND para Analytics → Listen Again (escucha diferida) *(desde
+2026-12-10)*.  Detalles en
 [Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06).
 
 Ninguna de las dos carpetas es candidata para la Biblioteca —

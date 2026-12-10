@@ -1,7 +1,11 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Revision 2026-12-10 d (proposed by the
+confirmed it (section 12).**  Revision 2026-12-10 e (proposed by the
+RASTAREWIND side, taken over by RASTATIME): the sums of who listened go
+the other way - RASTAREWIND leaves them in `outbox/stats.json`, the
+export fetches the file with `get` (section 14; additions to sections
+1, 3, 4, 10, 11, 12).  Revision 2026-12-10 d (proposed by the
 RASTAREWIND side, taken over by RASTATIME): pictures of shows, the
 station logo and the covers of tracks in a folder `images/`, named by
 their checksum, and three optional `image` keys in the extract
@@ -32,6 +36,7 @@ recommendation, **MAY** is optional.
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
 | Data extract | replaces `rastatime-export.json` (section 7) | reads it, ignores unknown keys |
 | Pictures | uploads the pictures the extract names into `images/`, before the extract, each once (section 13) | checks name against content, takes real pictures only, deletes what no extract names any more |
+| Listening figures | fetches `outbox/stats.json` when it wants to; never writes in `outbox/` (section 14) | writes the file while it counts: sums and the ids RASTATIME gave, nothing of a device |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
 | Window | uploads today + the N full days before (setting, default 7) | keeps at least that much (`window.start` of the extract) |
 
@@ -84,7 +89,8 @@ section 10).
   every path relative to it.
 - Operations RASTATIME uses: `mkdir` (day folders; an existing folder is
   fine), `put` (to a `.part` name, overwriting its own leftover `.part`),
-  `rename`, plus the `realpath` / `stat` queries the OpenSSH client makes
+  `rename`, `get` of the one file `outbox/stats.json` (section 14), plus
+  the `realpath` / `stat` queries the OpenSSH client makes
   along the way.  It never uses `rm` / `rmdir`.  The VPS MAY enforce
   that (OpenSSH: `ForceCommand internal-sftp -P remove,rmdir`).
 - The inbox folder itself **MUST** exist; RASTATIME creates only the day
@@ -109,6 +115,8 @@ calendar day, plus the extract at the top:
   rastatime-export.json
   images/
     9f2c41d0...ab41.jpg
+  outbox/
+    stats.json
   2026-12-06/
     2026-12-06 14-00.mp3
     2026-12-06 14-00.mp3.meta.json
@@ -126,6 +134,7 @@ calendar day, plus the extract at the top:
 | Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8); only for an hour in which something started or ended |
 | Data extract | `rastatime-export.json` | station, shows, episodes, history (section 7) |
 | Picture | `images/<sha256>.<jpg\|png\|webp>` | a picture of a show, the station logo or the cover of a track (section 13) |
+| Listening figures | `outbox/stats.json` | written by RASTAREWIND, fetched by RASTATIME (section 14) |
 
 - The date and hour in folder and file names are the **station's local
   wall clock** (the studio machine runs in the station time zone).  File
@@ -435,6 +444,10 @@ about 160 KB, 142 MB at the first delivery, then a few MB per day.  The
 `image` keys make the extract about 13 % larger (1.18 MB instead of
 1.05 MB).
 
+Listening figures (section 14): one file of a few kB - 3.2 kB on
+2026-12-10 with two counted days, about 50 kB for 30 days with a few
+hundred plays - fetched at most once an hour.
+
 The first start - and every raise of N - uploads the part of the window
 still present at the studio (backfill, oldest first); RASTATIME can
 limit the upload rate (setting "Upload limit", kbit/s).  The studio
@@ -460,6 +473,9 @@ after an outage.
 - Two switches decide about the pictures (section 13): "Send show
   pictures and the station logo" and "Send track covers", both off
   until the station sets them.
+- A third switch, "Statistics" ("Fetch the listening figures"),
+  decides whether the export fetches `outbox/stats.json` (section 14);
+  off until the station sets it.
 - The key pair is created on the studio machine from the settings page;
   the private key never leaves it and is never shown or logged.  The
   host key is checked with `ssh-keyscan` + the configured fingerprint and
@@ -486,6 +502,13 @@ For the pictures (section 13): the RASTAREWIND side reports when the
 receiver in operation takes them; the station then decides which of
 the two switches it sets.
 
+For the listening figures (section 14; S11 of the proposal): the names
+`outbox/` and `stats.json` are taken over; the export fetches with
+`-get` at the end of the session of the extract, at most every 15
+minutes (in practice once an hour); a `get` by hand with the studio
+account from the studio machine worked on 2026-12-10; RASTATIME asks
+for nothing more in the file for now.
+
 Points both sides confirm:
 
 - [ ] Window length N (default 7) and the storage it needs (sections 2, 10).
@@ -500,6 +523,8 @@ Points both sides confirm:
 - [ ] Deleting is done by the VPS only, including stale `.part` files.
 - [ ] Pictures: names, formats, the 2 MB limit and the delivery rule
       (section 13).
+- [ ] Listening figures: `outbox/stats.json`, its fields and the
+      replace rule (section 14).
 
 | | Name / date |
 |---|---|
@@ -615,3 +640,114 @@ its receiver in operation takes pictures** (section 12).
 - The player shows the pictures of shows.  The covers of tracks are
   taken and kept from the start and shown once the player shows what
   was played within an episode - a later stage.
+
+---
+
+## 14. Listening figures (revision e)
+
+The first thing that goes the other way.  RASTAREWIND counts who
+listened to what from the access log of its web server and leaves the
+sums where the export can fetch them, in the session it opens anyway;
+RASTATIME shows them under Analytics -> Listen Again.  A RASTATIME that
+does not fetch loses nothing - the file just lies there.
+
+### 14.1 The folder `outbox/`
+
+- `outbox/` at the top of the inbox belongs to RASTAREWIND.  RASTATIME
+  **MUST NOT** write, rename or create anything in it, and **MUST NOT**
+  rely on listing it: it asks for the one name `outbox/stats.json`.
+- RASTAREWIND writes `stats.json.part` and renames it, so the name is
+  complete at every moment; RASTATIME never fetches a `.part` name.
+- The file is written anew at every counting run (every few minutes)
+  while the station counts.  It is **absent** while the counting is off
+  - RASTAREWIND removes it, so that an old file does not stand for the
+  present - and the folder may be absent with it.  An absent file is no
+  error.
+
+### 14.2 Fetching
+
+- The export appends `-get "<inbox>/outbox/stats.json" <temporary
+  file>` to the session of the extract, after its `rename`.  The
+  leading minus keeps the session successful when the file or the
+  folder is missing.  At most every 15 minutes; in practice once an
+  hour, with the extract.  No session is opened for the figures alone.
+- RASTATIME takes the file only when it is complete, is JSON, says
+  `"format": "rastarewind-stats"` with a `version` it knows (1), and
+  every day in it lies within `first_day` .. `last_day`; otherwise it
+  keeps what it has and shows the reason.  Nothing about the figures
+  can fail the delivery of an hour or of the extract.
+
+### 14.3 The file `stats.json`
+
+UTF-8, one JSON object.  Instants are ISO 8601 in UTC with `Z`; a day
+is `YYYY-MM-DD`, the calendar day at the station.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `format` | text | always `rastarewind-stats` |
+| `version` | integer | 1 (section 14.5) |
+| `generated` | instant | when the file was written |
+| `counted_until` | instant | the access log was read up to here |
+| `counted_since` | day | the first day anything was counted; before it there are no figures, which is not the same as zero |
+| `first_day`, `last_day` | day | the days the file covers, both included: the last 30 days of the station, or fewer while the counting is younger |
+| `utc_offset` | integer | minutes the station clock is ahead of UTC; days and hours in the file are by that clock |
+| `rules` | object | `play_gap_seconds`, `play_min_seconds` - the numbers behind a play, so that a change shows |
+| `days` | array | one entry for **every** day from `first_day` to `last_day`, oldest first, zeros included: `day`, `plays` (plays that began that day), `seconds`, `mobile_plays` (on a phone or tablet, by what the browser calls itself), `listeners`, `visitors` |
+| `episodes` | array | one entry per day and episode with at least one play, by day and start: `day` (the day the plays began, not the day of the broadcast), `episode_id` and `show_id` (the ids of the extract, section 7), `starts` (as the extract had it), `plays`, `seconds` |
+| `hours` | 24 integers | plays by the hour of the day in which they began (index 0 = 00:00-00:59), over all days of the file |
+
+What the numbers mean:
+
+- A **play** is what one device fetches of one episode without a pause
+  longer than `play_gap_seconds`, once it amounts to `play_min_seconds`
+  of audio.  Jumping within an episode is no new play; coming back
+  after the pause is.
+- **Seconds** are audio that was sent, never more per play than the
+  episode is long - an **upper bound of what was heard**, because
+  browsers fetch ahead.  A page **SHOULD** call them delivered, not
+  listened.
+- A **device** is the address as the web server logs it (cut short if
+  the station set that up) with what the browser calls itself.
+  `listeners` (devices with at least one play that day) and `visitors`
+  (devices whose player fetched the programme that day) are counted
+  **per day** and **MUST NOT** be added up over days.  `plays` and
+  `seconds` may be.
+- The sum of `episodes[].plays` of a day is `days[].plays` of that day.
+  Programs that say what they are (search engines, monitors, command
+  line tools) are not counted.  A request is logged when it ends, so
+  today's and yesterday's figures can still grow.
+- The file holds no address, no browser name, no value that stands for
+  a device and no names: only sums, the ids RASTATIME gave and times of
+  its own programme.  RASTAREWIND keeps nothing that leads back to a
+  device longer than two days.
+
+### 14.4 Keeping what was fetched
+
+The file is complete for its days.  For `first_day` .. `last_day` what
+it says **replaces** what RASTATIME kept - an entry RASTATIME has and
+the file has not is gone.  Days before `first_day` stay; that is how
+RASTATIME builds a history longer than 30 days.  A `counted_since`
+later than a day RASTATIME has figures for means the counting was begun
+afresh; RASTATIME keeps the days before.  An `episode_id` RASTATIME no
+longer knows stays an entry; `show_id` and `starts` say what it was.
+
+### 14.5 Versions
+
+As in section 9: new keys do not change `version`, and RASTATIME
+ignores keys it does not know.  A file with a version RASTATIME does
+not know is not taken; RASTATIME shows what it has, with its age.
+
+### 14.6 Studio side (for information)
+
+- Switch **Statistics** -> "Fetch the listening figures (Analytics ->
+  Listen Again)" under Settings -> Local Machine -> Catch-up Export,
+  off until the station sets it; it works only with the export on.
+- The figures go into two tables of the studio database, the rest of
+  the file (`generated`, `counted_until`, `counted_since`, `hours`,
+  `rules`) into a state record; the status line of the export shows the
+  last fetch or the last problem.
+- Analytics -> Listen Again shows plays and delivered hours per day,
+  the shows ranked by plays, the episodes played most, how many days
+  after the broadcast they are played, plays by the hour of the day,
+  and listeners per day as an average and the busiest day - never as a
+  sum over days - with the age of the figures.
