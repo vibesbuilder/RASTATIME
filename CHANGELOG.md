@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zweiten Zeile Datum, Zeiten und die Sendung im Weg.  Die Episode am 24.12. ist wieder gelöscht, im
   künftigen Kalender gibt es keine Überlappung, sonst kam keine gelöschte Episode zurück (Abgleich mit
   dem Backup vom 09.12. 03:30).  Wirkt sofort (PHP), die Übersetzung der zweiten Zeile nach dem nächsten
-  Apache-Neustart (§23.156).
+  Apache-Neustart (§23.156, 8e395870).
 
 ## [1.17.0] - 2026-12-09
 
