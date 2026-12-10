@@ -628,9 +628,10 @@ SQL;
      */
     /**
      * RASTATIME 2026-12-10 - true when saving $formData for the show deletes
-     * all its future episodes and creates them anew.  Mirrors the three cases
-     * of delegateInstanceCleanup() below: repeat switched on or off, repeat
-     * type changed, start date of a 2/3/4-weekly or monthly repeat changed.
+     * all its future episodes and creates them anew.  Mirrors the cases of
+     * delegateInstanceCleanup() below: repeat switched on or off, repeat
+     * type changed, start date of a 2/3/4-weekly or monthly repeat changed,
+     * and a repeating show day without a weekday (not monthly).
      * The overlap check of the form (AddShowWhen) then checks every date:
      * a deleted episode does not "stay deleted" by itself in that case.
      *
@@ -667,8 +668,36 @@ SQL;
             return true;
         }
         $currentType = $day->getDbRepeatType();
+        if ($currentType != -1 && $newType != $currentType) {
+            return true;
+        }
 
-        return $currentType != -1 && $newType != $currentType;
+        // RASTATIME 2026-12-10 - the weekday comparison of
+        // delegateInstanceCleanup(): a stored weekday NULL counts as "day
+        // removed" and deletes every episode on that weekday, which the save
+        // then creates anew.  Skipped for monthly repeats (B1); a net for any
+        // other repeating show day without a weekday.
+        if (!self::isMonthlyRepeat($currentType) && !empty($formData['add_show_day_check'])) {
+            foreach ($ccShow->getRepeatingCcShowDays() as $showDay) {
+                if ($showDay->getDbDay() === null) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * RASTATIME 2026-12-10 - monthly repeat (by date or by weekday).  An edit
+     * stores these show days without a weekday (setCcShowDays), and the
+     * day-of-week check boxes are hidden for them in the form.
+     *
+     * @param mixed $repeatType
+     */
+    private static function isMonthlyRepeat($repeatType): bool
+    {
+        return in_array((int) $repeatType, [REPEAT_MONTHLY_MONTHLY, REPEAT_MONTHLY_WEEKLY], true);
     }
 
     /**
@@ -807,7 +836,14 @@ SQL;
                 $this->deleteAllShowDays($showId);
 
             // when repeating by day of the month (1st, 2nd, etc.) we do not store the repeat week days
-            } elseif ($currentRepeatType != 2) {
+            // RASTATIME 2026-12-10 - nor by weekday ("4th Thursday"): an edit stores
+            // every monthly show day with day NULL (setCcShowDays), so comparing it
+            // with the form's weekday always reported "day removed" and deleted and
+            // recreated all future episodes on every save - deleted episodes came
+            // back, planned content was lost.  The weekday of a monthly-by-weekday
+            // show follows from its start date (a change there is the CC-2351 case
+            // above); the day check boxes are hidden for monthly repeats.
+            } elseif (!self::isMonthlyRepeat($currentRepeatType)) {
                 // repeat type is the same, check if the days of the week are the same
                 $repeatingDaysChanged = false;
 
@@ -839,6 +875,10 @@ SQL;
                         /*if ($this->ccShow->isLinked()) {
                             $this->preserveLinkedShowContent();
                         }*/
+                        // RASTATIME 2026-12-10 - net: a show day without a
+                        // weekday deletes every episode on that weekday, the
+                        // save creates them anew (see editRebuildsEpisodes)
+                        $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
                         $this->deleteRemovedShowDayInstances(
                             $daysRemoved,
                             $ccShowDays,

@@ -201,6 +201,20 @@ cambio así rigen dos reglas:
   con **Eliminar → Eliminar episodio** vuelve a quedar eliminado en la
   misma fecha después de guardar; tampoco regresa en un hueco libre.
 
+Nota: si el primer episodio del programa ya pasó, el diálogo pone el
+episodio siguiente como fecha de inicio.  En un programa que se repite
+cada 2, 3 o 4 semanas o cada mes, guardar cuenta entonces como una nueva
+fecha de inicio aunque usted no haya cambiado nada más, y el contenido
+planificado en los episodios futuros se retira.
+
+Un programa que se repite **cada mes según el día de la semana** (por
+ejemplo, cada 4.º jueves) ya no crea de nuevo sus episodios al guardarlo
+sin nueva fecha de inicio (desde el 2026-12-10): los episodios se
+actualizan, los episodios eliminados y el contenido planificado se
+conservan.  Antes, cada vez que se guardaba se eliminaban y se creaban de
+nuevo todos los episodios futuros de un programa así, y los episodios
+eliminados volvían.
+
 Hasta el 2026-12-10, un cambio así podía devolver un episodio eliminado
 encima de otro programa: la comprobación se saltaba la fecha por el
 episodio eliminado y al guardar se creaba el episodio de nuevo.

@@ -247,6 +247,19 @@ them anew: a new **start date** for a show that repeats every 2, 3 or
   **Delete → Delete Episode** is deleted again on the same date after
   the save, so it does not come back in a free slot either.
 
+Note: when the show's first episode lies in the past, the dialog fills
+in the next episode as start date.  For a show that repeats every 2, 3
+or 4 weeks or monthly, saving then counts as a new start date even if
+you changed nothing else, and content scheduled into future episodes is
+removed.
+
+A show that repeats **monthly by weekday** (for example every 4th
+Thursday) no longer recreates its episodes when you save it without a
+new start date (since 2026-12-10): the episodes are updated in place,
+deleted episodes and scheduled content stay.  Before, every save
+deleted and recreated all future episodes of such a show, and deleted
+episodes came back.
+
 Until 2026-12-10 such an edit could bring a deleted episode back on
 top of another show: the check skipped the date because of the
 deleted episode, the save created the episode anew.

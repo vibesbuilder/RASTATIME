@@ -270,6 +270,19 @@ eine andere **Wiederholungsart** und das Ein- oder Ausschalten der
   Tag wieder gelöscht und kommt auch in einem freien Sendeplatz nicht
   zurück.
 
+Hinweis: Liegt die erste Episode der Sendung in der Vergangenheit, trägt
+der Dialog die nächste Episode als Startdatum ein.  Bei einer Sendung, die
+alle 2, 3 oder 4 Wochen oder monatlich wiederholt wird, gilt das Speichern
+dann als neues Startdatum, auch wenn Sie sonst nichts geändert haben, und
+in künftige Episoden eingeplante Inhalte werden entfernt.
+
+Eine Sendung, die sich **monatlich nach Wochentag** wiederholt (etwa jeden
+4. Donnerstag), legt ihre Episoden beim Speichern ohne neues Startdatum
+nicht mehr neu an (seit 2026-12-10): Die Episoden werden aktualisiert,
+gelöschte Episoden und eingeplante Inhalte bleiben erhalten.  Vorher
+löschte jedes Speichern alle künftigen Episoden einer solchen Sendung und
+legte sie neu an, gelöschte Episoden kamen zurück.
+
 Bis 2026-12-10 konnte eine solche Änderung eine gelöschte Episode über
 einer anderen Sendung zurückbringen: Die Prüfung übersprang den Termin
 wegen der gelöschten Episode, das Speichern legte die Episode neu an.

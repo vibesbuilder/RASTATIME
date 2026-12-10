@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.188
+Draft version: 0.189
 Date: 2026-12-10
 
 > **Revision history**
+> - **0.189 (2026-12-10)** - Shows that repeat monthly by weekday no longer delete and recreate
+>   all future episodes on every save: the weekday comparison of `delegateInstanceCleanup()` is
+>   skipped for both monthly repeat types (an edit stores them with `day = NULL`); the path keeps
+>   deleted episodes deleted as a net and the form check reports it (§23.157).
 > - **0.188 (2026-12-10)** - Show edits that delete and recreate all episodes (start date of a
 >   2/3/4-weekly or monthly show, repeat type, repeat on/off) check every date for overlaps -
 >   a deleted episode no longer skips its date - and keep episodes deleted one by one deleted;
@@ -14009,3 +14013,78 @@ date outside the conflict accepted, and the save path recreating
 24.12. and 07.01. as deleted episodes; after the rollback the calendar
 was unchanged.  `overlap_scan_future.php` 0 pairs.  The edit dialog
 loads in the browser (populate-show-form 200).  TEST_PLAN A2.31.
+
+### 23.157 Monthly Repeats No Longer Rebuild on Every Save (2026-12-10)
+
+**Finding.**  After A2.31 the operator asked whether the 24.12. case
+(§23.156) can happen with shows that repeat monthly.  It can, more
+often, and through a path §23.156 did not cover.  `setCcShowDays()`
+stores the show day of a monthly repeat without a weekday when a show is
+edited (`day = NULL`, both monthly types, inherited from LibreTime).
+`delegateInstanceCleanup()` skipped its weekday comparison only for
+"monthly by date" (type 2).  For "monthly by weekday" (type 3) it
+compared the form's weekday with NULL, found "day removed", and
+`deleteRemovedShowDayInstances()` deleted every future episode on that
+weekday - all of them - before `delegateInstanceCreation()` created the
+pattern anew.  So every save after the first edit of such a show
+recreated all future episodes: deleted episodes came back (also on top
+of other shows), content scheduled into future episodes was lost
+(`cc_schedule` references the episode with ON DELETE CASCADE), and
+neither the remember/restore step nor the strict form check of §23.156
+ran on this path.  A rolled-back save of an unchanged form recreated 13
+of 13 episodes and brought a deleted one back live.  Evidence: 108
+running type-3 show days with `day = NULL` (one never edited show still
+has its weekday); `legacy.log` holds 223 Edit Show saves of monthly
+shows since 2026-10-24, 163 of them recreated episodes.  At the time,
+31 future deleted episodes of 5 such shows waited for the next save, 29
+of them under another show.  Compared with the backups of 11.11., 18.11.,
+25.11., 02.12., 06.12. and 09.12., no deleted date is live; the future
+calendar has no overlap.
+
+**Fix.**
+
+- `ShowService::isMonthlyRepeat()` (types 2 and 3); the weekday
+  comparison in `delegateInstanceCleanup()` runs only for other repeat
+  types.  The weekday of a monthly-by-weekday show follows from its start
+  date (a change there is the CC-2351 case), and the form hides the day
+  check boxes for monthly repeats.  A save without a new start date now
+  updates the existing rows through `createMonthlyRepeatInstances()` /
+  `getInstance()` like a weekly show: ids, deleted flags and scheduled
+  content stay.  `setCcShowDays()` already finds the monthly show day
+  without a weekday filter, so no duplicate show day appears.
+- Net (A): `rememberDeletedEpisodes()` also runs before
+  `deleteRemovedShowDayInstances()`; `editRebuildsEpisodes()` reports a
+  repeating, non-monthly show day without a weekday (that path deletes and
+  recreates every episode on the weekday), so the form checks every date
+  there too.  No such show day exists today.
+
+**Not changed (B2, separate step).**  When the first episode lies in the
+past, `ShowFormService::populateFormWhen()` fills in date and time of
+the next live episode - also one of a one-off show day of the same show.
+For 2/3/4-weekly and monthly shows the save then differs from
+`first_show` and takes the CC-2351 path: all future episodes recreated
+(deleted ones stay deleted since §23.156, scheduled content is lost).  In
+one probed show the prefilled time came from a one-off episode, so the
+unchanged form is refused with an overlap on a later date - correctly,
+the prefill is the cause.
+
+**Rollout.**  PHP, live with the next request; no migration, no new
+messages.
+
+**Risk.**  Low to medium (core path of the calendar).  The change narrows
+when episodes are deleted; the update-in-place path is the one weekly
+shows use.  Probed for every show at risk.
+
+**Checks.**  `C:/Temp/optd/monthly_rebuild_probe.php` 89/89, each case
+in its own rolled-back transaction: the five monthly shows with future
+deleted episodes, the never edited monthly show and three controls
+(weekly with one day, weekly with five days, 2-weekly); per show the
+unchanged form and "end 15 minutes earlier" through the real flow (form
+check, save only when it passes): no rebuild when the first episode lies
+ahead, all ids kept, live series episodes updated in place, scheduled
+content kept, deleted episodes keep their row, none comes back, no
+overlap; refusals name the conflict; a weekly day change still removes
+and adds the days.  `net_null_day_probe.php` 6/6 (weekly show day
+without weekday: rebuild reported, the deleted episode deleted again
+after the save).  `overlap_rebuild_probe.php` (§23.156) 25/25.
+`overlap_scan_future.php` 0 pairs.  TEST_PLAN A2.32.

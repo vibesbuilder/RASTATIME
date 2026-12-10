@@ -277,6 +277,21 @@ autre **type de répétition**, et l'activation ou la désactivation de la
   date après l'enregistrement ; il ne revient pas non plus dans un
   créneau libre.
 
+Remarque : si le premier épisode de l'émission est passé, la boîte de
+dialogue indique l'épisode suivant comme date de début.  Pour une émission
+répétée toutes les 2, 3 ou 4 semaines ou chaque mois, l'enregistrement
+compte alors comme une nouvelle date de début, même si vous n'avez rien
+changé d'autre, et le contenu planifié dans les épisodes à venir est
+retiré.
+
+Une émission répétée **chaque mois selon le jour de la semaine** (par
+exemple chaque 4e jeudi) ne recrée plus ses épisodes lorsque vous
+l'enregistrez sans nouvelle date de début (depuis le 2026-12-10) : les
+épisodes sont mis à jour, les épisodes supprimés et le contenu planifié
+sont conservés.  Auparavant, chaque enregistrement supprimait et recréait
+tous les épisodes à venir d'une telle émission, et les épisodes supprimés
+revenaient.
+
 Jusqu'au 2026-12-10, une telle modification pouvait faire revenir un
 épisode supprimé par-dessus une autre émission : la vérification sautait
 la date à cause de l'épisode supprimé, l'enregistrement recréait

@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟢 Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - Evaluierung, wartet auf Go
+### ✅ Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - A + B1 GEBAUT 2026-12-10 (Go des Operators; §23.157, ARCHITECTURE 0.189); Abnahme A2.32 offen; B2 offen (eigener Schritt)
 
 **Befund** (Frage des Operators nach A2.31, ob das 24.12.-Problem auch monatlich auftreten kann): Ja, und
 öfter.  Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen (nach Datum und nach Wochentag)
@@ -128,8 +128,17 @@ an der Folge; heute 3 geplante künftige Folgen monatlicher Sendungen).
 - **Empfehlung:** Go für A + B1 (eine Bedingung, ein Aufruf, Abgleich in `editRebuildsEpisodes`), B2 als
   eigener Schritt nach Probe.  Aufwand A + B1 etwa 2-3 h mit Probe, Manual ×4, §23.157, TEST_PLAN A2.32.
   Risiko gering bis mittel (Kernpfad des Kalenders; Probe in zurückgerollter Transaktion je Typ).
-- **Bis dahin:** „Edit Show“ der monatlichen Sendungen mit gelöschten Folgen unter anderen Sendungen nicht
-  speichern (Liste im Chat 2026-12-10).
+- **Go 2026-12-10 für A + B1, B2 danach als eigener Schritt.**  Gebaut: `isMonthlyRepeat()` überspringt den
+  Wochentag-Vergleich für Typ 2 und 3, `rememberDeletedEpisodes()` vor `deleteRemovedShowDayInstances()`,
+  `editRebuildsEpisodes()` meldet einen wiederholten Sendungstag ohne Wochentag.  Probes 89/89
+  (`monthly_rebuild_probe.php`, 5 gefährdete + 1 nie bearbeitete monatliche, 3 Kontrollsendungen) und 6/6
+  (`net_null_day_probe.php`), §23.156-Probe weiter 25/25.  Die Warnung „nicht speichern“ gilt nur noch für
+  Sendungen, deren erste Folge zurückliegt (B2): dort baut Speichern weiter neu auf, gelöschte Folgen bleiben
+  gelöscht (§23.156), eingeplante Inhalte künftiger Folgen gehen verloren.
+- **B2 (offen):** Vergleich mit dem vorausgefüllten Datum statt mit `first_show`; dabei beachten: der Dialog
+  übernimmt Datum UND Uhrzeit der nächsten Live-Folge, auch wenn sie zu einem einmaligen Sendungstag gehört
+  (Probe: eine Sendung lässt sich deshalb unverändert gar nicht speichern - Überlappung an einem späteren
+  Termin, Ablehnung richtig, Ursache die Vorbelegung).
 
 ### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); A2.30 ABGENOMMEN 2026-12-09
 

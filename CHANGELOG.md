@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Kalender: monatliche Sendungen nach Wochentag legten bei jedem Speichern alle Folgen neu an (Befund
+  2026-12-10)** - Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen ohne Wochentag
+  (`cc_show_days.day = NULL`, aus LibreTime); beim nächsten Speichern verglich `delegateInstanceCleanup()`
+  den Wochentag aus dem Formular mit NULL, sah „Tag entfernt“ und löschte alle künftigen Folgen, die dann
+  neu angelegt wurden - gelöschte Folgen kamen zurück (auch über anderen Sendungen), eingeplante Inhalte
+  gingen verloren; der Fix vom selben Tag (§23.156) deckte diesen Weg nicht ab.  Seit 2026-12-10 vergleicht
+  der Code den Wochentag bei monatlichen Wiederholungen nicht mehr (wie schon bei „monatlich nach Datum“;
+  die Tage-Kästchen sind dort ausgeblendet): Speichern ohne neues Startdatum aktualisiert die Folgen an Ort
+  und Stelle.  Als Netz merkt sich auch dieser Weg die gelöschten Folgen, und die Formularprüfung meldet
+  ihn (Sendungstag ohne Wochentag).  Betroffen waren 108 laufende Sendungen; 163 von 223 Speichervorgängen
+  seit 2026-10-24 hatten Folgen neu angelegt.  Kein gelöschter Termin aus den Backups 11.11.-09.12. ist
+  live, der Kalender hat keine Überlappung.  Offen (B2): Liegt die erste Folge zurück, füllt der Dialog die
+  nächste Folge als Startdatum ein, und Speichern zählt bei 2-/3-/4-wöchig/monatlich als neues Startdatum
+  (§23.157).
+
 - **Kalender: gelöschte Episode kam beim Bearbeiten über einer anderen Sendung zurück (Befund 2026-12-10)** -
   Eine 14-tägige Sendung, deren Episode am 24.12. für eine Sondersendung gelöscht war, bekam ein neues
   Startdatum.  Die Prüfung übersprang den 24.12. („eigene Episode gelöscht, also keine Überlappung“),
