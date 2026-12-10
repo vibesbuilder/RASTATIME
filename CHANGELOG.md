@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   die Statuszeile meldet es in Orange.  Keine Migration, keine neue Abhängigkeit; wirksam nach einem
   Neustart von RASTATIME-WORKER.  Einschalten erst, wenn RASTAREWIND meldet, dass sein Empfang Bilder
   annimmt; über die Cover entscheidet die Station (Rechte).  Gemessen bei 7 Tagen: 32 Sendungsbilder +
-  Logo 6,6 MB, 902 Cover 142 MB bei der ersten Lieferung (§23.159).
+  Logo 6,6 MB, 902 Cover 142 MB bei der ersten Lieferung (§23.159, caf76ad0).
 
 ## [1.17.1] - 2026-12-10
 
