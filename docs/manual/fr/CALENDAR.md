@@ -277,12 +277,14 @@ autre **type de répétition**, et l'activation ou la désactivation de la
   date après l'enregistrement ; il ne revient pas non plus dans un
   créneau libre.
 
-Remarque : si le premier épisode de l'émission est passé, la boîte de
-dialogue indique l'épisode suivant comme date de début.  Pour une émission
-répétée toutes les 2, 3 ou 4 semaines ou chaque mois, l'enregistrement
-compte alors comme une nouvelle date de début, même si vous n'avez rien
-changé d'autre, et le contenu planifié dans les épisodes à venir est
-retiré.
+Si le premier épisode de l'émission est passé, la boîte de dialogue
+indique comme date de début l'épisode suivant de la série, à l'heure de
+la série - et non un épisode ponctuel ou décalé de la même émission
+(depuis le 2026-12-10).  Si vous laissez cette date inchangée, ce n'est
+pas une nouvelle date de début : les épisodes sont mis à jour.
+Auparavant, l'enregistrement d'une émission répétée toutes les 2, 3 ou
+4 semaines ou chaque mois recréait dans ce cas tous ses épisodes à venir,
+et le contenu planifié était perdu.
 
 Une émission répétée **chaque mois selon le jour de la semaine** (par
 exemple chaque 4e jeudi) ne recrée plus ses épisodes lorsque vous

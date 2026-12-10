@@ -664,6 +664,7 @@ SQL;
         if (
             in_array($newType, $deleteRepeatTypes)
             && ($formData['add_show_start_date'] ?? '') != $day->getLocalStartDateAndTime()->format('Y-m-d')
+            && ($formData['add_show_start_date'] ?? '') != self::formStartReference($ccShow, $day)
         ) {
             return true;
         }
@@ -698,6 +699,87 @@ SQL;
     private static function isMonthlyRepeat($repeatType): bool
     {
         return in_array((int) $repeatType, [REPEAT_MONTHLY_MONTHLY, REPEAT_MONTHLY_WEEKLY], true);
+    }
+
+    /**
+     * RASTATIME 2026-12-10 - the episode whose date and time the Edit Show
+     * dialog fills in when the show's first episode lies in the past
+     * (ShowFormService::populateFormWhen): the next live episode OF THE
+     * REPEATING SERIES - matched by the series start time, also when a
+     * delayed start moved it - with the series' start and end time.  Before,
+     * any next live episode was taken, also one of a one-off show day of the
+     * same show or a delayed one, and its time became the series time on
+     * save.  Falls back to the next live episode of the show.
+     *
+     * @return null|array{starts: DateTime, ends: DateTime} times in the show's timezone
+     */
+    public static function nextEpisodeForForm(CcShow $ccShow): ?array
+    {
+        $utc = new DateTimeZone('UTC');
+        $day = $ccShow->getFirstRepeatingCcShowDay();
+        if ($day) {
+            $row = Application_Common_Database::prepareAndExecute(
+                "SELECT COALESCE(delayed_start_from, starts) AS slot
+                   FROM cc_show_instances
+                  WHERE show_id = :sid AND rebroadcast = 0 AND modified_instance = FALSE
+                    AND starts > :now::TIMESTAMP
+                    AND to_char((COALESCE(delayed_start_from, starts) AT TIME ZONE 'UTC') AT TIME ZONE :tz, 'HH24:MI') = :hm
+                  ORDER BY starts
+                  LIMIT 1",
+                [
+                    ':sid' => $ccShow->getDbId(),
+                    ':now' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
+                    ':tz' => $day->getDbTimezone(),
+                    ':hm' => $day->getDbStartTime('H:i'),
+                ],
+                Application_Common_Database::SINGLE
+            );
+            if (!empty($row)) {
+                $starts = new DateTime($row['slot'], $utc);
+                $starts->setTimezone(new DateTimeZone($day->getDbTimezone()));
+                $length = $day->getLocalEndDateAndTime()->getTimestamp() - $day->getLocalStartDateAndTime()->getTimestamp();
+                $ends = clone $starts;
+                $ends->modify('+' . $length . ' seconds');
+
+                return ['starts' => $starts, 'ends' => $ends];
+            }
+        }
+
+        // the previous behaviour: the next live episode of the show
+        $ccShowInstance = CcShowInstancesQuery::create()
+            ->filterByDbShowId($ccShow->getDbId())
+            ->filterByDbModifiedInstance(false)
+            ->filterByDbStarts(gmdate('Y-m-d H:i:s'), Criteria::GREATER_THAN)
+            ->orderByDbStarts()
+            ->findOne();
+        if (!$ccShowInstance) {
+            return null;
+        }
+        $showTimezone = new DateTimeZone($ccShow->getFirstCcShowDay()->getDbTimezone());
+        $starts = new DateTime($ccShowInstance->getDbStarts(), $utc);
+        $ends = new DateTime($ccShowInstance->getDbEnds(), $utc);
+        $starts->setTimezone($showTimezone);
+        $ends->setTimezone($showTimezone);
+
+        return ['starts' => $starts, 'ends' => $ends];
+    }
+
+    /**
+     * RASTATIME 2026-12-10 (B2) - the start date the Edit Show dialog filled
+     * in (local Y-m-d), or null when it shows the stored first date.  The
+     * save compares the form's start date with this value too: an unchanged
+     * form is not a new start date, so it no longer deletes and recreates
+     * all episodes of a 2/3/4-weekly or monthly show (CC-2351 case) nor the
+     * episodes before the next one (weekly "start date pushed forward").
+     */
+    private static function formStartReference(CcShow $ccShow, CcShowDays $day): ?string
+    {
+        if (!$day->isRepeating() || !$day->isShowStartInPast()) {
+            return null;
+        }
+        $next = self::nextEpisodeForForm($ccShow);
+
+        return $next ? $next['starts']->format('Y-m-d') : null;
     }
 
     /**
@@ -808,6 +890,10 @@ SQL;
 
         if ($showData['add_show_repeats']) {
             $localShowStart = $currentShowDay->getLocalStartDateAndTime();
+            // RASTATIME 2026-12-10 (B2) - the start date the dialog filled in
+            // (next episode of the series when the first one lies in the past);
+            // an unchanged form is no new start date
+            $formReference = self::formStartReference($this->ccShow, $currentShowDay);
 
             // if the start date changes, these are the repeat types
             // that require show instance deletion
@@ -819,6 +905,7 @@ SQL;
             if (
                 in_array($this->repeatType, $deleteRepeatTypes)
                 && $showData['add_show_start_date'] != $localShowStart->format('Y-m-d')
+                && $showData['add_show_start_date'] != $formReference
             ) {
                 // Start date has changed when repeat type is bi-weekly or monthly.
                 // This screws up the repeating positions of show instances, so
@@ -893,7 +980,11 @@ SQL;
                 ) {
                     // start date has been pushed forward so we need to delete
                     // any instances of this show scheduled before the new start date
-                    if ($showData['add_show_start_date'] > $localShowStart->format('Y-m-d')) {
+                    // RASTATIME 2026-12-10 (B2) - pushed beyond the date the dialog
+                    // filled in, not merely beyond the stored first date: an
+                    // unchanged form no longer deletes the rows before the next
+                    // episode (one-off episodes of the show, deleted episodes)
+                    if ($showData['add_show_start_date'] > max($localShowStart->format('Y-m-d'), (string) $formReference)) {
                         $this->deleteInstancesBeforeDate($showData['add_show_start_date'], $showId);
                     }
                 }

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Kalender: unverändertes Speichern zählte als neues Startdatum (B2, 2026-12-10)** - Liegt die erste Folge
+  einer Sendung zurück, füllt „Edit Show“ die nächste Folge als Startdatum ein; das Speichern verglich aber
+  mit dem gespeicherten ersten Datum.  Bei 2-/3-/4-wöchigen und monatlichen Sendungen wurden deshalb bei
+  jedem Speichern alle künftigen Folgen gelöscht und neu angelegt (eingeplante Inhalte weg), bei
+  wöchentlichen die Zeilen vor der nächsten Folge (einmalige Folgen der Sendung, gelöschte Folgen).
+  Außerdem nahm der Dialog Datum UND Uhrzeit irgendeiner nächsten Folge - auch einer einmaligen oder
+  verschobenen -, deren Uhrzeit beim Speichern zur Serienzeit wurde (eine Sendung ließ sich deshalb
+  unverändert gar nicht speichern).  Jetzt füllt der Dialog die nächste Folge der Serie zur Serienzeit ein,
+  und das Speichern vergleicht auch mit diesem Wert: Unverändert heißt kein neues Startdatum, die Folgen
+  werden an Ort und Stelle aktualisiert.  Ein bewusst verschobenes Startdatum wirkt wie bisher (§23.158).
+
 - **Kalender: monatliche Sendungen nach Wochentag legten bei jedem Speichern alle Folgen neu an (Befund
   2026-12-10)** - Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen ohne Wochentag
   (`cc_show_days.day = NULL`, aus LibreTime); beim nächsten Speichern verglich `delegateInstanceCleanup()`
@@ -20,8 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   und Stelle.  Als Netz merkt sich auch dieser Weg die gelöschten Folgen, und die Formularprüfung meldet
   ihn (Sendungstag ohne Wochentag).  Betroffen waren 108 laufende Sendungen; 163 von 223 Speichervorgängen
   seit 2026-10-24 hatten Folgen neu angelegt.  Kein gelöschter Termin aus den Backups 11.11.-09.12. ist
-  live, der Kalender hat keine Überlappung.  Offen (B2): Liegt die erste Folge zurück, füllt der Dialog die
-  nächste Folge als Startdatum ein, und Speichern zählt bei 2-/3-/4-wöchig/monatlich als neues Startdatum
+  live, der Kalender hat keine Überlappung.  B2 (am selben Tag erledigt, §23.158): Liegt die erste Folge
+  zurück, füllt der Dialog die nächste Folge als Startdatum ein, und Speichern zählte bei
+  2-/3-/4-wöchig/monatlich als neues Startdatum
   (§23.157, b3d8d6ca).
 
 - **Kalender: gelöschte Episode kam beim Bearbeiten über einer anderen Sendung zurück (Befund 2026-12-10)** -

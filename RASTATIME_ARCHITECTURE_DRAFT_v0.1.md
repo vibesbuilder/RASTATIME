@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.189
+Draft version: 0.190
 Date: 2026-12-10
 
 > **Revision history**
+> - **0.190 (2026-12-10)** - Edit Show: the dialog fills in the next episode of the repeating series
+>   at the series time, and the save compares the start date with that value too - an unchanged
+>   form no longer counts as a new start date (CC-2351 rebuild of 2/3/4-weekly and monthly shows,
+>   weekly "start date pushed forward") (§23.158).
 > - **0.189 (2026-12-10)** - Shows that repeat monthly by weekday no longer delete and recreate
 >   all future episodes on every save: the weekday comparison of `delegateInstanceCleanup()` is
 >   skipped for both monthly repeat types (an edit stores them with `day = NULL`); the path keeps
@@ -14088,3 +14092,63 @@ and adds the days.  `net_null_day_probe.php` 6/6 (weekly show day
 without weekday: rebuild reported, the deleted episode deleted again
 after the save).  `overlap_rebuild_probe.php` (§23.156) 25/25.
 `overlap_scan_future.php` 0 pairs.  TEST_PLAN A2.32.
+
+### 23.158 Unchanged Edit Show Is No New Start Date (B2, 2026-12-10)
+
+**Finding** (B2 of §23.157).  When a repeating show's first episode lies
+in the past, `ShowFormService::populateFormWhen()` fills in the next
+live episode as start date and time (`getNextFutureRepeatShowTime()`).
+The save compared the form's start date with the stored `first_show`
+only, so an unchanged form always looked like a new start date:
+
+- 2/3/4-weekly and monthly: the CC-2351 case deleted and recreated all
+  future episodes on every save - scheduled content was lost (deleted
+  episodes stayed deleted since §23.156);
+- weekly: "start date pushed forward" deleted the rows before the next
+  episode (one-off episodes of the same show, deleted episodes).
+
+The prefill also took ANY next live episode - one of a one-off show day
+of the same show or a delayed one - and its time became the series time
+on save.  One show could not be saved unchanged at all: the one-off
+15:07 episode set the series (15:30) to 15:07, which overlapped another
+show on a later date.
+
+**Fix.**
+
+- `ShowService::nextEpisodeForForm(CcShow)`: the next live episode of
+  the repeating series - matched by the series start time on
+  `COALESCE(delayed_start_from, starts)` in the show's timezone - with the
+  series' start time and length; fallback: the next live episode as
+  before.  `getNextFutureRepeatShowTime()` delegates to it, so the dialog
+  shows the series date and time.
+- `ShowService::formStartReference()`: the date the dialog filled in
+  (null when it shows the stored first date).  `delegateInstanceCleanup()`
+  runs the CC-2351 delete-all only when the start date differs from
+  `first_show` AND from this value; the weekly branch deletes the rows
+  before the start date only when it lies beyond both.
+  `editRebuildsEpisodes()` mirrors the CC-2351 condition, so the strict
+  overlap check of §23.156 applies exactly when a save will rebuild.
+- An unchanged save sets `first_show` to the filled-in date (as before):
+  a date of the same series, so the pattern, the update-in-place lookup
+  and the monthly weekday rule stay the same.  A start date moved on
+  purpose behaves as before.
+
+**Rollout.**  PHP, live with the next request; no migration, no new
+messages.  Race left as is: an episode that starts between opening the
+dialog and saving makes the filled-in date differ from the server's
+value, and the save rebuilds as before (protected by §23.156).
+
+**Risk.**  Low to medium (core path of the calendar).  Fewer deletions;
+the time the dialog fills in can differ from before for shows with
+one-off or delayed episodes ahead (now the series time).
+
+**Checks.**  `C:/Temp/optd/monthly_rebuild_probe.php` 134/134 (as in
+§23.157, now every unchanged save without rebuild, the dialog showing
+the series time; the 2-weekly show of the 24.12. case and the show with
+the one-off 15:07 episodes saved unchanged with all ids and the
+scheduled content kept, one-off episodes untouched).
+`push_forward_probe.php` 6/6 (weekly: a start date pushed two weeks
+beyond the filled-in date drops the episodes before it, later ones keep
+their ids; 2-weekly: still a CC-2351 rebuild).  `net_null_day_probe.php`
+6/6, `overlap_rebuild_probe.php` 25/25, `overlap_scan_future.php` 0
+pairs.  TEST_PLAN A2.33.

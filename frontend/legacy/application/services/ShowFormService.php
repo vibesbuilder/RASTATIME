@@ -309,25 +309,10 @@ class Application_Service_ShowFormService
 
     public function getNextFutureRepeatShowTime()
     {
-        $ccShowInstance = CcShowInstancesQuery::create()
-            ->filterByDbShowId($this->ccShow->getDbId())
-            ->filterByDbModifiedInstance(false)
-            ->filterByDbStarts(gmdate('Y-m-d H:i:s'), Criteria::GREATER_THAN)
-            ->orderByDbStarts()
-            ->findOne();
-
-        if (!$ccShowInstance) {
-            return null;
-        }
-
-        $starts = new DateTime($ccShowInstance->getDbStarts(), new DateTimeZone('UTC'));
-        $ends = new DateTime($ccShowInstance->getDbEnds(), new DateTimeZone('UTC'));
-        $showTimezone = $this->ccShow->getFirstCcShowDay()->getDbTimezone();
-
-        $starts->setTimezone(new DateTimeZone($showTimezone));
-        $ends->setTimezone(new DateTimeZone($showTimezone));
-
-        return ['starts' => $starts, 'ends' => $ends];
+        // RASTATIME 2026-12-10 (B2) - the next episode of the repeating series
+        // at the series time; the save compares the start date with the same
+        // value (ShowService::formStartReference)
+        return Application_Service_ShowService::nextEpisodeForForm($this->ccShow);
     }
 
     private function populateInstanceFormWhen($form)
