@@ -22,7 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zweiten Zeile Datum, Zeiten und die Sendung im Weg.  Die Episode am 24.12. ist wieder gelöscht, im
   künftigen Kalender gibt es keine Überlappung, sonst kam keine gelöschte Episode zurück (Abgleich mit
   dem Backup vom 09.12. 03:30).  Wirkt sofort (PHP), die Übersetzung der zweiten Zeile nach dem nächsten
-  Apache-Neustart (§23.156, 8e395870).
+  Apache-Neustart (§23.156, 8e395870).  **A2.31 abgenommen 2026-12-10** (Operator).  Nachtrag zum Auslöser:
+  Der Dialog füllt bei einer Sendung, deren erste Folge vorbei ist, die nächste Folge als Startdatum ein -
+  das Speichern zählte deshalb auch ohne Änderung als „neues Startdatum“.  Offen (BACKLOG): monatliche
+  Sendungen nach Wochentag bauen bei jedem Speichern alle Folgen neu auf, auf einem Weg, den dieser Fix
+  nicht abdeckt.
 
 ## [1.17.0] - 2026-12-09
 

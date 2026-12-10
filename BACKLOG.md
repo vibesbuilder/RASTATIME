@@ -95,6 +95,42 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 🟢 Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - Evaluierung, wartet auf Go
+
+**Befund** (Frage des Operators nach A2.31, ob das 24.12.-Problem auch monatlich auftreten kann): Ja, und
+öfter.  Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen (nach Datum und nach Wochentag)
+mit `cc_show_days.day = NULL` (`setCcShowDays`, aus LibreTime).  `delegateInstanceCleanup()` überspringt den
+Wochentag-Vergleich nur für „monatlich nach Datum“ (Typ 2); bei „monatlich nach Wochentag“ (Typ 3) vergleicht
+er den Wochentag aus dem Formular mit NULL, sieht „Wochentag geändert“ und löscht über
+`deleteRemovedShowDayInstances()` alle künftigen Folgen, die dann neu angelegt werden.  Dieser Weg merkt sich
+die einzeln gelöschten Folgen nicht (§23.156 hängt nur an den drei anderen Wegen) und die strenge Prüfung
+greift nicht - **gelöschte Folgen kommen beim nächsten Speichern zurück, auch über einer anderen Sendung.**
+Probe `monthly_rebuild_probe.php` (zurückgerollt): unverändertes Formular → 13 von 13 Folgen neu, die
+gelöschte Folge live.  Log: 163 von 223 Speichervorgängen monatlicher Sendungen seit 2026-10-24 haben Folgen
+neu angelegt.  Stand 2026-12-10: 108 laufende Sendungen „monatlich nach Wochentag“ mit `day = NULL`, 31
+künftige gelöschte Folgen bei 5 Sendungen, davon 29 (bei 4 Sendungen) unter einer anderen Sendung (u. a. 18.12. und 24.12.).
+Kein gelöschter Termin aus den Backups 11.11.-09.12. ist heute live, der Kalender hat keine Überlappung.
+Nebenbefund: Liegt die erste Folge in der Vergangenheit, füllt der Dialog die nächste Folge als Startdatum
+ein - bei 2-/3-/4-wöchigen und monatlichen Sendungen baut dann jedes Speichern neu auf (§23.156 schützt die
+gelöschten Folgen, die Planung künftiger Folgen geht aber verloren: `cc_schedule` hängt per ON DELETE CASCADE
+an der Folge; heute 3 geplante künftige Folgen monatlicher Sendungen).
+
+**Vorschlag (Evaluierung):**
+- **A - Sicherheitsnetz:** `rememberDeletedEpisodes()` auch vor `deleteRemovedShowDayInstances()`;
+  `editRebuildsEpisodes()` erkennt den Wochentag-Weg.  Klein, aber jedes Speichern baut weiter neu auf, und
+  die strenge Prüfung würde das Speichern von 4 Sendungen mit gelöschter Folge unter einer anderen Sendung
+  ablehnen, auch wenn nur die Beschreibung geändert wird.
+- **B1 - Ursache:** Wochentag-Vergleich auch für Typ 3 überspringen (wie Typ 2; der Wochentag ergibt sich
+  bei „monatlich nach Wochentag“ aus dem Startdatum).  Unverändertes Speichern aktualisiert dann die
+  vorhandenen Folgen (wie wöchentlich): gelöschte bleiben gelöscht, Planung bleibt.
+- **B2 - Nebenbefund:** Neuaufbau nur, wenn das Startdatum vom vorausgefüllten Wert (nächste Folge)
+  abweicht, nicht schon wenn es vom gespeicherten ersten Datum abweicht.
+- **Empfehlung:** Go für A + B1 (eine Bedingung, ein Aufruf, Abgleich in `editRebuildsEpisodes`), B2 als
+  eigener Schritt nach Probe.  Aufwand A + B1 etwa 2-3 h mit Probe, Manual ×4, §23.157, TEST_PLAN A2.32.
+  Risiko gering bis mittel (Kernpfad des Kalenders; Probe in zurückgerollter Transaktion je Typ).
+- **Bis dahin:** „Edit Show“ der monatlichen Sendungen mit gelöschten Folgen unter anderen Sendungen nicht
+  speichern (Liste im Chat 2026-12-10).
+
 ### ✅ Passwortstärke für Benutzerkonten - GEBAUT 2026-12-09 (Go des Operators: 12 Zeichen; §23.155, ARCHITECTURE 0.187); A2.30 ABGENOMMEN 2026-12-09
 
 Gebaut wie vorgeschlagen (Stufe 1).  **Stufe 2** (beim nächsten Login prüfen und zum Ändern

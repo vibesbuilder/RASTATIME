@@ -13932,8 +13932,15 @@ library at the time (194 expired, 1 by hand).  TEST_PLAN A2.30.
 show that repeats every 2 weeks (11:00-12:00) overlapped.  The 2-weekly
 episode of that day had been deleted on 2026-12-01 to make room for the
 special (`modified_instance = true`, backup of 2026-12-09 03:30).  On
-2026-12-09 22:09 the operator moved the show's start date from 29.10. to
-10.12. in Edit Show.
+2026-12-09 22:09 the operator saved Edit Show with the start date 10.12.
+(stored first date 29.10.).  Correction of 2026-12-10: when the first
+episode lies in the past, `ShowFormService::populateFormWhen()` fills in
+the next live episode as start date, so even an unchanged save differs
+from the stored first date and counts as a new start date.  Accepted as
+TEST_PLAN A2.31 on 2026-12-10.  Open (BACKLOG): shows that repeat monthly
+by weekday rebuild on every save through a path this fix does not cover
+(`day` is stored NULL for monthly repeats, the weekday comparison in
+`delegateInstanceCleanup()` then always reports a change).
 
 Two parts inherited from LibreTime disagree:
 
