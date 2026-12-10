@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   verschobenen -, deren Uhrzeit beim Speichern zur Serienzeit wurde (eine Sendung ließ sich deshalb
   unverändert gar nicht speichern).  Jetzt füllt der Dialog die nächste Folge der Serie zur Serienzeit ein,
   und das Speichern vergleicht auch mit diesem Wert: Unverändert heißt kein neues Startdatum, die Folgen
-  werden an Ort und Stelle aktualisiert.  Ein bewusst verschobenes Startdatum wirkt wie bisher (§23.158).
+  werden an Ort und Stelle aktualisiert.  Ein bewusst verschobenes Startdatum wirkt wie bisher (§23.158, 1f6051bc).
 
 - **Kalender: monatliche Sendungen nach Wochentag legten bei jedem Speichern alle Folgen neu an (Befund
   2026-12-10)** - Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen ohne Wochentag
