@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unverändert gar nicht speichern).  Jetzt füllt der Dialog die nächste Folge der Serie zur Serienzeit ein,
   und das Speichern vergleicht auch mit diesem Wert: Unverändert heißt kein neues Startdatum, die Folgen
   werden an Ort und Stelle aktualisiert.  Ein bewusst verschobenes Startdatum wirkt wie bisher (§23.158, 1f6051bc).
+  **A2.33 abgenommen 2026-12-10** (Operator).
 
 - **Kalender: monatliche Sendungen nach Wochentag legten bei jedem Speichern alle Folgen neu an (Befund
   2026-12-10)** - Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen ohne Wochentag
@@ -33,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   seit 2026-10-24 hatten Folgen neu angelegt.  Kein gelöschter Termin aus den Backups 11.11.-09.12. ist
   live, der Kalender hat keine Überlappung.  B2 (am selben Tag erledigt, §23.158): Liegt die erste Folge
   zurück, füllt der Dialog die nächste Folge als Startdatum ein, und Speichern zählte bei
-  2-/3-/4-wöchig/monatlich als neues Startdatum
+  2-/3-/4-wöchig/monatlich als neues Startdatum.  **A2.32 abgenommen 2026-12-10** (Operator)
   (§23.157, b3d8d6ca).
 
 - **Kalender: gelöschte Episode kam beim Bearbeiten über einer anderen Sendung zurück (Befund 2026-12-10)** -

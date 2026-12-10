@@ -14091,7 +14091,9 @@ overlap; refusals name the conflict; a weekly day change still removes
 and adds the days.  `net_null_day_probe.php` 6/6 (weekly show day
 without weekday: rebuild reported, the deleted episode deleted again
 after the save).  `overlap_rebuild_probe.php` (§23.156) 25/25.
-`overlap_scan_future.php` 0 pairs.  TEST_PLAN A2.32.
+`overlap_scan_future.php` 0 pairs.  TEST_PLAN A2.32, accepted by the
+operator on 2026-12-10 (cross-check: the save recreated no episode,
+the deleted ones stayed deleted).
 
 ### 23.158 Unchanged Edit Show Is No New Start Date (B2, 2026-12-10)
 
@@ -14151,4 +14153,6 @@ scheduled content kept, one-off episodes untouched).
 beyond the filled-in date drops the episodes before it, later ones keep
 their ids; 2-weekly: still a CC-2351 rebuild).  `net_null_day_probe.php`
 6/6, `overlap_rebuild_probe.php` 25/25, `overlap_scan_future.php` 0
-pairs.  TEST_PLAN A2.33.
+pairs.  TEST_PLAN A2.33, accepted by the operator on 2026-12-10
+(cross-check: the dialog filled in the series date and time, the save
+recreated no episode, one-off episodes and scheduled content stayed).

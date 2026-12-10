@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - A + B1 GEBAUT 2026-12-10 (Go des Operators; §23.157, ARCHITECTURE 0.189); B2 GEBAUT 2026-12-10 (§23.158, 0.190); Abnahmen A2.32 + A2.33 offen
+### ✅ Monatliche Sendungen: jedes Speichern baut alle Folgen neu (Befund 2026-12-10) - A + B1 GEBAUT 2026-12-10 (Go des Operators; §23.157, ARCHITECTURE 0.189); B2 GEBAUT 2026-12-10 (§23.158, 0.190); A2.32 + A2.33 ABGENOMMEN 2026-12-10
 
 **Befund** (Frage des Operators nach A2.31, ob das 24.12.-Problem auch monatlich auftreten kann): Ja, und
 öfter.  Beim Bearbeiten speichert der Legacy-Code monatliche Wiederholungen (nach Datum und nach Wochentag)
@@ -135,6 +135,7 @@ an der Folge; heute 3 geplante künftige Folgen monatlicher Sendungen).
   (`net_null_day_probe.php`), §23.156-Probe weiter 25/25.  Die Warnung „nicht speichern“ gilt nur noch für
   Sendungen, deren erste Folge zurückliegt (B2): dort baut Speichern weiter neu auf, gelöschte Folgen bleiben
   gelöscht (§23.156), eingeplante Inhalte künftiger Folgen gehen verloren.
+- **A2.32 + A2.33 ABGENOMMEN 2026-12-10** (Operator).  Gegencheck: Speichern 17:10 und 17:12 ohne neu angelegte Folge (`created` unverändert), gelöschte Folgen weiter gelöscht, Planung erhalten, keine Überlappung.
 - **B2 GEBAUT 2026-12-10 (Go des Operators, §23.158):** `ShowService::nextEpisodeForForm()` (nächste Folge der
   Serie zur Serienzeit, auch verschoben; sonst wie bisher) für Dialog und Vergleich, `formStartReference()` im
   CC-2351-Fall, im wöchentlichen „nach vorne verschoben“ und in `editRebuildsEpisodes()`.  Probes 134/134,
