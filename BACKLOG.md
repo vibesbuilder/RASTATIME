@@ -95,6 +95,37 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 💡 RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - Evaluierung 2026-12-11: Empfehlung Go für `delivered_until` (Variante 1), Variante 2 Defer; wartet auf Operator
+
+- **Anlass:** Eine Stunde, in der nichts begann oder endete (z. B. mitten in einer langen Abendsendung),
+  hat keine Cue-Datei (der Cue-Writer im Playout schreibt nur bei Marken).  Der Empfänger nimmt sie nach
+  Vertrag Abschnitt 5 erst als vollständig, wenn die nächste Stunde da ist - etwa eine Stunde später
+  online.  Ledger (nur lesend, 2026-12-11): 8 von 189 gelieferten Stunden ohne Cue-Datei, 6 davon
+  zwischen 20 und 22 Uhr (RASTAREWIND zählt 10 von 240).
+- **Variante 1 - `delivered_until` im Auszug (Wunsch der Gegenseite, Empfänger fertig und getestet):**
+  Feld oben im Auszug, Format wie `generated`; jede Aufnahme, die vorher endete, ist vollständig
+  hochgeladen; nie später als `generated`.  Plan: `find_hours` meldet auch die zurückgehaltenen Stunden
+  (unfertig, nicht gesetzt, gesperrt); Wert = Beginn der frühesten Stunde im Fenster, die nicht ganz im
+  Ledger ist (zurückgehalten, fällig oder nach einem Stopp nicht mehr gesendet), sonst Ende der jüngsten
+  gelieferten Stunde; ohne Stunden fehlt das Feld.  Stundenbeginn/-ende aus dem Dateinamen über die
+  Stationszeitzone, bei doppelter Wanduhrzeit die frühere (also vorsichtig).  Der Auszug geht schon heute
+  im selben Lauf nach den Stunden, ein gescheiterter Lauf schickt keinen - die Reihenfolge ist erfüllt.
+  Additiv, `schema_version` bleibt 1, Vertrag Revision f.  Keine Migration, keine neue Abhängigkeit, nur
+  der Worker (Neustart RASTATIME-WORKER).  Etwa 40-60 Zeilen + 8-10 Tests, mit Doku 2-3 Stunden.
+- **Variante 2 - Cue-Datei für jede Stunde (leere `marks`):** (a) der Export erzeugt sie beim Hochladen
+  aus den Audioteilen (Teile, Erstellzeiten, `hour_start_utc`) - doppelt die Logik des Cue-Writers,
+  die wiederholte Herbststunde bräuchte zwei Dateien; 3-4 Stunden; die 8 alten Stunden bekämen ihre Datei
+  nachgeliefert.  (b) der Cue-Writer im Playout legt die Datei zu Stundenbeginn an - Eingriff in den
+  laufenden Sendeprozess, PLAYOUT-Neustart, `parts` müsste zum Stundenende noch einmal aufgefrischt
+  werden; 4-6 Stunden.  Beim Empfänger nur mit der Lesefunktion an einer Probedatei versucht.
+- **Empfehlung:** Go für Variante 1 allein - kleiner, nur im Worker, beim Empfänger durch Tests
+  abgedeckt, deckt auch kaputte/fehlende Cue-Dateien und Aufnahmelücken ab.  Variante 2 🟡 Defer.
+- **Vorbedingungen für Variante 2:** nur falls `delivered_until` beim Empfänger im Betrieb nicht greift.
+- **Risiko Variante 1:** Ein zu später Wert ließe RASTAREWIND eine Stunde freigeben, bevor alle Teile da
+  sind - deshalb der vorsichtige Wert aus Ledger + zurückgehaltenen Stunden und Tests für Stopp,
+  Lücken, Zeitumstellung.  Ein zu früher Wert ist nur der heutige Zustand (Warten).  Rückweg: Feld
+  weglassen.
+
 ### ✅ RASTAREWIND-Export: Bilder von Sendungen und Tracks (Vorschlag der Gegenseite 2026-12-10, Revision d) - GEBAUT 2026-12-10 (Go des Operators; §23.159, ARCHITECTURE 0.191, TEST_PLAN A2.34); Einschalten wartet auf RASTAREWIND
 
 - **Gebaut wie geplant:** zwei Kästchen unter Settings → Local Machine → Catch-up Export (beide aus), Bilder
