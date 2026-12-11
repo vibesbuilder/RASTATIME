@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   im selben Lauf nach den Stunden, so sind solche Stunden wenige Minuten nach Stundenende online.  Wunsch
   der Gegenseite, deren Empfänger das Feld schon liest; die Alternative (Cue-Datei für jede Stunde) bleibt
   zurückgestellt.  Keine Migration, keine Einstellung; wirksam nach einem Neustart von RASTATIME-WORKER
-  (§23.161).
+  (§23.161, d99c7a80).
 
 - **Analytics → Listen Again: Hörzahlen des Nachhör-Players RASTAREWIND (Vertrag Revision e, 2026-12-10)** -
   Neue Seite unter Analytics mit eigenem Schalter unter Settings → Local Machine → Catch-up Export →
