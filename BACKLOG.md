@@ -95,14 +95,16 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - GO 2026-12-11 für Variante 1 (`delivered_until`); GEBAUT 2026-12-11 (§23.161, ARCHITECTURE 0.193, Vertrag Revision f); Variante 2 🟡 Defer
+### ✅ RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - GO 2026-12-11 für Variante 1 (`delivered_until`); GEBAUT 2026-12-11 (§23.161, ARCHITECTURE 0.193, Vertrag Revision f); A2.36 ABGENOMMEN 2026-12-11; Variante 2 🟡 Defer
 
 - **Gebaut wie geplant:** `find_hours` meldet die zurückgehaltenen Stunden, `delivered_until()` /
   `hour_bounds()` rechnen den Wert, der Auszug trägt ihn direkt nach `generated`, der Export-Zustand merkt
   ihn sich.  75 Tests (8 neu, inkl. `sftp.exe` gegen den Fake-Server), Worker-Suite 269; Trockenlauf nur
   lesend gegen Ordner + Ledger: 189 Stunden vollständig, laufende Stunde zurückgehalten, Wert = ihr Beginn.
-- **Offen:** Neustart RASTATIME-WORKER durch den Operator; Abnahme A2.36 bei der nächsten Stunde ohne
-  Cue-Datei.
+- **A2.36 ABGENOMMEN 2026-12-11** (Operator).  WORKER-Neustart 22:02; gleich der erste Fall: Stunde
+  21-00 ohne Cue-Datei um 22:05:10 geliefert (Audio + Meta), Auszug im selben Lauf 22:05:13 mit
+  `delivered_until` = 22:00 (Ende dieser Stunde, die laufende 22-00 zurückgehalten); die Stunde war bei
+  RASTAREWIND sofort online statt erst mit der nächsten Stunde.
 
 Evaluierung 2026-12-11 (Grundlage):
 
