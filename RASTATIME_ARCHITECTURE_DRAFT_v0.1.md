@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.192
-Date: 2026-12-10
+Draft version: 0.193
+Date: 2026-12-11
 
 > **Revision history**
+> - **0.193 (2026-12-11)** - Catch-up export: the extract carries `delivered_until`, the instant
+>   before which every recording is on the server in full, so an hour without a cue file is
+>   complete at RASTAREWIND within minutes instead of an hour later; contract revision f (§23.161).
 > - **0.192 (2026-12-10)** - Analytics -> Listen Again: the catch-up export fetches the listening
 >   figures of RASTAREWIND (`outbox/stats.json`, `-get` in the session of the extract, at most every
 >   15 minutes) into two tables (migration 0094) and a new page shows them; a switch of its own;
@@ -14350,4 +14353,65 @@ sum, the page renders with both charts and four tables) and
 `rewind_stats_settings_probe.php` 10/10 rolled back (validate, round
 trip, `getRewindStatsEnabled()`, the settings view with the box).
 TEST_PLAN A2.35.
+
+### 23.161 Catch-up Export: `delivered_until` in the Extract (Contract Revision f, 2026-12-11)
+
+**Why.**  An hour in which nothing started or ended - typically a whole
+hour inside a long evening show - has no cue file: the cue writer of the
+playout (`cue_writer.py`) writes only on marks.  RASTAREWIND took such
+an hour as complete only once the next hour had arrived (contract
+section 5), i.e. about an hour late.  The ledger showed 8 of 189
+delivered hours without a cue file, 6 of them between 20 and 22 h.  The
+RASTAREWIND side asked (2026-12-11) for `delivered_until` in the
+extract (preferred; its receiver reads it already, covered by its
+tests) or a cue file for every hour.  Evaluation the same day: the
+first is smaller, worker only, and also covers a failed or unreadable
+cue file and recorder gaps; the second would have to rebuild the cue
+writer's parts logic in the export or touch the running playout
+(BACKLOG, Defer).  Operator Go for the first.
+
+**Design.**
+- *Held hours.*  `find_hours(..., held=set)` adds the stamps of the
+  hours it leaves out because a file is still running, not settled or
+  locked (so far they were simply dropped).
+- *Value.*  `delivered_until(complete, open_hours, tz, generated)`:
+  with an open hour (held, still due, or left by a stop) the start of
+  the earliest one, otherwise the end of the latest complete hour (all
+  its files in the ledger); never later than `generated`; None without
+  any hour - then the key is left out.  An hour without any file is no
+  gap.  `hour_bounds(stamp, tz)` reads the file-name stamp in the
+  station zone with `fold=0`: the repeated autumn hour (both passes
+  share one stamp) starts at its earlier instant, the hour before the
+  spring gap ends when the clock jumps; returned in UTC (PEP 495: an
+  aware time in the fold never compares equal across zones).
+- *Extract.*  `extract_document(..., until=)` puts `delivered_until`
+  right after `generated` (RFC 3339 in the station offset, like
+  `generated`).  `content_digest()` leaves it out like the other time
+  stamps.  The order the contract asks for was already there: the
+  extract goes in the same run after the hours it delivered, a run that
+  fails on an hour sends none, and a stop request skips the extract.
+- *State.*  `delivered_until` of the last delivered extract is kept in
+  the export state (UTC, `Z`) for diagnosis; the page does not show it.
+- *Contract.*  Revision f: section 5 (an hour is complete once it ended
+  by `delivered_until` or the next hour arrived), section 7 (the key and
+  its rule), sections 1 and 12.  Additive, `schema_version` stays 1.
+
+**Rollout.**  Restart RASTATIME-WORKER; the next extract carries the
+key.  No migration, no setting, no new dependency.
+
+**Risk.**  Low.  A value too late would let RASTAREWIND publish an hour
+before all its parts are there - hence the start of the earliest open
+hour (held hours included) and the early reading of ambiguous wall
+times; a value too early only keeps today's behaviour (waiting for the
+next hour).  Fallback: leave the key out (`until=None`).
+
+**Checks.**  `tests/unit/worker/test_rewind_export.py` 75 (8 new: held
+hours reported, hour bounds normal / summer / autumn repeat / spring
+gap, the rules of the value, the run with an hour without a cue file
+and a running hour, a held older hour, no hours = no key, a failed hour
+and a stop send no extract; the extract document with the key and the
+digest without it; end to end with `sftp.exe`: the key on the server
+and the extract renamed after the hours).  Worker suite 269.  A read-only
+dry run against the live 24/7 folder and ledger: 189 complete hours,
+the running hour held, `delivered_until` = its start.  TEST_PLAN A2.36.
 

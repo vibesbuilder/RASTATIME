@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Nachhör-Export: `delivered_until` im Datenauszug (RASTAREWIND-Vertrag Revision f, 2026-12-11)** - Eine
+  Stunde, in der nichts begann oder endete (etwa mitten in einer langen Abendsendung), hat keine Cue-Datei;
+  RASTAREWIND nahm sie bisher erst als vollständig, wenn die nächste Stunde ankam - rund eine Stunde später
+  online (im Ledger 8 von 189 Stunden).  Der Auszug nennt jetzt den Zeitpunkt, vor dem jede Aufnahme
+  vollständig auf dem Server liegt: Beginn der frühesten noch nicht ganz gelieferten Stunde (laufend,
+  zurückgehalten oder noch nicht gesendet), sonst Ende der jüngsten gelieferten Stunde; nie später als
+  `generated`, bei der doppelten Herbststunde vorsichtig der frühere Zeitpunkt.  Der Auszug geht wie bisher
+  im selben Lauf nach den Stunden, so sind solche Stunden wenige Minuten nach Stundenende online.  Wunsch
+  der Gegenseite, deren Empfänger das Feld schon liest; die Alternative (Cue-Datei für jede Stunde) bleibt
+  zurückgestellt.  Keine Migration, keine Einstellung; wirksam nach einem Neustart von RASTATIME-WORKER
+  (§23.161).
+
 - **Analytics → Listen Again: Hörzahlen des Nachhör-Players RASTAREWIND (Vertrag Revision e, 2026-12-10)** -
   Neue Seite unter Analytics mit eigenem Schalter unter Settings → Local Machine → Catch-up Export →
   „Statistics“ („Fetch the listening figures“, anfangs aus; der Menüeintrag erscheint nur mit Schalter).

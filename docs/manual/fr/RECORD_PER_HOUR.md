@@ -419,7 +419,11 @@ les chiffres (voir [Analytics](./ANALYTICS.md) § 8).
   une nouvelle cible : toute la fenêtre est renvoyée.
 - Une heure pendant laquelle rien n'a commencé ni fini (une émission
   ou un flux qui la traverse) n'a pas de fichier de repères - c'est
-  normal ; l'extrait de données la couvre quand même.
+  normal ; l'extrait de données la couvre quand même.  *Depuis le
+  2026-12-11*, l'extrait de données indique en outre jusqu'à quand
+  chaque heure se trouve complète sur le serveur (`delivered_until`) ;
+  RASTAREWIND met donc une telle heure en ligne quelques minutes après
+  sa fin, au lieu d'attendre l'heure suivante.
 
 ---
 

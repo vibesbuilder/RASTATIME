@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -264,6 +265,60 @@ def test_find_hours_missing_folder(tmp_path):
         )
 
 
+# --- delivered_until (contract revision f) ------------------------------------------
+
+
+def utc(*args) -> datetime:
+    return datetime(*args, tzinfo=UTC)
+
+
+def test_find_hours_reports_the_held_hours(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-11-28 10-00")  # before the window: not looked at
+    files = make_hour(folder, "2026-12-06 09-00")
+    make_hour(folder, "2026-12-06 10-00")
+    make_hour(folder, "2026-12-06 12-00")  # running
+    held: set[str] = set()
+    groups = rx.find_hours(
+        folder,
+        date(2026, 11, 29),
+        LOCAL_NOW,
+        1e12,
+        lambda p: p == files[0],
+        15,
+        finished,
+        held=held,
+    )
+    assert [g.stamp for g in groups] == ["2026-12-06 10-00"]
+    assert held == {"2026-12-06 09-00", "2026-12-06 12-00"}
+
+
+def test_hour_bounds_normal_and_both_clock_changes():
+    assert rx.hour_bounds("2026-12-06 14-00", TZ) == (utc(2026, 12, 6, 13), utc(2026, 12, 6, 14))
+    assert rx.hour_bounds("2026-07-06 14-00", TZ) == (utc(2026, 7, 6, 12), utc(2026, 7, 6, 13))
+    # autumn 2026-10-25: 02:00-03:00 runs twice; the stamp's group holds both passes
+    assert rx.hour_bounds("2026-10-25 01-00", TZ)[1] == utc(2026, 10, 25, 0)
+    assert rx.hour_bounds("2026-10-25 02-00", TZ) == (utc(2026, 10, 25, 0), utc(2026, 10, 25, 2))
+    # spring 2027-03-28: 02:00 is skipped, 01-00 ends when the clock jumps
+    assert rx.hour_bounds("2027-03-28 01-00", TZ) == (utc(2027, 3, 28, 0), utc(2027, 3, 28, 1))
+    assert rx.hour_bounds("2027-03-28 03-00", TZ)[0] == utc(2027, 3, 28, 1)
+
+
+def test_delivered_until_rules():
+    generated = utc(2026, 12, 6, 11, 5)
+    done = ["2026-12-06 08-00", "2026-12-06 10-00"]
+    # nothing open: the end of the latest complete hour (a gap without files does not matter)
+    assert rx.delivered_until(done, [], TZ, generated) == utc(2026, 12, 6, 10)
+    # an open hour: the start of the earliest one, even with later complete hours
+    assert rx.delivered_until(done, ["2026-12-06 09-00", "2026-12-06 12-00"], TZ, generated) == (
+        utc(2026, 12, 6, 8)
+    )
+    assert rx.delivered_until(done, ["2026-12-06 12-00"], TZ, generated) == utc(2026, 12, 6, 11)
+    # never later than generated, nothing without hours
+    assert rx.delivered_until(done, [], TZ, utc(2026, 12, 6, 9, 30)) == utc(2026, 12, 6, 9, 30)
+    assert rx.delivered_until([], [], TZ, generated) is None
+
+
 # --- meta, cues, extract ------------------------------------------------------------
 
 
@@ -372,7 +427,23 @@ def test_extract_document():
     assert lib["episode_id"] == 70 and lib["source"] == "library" and lib["track_type"] == "music"
     assert ext["episode_id"] is None and ext["source"] == "external" and ext["track_type"] is None
     assert ext["ends"] is None
-    assert rx.content_digest(doc) == rx.content_digest({**doc, "generated": "other", "window": {}})
+    assert "delivered_until" not in doc
+    assert rx.content_digest(doc) == rx.content_digest(
+        {**doc, "generated": "other", "delivered_until": "x", "window": {}}
+    )
+    with_until = rx.extract_document(
+        station_name="Station",
+        tz_name="Europe/Berlin",
+        tz=TZ,
+        window_start=start,
+        generated=now,
+        shows=[],
+        episodes=[],
+        history=[],
+        until=datetime(2026, 12, 6, 11, tzinfo=UTC),
+    )
+    assert list(with_until)[:3] == ["schema_version", "generated", "delivered_until"]
+    assert with_until["delivered_until"] == "2026-12-06T12:00:00.000+01:00"
 
 
 # --- host key -------------------------------------------------------------------------
@@ -515,6 +586,90 @@ def test_run_failed_hour_is_not_recorded_and_stops(tmp_path):
     assert state["ok"] is True and state["delivered_total"] == 3
 
 
+class ExtractTransport(FakeTransport):
+    """A fake that keeps every extract it is handed (read before the temp folder goes)."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.extracts: list[dict] = []
+
+    def put(self, settings, key, known_hosts, batch, total):
+        super().put(settings, key, known_hosts, batch, total)
+        for line in batch.splitlines():
+            if line.startswith("put ") and line.endswith('/rastatime-export.json.part"'):
+                local = line[4:].split('" "')[0].strip('"')
+                self.extracts.append(json.loads(Path(local).read_text(encoding="utf-8")))
+
+
+def test_run_extract_says_until_when_everything_is_delivered(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 09-00")
+    make_hour(folder, "2026-12-06 10-00", cues=False)  # nothing began or ended
+    make_hour(folder, "2026-12-06 12-00")  # running at 12:05
+    ctx = context(tmp_path, folder, transport=ExtractTransport())
+    state = run(ctx)
+    batches = ctx.transport.batches
+    assert state["ok"] is True and len(batches) == 3 and "rastatime-export.json" in batches[2]
+    (extract,) = ctx.transport.extracts
+    # 10-00 is on the server, 11-00 has no file, 12-00 runs: complete up to 12:00 local
+    assert extract["delivered_until"] == "2026-12-06T12:00:00.000+01:00"
+    assert extract["delivered_until"] <= extract["generated"]
+    assert state["delivered_until"] == "2026-12-06T11:00:00Z"
+    # the hourly extract without a new hour says the same
+    later = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert ctx.transport.extracts[-1]["delivered_until"] == extract["delivered_until"]
+    assert later["delivered_until"] == state["delivered_until"]
+
+
+def test_run_held_hour_keeps_until_before_it(tmp_path):
+    folder = tmp_path / "247"
+    locked = make_hour(folder, "2026-12-06 08-00")[0]
+    make_hour(folder, "2026-12-06 09-00")
+    ctx = context(tmp_path, folder, transport=ExtractTransport(), locked=lambda p: p == locked)
+    state = run(ctx)
+    assert state["ok"] is True and state["pending"] == 0 and state["delivered_total"] == 1
+    assert ctx.transport.extracts[0]["delivered_until"] == "2026-12-06T08:00:00.000+01:00"
+    ctx.locked = lambda _p: False
+    state = run(ctx, state)
+    assert state["delivered_total"] == 2
+    assert ctx.transport.extracts[-1]["delivered_until"] == "2026-12-06T10:00:00.000+01:00"
+
+
+def test_run_extract_without_hours_has_no_until(tmp_path):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ctx = context(tmp_path, folder, transport=ExtractTransport())
+    state = run(ctx)
+    assert state["ok"] is True and "delivered_until" not in ctx.transport.extracts[0]
+    assert state["delivered_until"] is None
+
+
+def test_run_failed_hour_sends_no_extract(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 08-00")
+    make_hour(folder, "2026-12-06 09-00")
+    ctx = context(tmp_path, folder, transport=ExtractTransport(fail_on="09-00"))
+    state = run(ctx)
+    assert state["ok"] is False and ctx.transport.extracts == []
+    assert state["delivered_until"] is None
+
+
+def test_run_stop_after_an_hour_sends_no_extract(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 08-00")
+    make_hour(folder, "2026-12-06 09-00")
+    stop = threading.Event()
+
+    class Stopping(ExtractTransport):
+        def put(self, settings, key, known_hosts, batch, total):
+            super().put(settings, key, known_hosts, batch, total)
+            stop.set()
+
+    ctx = context(tmp_path, folder, transport=Stopping(), stop=stop)
+    state = run(ctx)
+    assert state["delivered_total"] == 1 and ctx.transport.extracts == []
+
+
 def test_run_invalid_cue_file_goes_without_cues(tmp_path):
     folder = tmp_path / "247"
     files = make_hour(folder, "2026-12-06 09-00")
@@ -632,10 +787,13 @@ def test_end_to_end_with_sftp_exe(tmp_path):
     assert "internal" not in cues and all("uri" not in m for m in cues["marks"])
     extract = json.loads((remote / "inbox" / "rastatime-export.json").read_text(encoding="utf-8"))
     assert extract["schema_version"] == 1 and extract["station"]["name"] == "Station"
+    assert extract["delivered_until"] == "2026-12-06T11:00:00.000+01:00"  # end of 10-00
     ops = server_log(log)
     assert not [o for o in ops if o["op"] in ("violation", "unsupported")]
     renames = [o for o in ops if o["op"] == "rename"]
     assert all(o["posix"] and o["old"] == o["new"] + ".part" for o in renames)
+    # the extract that speaks for the hours comes after their files
+    assert renames[-1]["new"].endswith("/rastatime-export.json")
     first_hour = [o["new"].rsplit("/", 1)[1] for o in renames][:5]
     assert (
         first_hour[-1] == "2026-12-06 09-00.cues.json" and first_hour[0] == "2026-12-06 09-00.mp3"

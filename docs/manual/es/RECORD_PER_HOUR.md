@@ -413,7 +413,11 @@ cifras (véase [Analytics](./ANALYTICS.md) § 8).
   ventana.
 - Una hora en la que nada empezó ni terminó (un programa o stream que
   la ocupa entera) no tiene archivo de marcas; es normal, el extracto
-  de datos la cubre igualmente.
+  de datos la cubre igualmente.  *Desde 2026-12-11*, el extracto de
+  datos indica además hasta cuándo cada hora está completa en el
+  servidor (`delivered_until`); por eso RASTAREWIND publica una hora así
+  pocos minutos después de que termine, en lugar de esperar a la hora
+  siguiente.
 
 ---
 

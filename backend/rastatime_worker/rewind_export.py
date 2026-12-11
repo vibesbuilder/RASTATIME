@@ -20,7 +20,10 @@ RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
    succeeded, a failed batch is sent again next run;
 4. replaces ``rastatime-export.json`` (station, shows, episodes, broadcast
    log of the window) after a run that delivered an hour and at least once
-   an hour;
+   an hour; since 2026-12-11 (contract revision f, ARCHITECTURE §23.161)
+   with ``delivered_until``, the instant before which every recording is on
+   the server in full, so the receiver need not wait for the next hour
+   when an hour has no cue file;
 5. right before the extract, uploads the pictures it names into
    ``images/`` (contract revision d, section 13, ARCHITECTURE §23.159):
    the pictures of shows and the station logo, and the 512-pixel covers of
@@ -248,8 +251,14 @@ def find_hours(
     locked: Callable[[Path], bool],
     settle: float,
     hour_finished: Callable[[str, datetime], bool],
+    held: Optional[set[str]] = None,
 ) -> list[HourGroup]:
-    """The finished hours of the window, oldest first (unfinished ones are left out whole)."""
+    """
+    The finished hours of the window, oldest first (unfinished ones are left
+    out whole).  ``held`` (2026-12-11, contract revision f) collects the
+    stamps of the hours left out because a file is still running, not
+    settled or locked - :func:`delivered_until` must stop before them.
+    """
     groups: dict[tuple[str, str], HourGroup] = {}
     blocked: set[tuple[str, str]] = set()
     try:
@@ -283,6 +292,8 @@ def find_hours(
                 group.cues.append(path)
             else:
                 group.audio.append(path)
+    if held is not None:
+        held.update(stamp for _day, stamp in blocked)
     out = []
     for key in sorted(groups):
         group = groups[key]
@@ -292,6 +303,44 @@ def find_hours(
         group.cues.sort(key=_part_no)
         out.append(group)
     return out
+
+
+def hour_bounds(stamp: str, tz: tzinfo) -> tuple[datetime, datetime]:
+    """
+    Start and end instant of the hour ``"YYYY-MM-DD HH-00"`` (local wall
+    clock of the file name).  An ambiguous wall time - the repeated autumn
+    hour, whose two passes share one stamp - is read as its earlier
+    instant; the end of the hour before the spring gap is the instant the
+    clock jumped.  So a start is never late.  Returned in UTC (an aware
+    local time in the fold never compares equal across zones, PEP 495).
+    """
+    wall = datetime.strptime(stamp, "%Y-%m-%d %H-%M")
+    start = wall.replace(tzinfo=tz, fold=0).astimezone(UTC)
+    end = (wall + timedelta(hours=1)).replace(tzinfo=tz, fold=0).astimezone(UTC)
+    return start, end
+
+
+def delivered_until(
+    complete: Iterable[str], open_hours: Iterable[str], tz: tzinfo, generated: datetime
+) -> Optional[datetime]:
+    """
+    ``delivered_until`` of the extract (contract revision f, sections 5 and
+    7): every recording that ended before it is on the server in full.
+    ``complete`` are the stamps of the window's hours whose files are all
+    in the ledger, ``open_hours`` the ones that are not (held back, still
+    due, or left for the next run).  With an open hour it is the start of
+    the earliest one, otherwise the end of the latest complete hour; never
+    later than ``generated``; None without any hour (the key is left out).
+    """
+    starts = [hour_bounds(stamp, tz)[0] for stamp in open_hours]
+    if starts:
+        until = min(starts)
+    else:
+        ends = [hour_bounds(stamp, tz)[1] for stamp in complete]
+        if not ends:
+            return None
+        until = max(ends)
+    return min(until, generated)
 
 
 # ---------------------------------------------------------------------------
@@ -368,19 +417,27 @@ def extract_document(
     episodes: Iterable[dict],
     history: Iterable[dict],
     images: Optional[dict] = None,
+    until: Optional[datetime] = None,
 ) -> dict:
     """
     ``rastatime-export.json`` from plain rows (contract section 7); the
-    ``image`` keys (section 13) come from :func:`name_pictures`.
+    ``image`` keys (section 13) come from :func:`name_pictures`, ``until``
+    is ``delivered_until`` (revision f, :func:`delivered_until`; left out
+    when None).
     """
     episode_rows = list(episodes)
     episode_ids = {int(e["id"]) for e in episode_rows}
     images = images or {}
     show_images = images.get("shows") or {}
     history_images = images.get("history") or {}
-    return {
+    head: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "generated": rfc3339(generated, tz),
+    }
+    if until is not None:
+        head["delivered_until"] = rfc3339(until, tz)
+    return {
+        **head,
         "window": {"start": rfc3339(window_start, tz), "end": rfc3339(generated, tz)},
         "station": {"name": station_name, "timezone": tz_name, "image": images.get("station")},
         "shows": [
@@ -703,7 +760,9 @@ def parse_stats(raw: bytes) -> dict:
 
 def content_digest(document: dict) -> str:
     """Checksum of an extract without its time stamps (to see whether it changed)."""
-    body = {k: v for k, v in document.items() if k not in ("generated", "window")}
+    body = {
+        k: v for k, v in document.items() if k not in ("generated", "delivered_until", "window")
+    }
     return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -1003,6 +1062,7 @@ def empty_state() -> dict:
         "images_message": "",
         "stats_checked_at": None,
         "stats_message": "",
+        "delivered_until": None,  # of the last delivered extract (revision f)
     }
 
 
@@ -1287,6 +1347,7 @@ def run(
 
     first_day = window_start_date(local_now.date(), ctx.settings.window_days)
     ctx.ledger.prune_before(first_day)
+    held: set[str] = set()
     try:
         groups = find_hours(
             ctx.folder,
@@ -1296,6 +1357,7 @@ def run(
             ctx.locked,
             ctx.settle,
             ctx.hour_finished or _hour_finished_default,
+            held=held,
         )
     except ExportError as exc:
         return fail(str(exc))
@@ -1354,6 +1416,11 @@ def run(
         images_file = ctx.known_hosts.with_name(IMAGES_FILE)
         want_stats = ctx.settings.stats and ctx.save_stats is not None and stats_due(state, now)
         fetched = None
+        # revision f: the hours sent above are on the server; the ones held
+        # back or left by a stop are not
+        open_hours = held | {g.stamp for g, _todo in due[delivered:]}
+        complete = [g.stamp for g in groups if g.stamp not in open_hours]
+        until = delivered_until(complete, open_hours, ctx.tz, generated)
         try:
             rows = ctx.load_extract(window_start, generated)
             images, pictures = name_pictures(rows, ctx.settings, ctx.pictures, ctx.resolve)
@@ -1371,11 +1438,13 @@ def run(
                 episodes=rows.get("episodes", []),
                 history=rows.get("history", []),
                 images=images,
+                until=until,
             )
             fetched = deliver_extract(ctx, document, fetch_stats=want_stats)
         except (ExportError, OSError) as exc:
             return fail(f"{EXTRACT_NAME}: {exc}")
         new["last_extract_at"] = utc_iso(now)
+        new["delivered_until"] = _iso_z(until) if until is not None else None
         # what the delivered extract names and the server has (contract section 13)
         keep = on_server & set(pictures)
         if keep != known or images_file.exists():

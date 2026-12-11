@@ -384,7 +384,10 @@ most every 15 minutes - in practice once an hour - and
   new target: the whole window is sent again.
 - An hour in which nothing started or ended (one show or stream running
   through) has no cue file - that is normal; the data extract still
-  covers it.
+  covers it.  *Since 2026-12-11* the data extract also says up to when
+  every hour is completely on the server (`delivered_until`), so
+  RASTAREWIND puts such an hour online a few minutes after it ends
+  instead of waiting for the next hour.
 
 ---
 

@@ -415,7 +415,11 @@ Stunde -, und **Analytics → Listen Again** (Nachhören) zeigt die Zahlen
   erneut gesendet.
 - Eine Stunde, in der nichts begonnen oder geendet hat (eine Sendung
   oder ein Stream läuft durch), hat keine Cue-Datei - das ist normal;
-  der Datenauszug deckt sie trotzdem ab.
+  der Datenauszug deckt sie trotzdem ab.  *Seit 2026-12-11* nennt der
+  Datenauszug außerdem, bis wann jede Stunde vollständig auf dem Server
+  liegt (`delivered_until`); RASTAREWIND stellt eine solche Stunde
+  deshalb wenige Minuten nach ihrem Ende online, statt auf die nächste
+  Stunde zu warten.
 
 ---
 

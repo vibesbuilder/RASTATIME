@@ -1,7 +1,12 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Revision 2026-12-10 e (proposed by the
+confirmed it (section 12).**  Revision 2026-12-11 f (requested by the
+RASTAREWIND side, taken over by RASTATIME): the extract carries
+`delivered_until`, the instant before which every recording is on the
+server in full, so an hour without a cue file need not wait for the next
+hour (sections 5 and 7; additions to sections 1 and 12).  Revision
+2026-12-10 e (proposed by the
 RASTAREWIND side, taken over by RASTATIME): the sums of who listened go
 the other way - RASTAREWIND leaves them in `outbox/stats.json`, the
 export fetches the file with `get` (section 14; additions to sections
@@ -34,7 +39,7 @@ recommendation, **MAY** is optional.
 |---|---|---|
 | Transport | connects by SFTP with its key, checks the pinned host key | runs the SFTP account (section 3) |
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
-| Data extract | replaces `rastatime-export.json` (section 7) | reads it, ignores unknown keys |
+| Data extract | replaces `rastatime-export.json` after the hours it speaks for, with `delivered_until` (section 7) | reads it, ignores unknown keys; may take an hour as complete once it ended by `delivered_until` (section 5) |
 | Pictures | uploads the pictures the extract names into `images/`, before the extract, each once (section 13) | checks name against content, takes real pictures only, deletes what no extract names any more |
 | Listening figures | fetches `outbox/stats.json` when it wants to; never writes in `outbox/` (section 14) | writes the file while it counts: sums and the ids RASTATIME gave, nothing of a device |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
@@ -196,7 +201,11 @@ something started or ended in that hour, so an hour in which one show or
 stream ran through from start to end has none (the extract still covers
 it); the same happens if the studio's cue writer failed or the cue file
 is unreadable.  A receiver SHOULD treat an hour as complete once its
-meta files exist and the next hour's files have arrived.
+meta files exist and either **its end is at or before `delivered_until`
+of an extract** (revision f, section 7) or the next hour's files have
+arrived.  The extract goes in the same run right after the hours it
+delivered, so an hour without a cue file is complete within minutes,
+not an hour later.
 
 **Each hour is delivered once.**  RASTATIME keeps a ledger of what it
 delivered and writes it only after the whole session of an hour
@@ -255,6 +264,7 @@ it moves when the studio changes N.
 {
   "schema_version": 1,
   "generated": "2026-12-06T18:05:12.000+01:00",
+  "delivered_until": "2026-12-06T18:00:00.000+01:00",
   "window": {
     "start": "2026-11-29T00:00:00.000+01:00",
     "end": "2026-12-06T18:05:12.000+01:00"
@@ -302,6 +312,21 @@ it moves when the studio changes N.
   ]
 }
 ```
+
+**`delivered_until`** (revision f; left out while the window has no
+hour): RFC 3339 like `generated`, never later than it (a later value
+MUST be ignored).  **Every recording of the window that ended before
+this instant is on the server in full**: each audio part renamed, its
+meta file there, and the cue file(s) if the hour has any.  It is the
+start of the earliest hour of the window that is not completely
+delivered - the hour still running, an hour held back because a file is
+not settled yet, or an hour not sent yet - and otherwise the end of the
+latest delivered hour.  An hour without any file (recorder off) is no
+gap.  Hour boundaries come from the file names in the station's zone;
+the repeated autumn hour, whose two passes share one stamp, is read
+from its earlier instant, so the value is never too late.  The extract
+is uploaded after the files of the hours it speaks for, in the same
+run; a run that fails on an hour sends no extract.
 
 **`station`**: `name` = station name as set in RASTATIME;
 `timezone` = IANA time zone of the station (also the zone of the file
@@ -525,6 +550,8 @@ Points both sides confirm:
       (section 13).
 - [ ] Listening figures: `outbox/stats.json`, its fields and the
       replace rule (section 14).
+- [ ] `delivered_until` in the extract and its rule for hours without a
+      cue file (sections 5, 7; revision f).
 
 | | Name / date |
 |---|---|
