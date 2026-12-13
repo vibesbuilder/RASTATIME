@@ -278,8 +278,10 @@ gelöschten Originale.
 
 RASTAREWIND ist ein Nachhör-Player („Catch-up") auf einem eigenen
 Server.  Einstellungen → Lokale Maschine → **Catch-up Export (RASTAREWIND)**
-sendet ihm jede fertige Stunde der 24/7-Aufnahme per SFTP, etwa zwei
-Minuten nach dem Ende der Stunde:
+sendet ihm jede fertige Stunde der 24/7-Aufnahme per SFTP.  Das Senden
+beginnt etwa zwei Minuten nach dem Ende der Stunde; mit der Übertragung
+ist die Stunde meist etwa fünf Minuten nach ihrem Ende vollständig auf
+dem Server.  Was hinausgeht:
 
 - die Audiodatei(en) der Stunde, unverändert;
 - eine Meta-Datei je Audiodatei (`<name>.meta.json`: Größe,

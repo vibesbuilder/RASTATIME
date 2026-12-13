@@ -282,7 +282,9 @@ compte aussi les originaux supprimés.
 RASTAREWIND est un lecteur de réécoute (« écouter à nouveau ») sur
 son propre serveur.  Paramètres → Machine locale → **Catch-up Export
 (RASTAREWIND)** lui envoie par SFTP chaque heure terminée de
-l'enregistrement 24/7, environ deux minutes après la fin de l'heure :
+l'enregistrement 24/7.  L'envoi commence environ deux minutes après la
+fin de l'heure ; avec le transfert, l'heure est en général complète sur
+le serveur environ cinq minutes après sa fin.  Ce qui part :
 
 - le ou les fichiers audio de l'heure, inchangés ;
 - un fichier méta par fichier audio (`<nom>.meta.json` : taille,

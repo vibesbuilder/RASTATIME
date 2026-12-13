@@ -278,7 +278,9 @@ los originales eliminados.
 RASTAREWIND es un reproductor de escucha diferida («volver a escuchar»)
 en un servidor propio.  Configuración → Máquina local →
 **Catch-up Export (RASTAREWIND)** le envía por SFTP cada hora terminada
-de la grabación 24/7, unos dos minutos después de que termine la hora:
+de la grabación 24/7.  El envío empieza unos dos minutos después de que
+termine la hora; con la transferencia, la hora suele estar completa en
+el servidor unos cinco minutos después de su final.  Lo que se envía:
 
 - el archivo o los archivos de audio de la hora, sin cambios;
 - un archivo meta por cada archivo de audio (`<nombre>.meta.json`:

@@ -50,6 +50,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   annimmt; über die Cover entscheidet die Station (Rechte).  Gemessen bei 7 Tagen: 32 Sendungsbilder +
   Logo 6,6 MB, 902 Cover 142 MB bei der ersten Lieferung (§23.159, caf76ad0).
 
+### Fixed
+
+- **Nachhör-Export: Zeit des Datenauszugs in der Statuszeile (2026-12-13)** - Die Zeile unter „Enable“
+  zeigte als „Data extract sent“ den Start des Laufs, etwa „Last hour delivered: … 10-00 (11:04) … Data
+  extract sent 11:01“ - als wäre der Auszug vor der Stunde hinausgegangen.  Die Reihenfolge stimmte (laut
+  Log Stunde 11:04:15, Auszug danach), nur die gespeicherte Zeit nicht.  Jetzt steht dort, wann der Auszug
+  auf dem Server ist; der stündliche Auszug zählt ab da.  Bei der Prüfung von A2.27 für RASTAREWIND
+  gemessen: eine Stunde ist 3,8 bis 5,7 Minuten nach ihrem Ende auf dem Server (Median 4,2, 105 Stunden) -
+  der Lauf beginnt etwa zwei Minuten nach Stundenende, die Übertragung von rund 86 MB bei 192 kbps dauert
+  etwa zwei weitere.  Handbuch (×4) und A2.27 sagen jetzt „etwa fünf Minuten“ statt „etwa zwei“.  Keine
+  Migration; wirksam nach einem Neustart von RASTATIME-WORKER (§23.162).
+
 ## [1.17.1] - 2026-12-10
 
 ### Fixed

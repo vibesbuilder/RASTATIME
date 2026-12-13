@@ -1104,6 +1104,8 @@ class Context:
     resolve: Callable[[Optional[str]], Optional[Path]] = lambda v: Path(v) if v else None
     #: (parsed file or None, message) -> the message stored; None = no figures here
     save_stats: Optional[Callable[[Optional[dict], str], str]] = None
+    #: seconds since the start of the run = clock() - clock() at the start (§23.162)
+    clock: Callable[[], float] = time.monotonic
 
 
 def _hour_finished_default(name: str, local_now: datetime) -> bool:
@@ -1306,6 +1308,7 @@ def run(
 ) -> dict:
     """One pass; returns the new state (the old one is not modified)."""
     now = time.time() if now is None else now
+    started = ctx.clock()
     local_now = local_now or datetime.fromtimestamp(now)
     new = load_state(json.dumps(state))
     new["last_run"] = utc_iso(now)
@@ -1443,7 +1446,9 @@ def run(
             fetched = deliver_extract(ctx, document, fetch_stats=want_stats)
         except (ExportError, OSError) as exc:
             return fail(f"{EXTRACT_NAME}: {exc}")
-        new["last_extract_at"] = utc_iso(now)
+        # when the extract is on the server - after the hours of this run, not
+        # at its start (§23.162); the hourly extract counts from here as well
+        new["last_extract_at"] = utc_iso(now + max(0.0, ctx.clock() - started))
         new["delivered_until"] = _iso_z(until) if until is not None else None
         # what the delivered extract names and the server has (contract section 13)
         keep = on_server & set(pictures)

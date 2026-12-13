@@ -260,8 +260,10 @@ originals.
 
 RASTAREWIND is a catch-up player ("listen again") on a server of its
 own.  Settings → Local Machine → **Catch-up Export (RASTAREWIND)**
-sends it every finished hour of the 24/7 recording by SFTP, about two
-minutes after the hour ended:
+sends it every finished hour of the 24/7 recording by SFTP.  Sending
+starts about two minutes after the hour ended; with the transfer, the
+hour is usually complete on the server about five minutes after its
+end.  What goes out:
 
 - the audio file(s) of the hour, unchanged;
 - a meta file per audio file (`<name>.meta.json`: size, SHA-256

@@ -569,6 +569,32 @@ def test_run_second_pass_sends_nothing_and_extract_hourly(tmp_path):
     assert later["last_extract_at"] != state["last_extract_at"]
 
 
+def test_run_extract_time_is_when_it_was_sent(tmp_path):
+    # §23.162: the line under Enable showed the start of the run (11:01) as
+    # the extract time although the extract followed the hour (11:04)
+    clock = [1000.0]
+
+    class SlowTransport(FakeTransport):
+        def put(self, settings, key, known_hosts, batch, total):
+            super().put(settings, key, known_hosts, batch, total)
+            clock[0] += 150.0  # each transfer takes 2.5 minutes
+
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 09-00")
+    ctx = context(tmp_path, folder, transport=SlowTransport(), clock=lambda: clock[0])
+    state = run(ctx)
+    assert len(ctx.transport.batches) == 2  # the hour, then the extract
+    assert state["last_run"] == rx.utc_iso(NOW)
+    assert state["last_extract_at"] == rx.utc_iso(NOW + 300)
+    # the hourly extract counts from the send, not from the start of the run
+    ctx.transport.batches.clear()
+    rx.run(ctx, state, now=NOW + 3800, local_now=LOCAL_NOW)
+    assert ctx.transport.batches == []
+    later = rx.run(ctx, state, now=NOW + 3901, local_now=LOCAL_NOW)
+    assert len(ctx.transport.batches) == 1 and "rastatime-export.json" in ctx.transport.batches[0]
+    assert later["last_extract_at"] == rx.utc_iso(NOW + 3901 + 150)
+
+
 def test_run_failed_hour_is_not_recorded_and_stops(tmp_path):
     folder = tmp_path / "247"
     make_hour(folder, "2026-12-06 08-00")

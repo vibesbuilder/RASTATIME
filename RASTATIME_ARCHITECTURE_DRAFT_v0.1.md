@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.193
-Date: 2026-12-11
+Draft version: 0.194
+Date: 2026-12-13
 
 > **Revision history**
+> - **0.194 (2026-12-13)** - Catch-up export: the line under *Enable* shows when the data extract
+>   was really sent (after the hours of the run, not the start of the run); manual and TEST_PLAN
+>   A2.27 say about five minutes after the hour instead of two (§23.162).
 > - **0.193 (2026-12-11)** - Catch-up export: the extract carries `delivered_until`, the instant
 >   before which every recording is on the server in full, so an hour without a cue file is
 >   complete at RASTAREWIND within minutes instead of an hour later; contract revision f (§23.161).
@@ -14414,4 +14417,44 @@ digest without it; end to end with `sftp.exe`: the key on the server
 and the extract renamed after the hours).  Worker suite 269.  A read-only
 dry run against the live 24/7 folder and ledger: 189 complete hours,
 the running hour held, `delivered_until` = its start.  TEST_PLAN A2.36.
+
+### 23.162 Catch-up Export: the Extract Time Is When It Was Sent (2026-12-13)
+
+**Why.**  While checking TEST_PLAN A2.27 for RASTAREWIND (2026-12-13)
+the line under *Enable* read, for example, "Last hour delivered:
+2026-12-13 10-00 (11:04) ... Data extract sent 11:01": the extract
+seemed to have gone out before the hour, against the order of the
+contract.  The order was right (worker log: hour 11:04:15, extract
+after it); the state stored the start of the run as `last_extract_at`.
+The same check measured the delivery time: over 105 hours since
+2026-12-09 an hour was on the server 3.8-5.7 minutes after its end
+(median 4.2) - the run starts about two minutes after the end, the
+transfer of about 86 MB at 192 kbps takes about two more.  The manual
+(x4) and A2.27 said "about two minutes"; the contract was right ("2-3
+minutes plus the transfer time").
+
+**Design.**
+- `Context.clock` (default `time.monotonic`): `run()` notes it at the
+  start; after the extract is on the server `last_extract_at` = start
+  of the run + elapsed time.  Monotonic, so a clock step during the run
+  changes nothing; injectable for the tests (the run tests use a fixed
+  `now`).
+- The hourly extract (`EXTRACT_EVERY`) now counts from the send - a few
+  minutes later than before, which is harmless.
+- `generated` in the extract stays the start of the run (it bounds
+  `delivered_until`, section 7 of the contract); `last_run` too.
+- Manual section 6.6 (x4) and A2.27: about five minutes after the hour.
+  The tooltip of the page ("Runs ... about two minutes after an hour
+  ended") stays - it names when the run starts.
+
+**Rollout.**  Restart RASTATIME-WORKER; the line shows the right time
+from the next extract on.  No migration, no setting.
+
+**Risk.**  Very low: one state field and the start of the hourly
+re-send.  Fallback: `utc_iso(now)` again.
+
+**Checks.**  `tests/unit/worker/test_rewind_export.py` 76 (1 new: two
+transfers of 150 s each - the extract time is the start + 300 s, the
+hourly extract is due 3600 s after that, not after the start).  Worker
+suite 270.
 
