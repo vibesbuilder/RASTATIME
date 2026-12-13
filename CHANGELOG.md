@@ -60,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gemessen: eine Stunde ist 3,8 bis 5,7 Minuten nach ihrem Ende auf dem Server (Median 4,2, 105 Stunden) -
   der Lauf beginnt etwa zwei Minuten nach Stundenende, die Übertragung von rund 86 MB bei 192 kbps dauert
   etwa zwei weitere.  Handbuch (×4) und A2.27 sagen jetzt „etwa fünf Minuten“ statt „etwa zwei“.  Keine
-  Migration; wirksam nach einem Neustart von RASTATIME-WORKER (§23.162).
+  Migration; wirksam nach einem Neustart von RASTATIME-WORKER (§23.162, 0bf9f82f).
 
 ## [1.17.1] - 2026-12-10
 
