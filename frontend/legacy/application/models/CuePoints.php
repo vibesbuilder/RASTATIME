@@ -70,6 +70,11 @@ class Application_Model_CuePoints
 
     /**
      * Seconds as the cc_files interval columns store them.
+     *
+     * RASTATIME 2026-12-14 - "%F", not "%f": PHP's "%f" follows the numeric
+     * locale, and under a German, French or Spanish interface it wrote
+     * "00:00:00,000000" - PostgreSQL refused the interval and every save of
+     * the track editor failed with 500 ("The metadata could not be saved").
      */
     public static function formatSeconds($seconds)
     {
@@ -79,7 +84,7 @@ class Application_Model_CuePoints
         $minutes = floor($seconds / 60);
         $seconds -= $minutes * 60;
 
-        return sprintf('%02d:%02d:%09.6f', $hours, $minutes, $seconds);
+        return sprintf('%02d:%02d:%09.6F', $hours, $minutes, $seconds);
     }
 
     /**

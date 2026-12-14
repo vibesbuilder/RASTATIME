@@ -61,6 +61,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   der Lauf beginnt etwa zwei Minuten nach Stundenende, die Übertragung von rund 86 MB bei 192 kbps dauert
   etwa zwei weitere.  Handbuch (×4) und A2.27 sagen jetzt „etwa fünf Minuten“ statt „etwa zwei“.  Keine
   Migration; wirksam nach einem Neustart von RASTATIME-WORKER (§23.162, 0bf9f82f).
+- **Track-Editor: Speichern unter deutscher Oberfläche (2026-12-14)** - Mit deutscher (auch französischer
+  oder spanischer) Oberflächensprache scheiterte jedes Speichern im Track-Editor mit „Die Metadaten konnten
+  nicht gespeichert werden.“ (HTTP 500), ebenso der Library-Knopf „Cue Points“.  PHP schrieb die Cue-Punkte
+  mit Dezimalkomma (`00:00:00,000000`), und PostgreSQL lehnte den Wert ab.  Seit 2026-09-30 so; aufgefallen
+  beim Ändern der Cue-Punkte eines Titels.  Die Cue-Punkte werden jetzt immer mit Punkt geschrieben, und die
+  Zahlenformatierung auf dem Server bleibt in jeder Oberflächensprache beim Punkt - damit hat auch der
+  Füllbalken der Speicherplatz-Anzeige wieder eine Breite.  Sofort wirksam, keine Migration, kein Neustart
+  (§23.163).
 
 ## [1.17.1] - 2026-12-10
 

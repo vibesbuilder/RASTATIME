@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.194
-Date: 2026-12-13
+Draft version: 0.195
+Date: 2026-12-14
 
 > **Revision history**
+> - **0.195 (2026-12-14)** - Legacy PHP formats numbers with a decimal point in every interface
+>   language: under German, French or Spanish the track editor wrote the cue points as
+>   `00:00:00,000000` and every save failed with 500 (§23.163).
 > - **0.194 (2026-12-13)** - Catch-up export: the line under *Enable* shows when the data extract
 >   was really sent (after the hours of the run, not the start of the run); manual and TEST_PLAN
 >   A2.27 say about five minutes after the hour instead of two (§23.162).
@@ -14457,4 +14460,48 @@ re-send.  Fallback: `utc_iso(now)` again.
 transfers of 150 s each - the extract time is the start + 300 s, the
 hourly extract is due 3600 s after that, not after the start).  Worker
 suite 270.
+
+### 23.163 Legacy PHP: Numbers With a Decimal Point in Every Interface Language (2026-12-14)
+
+**Why.**  An Admin with a German interface could not save the cue
+points of a track: "The metadata could not be saved.", four POSTs to
+`library/edit-file-md` with 500.  PostgreSQL refused the cue-in as
+`00:00:00,000000` ("invalid input syntax for type interval").
+`Application_Model_Locale::configureLocalization()` sets `LC_ALL` to
+the interface language (`de-DE` is the variant Windows accepts), and
+PHP's `sprintf("%f")` follows `LC_NUMERIC` - a decimal comma under
+German, French and Spanish.  `Application_Model_CuePoints::formatSeconds()`
+(§23.45) formats both cue fields on every save of
+the track editor, because the form always posts them; Propel saw a
+string different from the stored one and wrote it.  So every save of
+the track editor failed for a user with such an interface, whatever
+field changed, and the library button "Cue Points" as well.  Two
+accounts use German; all cue saves in the logs so far came from
+English interfaces.  The same comma dropped inline CSS widths such as
+the disk-usage bar (`width:45,3%`).
+
+**Design.**
+- A: `formatSeconds()` uses `%F` (never locale-aware) - the cue
+  points are right whatever locale the process carries.
+- B: `configureLocalization()` sets `LC_NUMERIC` back to `C` right
+  after `LC_ALL`, next to `LC_CTYPE` (kept at `C` since 2026-10-09).  gettext follows
+  `LANGUAGE`, dates and texts keep the interface language; the few
+  numbers PHP formats for the interface (disk usage, measured tempo,
+  archive sizes) now show a decimal point in every language.  B also
+  covers an fcgid worker that carries the locale of an earlier request.
+
+**Rollout.**  Live at once (OPcache off).  No migration, no setting,
+no restart.
+
+**Risk.**  Very low.  A writes the interval string the database always accepted;
+B only changes the decimal separator of server-formatted numbers.
+Fallback: tag `live-2026-12-14`.
+
+**Checks.**  `tests/unit/test_legacy_numeric_locale.py` (2 new, run the
+real PHP files with the PHP CLI under a German locale, skip without
+PHP or without a German locale; both fail on the code before).  Probe
+`C:/Temp/optd/cue_locale_probe.php <file_id> [locale]`: interface
+language applied, `LC_NUMERIC` C, the track editor's save path with
+unchanged cue points inside a rolled-back transaction - 8/8 under
+`de_DE`, `fr_FR`, `es_ES` and `en_US`.
 

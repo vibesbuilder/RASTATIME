@@ -71,6 +71,15 @@ final class Application_Model_Locale
         // driven by the LANGUAGE variable above, not by LC_CTYPE.
         setlocale(LC_CTYPE, 'C');
 
+        // RASTATIME 2026-12-14 - and LC_NUMERIC at "C" as well.  Under a
+        // German, French or Spanish interface sprintf("%f") wrote a decimal
+        // comma: the cue points went to PostgreSQL as "00:00:00,000000"
+        // (refused, every save of the track editor failed) and inline CSS
+        // widths like "45,3%" were dropped by the browser.  The few numbers
+        // PHP formats for the interface (disk usage, measured tempo) now
+        // show a decimal point in every language.
+        setlocale(LC_NUMERIC, 'C');
+
         // RASTATIME 2026-05-15 - Use an absolute path resolved from this
         // file's location instead of "../locale".  Apache/fcgid does not
         // guarantee a stable CWD, so the relative path made the lookup
