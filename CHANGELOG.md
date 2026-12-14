@@ -68,7 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beim Ändern der Cue-Punkte eines Titels.  Die Cue-Punkte werden jetzt immer mit Punkt geschrieben, und die
   Zahlenformatierung auf dem Server bleibt in jeder Oberflächensprache beim Punkt - damit hat auch der
   Füllbalken der Speicherplatz-Anzeige wieder eine Breite.  Sofort wirksam, keine Migration, kein Neustart
-  (§23.163).
+  (§23.163, 9f99ee84).
 
 ## [1.17.1] - 2026-12-10
 
