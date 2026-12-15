@@ -62,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Prüfwerkzeug liest so etwas jetzt richtig.  Handbuch: Kapitel I18N in allen vier Sprachen berichtigt
   (alle Sprachen vollständig, richtiger Compiler `po2mo.py`, neue Sprachdateien erst nach einem Neustart
   von RASTATIME-APACHE), französisches und spanisches Handbuch nennen die Beschriftungen wie die
-  Oberfläche.  Keine Migration; wirksam nach einem Neustart von RASTATIME-APACHE (§23.165).
+  Oberfläche.  Keine Migration; wirksam nach einem Neustart von RASTATIME-APACHE (§23.165, 5669e791).
 - **Deutsche Oberfläche vollständig (2026-12-15)** - Unter deutscher Oberflächensprache waren rund 640
   Texte englisch oder falsch übersetzt, unter anderem Smart-Block-Optionen und -Vorschau, die Seiten unter
   Widgets, Auto-DJ, Backup, Sendungsvorlagen, Playout-Verlauf, Podcasts, Benutzer und Track-Typen; dazu
