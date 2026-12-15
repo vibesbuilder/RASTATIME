@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-15
+
 ### Added
 
 - **Nachhör-Export: `delivered_until` im Datenauszug (RASTAREWIND-Vertrag Revision f, 2026-12-11)** - Eine
@@ -86,7 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   „Darstellung“, „Sendung bearbeiten“, „Musikwünsche“); Sätze um ein Eingabefeld sind ein Text, damit die
   deutsche Wortstellung passt.  Neues Prüfwerkzeug `frontend/legacy/scripts/i18n_check.py` und Test, die
   jede Lücke melden; das deutsche Handbuch nennt die Beschriftungen jetzt wie die Oberfläche.  Französisch
-  und Spanisch haben dieselbe Lücke noch.  Keine Migration; die neuen Übersetzungen erscheinen nach einem
+  und Spanisch folgten am selben Tag (§23.165).  Keine Migration; die neuen Übersetzungen erscheinen nach einem
   Neustart von RASTATIME-APACHE (§23.164, 21680e9e).
 - **Nachhör-Export: Zeit des Datenauszugs in der Statuszeile (2026-12-13)** - Die Zeile unter „Enable“
   zeigte als „Data extract sent“ den Start des Laufs, etwa „Last hour delivered: … 10-00 (11:04) … Data
@@ -12168,7 +12170,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.1...v1.17.0
 [1.16.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.16.0...v1.16.1
