@@ -111,8 +111,10 @@ def test_a_waiting_show_dj_keeps_the_schedule_until_the_start():
     assert sw.current_state == SourceState.SCHEDULED
     assert states == []  # no callback: the show on air runs on
     assert sw.show_hold_until() is not None
+    # The timer sets the state under the lock and calls back after releasing
+    # it, so wait for the callback too (CI py3.13 once checked in between).
     deadline = time.time() + 3
-    while sw.current_state != SourceState.SHOW and time.time() < deadline:
+    while (sw.current_state != SourceState.SHOW or not states) and time.time() < deadline:
         time.sleep(0.05)
     assert sw.current_state == SourceState.SHOW
     assert states == [SourceState.SHOW]
