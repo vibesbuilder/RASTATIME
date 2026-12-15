@@ -734,7 +734,7 @@ msgstr "Tipos de pista"
 
 #: application/configs/navigation.php:99
 msgid "Streams"
-msgstr "Streamer"
+msgstr "Streams"
 
 #: application/configs/navigation.php:106
 #: application/controllers/LocaleController.php:382
@@ -759,7 +759,7 @@ msgstr "Estadísticas de oyentes"
 
 #: application/configs/navigation.php:145
 msgid "Show Listener Stats"
-msgstr "Mostrar las estadísticas de los oyentes"
+msgstr "Estadísticas de oyentes por programa"
 
 #: application/configs/navigation.php:154
 msgid "Help"
@@ -1677,7 +1677,7 @@ msgstr "La zona horaria se establece de forma predeterminada en la zona horaria 
 
 #: application/controllers/LocaleController.php:210
 msgid "Show"
-msgstr "Mostrar"
+msgstr "Programa"
 
 #: application/controllers/LocaleController.php:211
 msgid "Show is empty"
