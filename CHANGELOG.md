@@ -62,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deutsche Wortstellung passt.  Neues Prüfwerkzeug `frontend/legacy/scripts/i18n_check.py` und Test, die
   jede Lücke melden; das deutsche Handbuch nennt die Beschriftungen jetzt wie die Oberfläche.  Französisch
   und Spanisch haben dieselbe Lücke noch.  Keine Migration; die neuen Übersetzungen erscheinen nach einem
-  Neustart von RASTATIME-APACHE (§23.164).
+  Neustart von RASTATIME-APACHE (§23.164, 21680e9e).
 - **Nachhör-Export: Zeit des Datenauszugs in der Statuszeile (2026-12-13)** - Die Zeile unter „Enable“
   zeigte als „Data extract sent“ den Start des Laufs, etwa „Last hour delivered: … 10-00 (11:04) … Data
   extract sent 11:01“ - als wäre der Auszug vor der Stunde hinausgegangen.  Die Reihenfolge stimmte (laut
