@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Live-Einstellungen „Show Source Host/Port/Mount:“: „Afficher l'hôte / le port / le point de montage de la
   source :“ → „Hôte source / Port source / Point de montage de l'émission :“.  Die übrigen „Afficher“ sind
   echte Verben und bleiben.  Französisches Handbuch angepasst.  Wirksam nach einem Neustart von
-  RASTATIME-APACHE.
+  RASTATIME-APACHE (ffb88174).
 - **Spanische Oberfläche: „Mostrar“ und „Streamer“ (2026-12-15)** - Drei alte Einträge des spanischen
   Katalogs lasen „Show“ als Verb („anzeigen“) oder übersetzten falsch: „Show“ (die Sendung im Kalender)
   hieß „Mostrar“, jetzt „Programa“; der Menüpunkt „Show Listener Stats“ (Hörerstatistik je Sendung) hieß
