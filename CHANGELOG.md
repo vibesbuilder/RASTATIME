@@ -52,6 +52,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Französische Oberfläche: „Show“ als Verb gelesen (2026-12-15)** - Derselbe Fehler wie im Spanischen:
+  fünf alte Einträge des französischen Katalogs übersetzten „Show“ (die Sendung) als „afficher“/„montrer“
+  (anzeigen).  Menüpunkt „Show Listener Stats“: „Afficher les statistiques des auditeurs“ → „Statistiques
+  d'auditeurs par émission“; Feld „Show Logo:“ der Sendung: „Montrer le logo :“ → „Logo de l'émission :“;
+  Live-Einstellungen „Show Source Host/Port/Mount:“: „Afficher l'hôte / le port / le point de montage de la
+  source :“ → „Hôte source / Port source / Point de montage de l'émission :“.  Die übrigen „Afficher“ sind
+  echte Verben und bleiben.  Französisches Handbuch angepasst.  Wirksam nach einem Neustart von
+  RASTATIME-APACHE.
 - **Spanische Oberfläche: „Mostrar“ und „Streamer“ (2026-12-15)** - Drei alte Einträge des spanischen
   Katalogs lasen „Show“ als Verb („anzeigen“) oder übersetzten falsch: „Show“ (die Sendung im Kalender)
   hieß „Mostrar“, jetzt „Programa“; der Menüpunkt „Show Listener Stats“ (Hörerstatistik je Sendung) hieß

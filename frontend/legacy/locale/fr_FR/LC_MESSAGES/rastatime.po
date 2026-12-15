@@ -764,7 +764,7 @@ msgstr "Statistiques des auditeurs"
 
 #: application/configs/navigation.php:145
 msgid "Show Listener Stats"
-msgstr "Afficher les statistiques des auditeurs"
+msgstr "Statistiques d'auditeurs par émission"
 
 #: application/configs/navigation.php:154
 msgid "Help"
@@ -2975,7 +2975,7 @@ msgstr "Logo actuel :"
 
 #: application/forms/AddShowStyle.php:71
 msgid "Show Logo:"
-msgstr "Montrer le logo :"
+msgstr "Logo de l'émission :"
 
 #: application/forms/AddShowStyle.php:86
 msgid "Logo Preview:"
@@ -3372,15 +3372,15 @@ msgstr "Point de montage principal :"
 
 #: application/forms/LiveStreamingPreferences.php:81
 msgid "Show Source Host:"
-msgstr "Afficher l'hôte de la source :"
+msgstr "Hôte source de l'émission :"
 
 #: application/forms/LiveStreamingPreferences.php:88
 msgid "Show Source Port:"
-msgstr "Afficher le port de la source :"
+msgstr "Port source de l'émission :"
 
 #: application/forms/LiveStreamingPreferences.php:95
 msgid "Show Source Mount:"
-msgstr "Afficher le point de montage de la source :"
+msgstr "Point de montage de l'émission :"
 
 #: application/forms/Login.php:78
 msgid "Login"
