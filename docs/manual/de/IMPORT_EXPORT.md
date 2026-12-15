@@ -12,7 +12,7 @@
 > Sendeplans über den Dialog „Neue Sendung", eine Sendung nach der
 > anderen, und das Abtippen beim Umzug auf ein neues RASTATIME.
 
-Die Seite hat zwei Hälften. **Export** schreibt die vorhandenen Objekte
+Die Seite hat zwei Hälften. **Exportieren** schreibt die vorhandenen Objekte
 als CSV (Smart Blocks als JSON). **Import** nimmt solche Dateien
 zurück — ein ZIP-Bündel mit allem oder eine einzelne Datei eines
 Typs — und zeigt immer zuerst eine **Vorschau**: Jede Zeile wird

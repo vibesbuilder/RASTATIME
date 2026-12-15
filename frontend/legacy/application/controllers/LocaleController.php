@@ -545,8 +545,8 @@ final class LocaleController extends Zend_Controller_Action
             // Datatables:
             'No data available in table' => _('No data available in table'),
             '(filtered from _MAX_ total entries)' => _('(filtered from _MAX_ total entries)'),
-            ': activate to sort column ascending',
-            ': activate to sort column descending',
+            ': activate to sort column ascending' => _(': activate to sort column ascending'),
+            ': activate to sort column descending' => _(': activate to sort column descending'),
             // End of datatables
 
             // New entries from .js	"" => _(""),
@@ -650,6 +650,127 @@ final class LocaleController extends Zend_Controller_Action
             'Offline' => _('Offline'),
             'Nothing scheduled' => _('Nothing scheduled'),
             "Click 'Add' to create one now." => _("Click 'Add' to create one now."),
+
+            // RASTATIME 2026-12-15 - strings the JS asks for that the dictionary
+            // lacked (they showed in English in every language)
+            // common/common.js
+            ': activate to sort column ascending' => _(': activate to sort column ascending'),
+            ': activate to sort column descending' => _(': activate to sort column descending'),
+            'Selected file is too large' => _('Selected file is too large'),
+            'File format is not supported' => _('File format is not supported'),
+            '(untitled show)' => _('(untitled show)'),
+            'Line-In' => _('Line-In'),
+            'for show' => _('for show'),
+            'is not currently reachable.' => _('is not currently reachable.'),
+            'Liquidsoap uses' => _('Liquidsoap uses'),
+            '(threshold' => _('(threshold'),
+            'Restart PLAYOUT, then LIQUIDSOAP, in a quiet moment.' => _('Restart PLAYOUT, then LIQUIDSOAP, in a quiet moment.'),
+            'no output device' => _('no output device'),
+            'Main Output: Liquidsoap plays to' => _('Main Output: Liquidsoap plays to'),
+            'instead of' => _('instead of'),
+            'Restart PLAYOUT, then LIQUIDSOAP.' => _('Restart PLAYOUT, then LIQUIDSOAP.'),
+            'Liquidsoap keeps restarting (crash loop)' => _('Liquidsoap keeps restarting (crash loop)'),
+            'Liquidsoap is not running' => _('Liquidsoap is not running'),
+            'Recent PIDs' => _('Recent PIDs'),
+            'Check liquidsoap.log (Main Output device?), then restart PLAYOUT, then LIQUIDSOAP.' => _('Check liquidsoap.log (Main Output device?), then restart PLAYOUT, then LIQUIDSOAP.'),
+            'Media library location' => _('Media library location'),
+            'is not writable' => _('is not writable'),
+            'is missing' => _('is missing'),
+            'Check the drive, then Settings → Local Machine.' => _('Check the drive, then Settings → Local Machine.'),
+            'Tomorrow' => _('Tomorrow'),
+            // library/events/library_showbuilder.js
+            'Add to show' => _('Add to show'),
+            // library/library.js
+            'Playlist / Block' => _('Playlist / Block'),
+            'File Name' => _('File Name'),
+            'All track types' => _('All track types'),
+            'No files found' => _('No files found'),
+            'No playlists found' => _('No playlists found'),
+            'No smart blocks found' => _('No smart blocks found'),
+            // library/plupload.js
+            'Pending import' => _('Pending import'),
+            'Import failed.' => _('Import failed.'),
+            'Unknown' => _('Unknown'),
+            'Clear' => _('Clear'),
+            'Error: The file could not be deleted. Please try again later.' => _('Error: The file could not be deleted. Please try again later.'),
+            'Showing 0 to 0 of 0 uploads' => _('Showing 0 to 0 of 0 uploads'),
+            'Showing _START_ to _END_ of _TOTAL_ uploads' => _('Showing _START_ to _END_ of _TOTAL_ uploads'),
+            '(filtered from _MAX_ total uploads)' => _('(filtered from _MAX_ total uploads)'),
+            // library/podcast.js
+            'Overwrite downloaded podcast episodes\' "Album" and "Creator" metadata tag with the Podcast Name specified above and set the track title to the title of the Podcast Episode. This album name can then be used as a search criteria by a smartblock. ' => _('Overwrite downloaded podcast episodes\' "Album" and "Creator" metadata tag with the Podcast Name specified above and set the track title to the title of the Podcast Episode. This album name can then be used as a search criteria by a smartblock. '),
+            'Episodes expire this many days after download.' => _('Episodes expire this many days after download.'),
+            'Are you sure you want to delete the selected podcasts from your library?' => _('Are you sure you want to delete the selected podcasts from your library?'),
+            'This podcast doesn\'t have any episodes!' => _('This podcast doesn\'t have any episodes!'),
+            'Make sure the RSS feed contains audio items (with enclosure tags).' => _('Make sure the RSS feed contains audio items (with enclosure tags).'),
+            // library/spl.js
+            'Please enter a valid time in seconds. Eg. 0.5' => _('Please enter a valid time in seconds. Eg. 0.5'),
+            'Stereo' => _('Stereo'),
+            'Mono' => _('Mono'),
+            'Custom mapping' => _('Custom mapping'),
+            'Untitled Playlist' => _('Untitled Playlist'),
+            'Untitled Smart Block' => _('Untitled Smart Block'),
+            'Playlist saved.' => _('Playlist saved.'),
+            'Saving failed' => _('Saving failed'),
+            'Please check the server logs.' => _('Please check the server logs.'),
+            '%s is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn\'t \'watched\' anymore.' => _('%s is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn\'t \'watched\' anymore.'),
+            // nowplaying/lang-timezone-setup.js
+            'Not Now' => _('Not Now'),
+            'OK' => _('OK'),
+            // nowplaying/register.js
+            'Yes, help %s' => _('Yes, help %s'),
+            // playlist/smart_blockbuilder.js
+            'or' => _('or'),
+            'and' => _('and'),
+            'before' => _('before'),
+            'after' => _('after'),
+            'between' => _('between'),
+            // playouthistory/historytable.js
+            'Export as CSV' => _('Export as CSV'),
+            'Export as PDF' => _('Export as PDF'),
+            '(filtered from _MAX_ total tracks)' => _('(filtered from _MAX_ total tracks)'),
+            // preferences/preferences.js
+            'Are you sure you want to delete all the tracks in your library?' => _('Are you sure you want to delete all the tracks in your library?'),
+            // preferences/streamsetting.js
+            'Icecast is not running. Start the RASTATIME-ICECAST service.' => _('Icecast is not running. Start the RASTATIME-ICECAST service.'),
+            'Icecast is running. Start RASTATIME-PLAYOUT and schedule content to go live.' => _('Icecast is running. Start RASTATIME-PLAYOUT and schedule content to go live.'),
+            // schedule/add-show.js
+            'Warning: All other repetitions of this show will have their contents replaced to match the show you selected \'Edit Show\' with.' => _('Warning: All other repetitions of this show will have their contents replaced to match the show you selected \'Edit Show\' with.'),
+            'Are you sure you want to delete the current logo?' => _('Are you sure you want to delete the current logo?'),
+            'Select a template' => _('Select a template'),
+            'Pick a template first.' => _('Pick a template first.'),
+            'Could not load template.' => _('Could not load template.'),
+            'Template applied: ' => _('Template applied: '),
+            'A template with this name already exists. Overwrite?' => _('A template with this name already exists. Overwrite?'),
+            'Save cancelled.' => _('Save cancelled.'),
+            'Saved as template: ' => _('Saved as template: '),
+            // schedule/schedule-fc6.js
+            'Show has an automatic playlist' => _('Show has an automatic playlist'),
+            'Show is partially filled' => _('Show is partially filled'),
+            // showbuilder/builder.js
+            'Airtime is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn\'t "watched" anymore.' => _('Airtime is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn\'t "watched" anymore.'),
+            'Moving %s' => _('Moving %s'),
+            // showbuilder/tabs.js
+            ' - Metadata Editor' => _(' - Metadata Editor'),
+            // status/service-restart.js
+            'Restarting' => _('Restarting'),
+            'Restart issued in background for' => _('Restart issued in background for'),
+            'The UI will reload shortly to refresh the status.' => _('The UI will reload shortly to refresh the status.'),
+            'Restart successful for' => _('Restart successful for'),
+            'Status will refresh on next poll.' => _('Status will refresh on next poll.'),
+            'Restart failed for' => _('Restart failed for'),
+            'unknown error' => _('unknown error'),
+            'Restart request failed:' => _('Restart request failed:'),
+            'Restarting all RASTATIME services. The UI will be unreachable for a few seconds and then reload.' => _('Restarting all RASTATIME services. The UI will be unreachable for a few seconds and then reload.'),
+            'Restarting Apache will make the UI unreachable for ~10 seconds.  The page will auto-reload.  Continue?' => _('Restarting Apache will make the UI unreachable for ~10 seconds.  The page will auto-reload.  Continue?'),
+            'This will restart EVERY RASTATIME service in the background.  Audio output will briefly drop, the UI will be unreachable for ~10 seconds, and the page will auto-reload.  Continue?' => _('This will restart EVERY RASTATIME service in the background.  Audio output will briefly drop, the UI will be unreachable for ~10 seconds, and the page will auto-reload.  Continue?'),
+            // widgets/table.js
+            'You don\'t have permission to view this resource.' => _('You don\'t have permission to view this resource.'),
+            // user/user.js
+            'No users were found.' => _('No users were found.'),
+            'No users found' => _('No users found'),
+            'No matching users found' => _('No matching users found'),
+            'Showing 0 to 0 of 0 users' => _('Showing 0 to 0 of 0 users'),
+            '(filtered from _MAX_ total users)' => _('(filtered from _MAX_ total users)'),
         ];
         $this->view->layout()->disableLayout();
         $this->_helper->viewRenderer->setNoRender(true);

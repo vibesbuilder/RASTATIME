@@ -6,7 +6,7 @@
 > Gegenstück zur per-show autoloading Playlist. §8 dieses
 > Kapitels enthält den Seite-an-Seite-Vergleich.
 
-**Auto DJ** ist der Hintergrund-Filler, der die Station auf
+**Auto-DJ** ist der Hintergrund-Filler, der die Station auf
 Sendung hält, während der Operator nicht geplant hat. Er
 arbeitet in zwei komplementären Durchgängen, beide
 vollautomatisch, sobald aktiviert:
@@ -51,7 +51,7 @@ ab.
 
 ## 2. Auto DJ aktivieren
 
-Einstellungen → **Auto DJ**.
+Einstellungen → **Auto-DJ**.
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
@@ -297,13 +297,13 @@ einer Episode ist, bleibt das Ende der Sendung still (2026-11-11:
 eine Podcast-Folge ließ 30,8 s frei, der kürzeste spielbare
 Musiktitel war 40 s lang - 31 s Stille und ein Dead-Air-Alarm).
 
-**Einstellungen → Auto DJ → Buffer Track** schließt solche Lücken:
+**Einstellungen → Auto-DJ → Puffer-Track** schließt solche Lücken:
 
 | Feld | Bedeutung |
 |---|---|
-| **Buffer Playlist** | Eine Playlist mit langen Titeln, die so produziert sind, dass man sie jederzeit ausblenden kann (ein Musikbett, ein Ambient-Stück, jeweils mehrere Minuten). **— No buffer track —** schaltet die Funktion aus. Unter dem Feld zeigt die Seite, wie viele spielbare Titel die Playlist hat und welcher der längste ist, oder eine Warnung, wenn keiner lang genug ist. |
-| **Maximum Gap (s)** | Der Puffer-Track füllt Lücken von mehr als 5 s und höchstens dieser Länge (6-600 s, Standard 60). Größere Lücken bleiben Sache der Auto-DJ-Playlist. |
-| **At the End of the Show** | **Cut**: Der Puffer-Track endet am Sendungsende mit dem Show-Crossfade aus Einstellungen → Allgemein. **Fade Out**: Er wird über die **Fade Out Duration** (0,5-3 s) ausgeblendet und endet am Sendungsende. |
+| **Puffer-Playlist** | Eine Playlist mit langen Titeln, die so produziert sind, dass man sie jederzeit ausblenden kann (ein Musikbett, ein Ambient-Stück, jeweils mehrere Minuten). **— Kein Puffer-Track —** schaltet die Funktion aus. Unter dem Feld zeigt die Seite, wie viele spielbare Titel die Playlist hat und welcher der längste ist, oder eine Warnung, wenn keiner lang genug ist. |
+| **Maximale Lücke (s)** | Der Puffer-Track füllt Lücken von mehr als 5 s und höchstens dieser Länge (6-600 s, Standard 60). Größere Lücken bleiben Sache der Auto-DJ-Playlist. |
+| **Am Ende der Sendung** | **Schnitt**: Der Puffer-Track endet am Sendungsende mit dem Show-Crossfade aus Einstellungen → Allgemein. **Fade Out**: Er wird über die **Fade-Out-Dauer (s)** (0,5-3 s) ausgeblendet und endet am Sendungsende. |
 
 So funktioniert es:
 

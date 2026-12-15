@@ -107,7 +107,7 @@ nur Admins sehen ihn.
 
 Bearbeiten Sie eine Sendung (Kalender → Rechtsklick → **Sendung
 bearbeiten**, oder eine neue Sendung) und öffnen Sie den Abschnitt
-**Archivierung** zwischen **Who** und **Style** - wie die anderen
+**Archivierung** zwischen **Wer** und **Stil** - wie die anderen
 Abschnitte ist er zunächst zugeklappt; klicken Sie auf seine
 Überschrift.  Die Werte gelten für jede Episode der Sendung, solange
 eine Episode keine eigenen setzt.
@@ -143,7 +143,7 @@ beantwortet sie:
 nicht-kommerziell; *Gemeinfrei* behält keinerlei Rechte.
 
 Die Zahl der Teilnehmenden steht nicht mehr in diesem Abschnitt (seit
-2026-11-04): Sie steht im Abschnitt **What**, unter **Eigenproduktion**,
+2026-11-04): Sie steht im Abschnitt **Was**, unter **Eigenproduktion**,
 als **Moderierende** (Hosts involved, 0-999; bis 2026-11-07 *Anzahl
 Teilnehmende*) und erscheint, sobald **Eigenproduktion** angehakt ist -
 sie zählt in Statistiken → Teilnehmende (§6).
@@ -414,13 +414,13 @@ Archiv-Status** (§7).
 
 **Statistiken → Teilnehmende** zählt die Teilnehmenden je
 Eigenproduktion und Jahr (Stationszeit) - die Zahlen für die
-Jahresstatistik.  Nur Sendungen mit **Eigenproduktion** (Sendung ändern
-→ What) zählen.  Eine Sendung, deren Häkchen entfernt wird, behält ihre
+Jahresstatistik.  Nur Sendungen mit **Eigenproduktion** (Sendung bearbeiten
+→ Was) zählen.  Eine Sendung, deren Häkchen entfernt wird, behält ihre
 Zahlen, bleibt aber außen vor.
 
 Seit 2026-11-07 folgt die Zählung den Menschen, nicht den Episoden:
 
-* **Moderierende** (Hosts involved; Sendung ändern → What, direkt unter
+* **Moderierende** (Hosts involved; Sendung bearbeiten → Was, direkt unter
   **Eigenproduktion**) sind die Menschen, die in jeder Episode dieselben
   sind.  Sie zählen **einmal je Sendung und Jahr**, egal wie viele
   Episoden gesendet wurden.

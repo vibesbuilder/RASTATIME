@@ -244,7 +244,7 @@ class Application_Form_EditAudioMD extends Zend_Form
         // Add track number field
         $track_number = new Zend_Form_Element('track_number');
         $track_number->class = 'input_text';
-        $track_number->setLabel('Track Number:')
+        $track_number->setLabel(_('Track Number:'))
             ->setFilters(['StringTrim'])
             ->setValidators([new Zend_Validate_Int()]);
         $this->addElement($track_number);
@@ -445,20 +445,20 @@ class Application_Form_EditAudioMD extends Zend_Form
 
         $cueIn = new Zend_Form_Element_Text('cuein');
         $cueIn->class = 'input_text cuein_' . $p_id;
-        $cueIn->setLabel('Cue In:');
+        $cueIn->setLabel(_('Cue In:'));
         $cueInValidator = Application_Form_Helper_ValidationTypes::overrideRegexValidator(
             $validCuePattern,
-            _(sprintf('Specify cue in time in the format %s', '(hh:mm:)ss(.dddddd)'))
+            sprintf(_('Specify cue in time in the format %s'), '(hh:mm:)ss(.dddddd)')
         );
         $cueIn->setValidators([$cueInValidator]);
         $this->addElement($cueIn);
 
         $cueOut = new Zend_Form_Element_Text('cueout');
         $cueOut->class = 'input_text cueout_' . $p_id;
-        $cueOut->setLabel('Cue Out:');
+        $cueOut->setLabel(_('Cue Out:'));
         $cueOutValidator = Application_Form_Helper_ValidationTypes::overrideRegexValidator(
             $validCuePattern,
-            _(sprintf('Specify cue out time in the format %s', '(hh:mm:)ss(.dddddd)'))
+            sprintf(_('Specify cue out time in the format %s'), '(hh:mm:)ss(.dddddd)')
         );
         $cueOut->setValidators([$cueOutValidator]);
         $this->addElement($cueOut);

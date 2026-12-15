@@ -34,7 +34,7 @@ $baseUrl = Config::getBasePath();
             </div>
         </div>
         <div>
-            <a href="#" class="delete-artwork" data-id="<?php echo ($this->id); ?>" style="font-size: 11px;">Remove</a>
+            <a href="#" class="delete-artwork" data-id="<?php echo ($this->id); ?>" style="font-size: 11px;"><?php echo _("Remove"); ?></a>
         </div>
     </div>
   </div>
@@ -178,7 +178,7 @@ $baseUrl = Config::getBasePath();
         <div class="row">
           <div class="col-sm-7">
             <div class="btn-toolbar track-toolbar">
-              <div class="btn-group" title="Play Controls">
+              <div class="btn-group" title="<?php echo _("Play Controls"); ?>">
                 <button class="btn btn-control-player btn-new control-play-btn" id="track-play-<?php echo $this->id; ?>" onClick="wavesurfer['t<?php echo $this->id; ?>'].playPause();" style="background-color:#555555; border-top-left-radius: 5px; border-bottom-left-radius: 5px;">
                   <i class="icon-white icon-play"></i>
                 </button>
@@ -186,13 +186,13 @@ $baseUrl = Config::getBasePath();
                   <i class="icon-white icon-step-backward"></i>
                 </button>
               </div>
-              <div class="btn-group" title="Playhead">
+              <div class="btn-group" title="<?php echo _("Playhead"); ?>">
                 <div class="btn track-timer" style="border-radius: 5px">
                   <input class="track-timer-input" id="tracktimerinput-<?php echo $this->id; ?>" val="0.000" style="font-size:15px; font-weight:500;"/>
                 </div>
               </div>
 
-              <div class="btn-group" title="Cue Controls">
+              <div class="btn-group" title="<?php echo _("Cue Controls"); ?>">
                 <img src="<?php echo $baseUrl.'css/img/icon_cut_white.png';?>" style="top:6px;margin-right:5px;">
                 <button class="btn btn-control-player btn-new" id="cuein-set-<?php echo $this->id; ?>" style="background-color:#00e640; border-top-left-radius: 5px; border-bottom-left-radius: 5px;">
                   <i class="icon-white icon-chevron-right"></i>
@@ -202,7 +202,7 @@ $baseUrl = Config::getBasePath();
                 </button>
               </div>
 
-              <div class="btn-group pull-right zoom-container" title="Zoom">
+              <div class="btn-group pull-right zoom-container" title="<?php echo _("Zoom"); ?>">
                 <i class="icon-white icon-zoom-out" style="margin-top: -24px;"></i>
                 <input id="zoom-slider-<?php echo $this->id; ?>" class="input-slider" data-height="26" data-width="120" data-action="zoom-<?php echo $this->id; ?>" type="range"  min="20" max="290" data-sprites="50" data-src="<?php echo $baseUrl.'css/images/slider.png'; ?>" value="0" />
                 <i class="icon-white icon-zoom-in" style="margin-top: -24px;"></i>

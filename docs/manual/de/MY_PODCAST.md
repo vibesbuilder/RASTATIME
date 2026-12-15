@@ -23,18 +23,18 @@ Veröffentlichen dürfen Program Manager und Admins (siehe
 1. Öffnen Sie unter **Tracks** das Kontextmenü des Tracks und wählen
    Sie **Publish...**.  Der Veröffentlichungs-Dialog öffnet sich in
    einem eigenen Tab.
-2. Haken Sie unter **Publish to:** **My Podcast** an.
+2. Haken Sie unter **Veröffentlichen bei:** **My Podcast** an.
 3. Optional: Tragen Sie bei **Published until:** den letzten Tag ein,
    an dem der Track im Podcast bleibt (JJJJ-MM-TT, oder wählen Sie ihn
    im Kalender, der sich öffnet).  Leer lassen heißt: ohne Ende.  Das
    früheste Datum ist heute.
 4. Klicken Sie auf **Publish**.
 
-Der Track erscheint nun im selben Dialog unter **Published on:**, mit
+Der Track erscheint nun im selben Dialog unter **Veröffentlicht bei:**, mit
 seinem Datum (oder *no end date*) daneben.
 
 Titel, Urheber und Beschreibung im Feed kommen aus den Metadaten des
-Tracks - **Edit Metadata...** im Dialog öffnet den Track-Editor.
+Tracks - **Metadaten bearbeiten …** im Dialog öffnet den Track-Editor.
 
 ---
 
@@ -46,7 +46,7 @@ Tracks - **Edit Metadata...** im Dialog öffnet den Track-Editor.
   klicken Sie auf **Save date**.  Ein leeres Feld plus **Save date**
   entfernt das Ende - der Track bleibt dann veröffentlicht, bis Sie
   ihn zurückziehen.  Ein Datum in der Vergangenheit wird abgelehnt.
-- **Zurückziehen:** Klicken Sie auf **Unpublish**.  Der Track
+- **Zurückziehen:** Klicken Sie auf **Veröffentlichung zurücknehmen**.  Der Track
   verschwindet sofort aus dem Feed.
 
 ---
@@ -58,7 +58,7 @@ veröffentlicht ist, steht am 31. Dezember noch im Podcast und wird
 **kurz nach Mitternacht** (Zeitzone des Senders) zurückgezogen,
 spätestens etwa sieben Minuten nach 00:00.
 
-Das Zurückziehen wirkt genau wie ein Klick auf **Unpublish**:
+Das Zurückziehen wirkt genau wie ein Klick auf **Veröffentlichung zurücknehmen**:
 
 - die Episode verschwindet aus dem **Feed**;
 - ihr **Download-Link** funktioniert nicht mehr - Podcast-Apps können
@@ -88,13 +88,13 @@ und rechts seine Episoden.
 - **General Fields / iTunes Fields** - Name, Beschreibung, Sprache,
   Autor, Kategorie usw., so wie Podcast-Apps sie anzeigen.  Klicken
   Sie nach Änderungen auf **Save**.
-- **Privacy Settings** - **Public** (jeder mit der Feed-Adresse) oder
+- **Einstellungen Privatsphäre** - **Public** (jeder mit der Feed-Adresse) oder
   **Private** (nur mit der Feed-Adresse, die den Freigabe-Schlüssel
-  enthält).  **Feed URL** und **View Feed** zeigen die Adresse, die
+  enthält).  **Feed URL** und **Feed ansehen** zeigen die Adresse, die
   Sie weitergeben.
 - **Episodenliste** - jeder veröffentlichte Track mit seinem Datum
   **Published until** (leer = ohne Ende).  Markieren Sie Episoden und
-  klicken Sie auf **Unpublish**, um sie zu entfernen.
+  klicken Sie auf **Veröffentlichung zurücknehmen**, um sie zu entfernen.
 
 ---
 

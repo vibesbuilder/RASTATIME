@@ -103,7 +103,7 @@ Titel davor in derselben Playlist werden zum Slot addiert.
 
 ## 3. Rotation: kein Jingle zweimal in einer Sendung
 
-Kombinieren Sie das Kriterium mit **Exclude tracks played lately** (zum
+Kombinieren Sie das Kriterium mit **Schließe zuletzt gespielte Titel aus** (zum
 Beispiel 3 Stunden).  Seit 2026-10-16 zählt dieser Filter auch
 **geplante** Zeilen: Ein Titel, der im Zeitfenster geplant ist - vor
 oder nach dem Slot, einschließlich der Zeilen, die ein früherer Block

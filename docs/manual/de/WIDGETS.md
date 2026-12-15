@@ -27,16 +27,16 @@ Sie sie auf einer externen Seite einbetten.
 
 | Widget | URL | Zweck |
 |---|---|---|
-| **Now Playing — Show** | `/embed/now-playing-show` | Zwei-Zeilen-Text-Widget. Aktueller Sendungsname + verbleibende Dauer; nächster Sendungsname + Start-End-Zeiten. |
-| **Now Playing — Track** | `/embed/now-playing-track` | Zwei-Zeilen-Text-Widget. Aktueller Track "Künstler - Titel" + verbleibende Dauer; nächster Track + Start-End-Zeiten. |
+| **Läuft gerade — Sendung** | `/embed/now-playing-show` | Zwei-Zeilen-Text-Widget. Aktueller Sendungsname + verbleibende Dauer; nächster Sendungsname + Start-End-Zeiten. |
+| **Läuft gerade — Titel** | `/embed/now-playing-track` | Zwei-Zeilen-Text-Widget. Aktueller Track "Künstler - Titel" + verbleibende Dauer; nächster Track + Start-End-Zeiten. |
 | **Next Shows** | `/embed/next-shows` | Listen-Widget. Sendungstitel + chronologische Liste der kommenden Episoden einer wiederkehrenden Sendung. |
 | **Latest Shows** | `/embed/latest-shows` | Listen-Widget. Sendungstitel + umgekehrt-chronologische Liste der letzten Episoden einer wiederkehrenden Sendung. |
 | **On Air Today** | `/embed/on-air-today` | Tages-Grid-Widget. Header-Band + heutige laufende + kommende Sendungen, jede Zeile "HH:MM – HH:MM   Sendungsname (Link)". |
 | **Weekly Schedule** | `/embed/weekly-program` | Sieben-Tage-Tab-Widget. Header mit ◀ / ▶ Wochen-Navigation + Datums-Range-Label; Tagestabs; Zeilenliste pro Tab mit HH:MM – HH:MM + Sendungsname (Link). Optionales Hintergrundbild via `?bg=URL`. |
 | **Multi-View Schedule** | `/embed/multi-view-schedule` | Kalender-Widget basierend auf FullCalendar 6 (lokal gehostet). Operator-umschaltbare Day / 2-Day / Week Views via In-Widget-Buttons oder `?view=`. Show-Slots eingefärbt aus `cc_show.background_color`. Klick → Modal mit Sendungs-Beschreibung + URL-Button. Auto-Scroll zur Now-Linie. |
-| **Track History** | `/embed/track-history` | Tracker-History-Log (letzte 7 Tage). HTML5 Date-Picker + Time-Picker + Now-Button + Pagesize-Dropdown (10/20/50/100). Zeilen "HH:MM - HH:MM Künstler - Titel"; Klick → Modal mit Show-Kontext + URL-Link. Load-More-Button, hart-gecappt bei 1000 Zeilen. |
-| **Stream Player** | `/embed/player` | Listen-Live-Knopf mit Now-Playing-/Next-Zeile und Lautstärkeregler. Karten- und Bottom-Bar-Layout. Wählt den ersten im Browser dekodierbaren Stream, fällt bei Ausfall auf den nächsten zurück. |
-| **Song Request** | `/embed/song-request` | Wunsch-Widget für Hörer: Suchfeld über den ganzen Song-Request-Pool, Liste seiner ersten 500 Titel, je Titel ein Wunsch-Knopf. Einrichtung und Wunsch-Sendungen: [Song Requests](./SONG_REQUESTS.md). |
+| **Titelverlauf** | `/embed/track-history` | Tracker-History-Log (letzte 7 Tage). HTML5 Date-Picker + Time-Picker + Now-Button + Pagesize-Dropdown (10/20/50/100). Zeilen "HH:MM - HH:MM Künstler - Titel"; Klick → Modal mit Show-Kontext + URL-Link. Load-More-Button, hart-gecappt bei 1000 Zeilen. |
+| **Stream-Player** | `/embed/player` | Listen-Live-Knopf mit Now-Playing-/Next-Zeile und Lautstärkeregler. Karten- und Bottom-Bar-Layout. Wählt den ersten im Browser dekodierbaren Stream, fällt bei Ausfall auf den nächsten zurück. |
+| **Musikwünsche** | `/embed/song-request` | Wunsch-Widget für Hörer: Suchfeld über den ganzen Song-Request-Pool, Liste seiner ersten 500 Titel, je Titel ein Wunsch-Knopf. Einrichtung und Wunsch-Sendungen: [Song Requests](./SONG_REQUESTS.md). |
 
 Weitere Widgets sind geplant (siehe [BACKLOG.md](../../../BACKLOG.md)).
 
@@ -235,28 +235,28 @@ Fr. 24. Mai                                 06:00 - 08:00
 ```
 
 - **Titelzeile**: Sendungsname aus `cc_show.name`
-- **Überschrift**: lässt sich ausblenden (Einstellung **Show
-  the show name as heading** oder `?title=0` für eine
-  einzelne Einbettung); die Schriftgröße setzt **Font size
-  (px)** bzw. `?size=`, die Textfarbe **Text color**
-  (Farbwähler; **Theme colors** leert das Feld, dann gilt
+- **Überschrift**: lässt sich ausblenden (Einstellung **Sendungsname
+  als Überschrift zeigen** oder `?title=0` für eine
+  einzelne Einbettung); die Schriftgröße setzt **Schriftgröße
+  (px)** bzw. `?size=`, die Textfarbe **Textfarbe**
+  (Farbwähler; **Theme-Farben** leert das Feld, dann gilt
   wieder das Theme) bzw. `?color=` (seit 2026-11-10)
-- **Fettschrift**: Einstellung **Bold text** bzw. `?bold=1`
+- **Fettschrift**: Einstellung **Fette Schrift** bzw. `?bold=1`
   (seit 2026-11-10)
-- **Schriftart**: Einstellung **Font** - Systemschrift
+- **Schriftart**: Einstellung **Schriftart** - Systemschrift
   (Standard), Archivo, Arial, Verdana, Georgia, Times New
   Roman, Monospace; bzw. `?font=`.  Archivo (SIL Open Font
   License) liegt unter `public/fonts/archivo` auf diesem
   Server, das Widget fragt also kein Schrift-CDN an (seit
   2026-11-10)
-- **Hintergrundfarbe**: Einstellung **Background color**
+- **Hintergrundfarbe**: Einstellung **Hintergrundfarbe**
   (Farbwähler; **Transparent** leert das Feld, dann scheint
   wieder die einbettende Seite durch) bzw. `?bgcolor=` (seit
   2026-11-10)
 - **Listenzeilen**: eine Zeile pro Episode, das Datum links,
   `H:MM - H:MM` rechts
 - **Datumsformat** (seit 2026-11-10): unter Einstellungen →
-  Widgets → Next/Latest Shows → **Date format** für beide
+  Widgets → Nächste/Letzte Show → **Datumsformat** für beide
   Widgets wählbar.  Vier Varianten in der Stationssprache
   (Einstellungen → Allgemein → Standardsprache); auf Deutsch:
   `Di., 15. Dez.` (Standard), `Di, 15. Dez`, `Di, 15.12.`,
@@ -286,12 +286,12 @@ ohne Abwarten der Cache-TTL verschwindet.
 | `theme` | `auto`, `dark`, `light` | `auto` | Wie die Zwei-Zeilen-Widgets — siehe §2. |
 | `cache` | Ganzzahl Sekunden 10..3600 | `60` | Wie die Zwei-Zeilen-Widgets — siehe §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Verhalten des Sendungstitels, wenn breiter als 300 px. |
-| `title` | `0`, `1` | Einstellung **Show the show name as heading** (an) | `0` blendet die Überschrift mit dem Sendungsnamen aus (z. B. auf der Seite der Sendung selbst), `1` zeigt sie.  Ohne Parameter gilt die Einstellung unter Widgets → Next/Latest Shows (seit 2026-11-10). |
-| `size` | Ganzzahl px 10..32 | Einstellung **Font size (px)** (14) | Schriftgröße des ganzen Widgets; Überschrift und Zeilen wachsen mit.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
-| `bold` | `0`, `1` | Einstellung **Bold text** (aus) | `1` setzt die Zeilen fett (die Überschrift eine Stufe kräftiger), `0` normal.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
-| `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | Einstellung **Font** (`system`) | Schriftart des ganzen Widgets.  `archivo` liefert RASTATIME selbst aus (kein Schrift-CDN), die übrigen sind auf praktisch jedem Gerät vorhanden.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
-| `color` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Text color** (leer = Theme-Farben) | Textfarbe des ganzen Widgets, ersetzt die Theme-Farben; der Leer-Text nutzt sie zu 70 %.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
-| `bgcolor` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Background color** (leer = transparent) | Hintergrund des ganzen iframes; ohne Farbe scheint die einbettende Seite durch.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `title` | `0`, `1` | Einstellung **Sendungsname als Überschrift zeigen** (an) | `0` blendet die Überschrift mit dem Sendungsnamen aus (z. B. auf der Seite der Sendung selbst), `1` zeigt sie.  Ohne Parameter gilt die Einstellung unter Widgets → Nächste/Letzte Show (seit 2026-11-10). |
+| `size` | Ganzzahl px 10..32 | Einstellung **Schriftgröße (px)** (14) | Schriftgröße des ganzen Widgets; Überschrift und Zeilen wachsen mit.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `bold` | `0`, `1` | Einstellung **Fette Schrift** (aus) | `1` setzt die Zeilen fett (die Überschrift eine Stufe kräftiger), `0` normal.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | Einstellung **Schriftart** (`system`) | Schriftart des ganzen Widgets.  `archivo` liefert RASTATIME selbst aus (kein Schrift-CDN), die übrigen sind auf praktisch jedem Gerät vorhanden.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `color` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Textfarbe** (leer = Theme-Farben) | Textfarbe des ganzen Widgets, ersetzt die Theme-Farben; der Leer-Text nutzt sie zu 70 %.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `bgcolor` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Hintergrundfarbe** (leer = transparent) | Hintergrund des ganzen iframes; ohne Farbe scheint die einbettende Seite durch.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `timezone` | beliebige Standard-Zeitzone | Stations-Standard | Alle Zeiten in dieser Zone gerendert. |
 
 > **Tipp.** Wählen Sie die Sendung aus dem Dropdown auf der
@@ -634,7 +634,7 @@ Load-More-Footer reinpassen):
 
 **Zeilen-Format**: `HH:MM - HH:MM Artist - Title` — Start + End-Zeit links in Tabular-Numerics, dann Artist / Title in **fett**.
 
-**Einstellungs-Seite** unter *Widgets → Track History* enthält zusätzlich den **Exclude short tracks**-Checkbox + zugehöriges **Sekunden-Feld** (Auto-Expiry-Stil — Sekunden-Feld erscheint nur wenn Checkbox aktiv).
+**Einstellungs-Seite** unter *Widgets → Titelverlauf* enthält zusätzlich die Checkbox **Kurze Titel auslassen** + zugehöriges **Sekunden-Feld** (Auto-Expiry-Stil — Sekunden-Feld erscheint nur wenn Checkbox aktiv).
 
 > **7-Tage-Cap-Begründung.**  Das Widget ist für "was hat
 > gerade gespielt"-Neugier gedacht, nicht als
@@ -686,7 +686,7 @@ Quelle: `cc_playout_history` LEFT JOIN `cc_files` LEFT JOIN
    "Show Source".
 
 Label für Arten 5+6 konfigurierbar unter Settings →
-Widgets → Track History → "Line-Input label".  Art 3
+Widgets → Titelverlauf → "Line-Input label".  Art 3
 nutzt stattdessen den per-Line-In `name` aus
 `rastatime_linein`, den der Operator in der Line-In-
 Library setzt.
@@ -697,7 +697,7 @@ Episoden-Bindung wird der Show-Kontext-Block ausgeblendet.
 
 ### Einstellungs-Seite
 
-**Einstellungen → Widgets → Track History** enthält:
+**Einstellungen → Widgets → Titelverlauf** enthält:
 - Operator-konfigurierbares Empty-State-Label,
 - **Load more button text** — die Beschriftung des
   Load-More-Knopfs (leer = übersetzter Standard der
@@ -765,7 +765,7 @@ beschreibt dieses Kapitel in §6.
   letzten Wunsch, die Wunsch-Sendungen (Sendungen, deren
   Autoloading-Playlist einen Smart Block mit *Use requests* enthält)
   und ob Cover angezeigt werden (Public RASTATIME API);
-- **Listener texts** (seit 2026-11-14): je Text des Widgets ein Feld -
+- **Texte für Hörer** (seit 2026-11-14): je Text des Widgets ein Feld -
   Suchfeld, Laden, leerer Pool, keine Treffer, die beiden Hinweise,
   der Knopf, die vier Antworten und „nicht verfügbar“.  Ein leeres
   Feld behält den Standardtext, der grau im Feld steht;
@@ -822,7 +822,7 @@ Dieselbe Einstellungs-Seite enthält auch:
 Die Next-Shows / Latest-Shows Widgets haben eine eigene
 Labels-Seite unter:
 
-**Einstellungen → Widgets → Next/Latest Shows**
+**Einstellungen → Widgets → Nächste/Letzte Show**
 
 | Einstellungs-Label | Standard-Wert |
 |---|---|
@@ -884,7 +884,7 @@ Zwei Widgets können das Cover des laufenden Titels zeigen:
 
 | Widget | Standard | So ändern Sie es |
 |---|---|---|
-| Stream Player | per Checkbox **Show cover artwork** unter Settings → Widgets → Player (ab Werk an) | je Einbettung: `?art=on` / `?art=off` |
+| Stream Player | per Checkbox **Cover anzeigen** unter Settings → Widgets → Player (ab Werk an) | je Einbettung: `?art=on` / `?art=off` |
 | Now Playing — Track | **aus** | je Einbettung: `?art=on` |
 
 Die Player-Checkbox ist eine gespeicherte Einstellung und gilt damit

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.195
-Date: 2026-12-14
+Draft version: 0.196
+Date: 2026-12-15
 
 > **Revision history**
+> - **0.196 (2026-12-15)** - Legacy interface fully German: the template texts upstream's
+>   extraction never collected are in the German catalog, the JS dictionary has every text the
+>   JS asks for, new checker `frontend/legacy/scripts/i18n_check.py` + test (§23.164).
 > - **0.195 (2026-12-14)** - Legacy PHP formats numbers with a decimal point in every interface
 >   language: under German, French or Spanish the track editor wrote the cue points as
 >   `00:00:00,000000` and every save failed with 500 (§23.163).
@@ -14505,3 +14508,68 @@ language applied, `LC_NUMERIC` C, the track editor's save path with
 unchanged cue points inside a rolled-back transaction - 8/8 under
 `de_DE`, `fr_FR`, `es_ES` and `en_US`.
 
+### 23.164 Legacy Interface: German Complete, Template Texts and JS Dictionary (2026-12-15)
+
+**Why.**  An operator using the German interface reported about 120
+texts that were English or wrongly translated - smart block options,
+the widgets pages, Auto DJ, Backup, Show Templates, playout history,
+podcasts, users, track types.  The cause was older than RASTATIME:
+upstream's `locale/Makefile` extracted with
+`find $(SRC) -name "*.phtml" -o -name "*.php" -type f -print0`; without
+parentheses `-print0` binds only to the `.php` test, so no `.phtml`
+template was ever extracted, and `msgmerge` marked template texts
+obsolete (`#~`).  The catalogs came in that state with the baseline
+import (2026-04-24).  Counted against the code: 2,834 gettext texts in
+legacy PHP, templates and menu labels, 635 of them without an active
+German translation (112 of these only as obsolete entries); French and
+Spanish have the same gap.  Separately, 99 `$.i18n._('...')` texts of
+the legacy JS were missing from the dictionary
+`LocaleController::generalTranslationTableAction`, so they stayed
+English in every language.
+
+**Design.**
+- `frontend/legacy/scripts/i18n_check.py <lang> [--list]` reads the code
+  itself: `_()` / `gettext()` literals in `application/**/*.php|phtml`
+  (comment lines skipped) plus the `label` entries of
+  `configs/navigation.php` (translated at render time in `menu.phtml`),
+  and compares them with the active, non-fuzzy entries of the catalog.
+  A second check lists `$.i18n._()` texts of the JS and of inline
+  template scripts that the JS dictionary lacks (a short allow-list for
+  separators and the table base class placeholder).  Exit 1 on any gap.
+- German catalog: 642 entries written - 7 changed, 112 obsolete ones
+  revived, 523 new.  Sie-form as in the rest of the catalog; operator
+  wording where given (e.g. *Sendungen Hörerstatistiken*, *Darstellung*,
+  *Sendung bearbeiten*, *Musikwünsche*); the range modifier stays
+  *bis* (`is in the range X to Y`).
+- JS dictionary: 99 texts added, grouped by JS file; two keyless entries
+  (`': activate to sort column ascending'` / `descending`) got their key.
+- Code, so that texts can be translated at all: sentences around a form
+  input are one msgid with `%s` (*Exclude tracks played in the last %s
+  minutes*, artists likewise - German needs words after the number);
+  `ngettext` in the smart block preview became two msgids (the catalogs
+  carry no plural forms); `_(sprintf(...))` in the track editor became
+  `sprintf(_(...))`; the Auto DJ page's inline JS gets its texts from PHP
+  gettext via `json_encode`; a few bare texts in templates (*Remove*,
+  *seconds*, *to*, titles, the permission page, system status) are
+  wrapped; a template text with `D:\rastatime-backups` now escapes its
+  backslash.
+- `locale/Makefile`: `find` with parentheses, domain `rastatime`.
+- German manual: bold English labels that are German now follow the
+  interface (77 places in 15 chapters, plus menu paths in WIDGETS).
+
+**Rollout.**  Templates and the JS dictionary live at once (OPcache
+off); the new `.mo` only after a restart of RASTATIME-APACHE (PHP caches
+the catalog per process).  No migration, no setting.
+
+**Risk.**  Low.  Texts only; every changed template renders under
+German in the probe, placeholders checked by the test.  English is
+untouched (msgids unchanged except the sentence merges).  Fallback: tag
+`live-2026-12-15`.
+
+**Checks.**  `tests/unit/test_legacy_i18n_german.py` (4 new: no German
+gap, no JS dictionary gap, placeholders `%s` / `%1$s` / `_TOTAL_` /
+`{shown}` kept, tracked `.mo` = compiled `.po`).  Probe
+`C:/Temp/optd/i18n_de_probe.php`: Auto DJ, Backup, smart block form and
+preview, permission page, track editor, system status and the JS
+dictionary rendered with German, 19/19.  Open: French 638 and Spanish
+637 texts without translation (same checker).

@@ -15,7 +15,7 @@ Seiten:
 | **Playout History** | Was hat die Station tatsächlich gesendet, Minute für Minute? |
 | **History Templates** | Welche Spalten soll das Sendeprotokoll aufzeichnen und exportieren? |
 | **Listener Stats** | Wie viele Hörer waren je Stream verbunden, im Zeitverlauf? |
-| **Show Listener Stats** | Wie hat jede *Sendung* bei den Hörerzahlen abgeschnitten? |
+| **Sendungen Hörerstatistiken** | Wie hat jede *Sendung* bei den Hörerzahlen abgeschnitten? |
 | **Music by Country** (Musik nach Land) | Woher kommt die gesendete Musik (Musikquote)? Je ein Jahr, CSV. Siehe § 7 (seit 2026-11-08). |
 | **Programme Minutes** (Sendeminuten) | Wie viele Minuten Eigenproduktion liefen in einem Jahr auf Sendung? Je ein Jahr, CSV. Siehe § 5 (seit 2026-11-03; bis 2026-11-04 Teil des „Jahresberichts"). |
 | **People Involved** (Teilnehmende) | Wie viele Menschen haben die Eigenproduktionen des Senders in einem Jahr gemacht? Siehe § 6 und [Archivierung](./ARCHIVING.md) § 6 (seit 2026-11-03, eigener Menüeintrag seit 2026-11-04). |
@@ -45,15 +45,15 @@ Darunter drei Tabs (DJs sehen nur den dritten, mit den Sendungen,
 deren Host sie sind; dort legen sie Einträge an, bearbeiten und
 löschen sie - Program Manager und Admins bearbeiten jeden Eintrag):
 
-* **Log Sheet** — das rohe Sendeprotokoll, eine Zeile pro
+* **Protokoll** — das rohe Sendeprotokoll, eine Zeile pro
   gespieltem Element, mit Start-/Endzeit und den
   Metadaten-Spalten, die Ihr aktives Template definiert (siehe
   §2). Diese Ansicht exportieren Sie für
   Verwertungsgesellschaften.
-* **File Summary** — dasselbe Zeitfenster aggregiert **pro
+* **Dateiüberblick** — dasselbe Zeitfenster aggregiert **pro
   Track**: wie oft jede Datei im Zeitraum lief. Nach jeder Spalte
   sortierbar.
-* **Show Summary** — dasselbe Zeitfenster gruppiert **pro
+* **Sendungsüberblick** — dasselbe Zeitfenster gruppiert **pro
   Episode**. Eine Sendung aufklappen zeigt, was darin
   lief.
 
@@ -88,7 +88,7 @@ anzeigen. Es gibt zwei Template-Arten — **Log Sheet Template** und
 aktive Standard-Template.
 
 Felder nach Name und Typ (String / Integer / Datum …) hinzufügen,
-ordnen, dann **Set Default Template**. Neue History-Zeilen
+ordnen, dann **Als Standardvorlage setzen**. Neue History-Zeilen
 zeichnen die Felder des Templates auf, das *zum Sendezeitpunkt*
 aktiv ist; ein Template-Wechsel schreibt alte Zeilen nicht um.
 
@@ -117,14 +117,14 @@ Aggregator erscheinen als **eine** Verbindung.
 > konfigurierten Icecast-Servers mit den Admin-Zugangsdaten aus
 > der jeweiligen Stream-Konfiguration ab und speichert einen
 > Datenpunkt pro Mount in `cc_listener_count`. Abgefragt werden
-> nur Streams, deren **Admin Password** in **Settings → Streams**
+> nur Streams, deren **Admin-Passwort** in **Settings → Streams**
 > gesetzt ist; Streams ohne Passwort werden mit einer Warnung in
 > `logs/playout.log` übersprungen.
 > *(Unter Windows wiederhergestellt in RASTATIME 2026-08-30 — auf
 > früheren Builds blieb dieses Diagramm leer, weil kein Collector
 > lief.)*
 
-**Stream Data Collection Status** (der Kasten rechts, seit
+**Status der Stream-Datenerfassung** (der Kasten rechts, seit
 26.10.2026): eine Zeile je aktivem Stream mit seinem Mount.  **OK**
 heißt, die letzte Abfrage hat geklappt.  Sonst nennt die Zeile Ursache
 und Zeitpunkt: Icecast lehnt Admin-Benutzer/Passwort ab (prüfen Sie sie
@@ -140,7 +140,7 @@ ihn keine Statistik erfasst wird.
 
 1. Der Dienst **RASTATIME-PLAYOUT** läuft nicht (er beherbergt
    den Collector).
-2. Das **Admin Password** des Streams in **Settings → Streams**
+2. Das **Admin-Passwort** des Streams in **Settings → Streams**
    ist leer oder falsch — prüfen Sie `logs/playout.log` auf eine
    Skip-Warnung oder HTTP 401.
 3. Sie betrachten einen Zeitraum vor Beginn der Statistik-Erfassung

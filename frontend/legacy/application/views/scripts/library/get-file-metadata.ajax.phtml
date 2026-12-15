@@ -198,7 +198,7 @@ foreach ($this->md as $key => &$value) {
                         <td class='file-md-qtip-criteria-width-small file-md-qtip-nowrap'><?php echo $crit["modifier"] ?></td>
                         <td class='file-md-qtip-criteria-width file-md-qtip-nowrap'><?php echo $crit["value"] ?>
                             <?php if (isset($crit["extra"])) { ?>
-                                to <?php echo $crit["extra"] ?></td>
+                                <?php echo _("to"); ?> <?php echo $crit["extra"] ?></td>
                     <?php } ?>
                     </tr>
                 <?php endforeach; ?>

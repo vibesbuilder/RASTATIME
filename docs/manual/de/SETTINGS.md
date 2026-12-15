@@ -28,8 +28,8 @@ Linke Navigation → **Einstellungen** öffnet das Untermenü:
 | **Lokale Maschine** | Soundkarte, Import-Ordner und -Format, Aufnahme-Ordner und -Format, Speicherort der Bibliothek. | Admin | [Lokale Maschine](./LOCAL_MACHINE.md) |
 | **Track-Typen** | Track-Typen mit ihren Vorgaben für Crossfade, Crossover und Stream-Metadaten sowie ihrer Cue-Punkt-Analyse beim Import. | Admin | [Bibliothek](./LIBRARY.md) |
 | **Show-Typen** | Die Show-Typen für Sendung bearbeiten → What → **Show-Typ** und die Auswertungen (seit 2026-11-16, siehe unten). | Admin | Dieses Kapitel §1 |
-| **Auto DJ** | Lückenfüller und Auffüllen unvollständiger Sendungen. | Program Manager, Admin | [Auto DJ](./AUTO_DJ.md) |
-| **Show Templates** | Übersicht der gespeicherten Show-Vorlagen: umbenennen, löschen. | Program Manager, Admin | [Sendungs-Vorlagen](./SHOW_TEMPLATES.md) |
+| **Auto-DJ** | Lückenfüller und Auffüllen unvollständiger Sendungen. | Program Manager, Admin | [Auto DJ](./AUTO_DJ.md) |
+| **Sendungsvorlagen** | Übersicht der gespeicherten Show-Vorlagen: umbenennen, löschen. | Program Manager, Admin | [Sendungs-Vorlagen](./SHOW_TEMPLATES.md) |
 | **Archivierung** | Produzenten der Sendungen - je eine Person oder ein Team (Name, optional Login; einer je Sendung, unter Archivierung gewählt); für Admins darunter die cba.media-Benutzer, unter denen die Sendungen archiviert werden (Benutzername, Anwendungspasswort), Verbindungstest, Upload-Grenze, Wartezeit des automatischen Archivierens. Bis 2026-11-03 zwei Einträge, *Redaktionsteam* und *CBA-Konten*. | Program Manager (Produzenten), Admin | [Archivierung](./ARCHIVING.md) |
 | **Alarme** | Meldungen per E-Mail und Telegram bei Stille (Dead Air), ausgefallenen Diensten und Preflight-Warnungen; je Kanal ein Schalter. Seit 2026-11-03; seit 2026-11-04 unter Lokale Maschine. | Admin | Dieses Kapitel §6 |
 | **Import / Export** | Benutzer, Sendungen, Playlisten, Smart Blocks, Webstreams und Podcast-Abos als CSV/JSON-Dateien, mit Vorschau beim Import. | Admin | [Import / Export](./IMPORT_EXPORT.md) |
@@ -50,7 +50,7 @@ unter Sendung bearbeiten → What → **Show-Typ** (siehe
 | **Zählt als Wiederholung** | Sendungen dieses Typs zählen in Analytics → [Programme Minutes](./ANALYTICS.md) §5 als Wiederholung. |
 | **Reihenfolge** | Position in der Liste und im Sendungsformular. |
 | **Sendungen** | Wie viele Sendungen den Typ verwenden. |
-| **Hintergrundfarbe**, **Textfarbe** | Seit 2026-11-24 (Datenbank-Migration 0090): Die Wahl des Typs unter Neue Sendung / Sendung ändern füllt die Farben der Sendung; dort lassen sie sich weiter ändern.  Leer = das Sendungsformular lässt diese Farbe, wie sie ist. |
+| **Hintergrundfarbe**, **Textfarbe** | Seit 2026-11-24 (Datenbank-Migration 0090): Die Wahl des Typs unter Neue Sendung / Sendung bearbeiten füllt die Farben der Sendung; dort lassen sie sich weiter ändern.  Leer = das Sendungsformular lässt diese Farbe, wie sie ist. |
 
 Eine neue Installation bringt Music, Live, Recording, Repeat (zählt als
 Wiederholung), News und Partner show mit; benennen Sie sie um, ergänzen
@@ -62,7 +62,7 @@ geführt hat, kann ihn mit `manage.py transfer_genre_to_show_type`
 **Farben eines Typs** (seit 2026-11-24).  Die Spalte **Farben** zeigt sie
 am Namen.  Eine Sendung behält ihre eigenen Farben: Ändern Sie die Farben
 eines Typs, ändert sich dadurch keine Sendung, und auch das Öffnen von
-Sendung ändern oder das Anwenden einer Vorlage färbt nicht um - nur die
+Sendung bearbeiten oder das Anwenden einer Vorlage färbt nicht um - nur die
 Wahl des Typs im Sendungsformular.  **Farben anwenden** in der Zeile eines
 Typs (sichtbar, wenn der Typ Farben und Sendungen hat) gibt nach einer
 Rückfrage allen seinen Sendungen die Farben des Typs; eine Farbe, die der
@@ -143,7 +143,7 @@ konnte ein solches Speichern die weiter unten liegenden Felder leeren
 | Feld | Hinweise | Kapitel |
 |---|---|---|
 | **Intro / Outro Autoloading Playlist** | Läuft einmal zu Beginn / am Ende jeder Sendung, die von ihrer Autoloading-Playlist befüllt wird (nicht in Wunsch- oder Verkehrsfunk-Sendungen); eine Sendung kann ein eigenes wählen. None = kein Intro / Outro. | [Autoloading-Playlisten](./AUTOLOADING_PLAYLISTS.md) |
-| **Song-Request Pool (smart blocks)** | Die Smart Blocks, deren Titel Hörer wünschen dürfen. | [Musikwünsche](./SONG_REQUESTS.md) |
+| **Musikwunsch-Pool (Smart Blocks)** | Die Smart Blocks, deren Titel Hörer wünschen dürfen. | [Musikwünsche](./SONG_REQUESTS.md) |
 | **Traffic-Alert Smart Block** | Der Block für Verkehrsmeldungen. | [Verkehrsmeldungen](./TRAFFIC_ALERTS.md) |
 | **Show-Shift Filler Playlist** | Füllt die Lücke, wenn eine Sendung verschoben wird. | [Verzögerter Sendungsstart](./DELAYED_START.md) |
 | **Tagesteaser "in Kürze": Minuten vor der Sendung** | Ein „in Kürze"-Tagesteaser läuft, wenn die angekündigte Sendung in weniger als so vielen Minuten beginnt; ein „heute"-Teaser läuft dann nicht mehr.  Standard 15, 0 = aus. | [Teaser-Automatik](./TEASERS.md) |
@@ -183,13 +183,13 @@ Info und vom Schalter für die öffentliche API.
 
 | Feld | Hinweise |
 |---|---|
-| **Provide the "now playing" feed (Radioplayer events)?** | Hauptschalter.  Aus = die Adresse antwortet mit 404. |
+| **„Now playing“-Feed bereitstellen (Radioplayer-Events)?** | Hauptschalter.  Aus = die Adresse antwortet mit 404. |
 | **Access key** | Optional.  Ist er gesetzt, antwortet der Feed nur mit `?key=<Wert>` in der Adresse (sonst 403); geben Sie dem Partner die vollständige Adresse, die unter dem Schalter steht.  Buchstaben, Ziffern, `-` und `_`. |
 | **Station ID (rpId)** | Die vom Partner vergebene Kennung, falls vorhanden; sonst leer. |
 | **Station description** | `serviceDescription` jedes Eintrags; leer = die Stationsbeschreibung dieser Seite. |
-| **Number of previous tracks** | Wie viele der zuletzt gespielten Titel aufgeführt werden (0..20, Standard 7). |
-| **Leave out tracks shorter than (s)** | Jingles und Stationskennungen bleiben aus den letzten Titeln und aus „now“ heraus (Standard 60, 0 = alles). |
-| **Suggested polling interval (s)** | Wird als `pollNext` gesendet (5..120, Standard 6). |
+| **Anzahl vorheriger Titel** | Wie viele der zuletzt gespielten Titel aufgeführt werden (0..20, Standard 7). |
+| **Titel auslassen, die kürzer sind als (s)** | Jingles und Stationskennungen bleiben aus den letzten Titeln und aus „now“ heraus (Standard 60, 0 = alles). |
+| **Empfohlenes Abfrageintervall (s)** | Wird als `pollNext` gesendet (5..120, Standard 6). |
 | **Verzögerung (s)** | Seit 2026-11-10.  Der Feed antwortet mit dem Stand von vor so vielen Sekunden; Jetzt, Nächster und die vorigen Titel wechseln also später (0..60, Standard 0).  Die Abfrage des Partners, der 5-s-Zwischenspeicher und die Systeme des Partners verzögern bereits um einige Sekunden – mit 0 beginnen und erst nach einem Vergleich der Partner-App mit dem Gehörten einen Wert setzen. |
 
 Was der Feed enthält:
@@ -253,10 +253,10 @@ Einstellungen → **Status**.  Von oben nach unten:
 
 | Abschnitt | Inhalt |
 |---|---|
-| **RASTATIME Version** | Die installierte Version. |
+| **RASTATIME-Version** | Die installierte Version. |
 | **Komponenten** | PDO- und PostgreSQL-Bibliotheken, Datenbank- und RabbitMQ-Konfiguration und die Windows-Dienste RASTATIME-PLAYOUT, -WORKER, -API, -ANALYZER, -ICECAST und -APACHE mit ihrem Zustand. Ein als gestoppt angezeigter Dienst ist das Signal, nachzusehen (`Get-Service RASTATIME-*` in PowerShell oder das Runbook [`CRASH_RECOVERY`](../../operator/CRASH_RECOVERY.md)). |
 | **Speicherplatz** | Freier und belegter Platz des Speichers. |
-| **Dienst-Neustarts** | Je Dienst (Analyzer, API, Apache, Icecast, Playout, Worker) ein Knopf **Restart** mit Beschreibung, was der Dienst tut und wann ein Neustart hilft, dazu **Restart All Services** (die Oberfläche ist etwa 10 Sekunden nicht erreichbar). |
+| **Dienst-Neustarts** | Je Dienst (Analyzer, API, Apache, Icecast, Playout, Worker) ein Knopf **Neu starten** mit Beschreibung, was der Dienst tut und wann ein Neustart hilft, dazu **Alle Dienste neu starten** (die Oberfläche ist etwa 10 Sekunden nicht erreichbar). |
 | **Erlaubte Adressen** | Adressen und Netze, die keine Login-Bremse je sperrt, je mit Kommentar und Datum der Aufnahme. |
 | **Gesperrte Adressen** | Jede aktuell gesperrte Adresse oder jeder Benutzer je Ebene (Web-Login, DJ-Einwahl, Firewall) mit **Unblock** und **Allow**. |
 

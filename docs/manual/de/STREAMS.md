@@ -331,7 +331,7 @@ Pegel; die Spitzen fängt der Limiter ab.  Webstreams und Line-Eingänge
 bleiben unberührt - sie haben ihren eigenen *Input Gain*.  Eine Änderung
 übernimmt die Audiokette bei ihrem nächsten geplanten Neustart.
 
-Auf der Streams-Seite hat der Abschnitt **Live Broadcasting** drei
+Auf der Streams-Seite hat der Abschnitt **Live-Übertragung** drei
 Blöcke: **DJ-Übergabe** (die Blende oben), **Master Source** und
 **Show Source** (die Verbindungsdaten, siehe *Verbindung als
 Live-Quelle* unten).  Seit 2026-10-08 steht die einzeilige Erklärung
@@ -347,7 +347,7 @@ Mixxx, RadioDJ, SAM Broadcaster), konfiguriert mit:
 | Server | Der öffentliche Hostname oder IP der Station |
 | Port | Der **Master Source Port** / **Show Source Port** aus Einstellungen → Streams (Standard 8001; 8000 ist der Hörer-Port) |
 | Mount | Der **Master Source Mount** / **Show Source Mount** aus Einstellungen → Streams (Standard `main` und `show`) |
-| Benutzername | Master DJ: der Benutzername unter Einstellungen → Streams → **Master-Quelle**. Show DJ: das RASTATIME-Login eines eingetragenen Moderators oder der Custom-Benutzername im Abschnitt **Live Stream Input** der Show |
+| Benutzername | Master DJ: der Benutzername unter Einstellungen → Streams → **Master-Quelle**. Show DJ: das RASTATIME-Login eines eingetragenen Moderators oder der Custom-Benutzername im Abschnitt **Live-Stream-Eingang** der Show |
 | Passwort | Das zugehörige Passwort |
 | Format | MP3 (Anpassung an das Format des Hauptstreams der Station ist bevorzugt) |
 

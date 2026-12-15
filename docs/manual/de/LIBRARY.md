@@ -613,15 +613,15 @@ Kandidatenmenge *vor* dem Sort + Limit einschränken:
 
 | Toggle | Worauf der Pool eingeschränkt wird |
 |---|---|
-| **Allow only tracks not played yet** (Nur noch nicht gespielte Tracks) | Tracks, bei denen `cc_files.lptime` `NULL` ist (das Playout hat sie nie protokolliert). Nützlich für Discovery- / Neue-Inhalte-Rotations-Blöcke. |
-| **Exclude tracks played lately** (Kürzlich gespielte Tracks ausschließen) | Tracks, bei denen `lptime` `NULL` ist *oder* älter als das konfigurierte Rückblick-Fenster, seit 2026-10-23 in **Minuten** (1..525600 min, Default 1440 = 24 h; ein in Stunden gespeichertes Fenster wird als Minuten angezeigt). Verwenden Sie dies, wenn Sie kürzliche Wiederholungen vermeiden möchten, ohne jede frühere Wiedergabe zu verbieten. Das Begleitfeld "Exclude tracks played in the last minutes" erscheint, wenn der Toggle an ist.  Seit 2026-10-16 wird das Fenster vom Slot aus gemessen, für den der Block expandiert wird, und **geplante Zeilen zählen mit**: Ein Titel, der im Fenster geplant ist - vor oder nach dem Slot, einschließlich der Zeilen, die ein früherer Block desselben Fülldurchgangs in dieselbe Sendung gelegt hat - wird ausgeschlossen, obwohl er noch nicht gelaufen ist.  Seit 2026-10-23 gilt das auch **innerhalb einer Playlist**: Eine Playlist wird Block für Block aufgelöst, bevor etwas eingefügt wird, und ein Titel (beim Artist-Filter: ein Artist), den ein früherer Block oder fester Eintrag derselben Playlist bereits gesammelt hat, bleibt für die späteren Blöcke außen vor - zwei "Dayteaser"-Blöcke in einer Playlist wählen nicht mehr denselben Teaser. |
-| **Exclude artists played lately** (Kürzlich gespielte Artists ausschließen) | Tracks, deren `artist_name` NULL / leer ist *oder* deren Artist nicht über irgendeinen anderen Track im konfigurierten Rückblick-Fenster gespielt wurde, seit 2026-10-23 in **Minuten** (1..525600 min, Default 1440). Verwenden Sie dies, wenn Sie vermeiden möchten, dass zwei Tracks desselben Artists clustern — unabhängig davon, welcher konkrete Track gespielt wurde. Das Begleitfeld "Exclude artists played in the last minutes" erscheint, wenn der Toggle an ist. |
-| **Allow only tracks with expiry date** (Nur Tracks mit Ablaufdatum) | Tracks, bei denen `cc_files.expires_at IS NOT NULL` ist. Nützlich für Blöcke, die nur aus kurzlebigen / vergänglichen Inhalten ziehen sollen (datierte News-Segmente, Trailer). |
+| **Erlaube nur bisher nicht gespielte Tracks** | Tracks, bei denen `cc_files.lptime` `NULL` ist (das Playout hat sie nie protokolliert). Nützlich für Discovery- / Neue-Inhalte-Rotations-Blöcke. |
+| **Schließe zuletzt gespielte Titel aus** | Tracks, bei denen `lptime` `NULL` ist *oder* älter als das konfigurierte Rückblick-Fenster, seit 2026-10-23 in **Minuten** (1..525600 min, Default 1440 = 24 h; ein in Stunden gespeichertes Fenster wird als Minuten angezeigt). Verwenden Sie dies, wenn Sie kürzliche Wiederholungen vermeiden möchten, ohne jede frühere Wiedergabe zu verbieten. Das Begleitfeld "Exclude tracks played in the last minutes" erscheint, wenn der Toggle an ist.  Seit 2026-10-16 wird das Fenster vom Slot aus gemessen, für den der Block expandiert wird, und **geplante Zeilen zählen mit**: Ein Titel, der im Fenster geplant ist - vor oder nach dem Slot, einschließlich der Zeilen, die ein früherer Block desselben Fülldurchgangs in dieselbe Sendung gelegt hat - wird ausgeschlossen, obwohl er noch nicht gelaufen ist.  Seit 2026-10-23 gilt das auch **innerhalb einer Playlist**: Eine Playlist wird Block für Block aufgelöst, bevor etwas eingefügt wird, und ein Titel (beim Artist-Filter: ein Artist), den ein früherer Block oder fester Eintrag derselben Playlist bereits gesammelt hat, bleibt für die späteren Blöcke außen vor - zwei "Dayteaser"-Blöcke in einer Playlist wählen nicht mehr denselben Teaser. |
+| **Schließe zuletzt gespielte Artists aus** | Tracks, deren `artist_name` NULL / leer ist *oder* deren Artist nicht über irgendeinen anderen Track im konfigurierten Rückblick-Fenster gespielt wurde, seit 2026-10-23 in **Minuten** (1..525600 min, Default 1440). Verwenden Sie dies, wenn Sie vermeiden möchten, dass zwei Tracks desselben Artists clustern — unabhängig davon, welcher konkrete Track gespielt wurde. Das Begleitfeld "Exclude artists played in the last minutes" erscheint, wenn der Toggle an ist. |
+| **Erlaube nur Tracks mit Ablaufdatum** | Tracks, bei denen `cc_files.expires_at IS NOT NULL` ist. Nützlich für Blöcke, die nur aus kurzlebigen / vergänglichen Inhalten ziehen sollen (datierte News-Segmente, Trailer). |
 
 Alle vier kombinieren sich UND-weise und mit jedem Kriterium
 in der Haupt-Kriterien-Section.
 
-> **Operator-Tipp.** Der Toggle "Exclude tracks played lately"
+> **Operator-Tipp.** Der Toggle „Schließe zuletzt gespielte Titel aus“
 > ist die richtige Antwort auf "spiele 30 min Pop, aber nichts
 > aus den letzten 4 Stunden." Kombinieren Sie ihn mit
 > `Sortieren: Zufällig` für einen Frisch-Rotations-Auto-Build,
@@ -718,7 +718,7 @@ Statt zu ziehen können Sie Items auch auswählen und in der
 Bibliotheks-Werkzeugleiste **Add to current playlist** klicken oder im
 Kontextmenü einer Zeile **Add to Playlist** wählen (Titel, Smart
 Blocks, Webstreams, Line-Eingänge; seit 2026-10-21).  Beides bezieht
-sich auf den aktiven Editor-Tab; ist **Scheduled Shows** aktiv, fügt der
+sich auf den aktiven Editor-Tab; ist **Geplante Sendungen** aktiv, fügt der
 Knopf stattdessen zur Sendung hinzu.
 
 | Item-Typ-Verhalten |  |
@@ -852,7 +852,7 @@ Prüfen Sie den Upload-Status-Badge:
 > Upload-Seite heißt **Failed (N)**, sobald etwas gescheitert ist, und die
 > Zeile sagt *warum* (der Grund des Analyzers, z. B. „ffprobe could not
 > read the file").  **Download** liefert das Original, wie es hochgeladen
-> wurde, zum Prüfen oder Reparieren; **Clear** entfernt die Zeile samt dem
+> wurde, zum Prüfen oder Reparieren; **Leeren** entfernt die Zeile samt dem
 > Original, das der Analyzer bei Fehlschlägen in `organize/` aufbewahrt.
 > Das Dashboard warnt, wenn gescheiterte Uploads älter als eine Stunde
 > warten oder Dateien älter als ein Tag in `organize/` liegen.  Eine Art

@@ -758,7 +758,7 @@ msgstr "Hörerstatistiken"
 
 #: application/configs/navigation.php:145
 msgid "Show Listener Stats"
-msgstr "Zuhörer:innen Statistik anzeigen"
+msgstr "Sendungen Hörerstatistiken"
 
 #: application/configs/navigation.php:154
 msgid "Help"
@@ -2442,7 +2442,7 @@ msgstr "Im ausgewählten Zeitraum wurden keine Titel gespielt."
 
 #: application/controllers/LocaleController.php:435
 msgid "Unpublish"
-msgstr "Veröffentlichung zurückziehen"
+msgstr "Veröffentlichung zurücknehmen"
 
 #: application/controllers/LocaleController.php:436
 msgid "No matching results found."
@@ -4007,7 +4007,7 @@ msgstr "Episode bearbeiten"
 #: application/services/CalendarService.php:161
 #: application/services/CalendarService.php:175
 msgid "Edit Show"
-msgstr "Sendung ändern"
+msgstr "Sendung bearbeiten"
 
 #: application/services/CalendarService.php:199
 msgid "Delete Episode"
@@ -4234,8 +4234,9 @@ msgstr "Änderungen konnten nicht gespeichert werden. Bitte erneut versuchen."
 msgid "Could not delete the line-in source."
 msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 
-#~ msgid " to "
-#~ msgstr " bis "
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid " to "
+msgstr " bis "
 
 #, php-format
 #~ msgid "%s Version"
@@ -4272,8 +4273,9 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "(In order to promote your station, 'Send support feedback' must be enabled)."
 #~ msgstr "(Um ihre Radiostation bewerben zu können, muß 'Support Feedback senden' aktiviert sein)"
 
-#~ msgid "(Required)"
-#~ msgstr "(Erforderlich)"
+#: application/views/scripts/form/stream-setting-form.phtml
+msgid "(Required)"
+msgstr "(Pflichtfeld)"
 
 #~ msgid "(Your radio station website)"
 #~ msgstr "(Webseite Ihres Radiosenders)"
@@ -4281,11 +4283,13 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "(for verification purposes only, will not be published)"
 #~ msgstr "(Ausschließlich zu Kontrollzwecken, wird nicht veröffentlicht)"
 
-#~ msgid "(hh:mm:ss.t)"
-#~ msgstr "(hh:mm:ss.t)"
+#: application/views/scripts/playlist/set-cue.phtml
+msgid "(hh:mm:ss.t)"
+msgstr "(hh:mm:ss.t)"
 
-#~ msgid "(ss.t)"
-#~ msgstr "(ss.t)"
+#: application/views/scripts/playlist/set-fade.phtml
+msgid "(ss.t)"
+msgstr "(ss.t)"
 
 #~ msgid "1 - Mono"
 #~ msgstr "1 - Mono"
@@ -4293,44 +4297,54 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "2 - Stereo"
 #~ msgstr "2 - Stereo"
 
-#~ msgid "About"
-#~ msgstr "Über"
+#: application/views/scripts/dashboard/about.phtml
+msgid "About"
+msgstr "Über"
 
-#~ msgid "Add New Field"
-#~ msgstr "Neues Feld hinzufügen"
+#: application/views/scripts/playouthistorytemplate/template-contents.phtml
+msgid "Add New Field"
+msgstr "Neues Feld hinzufügen"
 
-#~ msgid "Add more elements"
-#~ msgstr "Weitere Elemente hinzufügen"
+#: application/views/scripts/playouthistorytemplate/template-contents.phtml
+msgid "Add more elements"
+msgstr "Weitere Elemente hinzufügen"
 
-#~ msgid "Add this show"
-#~ msgstr "Sendung hinzufügen"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Add this show"
+msgstr "Sendung hinzufügen"
 
 #~ msgid "Additional Options"
 #~ msgstr "Erweiterte Optionen"
 
-#~ msgid "Admin Password"
-#~ msgstr "Admin Passwort"
+#: application/forms/StreamSettingSubForm.php
+msgid "Admin Password"
+msgstr "Admin-Passwort"
 
 #~ msgid "Admin User"
 #~ msgstr "Admin Benutzer"
 
-#~ msgid "Advanced Search Options"
-#~ msgstr "Erweiterte Suchoptionen"
+#: application/views/scripts/library/library.phtml
+#: application/views/scripts/widgets/lib-table.phtml
+msgid "Advanced Search Options"
+msgstr "Erweiterte Suchoptionen"
 
 #~ msgid "All rights are reserved"
 #~ msgstr "Alle Rechte vorbehalten"
 
-#~ msgid "Audio Track"
-#~ msgstr "Titel-Nr."
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Audio Track"
+msgstr "Audiotitel"
 
-#~ msgid "Autoloading Playlist"
-#~ msgstr "Automatische Playlist"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Autoloading Playlist"
+msgstr "Autoloading Playlist"
 
 #~ msgid "Category"
 #~ msgstr "Kategorie"
 
-#~ msgid "Choose Days:"
-#~ msgstr "Tage wählen:"
+#: application/views/scripts/form/add-show-rebroadcast-absolute.phtml
+msgid "Choose Days:"
+msgstr "Tage wählen:"
 
 #~ msgid "Choose Show Instance"
 #~ msgstr "Folge wählen"
@@ -4341,17 +4355,22 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "City:"
 #~ msgstr "Stadt:"
 
-#~ msgid "Clear"
-#~ msgstr "Leeren"
+#: application/controllers/LocaleController.php
+#: application/views/scripts/playlist/playlist.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Clear"
+msgstr "Leeren"
 
 #~ msgid "Country:"
 #~ msgstr "Land:"
 
-#~ msgid "Creating File Summary Template"
-#~ msgstr "Erstelle Dateiübersichtsvorlage"
+#: application/views/scripts/playouthistorytemplate/template-contents.phtml
+msgid "Creating File Summary Template"
+msgstr "Erstelle Dateiüberblick-Vorlage"
 
-#~ msgid "Creating Log Sheet Template"
-#~ msgstr "Erstelle Protokollvorlage"
+#: application/views/scripts/playouthistorytemplate/template-contents.phtml
+msgid "Creating Log Sheet Template"
+msgstr "Erstelle Protokollvorlage"
 
 #~ msgid "Creative Commons Attribution"
 #~ msgstr "[CC-BY] Creative Commons Namensnennung"
@@ -4371,90 +4390,120 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Creative Commons Attribution Share Alike"
 #~ msgstr "[CC-BY-SA] Creative Commons Namensnennung, Weitergabe unter gleichen Bedingungen"
 
-#~ msgid "Cue In: "
-#~ msgstr "Cue In: "
+#: application/views/scripts/playlist/set-cue.phtml
+msgid "Cue In: "
+msgstr "Cue In: "
 
-#~ msgid "Cue Out: "
-#~ msgstr "Cue Out: "
+#: application/views/scripts/playlist/set-cue.phtml
+msgid "Cue Out: "
+msgstr "Cue Out: "
 
 #~ msgid "Current Import Folder:"
 #~ msgstr "Aktueller Import Ordner:"
 
-#~ msgid "Cursor"
-#~ msgstr "Cursor"
+#: application/layouts/scripts/layout.phtml
+msgid "Cursor"
+msgstr "Cursor"
 
-#~ msgid "Dangerous Options"
-#~ msgstr "Gefährliche Einstellungen"
+#: application/views/scripts/form/preferences.phtml
+msgid "Dangerous Options"
+msgstr "Gefährliche Optionen"
 
-#~ msgid "Default Length:"
-#~ msgstr "Standard Dauer:"
+#: application/views/scripts/linein/linein.phtml
+#: application/views/scripts/webstream/webstream.phtml
+msgid "Default Length:"
+msgstr "Dauer:"
 
 #~ msgid "Default License:"
 #~ msgstr "Standard Lizenz:"
 
-#~ msgid "Disk Space"
-#~ msgstr "Speicherplatz"
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Disk Space"
+msgstr "Speicherplatz"
 
-#~ msgid "Dynamic Smart Block"
-#~ msgstr "Dynamischer Smart Block"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Dynamic Smart Block"
+msgstr "Dynamischer Smart Block"
 
-#~ msgid "Dynamic Smart Block Criteria: "
-#~ msgstr "Dynamische Smart Block Kriterien: "
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Dynamic Smart Block Criteria: "
+msgstr "Kriterien des dynamischen Smart Blocks: "
 
-#~ msgid "Editing "
-#~ msgstr "Bearbeiten"
+#: application/views/scripts/library/edit-file-md.phtml
+#: application/views/scripts/linein/linein.phtml
+#: application/views/scripts/playlist/playlist.phtml
+msgid "Editing "
+msgstr "Bearbeite "
 
-#~ msgid "Empty playlist content"
-#~ msgstr "Playlist leeren"
+#: application/views/scripts/playlist/playlist.phtml
+msgid "Empty playlist content"
+msgstr "Playlist leeren"
 
-#~ msgid "Expand Dynamic Block"
-#~ msgstr "Dynamischen Block erweitern"
+#: application/views/scripts/playlist/update.phtml
+msgid "Expand Dynamic Block"
+msgstr "Dynamischen Block aufklappen"
 
-#~ msgid "Expand Static Block"
-#~ msgstr "Statischen Block erweitern"
+#: application/views/scripts/playlist/update.phtml
+msgid "Expand Static Block"
+msgstr "Statischen Block aufklappen"
 
 #~ msgid "Facebook"
 #~ msgstr "Facebook"
 
-#~ msgid "Fade in: "
-#~ msgstr "Fade In: "
+#: application/views/scripts/playlist/set-fade.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Fade in: "
+msgstr "Fade In: "
 
-#~ msgid "Fade out: "
-#~ msgstr "Fade Out: "
+#: application/views/scripts/playlist/playlist.phtml
+#: application/views/scripts/playlist/set-fade.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Fade out: "
+msgstr "Fade Out: "
 
-#~ msgid "File Path:"
-#~ msgstr "Dateipfad:"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "File Path:"
+msgstr "Dateipfad:"
 
-#~ msgid "File Summary"
-#~ msgstr "Dateiübersicht"
+#: application/views/scripts/playouthistory/index.phtml
+msgid "File Summary"
+msgstr "Dateiüberblick"
 
-#~ msgid "File Summary Templates"
-#~ msgstr "Dateiübersichtsvorlagen"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "File Summary Templates"
+msgstr "Dateiüberblick-Vorlagen"
 
-#~ msgid "File import in progress..."
-#~ msgstr "Datei-Import in Bearbeitung..."
+#: application/views/scripts/library/library.phtml
+msgid "File import in progress..."
+msgstr "Datei-Import läuft …"
 
-#~ msgid "Filter History"
-#~ msgstr "Filter Verlauf"
+#: application/views/scripts/form/daterange.phtml
+msgid "Filter History"
+msgstr "Historie filtern"
 
-#~ msgid "Find"
-#~ msgstr "Finden"
+#: application/views/scripts/form/edit-history-item.phtml
+msgid "Find"
+msgstr "Finden"
 
-#~ msgid "Find Shows"
-#~ msgstr "Suche Sendungen"
+#: application/views/scripts/form/showbuilder.phtml
+msgid "Find Shows"
+msgstr "Sendungen suchen"
 
-#~ msgid "First Name"
-#~ msgstr "Vorname"
+#: application/views/scripts/user/add-user.phtml
+msgid "First Name"
+msgstr "Vorname"
 
 #, php-format
 #~ msgid "For more details, please read the %sAirtime Manual%s"
 #~ msgstr "Für weitere Information lesen sie bitte das %sAirtime Benutzerhandbuch%s"
 
-#~ msgid "Forgot your password?"
-#~ msgstr "Passwort vergessen?"
+#: application/views/scripts/form/login.phtml
+msgid "Forgot your password?"
+msgstr "Passwort vergessen?"
 
-#~ msgid "General Fields"
-#~ msgstr "Allgemeine Felder"
+#: application/views/scripts/podcast/station.phtml
+msgid "General Fields"
+msgstr "Allgemeine Felder"
 
 #~ msgid "Icecast Vorbis Metadata"
 #~ msgstr "Icecast Vorbis Metadata"
@@ -4464,110 +4513,145 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ "Falls sich Airtime hinter einem Router oder einer Firewall befindet, müssen sie gegebenenfalls eine Portweiterleitung konfigurieren. \n"
 #~ "In diesem Fall müssen sie die URL manuell eintragen, damit Ihren DJs der richtige Host/Port/Mount zur verbindung anzeigt wird. Der erlaubte Port-Bereich liegt zwischen 1024 und 49151."
 
-#~ msgid "Isrc Number:"
-#~ msgstr "ISRC-Nr.:"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Isrc Number:"
+msgstr "ISRC-Nummer:"
 
-#~ msgid "Keywords"
-#~ msgstr "Stichwörter"
+#: application/views/scripts/podcast/station.phtml
+msgid "Keywords"
+msgstr "Schlüsselwörter"
 
-#~ msgid "Last Name"
-#~ msgstr "Nachname"
+#: application/views/scripts/user/add-user.phtml
+msgid "Last Name"
+msgstr "Nachname"
 
-#~ msgid "Length:"
-#~ msgstr "Länge:"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Length:"
+msgstr "Länge:"
 
-#~ msgid "Limit to "
-#~ msgstr "Beschränken auf "
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Limit to "
+msgstr "Beschränken auf "
 
-#~ msgid "Listen"
-#~ msgstr "Anhören"
+#: application/views/scripts/partialviews/header.phtml
+msgid "Listen"
+msgstr "Anhören"
 
 #~ msgid "Listeners"
 #~ msgstr "Zuhörer"
 
-#~ msgid "Live Stream Input"
-#~ msgstr "Live Stream Input"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Live Stream Input"
+msgstr "Live-Stream-Eingang"
 
-#~ msgid "Live stream"
-#~ msgstr "Live Stream"
+#: application/layouts/scripts/livestream.phtml
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Live stream"
+msgstr "Live-Stream"
 
-#~ msgid "Log Sheet"
-#~ msgstr "Protokoll"
+#: application/views/scripts/playouthistory/index.phtml
+msgid "Log Sheet"
+msgstr "Protokoll"
 
-#~ msgid "Log Sheet Templates"
-#~ msgstr "Protokollvorlagen"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "Log Sheet Templates"
+msgstr "Protokollvorlagen"
 
-#~ msgid "Logout"
-#~ msgstr "Abmelden"
+#: application/views/scripts/partialviews/header.phtml
+msgid "Logout"
+msgstr "Abmelden"
 
-#~ msgid "Looks like the page you were looking for doesn't exist!"
-#~ msgstr "Scheinbar existiert die Seite die sie suchen nicht!"
+#: application/views/scripts/error/error.phtml
+msgid "Looks like the page you were looking for doesn't exist!"
+msgstr "Die gesuchte Seite scheint es nicht zu geben!"
 
-#~ msgid "Manage Users"
-#~ msgstr "Benutzer verwalten"
+#: application/views/scripts/user/add-user.phtml
+msgid "Manage Users"
+msgstr "Benutzer verwalten"
 
-#~ msgid "Master Source"
-#~ msgstr "Master Source"
+#: application/views/scripts/form/preferences_livestream.phtml
+#: application/views/scripts/partialviews/header.phtml
+msgid "Master Source"
+msgstr "Master Source"
 
 #~ msgid "Mount cannot be empty with Icecast server."
 #~ msgstr "Mount darf nicht leer sein, wenn Icecast-Server verwendet wird."
 
-#~ msgid "New File Summary Template"
-#~ msgstr "Neue Dateiübersichtsvorlage"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "New File Summary Template"
+msgstr "Neue Dateiüberblick-Vorlage"
 
-#~ msgid "New Log Sheet Template"
-#~ msgstr "Neue Protokollvorlage"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "New Log Sheet Template"
+msgstr "Neue Protokollvorlage"
 
-#~ msgid "New User"
-#~ msgstr "Neuer Benutzer"
+#: application/views/scripts/user/add-user.phtml
+msgid "New User"
+msgstr "Neuer Benutzer"
 
-#~ msgid "New password"
-#~ msgstr "Neues Passwort"
+#: application/views/scripts/login/password-change.phtml
+msgid "New password"
+msgstr "Neues Passwort"
 
-#~ msgid "Next:"
-#~ msgstr "Danach:"
+#: application/views/scripts/partialviews/header.phtml
+msgid "Next:"
+msgstr "Nächster:"
 
-#~ msgid "No File Summary Templates"
-#~ msgstr "Keine Dateiübersichtsvorlagen"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "No File Summary Templates"
+msgstr "Keine Dateiüberblick-Vorlagen"
 
-#~ msgid "No Log Sheet Templates"
-#~ msgstr "Keine Protokollvorlagen"
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "No Log Sheet Templates"
+msgstr "Keine Protokollvorlagen"
 
-#~ msgid "No open playlist"
-#~ msgstr "Keine Playlist geöffnet"
+#: application/views/scripts/playlist/playlist.phtml
+msgid "No open playlist"
+msgstr "Keine Playlist geöffnet"
 
-#~ msgid "No webstream"
-#~ msgstr "Kein Webstream"
+#: application/views/scripts/webstream/webstream.phtml
+msgid "No webstream"
+msgstr "Kein Webstream"
 
 #~ msgid "OK"
 #~ msgstr "OK"
 
-#~ msgid "ON AIR"
-#~ msgstr "ON AIR"
+#: application/views/scripts/partialviews/header.phtml
+msgid "ON AIR"
+msgstr "ON AIR"
 
 #~ msgid "Only numbers are allowed."
 #~ msgstr "Es sind nur Zahlen erlaubt"
 
-#~ msgid "Original Length:"
-#~ msgstr "Originallänge:"
+#: application/views/scripts/playlist/set-cue.phtml
+msgid "Original Length:"
+msgstr "Originallänge:"
 
-#~ msgid "Page not found!"
-#~ msgstr "Seite nicht gefunden!"
+#: application/views/scripts/error/error-404.phtml
+msgid "Page not found!"
+msgstr "Seite nicht gefunden!"
 
 #~ msgid "Phone:"
 #~ msgstr "Telefon:"
 
-#~ msgid "Play"
-#~ msgstr "Play"
+#: application/layouts/scripts/layout.phtml
+#: application/views/scripts/audiopreview/audio-preview.phtml
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Play"
+msgstr "Abspielen"
 
-#~ msgid "Playlist Contents: "
-#~ msgstr "Playlist Inhalt: "
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Playlist Contents: "
+msgstr "Inhalt der Playlist: "
 
-#~ msgid "Playlist crossfade"
-#~ msgstr "Playlist Crossfade"
+#: application/views/scripts/playlist/playlist.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Playlist crossfade"
+msgstr "Playlist-Crossfade"
 
-#~ msgid "Please enter and confirm your new password in the fields below."
-#~ msgstr "Bitte geben sie Ihr neues Passwort ein und bestätigen es im folgenden Feld."
+#: application/views/scripts/login/password-change.phtml
+msgid "Please enter and confirm your new password in the fields below."
+msgstr "Bitte geben Sie Ihr neues Passwort in den Feldern unten ein und bestätigen Sie es."
 
 #~ msgid "Please upgrade to "
 #~ msgstr "Bitte aktualisieren sie auf "
@@ -4575,8 +4659,9 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Port cannot be empty."
 #~ msgstr "Port darf nicht leer sein."
 
-#~ msgid "Previous:"
-#~ msgstr "Zuvor:"
+#: application/views/scripts/partialviews/header.phtml
+msgid "Previous:"
+msgstr "Vorheriger:"
 
 #~ msgid "Progam Managers can do the following:"
 #~ msgstr "Programm Manager können folgendes tun:"
@@ -4587,20 +4672,26 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Remove watched directory"
 #~ msgstr "Überwachten Ordner entfernen"
 
-#~ msgid "Repeat Days:"
-#~ msgstr "Wiederholen Tage:"
+#: application/views/scripts/form/add-show-rebroadcast.phtml
+msgid "Repeat Days:"
+msgstr "Wiederholungstage:"
 
-#~ msgid "Sample Rate:"
-#~ msgstr "Samplerate:"
+#: application/forms/StreamSettingSubForm.php
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Sample Rate:"
+msgstr "Samplerate:"
 
-#~ msgid "Save playlist"
-#~ msgstr "Playlist speichern"
+#: application/views/scripts/playlist/playlist.phtml
+msgid "Save playlist"
+msgstr "Playlist speichern"
 
-#~ msgid "Search Criteria:"
-#~ msgstr "Such-Kriterien:"
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "Search Criteria:"
+msgstr "Suchkriterium:"
 
-#~ msgid "Select stream:"
-#~ msgstr "Stream wählen:"
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Select stream:"
+msgstr "Stream wählen:"
 
 #~ msgid "Server cannot be empty."
 #~ msgstr "Server darf nicht leer sein."
@@ -4608,41 +4699,54 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Set"
 #~ msgstr "Festlegen"
 
-#~ msgid "Set Cue In"
-#~ msgstr "Set Cue In"
+#: application/layouts/scripts/layout.phtml
+msgid "Set Cue In"
+msgstr "Cue In setzen"
 
-#~ msgid "Set Cue Out"
-#~ msgstr "Set Cue Out"
+#: application/layouts/scripts/layout.phtml
+msgid "Set Cue Out"
+msgstr "Cue Out setzen"
 
-#~ msgid "Set Default Template"
-#~ msgstr "Standardvorlage wählen"
+#: application/views/scripts/playouthistorytemplate/template-contents.phtml
+msgid "Set Default Template"
+msgstr "Als Standardvorlage setzen"
 
-#~ msgid "Share"
-#~ msgstr "Teilen"
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Share"
+msgstr "Teilen"
 
-#~ msgid "Show Source"
-#~ msgstr "Show Source"
+#: application/views/scripts/form/add-show-live-stream.phtml
+#: application/views/scripts/form/preferences_livestream.phtml
+#: application/views/scripts/partialviews/header.phtml
+msgid "Show Source"
+msgstr "Show Source"
 
-#~ msgid "Show Summary"
-#~ msgstr "Sendungsübersicht"
+#: application/views/scripts/playouthistory/index.phtml
+msgid "Show Summary"
+msgstr "Sendungsüberblick"
 
-#~ msgid "Show Waveform"
-#~ msgstr "Wellenform anzeigen"
+#: application/views/scripts/playlist/set-cue.phtml
+#: application/views/scripts/playlist/set-fade.phtml
+msgid "Show Waveform"
+msgstr "Wellenform anzeigen"
 
 #~ msgid "Show me what I am sending "
 #~ msgstr "Zeige mir was ich sende "
 
-#~ msgid "Shuffle playlist"
-#~ msgstr "Playlist mischen"
+#: application/views/scripts/playlist/playlist.phtml
+msgid "Shuffle playlist"
+msgstr "Playlist mischen"
 
 #~ msgid "Source Streams"
 #~ msgstr "Source Streams"
 
-#~ msgid "Static Smart Block"
-#~ msgstr "Statischer Smart Block"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Static Smart Block"
+msgstr "Statischer Smart Block"
 
-#~ msgid "Static Smart Block Contents: "
-#~ msgstr "Statischer Smart Block Inhalt: "
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Static Smart Block Contents: "
+msgstr "Inhalt des statischen Smart Blocks: "
 
 #~ msgid "Station Description:"
 #~ msgstr "Sender Beschreibung:"
@@ -4650,29 +4754,38 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Station Web Site:"
 #~ msgstr "Sender-Webseite:"
 
-#~ msgid "Stop"
-#~ msgstr "Stop"
+#: application/layouts/scripts/layout.phtml
+#: application/views/scripts/audiopreview/audio-preview.phtml
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Stop"
+msgstr "Stopp"
 
-#~ msgid "Stream "
-#~ msgstr "Stream "
+#: application/views/scripts/form/stream-setting-form.phtml
+msgid "Stream "
+msgstr "Stream "
 
-#~ msgid "Stream Settings"
-#~ msgstr "Stream Einstellungen"
+#: application/views/scripts/preference/stream-setting.phtml
+msgid "Stream Settings"
+msgstr "Stream-Einstellungen"
 
-#~ msgid "Stream URL:"
-#~ msgstr "Stream URL:"
+#: application/views/scripts/webstream/webstream.phtml
+msgid "Stream URL:"
+msgstr "Stream-URL:"
 
 #~ msgid "Stream URL: "
 #~ msgstr "Stream URL: "
 
-#~ msgid "Style"
-#~ msgstr "Farbe"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Style"
+msgstr "Stil"
 
-#~ msgid "Subtitle"
-#~ msgstr "Untertitel"
+#: application/views/scripts/podcast/station.phtml
+msgid "Subtitle"
+msgstr "Untertitel"
 
-#~ msgid "Summary"
-#~ msgstr "Zusammenfassung"
+#: application/views/scripts/podcast/station.phtml
+msgid "Summary"
+msgstr "Zusammenfassung"
 
 #~ msgid "Support Feedback"
 #~ msgstr "Support Feedback"
@@ -4702,11 +4815,13 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "To play the media you will need to either update your browser to a recent version or update your %sFlash plugin%s."
 #~ msgstr "Um die Medien zu spielen, müssen sie entweder Ihren Browser oder Ihr %s Flash-Plugin %s aktualisieren."
 
-#~ msgid "Track:"
-#~ msgstr "Titel-Nr.:"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Track:"
+msgstr "Titel:"
 
-#~ msgid "TuneIn Settings"
-#~ msgstr "TuneIn Einstellungen"
+#: application/views/scripts/form/preferences.phtml
+msgid "TuneIn Settings"
+msgstr "TuneIn-Einstellungen"
 
 #~ msgid "Type the characters you see in the picture below."
 #~ msgstr "Geben sie die Zeichen aus dem Bild unten ein."
@@ -4714,29 +4829,35 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Update Required"
 #~ msgstr "Update erforderlich"
 
-#~ msgid "Update show"
-#~ msgstr "Sendung aktualisieren"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Update show"
+msgstr "Sendung aktualisieren"
 
 #~ msgid "Update track"
 #~ msgstr "Track aktualisieren"
 
-#~ msgid "User Type"
-#~ msgstr "Benutzertyp"
+#: application/views/scripts/user/add-user.phtml
+msgid "User Type"
+msgstr "Benutzertyp"
 
 #~ msgid "View track"
 #~ msgstr "Track anzeigen"
 
-#~ msgid "Web Stream"
-#~ msgstr "Web Stream"
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Web Stream"
+msgstr "Webstream"
 
-#~ msgid "What"
-#~ msgstr "Was"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "What"
+msgstr "Was"
 
-#~ msgid "When"
-#~ msgstr "Wann"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "When"
+msgstr "Wann"
 
-#~ msgid "Who"
-#~ msgstr "Wer"
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Who"
+msgstr "Wer"
 
 #~ msgid "You are not watching any media folders."
 #~ msgstr "Sie überwachen keine Medienordner."
@@ -4747,47 +4868,61 @@ msgstr "Line-In-Quelle konnte nicht gelöscht werden."
 #~ msgid "Your trial expires in"
 #~ msgstr "Ihre Testperiode endet in"
 
-#~ msgid "and"
-#~ msgstr "und"
+#: application/controllers/LocaleController.php
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "and"
+msgstr "und"
 
-#~ msgid "dB"
-#~ msgstr "dB"
+#: application/views/scripts/preference/stream-setting.phtml
+msgid "dB"
+msgstr "dB"
 
 #~ msgid "files meet the criteria"
 #~ msgstr "Dateien entsprechen den Kriterien"
 
-#~ msgid "iTunes Fields"
-#~ msgstr "iTunes Felder"
+#: application/views/scripts/podcast/station.phtml
+msgid "iTunes Fields"
+msgstr "iTunes-Felder"
 
-#~ msgid "id"
-#~ msgstr "ID"
+#: application/views/scripts/tracktype/add-tracktype.phtml
+#: application/views/scripts/user/add-user.phtml
+msgid "id"
+msgstr "ID"
 
-#~ msgid "max volume"
-#~ msgstr "Maximale Lautstärke"
+#: application/views/scripts/index/index.phtml
+msgid "max volume"
+msgstr "Maximale Lautstärke"
 
-#~ msgid "mute"
-#~ msgstr "Stummschalten"
+#: application/views/scripts/index/index.phtml
+msgid "mute"
+msgstr "Stumm"
 
 #~ msgid "next"
 #~ msgstr "weiter"
 
-#~ msgid "or"
-#~ msgstr "oder"
+#: application/controllers/LocaleController.php
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "or"
+msgstr "oder"
 
-#~ msgid "pause"
-#~ msgstr "Pause"
+#: application/views/scripts/index/index.phtml
+msgid "pause"
+msgstr "Pause"
 
-#~ msgid "play"
-#~ msgstr "Wiedergabe"
+#: application/views/scripts/index/index.phtml
+msgid "play"
+msgstr "Abspielen"
 
 #~ msgid "previous"
 #~ msgstr "zurück"
 
-#~ msgid "stop"
-#~ msgstr "Stop"
+#: application/views/scripts/index/index.phtml
+msgid "stop"
+msgstr "Stopp"
 
-#~ msgid "unmute"
-#~ msgstr "Lautschalten"
+#: application/views/scripts/index/index.phtml
+msgid "unmute"
+msgstr "Ton an"
 
 msgid "Allow delayed start?"
 msgstr "Verzögerten Start erlauben?"
@@ -5603,7 +5738,7 @@ msgstr "Station"
 
 #: application/views/scripts/form/preferences_general.phtml
 msgid "Styling"
-msgstr "Gestaltung"
+msgstr "Darstellung"
 
 #: application/views/scripts/form/preferences_general.phtml
 msgid "Playout"
@@ -5786,7 +5921,7 @@ msgstr "Vorhandene Namen"
 
 #: RASTATIME 2026-10-13 Settings -> Import/Export (Section 23.56)
 msgid "Export"
-msgstr "Export"
+msgstr "Exportieren"
 
 #: RASTATIME 2026-10-13 Settings -> Import/Export (Section 23.56)
 msgid "Export selected types"
@@ -6125,11 +6260,9 @@ msgid "Convert lossless audio (WAV, FLAC, ...) to MP3 320 kbps on import"
 msgstr "Verlustfreies Audio (WAV, FLAC, ...) beim Import in MP3 mit 320 kbit/s umwandeln"
 
 #: RASTATIME 2026-10-14 Local Machine page (preference/local-machine.phtml) - Import Format
-msgid "Applies to every import: upload, Import Folder, FTP import and bulk import.  WAV, FLAC and other lossless files are converted to MP3 at 320 kbps before they enter the library; the lossless original is not kept.  Lossy audio (MP3, AAC, Ogg Vorbis, Opus) is never re-encoded; Apple Lossless in an .m4a file counts as lossless and is converted.  Raw .aac files are always repacked losslessly into .m4a, whether this option is on or off."
-msgstr "Gilt für jeden Import: Upload, Import-Ordner, FTP-Import und Massenimport.  WAV, FLAC und andere verlustfreie Dateien werden vor der Aufnahme in die Bibliothek in MP3 mit 320 kbit/s umgewandelt; das verlustfreie Original wird nicht aufbewahrt.  Verlustbehaftetes Audio (MP3, AAC, Ogg Vorbis, Opus) wird nie neu kodiert; Apple Lossless in einer .m4a-Datei gilt als verlustfrei und wird umgewandelt.  Rohe .aac-Dateien werden immer verlustfrei in .m4a umverpackt, ob diese Option an oder aus ist."
 #: RASTATIME 2026-10-14 Settings -> Import/Export smart block rules (Section 23.56)
-msgid "criterion \"%s\": modifier \"%s\" does not fit this criterion"
-msgstr "Kriterium „%s“: Modifikator „%s“ passt nicht zu diesem Kriterium"
+msgid "Applies to every import: upload, Import Folder, FTP import and bulk import.  WAV, FLAC and other lossless files are converted to MP3 at 320 kbps before they enter the library; the lossless original is not kept.  Lossy audio (MP3, AAC, Ogg Vorbis, Opus) is never re-encoded; Apple Lossless in an .m4a file counts as lossless and is converted.  Raw .aac files are always repacked losslessly into .m4a, whether this option is on or off."
+msgstr "Gilt für jeden Import: Upload, Import-Ordner, FTP-Import und Massenimport.  WAV, FLAC und andere verlustfreie Dateien werden vor der Aufnahme in die Bibliothek in MP3 mit 320 kbps umgewandelt; das verlustfreie Original wird nicht behalten.  Verlustbehaftetes Audio (MP3, AAC, Ogg Vorbis, Opus) wird nie neu kodiert; Apple Lossless in einer .m4a-Datei gilt als verlustfrei und wird umgewandelt.  Rohe .aac-Dateien werden immer verlustfrei in .m4a umverpackt, ob diese Option an oder aus ist."
 
 #: RASTATIME 2026-10-14 Settings -> Import/Export smart block rules (Section 23.56)
 msgid "criterion \"%s\" has an empty value"
@@ -8393,7 +8526,7 @@ msgstr "Bitte einen Pegel in dB zwischen -30 und 30 eingeben, z. B. -6 oder 2,5.
 
 #: RASTATIME 2026-11-13 song request widget (listener texts)
 msgid "Song Request"
-msgstr "Musikwunsch"
+msgstr "Musikwünsche"
 
 #: RASTATIME 2026-11-13 song request widget (listener texts)
 msgid "Loading available tracks…"
@@ -9966,3 +10099,2129 @@ msgstr "Wiedergaben"
 #: RASTATIME 2026-12-10 Analytics -> Listen Again (RASTAREWIND figures)
 msgid "Share of catch-up plays"
 msgstr "Anteil der Wiedergaben"
+
+#: application/configs/config-check.php
+msgid " To restart: "
+msgstr " Zum Neustart: "
+
+#: application/configs/config-check.php
+msgid " or open Services (services.msc) to verify."
+msgstr " ausführen oder zur Prüfung die Dienste (services.msc) öffnen."
+
+#: application/configs/config-check.php
+msgid "Check that the RASTATIME-API service is installed. Run "
+msgstr "Prüfen Sie, ob der Dienst RASTATIME-API installiert ist: "
+
+#: application/configs/config-check.php
+msgid "Check that the RASTATIME-PLAYOUT service is installed. Run "
+msgstr "Prüfen Sie, ob der Dienst RASTATIME-PLAYOUT installiert ist: "
+
+#: application/configs/config-check.php
+msgid "Check that the RASTATIME-WORKER service is installed. Run "
+msgstr "Prüfen Sie, ob der Dienst RASTATIME-WORKER installiert ist: "
+
+#: application/configs/config-check.php
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME API service (NSSM)"
+msgstr "RASTATIME-API-Dienst (NSSM)"
+
+#: application/configs/config-check.php
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME playout service (NSSM)"
+msgstr "RASTATIME-Playout-Dienst (NSSM)"
+
+#: application/configs/config-check.php
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME worker service (NSSM)"
+msgstr "RASTATIME-Worker-Dienst (NSSM)"
+
+#: application/configs/navigation.php
+msgid "Auto DJ"
+msgstr "Auto-DJ"
+
+#: application/configs/navigation.php
+msgid "Current Show/Track"
+msgstr "Aktuelle Show/Track"
+
+#: application/configs/navigation.php
+msgid "Next/Latest Shows"
+msgstr "Nächste/Letzte Show"
+
+#: application/controllers/EmbedController.php
+msgid "Stream unavailable"
+msgstr "Stream nicht verfügbar"
+
+#: application/controllers/EmbeddablewidgetsController.php
+msgid "%1$s (%2$d shows)"
+msgstr "%1$s (%2$d Sendungen)"
+
+#: application/controllers/EmbeddablewidgetsController.php
+msgid "— pick a show —"
+msgstr "— Sendung wählen —"
+
+#: application/controllers/LibraryController.php
+msgid "Could not delete some Line-In sources."
+msgstr "Einige Line-In-Quellen konnten nicht gelöscht werden."
+
+#: application/controllers/LineinController.php
+msgid "Line-In not found."
+msgstr "Line-In nicht gefunden."
+
+#: application/controllers/LineinController.php
+msgid "Line-In saved."
+msgstr "Line-In gespeichert."
+
+#: application/controllers/LocaleController.php
+msgid " - Metadata Editor"
+msgstr " - Metadaten-Editor"
+
+#: application/controllers/LocaleController.php
+msgid "%s is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn't 'watched' anymore."
+msgstr "%s ist sich über den Status dieser Datei nicht sicher. Das kann passieren, wenn die Datei auf einem nicht erreichbaren Netzlaufwerk liegt oder in einem Ordner, der nicht mehr „überwacht“ wird."
+
+#: application/controllers/LocaleController.php
+msgid "(filtered from _MAX_ total tracks)"
+msgstr "(gefiltert aus _MAX_ Titeln insgesamt)"
+
+#: application/controllers/LocaleController.php
+msgid "(filtered from _MAX_ total uploads)"
+msgstr "(gefiltert aus _MAX_ Uploads insgesamt)"
+
+#: application/controllers/LocaleController.php
+msgid "(filtered from _MAX_ total users)"
+msgstr "(gefiltert aus _MAX_ Benutzern insgesamt)"
+
+#: application/controllers/LocaleController.php
+msgid "(threshold"
+msgstr "(Schwelle"
+
+#: application/controllers/LocaleController.php
+msgid "(untitled show)"
+msgstr "(Sendung ohne Namen)"
+
+#: application/controllers/LocaleController.php
+msgid ": activate to sort column ascending"
+msgstr ": aktivieren, um die Spalte aufsteigend zu sortieren"
+
+#: application/controllers/LocaleController.php
+msgid ": activate to sort column descending"
+msgstr ": aktivieren, um die Spalte absteigend zu sortieren"
+
+#: application/controllers/LocaleController.php
+msgid "A template with this name already exists. Overwrite?"
+msgstr "Eine Vorlage mit diesem Namen gibt es schon. Überschreiben?"
+
+#: application/controllers/LocaleController.php
+msgid "Add to show"
+msgstr "Zur Sendung hinzufügen"
+
+#: application/controllers/LocaleController.php
+msgid "Airtime is unsure about the status of this file. This can happen when the file is on a remote drive that is unaccessible or the file is in a directory that isn't \"watched\" anymore."
+msgstr "RASTATIME ist sich über den Status dieser Datei nicht sicher. Das kann passieren, wenn die Datei auf einem nicht erreichbaren Netzlaufwerk liegt oder in einem Ordner, der nicht mehr „überwacht“ wird."
+
+#: application/controllers/LocaleController.php
+msgid "All track types"
+msgstr "Alle Track-Typen"
+
+#: application/controllers/LocaleController.php
+msgid "Are you sure you want to delete all the tracks in your library?"
+msgstr "Möchten Sie wirklich alle Titel Ihrer Bibliothek löschen?"
+
+#: application/controllers/LocaleController.php
+msgid "Are you sure you want to delete the current logo?"
+msgstr "Möchten Sie das aktuelle Logo wirklich löschen?"
+
+#: application/controllers/LocaleController.php
+msgid "Are you sure you want to delete the selected podcasts from your library?"
+msgstr "Möchten Sie die ausgewählten Podcasts wirklich aus Ihrer Bibliothek löschen?"
+
+#: application/controllers/LocaleController.php
+msgid "Check liquidsoap.log (Main Output device?), then restart PLAYOUT, then LIQUIDSOAP."
+msgstr "Prüfen Sie liquidsoap.log (Hauptausgang?), dann PLAYOUT und danach LIQUIDSOAP neu starten."
+
+#: application/controllers/LocaleController.php
+msgid "Check the drive, then Settings → Local Machine."
+msgstr "Prüfen Sie das Laufwerk, dann Einstellungen → Lokale Maschine."
+
+#: application/controllers/LocaleController.php
+msgid "Could not load template."
+msgstr "Die Vorlage konnte nicht geladen werden."
+
+#: application/controllers/LocaleController.php
+msgid "Custom mapping"
+msgstr "Eigene Zuordnung"
+
+#: application/controllers/LocaleController.php
+msgid "Episodes expire this many days after download."
+msgstr "Episoden laufen so viele Tage nach dem Herunterladen ab."
+
+#: application/controllers/LocaleController.php
+msgid "Error: The file could not be deleted. Please try again later."
+msgstr "Fehler: Die Datei konnte nicht gelöscht werden. Bitte versuchen Sie es später noch einmal."
+
+#: application/controllers/LocaleController.php
+msgid "Export as CSV"
+msgstr "Als CSV exportieren"
+
+#: application/controllers/LocaleController.php
+msgid "Export as PDF"
+msgstr "Als PDF exportieren"
+
+#: application/controllers/LocaleController.php
+msgid "File format is not supported"
+msgstr "Dateiformat wird nicht unterstützt"
+
+#: application/controllers/LocaleController.php
+msgid "Icecast is not running. Start the RASTATIME-ICECAST service."
+msgstr "Icecast läuft nicht. Starten Sie den Dienst RASTATIME-ICECAST."
+
+#: application/controllers/LocaleController.php
+msgid "Icecast is running. Start RASTATIME-PLAYOUT and schedule content to go live."
+msgstr "Icecast läuft. Starten Sie RASTATIME-PLAYOUT und planen Sie Inhalte, um auf Sendung zu gehen."
+
+#: application/controllers/LocaleController.php
+msgid "Import failed."
+msgstr "Import fehlgeschlagen."
+
+#: application/controllers/LocaleController.php
+msgid "Liquidsoap is not running"
+msgstr "Liquidsoap läuft nicht"
+
+#: application/controllers/LocaleController.php
+msgid "Liquidsoap keeps restarting (crash loop)"
+msgstr "Liquidsoap startet ständig neu (Absturzschleife)"
+
+#: application/controllers/LocaleController.php
+msgid "Liquidsoap uses"
+msgstr "Liquidsoap belegt"
+
+#: application/controllers/LocaleController.php
+msgid "Main Output: Liquidsoap plays to"
+msgstr "Hauptausgang: Liquidsoap spielt auf"
+
+#: application/controllers/LocaleController.php
+msgid "Make sure the RSS feed contains audio items (with enclosure tags)."
+msgstr "Achten Sie darauf, dass der RSS-Feed Audio-Einträge enthält (mit enclosure-Tags)."
+
+#: application/controllers/LocaleController.php
+msgid "Media library location"
+msgstr "Speicherort der Medienbibliothek"
+
+#: application/controllers/LocaleController.php
+#: application/forms/StreamSettingSubForm.php
+msgid "Mono"
+msgstr "Mono"
+
+#: application/controllers/LocaleController.php
+msgid "Moving %s"
+msgstr "%s wird verschoben"
+
+#: application/controllers/LocaleController.php
+msgid "No files found"
+msgstr "Keine Dateien gefunden"
+
+#: application/controllers/LocaleController.php
+msgid "No matching users found"
+msgstr "Keine passenden Benutzer gefunden"
+
+#: application/controllers/LocaleController.php
+msgid "No playlists found"
+msgstr "Keine Playlists gefunden"
+
+#: application/controllers/LocaleController.php
+msgid "No smart blocks found"
+msgstr "Keine Smart Blocks gefunden"
+
+#: application/controllers/LocaleController.php
+msgid "No users found"
+msgstr "Keine Benutzer gefunden"
+
+#: application/controllers/LocaleController.php
+msgid "No users were found."
+msgstr "Es wurden keine Benutzer gefunden."
+
+#: application/controllers/LocaleController.php
+msgid "Not Now"
+msgstr "Jetzt nicht"
+
+#: application/controllers/LocaleController.php
+msgid "Overwrite downloaded podcast episodes' \"Album\" and \"Creator\" metadata tag with the Podcast Name specified above and set the track title to the title of the Podcast Episode. This album name can then be used as a search criteria by a smartblock. "
+msgstr "Überschreibt die Metadaten „Album“ und „Interpret“ heruntergeladener Podcast-Episoden mit dem oben angegebenen Podcast-Namen und setzt den Titel auf den Titel der Podcast-Episode. Diesen Albumnamen kann ein Smart Block dann als Suchkriterium verwenden. "
+
+#: application/controllers/LocaleController.php
+#: application/views/scripts/plupload/index.phtml
+msgid "Pending"
+msgstr "Ausstehend"
+
+#: application/controllers/LocaleController.php
+msgid "Pending import"
+msgstr "Import ausstehend"
+
+#: application/controllers/LocaleController.php
+msgid "Pick a template first."
+msgstr "Wählen Sie zuerst eine Vorlage."
+
+#: application/controllers/LocaleController.php
+msgid "Playlist / Block"
+msgstr "Playlist / Block"
+
+#: application/controllers/LocaleController.php
+msgid "Playlist saved."
+msgstr "Playlist gespeichert."
+
+#: application/controllers/LocaleController.php
+msgid "Please check the server logs."
+msgstr "Bitte prüfen Sie die Server-Logs."
+
+#: application/controllers/LocaleController.php
+msgid "Recent PIDs"
+msgstr "Letzte PIDs"
+
+#: application/controllers/LocaleController.php
+msgid "Restart PLAYOUT, then LIQUIDSOAP, in a quiet moment."
+msgstr "Starten Sie in einem ruhigen Moment PLAYOUT und danach LIQUIDSOAP neu."
+
+#: application/controllers/LocaleController.php
+msgid "Restart PLAYOUT, then LIQUIDSOAP."
+msgstr "Starten Sie PLAYOUT und danach LIQUIDSOAP neu."
+
+#: application/controllers/LocaleController.php
+msgid "Restart failed for"
+msgstr "Neustart fehlgeschlagen für"
+
+#: application/controllers/LocaleController.php
+msgid "Restart issued in background for"
+msgstr "Neustart im Hintergrund ausgelöst für"
+
+#: application/controllers/LocaleController.php
+msgid "Restart request failed:"
+msgstr "Neustart-Anfrage fehlgeschlagen:"
+
+#: application/controllers/LocaleController.php
+msgid "Restart successful for"
+msgstr "Neustart erfolgreich für"
+
+#: application/controllers/LocaleController.php
+msgid "Restarting"
+msgstr "Neustart läuft"
+
+#: application/controllers/LocaleController.php
+msgid "Restarting Apache will make the UI unreachable for ~10 seconds.  The page will auto-reload.  Continue?"
+msgstr "Ein Neustart von Apache macht die Oberfläche für etwa 10 Sekunden unerreichbar.  Die Seite lädt danach von selbst neu.  Fortfahren?"
+
+#: application/controllers/LocaleController.php
+msgid "Restarting all RASTATIME services. The UI will be unreachable for a few seconds and then reload."
+msgstr "Alle RASTATIME-Dienste werden neu gestartet. Die Oberfläche ist einige Sekunden nicht erreichbar und lädt dann neu."
+
+#: application/controllers/LocaleController.php
+msgid "Save cancelled."
+msgstr "Speichern abgebrochen."
+
+#: application/controllers/LocaleController.php
+msgid "Saved as template: "
+msgstr "Als Vorlage gespeichert: "
+
+#: application/controllers/LocaleController.php
+msgid "Saving failed"
+msgstr "Speichern fehlgeschlagen"
+
+#: application/controllers/LocaleController.php
+msgid "Select a template"
+msgstr "Vorlage auswählen"
+
+#: application/controllers/LocaleController.php
+msgid "Selected file is too large"
+msgstr "Die gewählte Datei ist zu groß"
+
+#: application/controllers/LocaleController.php
+msgid "Show has an automatic playlist"
+msgstr "Sendung hat eine automatische Playlist"
+
+#: application/controllers/LocaleController.php
+msgid "Show is partially filled"
+msgstr "Sendung ist teilweise gefüllt"
+
+#: application/controllers/LocaleController.php
+msgid "Showing 0 to 0 of 0 uploads"
+msgstr "0 bis 0 von 0 Uploads"
+
+#: application/controllers/LocaleController.php
+msgid "Showing 0 to 0 of 0 users"
+msgstr "0 bis 0 von 0 Benutzern"
+
+#: application/controllers/LocaleController.php
+msgid "Showing _START_ to _END_ of _TOTAL_ uploads"
+msgstr "_START_ bis _END_ von _TOTAL_ Uploads"
+
+#: application/controllers/LocaleController.php
+msgid "Status will refresh on next poll."
+msgstr "Der Status wird bei der nächsten Abfrage aktualisiert."
+
+#: application/controllers/LocaleController.php
+#: application/forms/StreamSettingSubForm.php
+msgid "Stereo"
+msgstr "Stereo"
+
+#: application/controllers/LocaleController.php
+msgid "Template applied: "
+msgstr "Vorlage angewendet: "
+
+#: application/controllers/LocaleController.php
+msgid "The UI will reload shortly to refresh the status."
+msgstr "Die Oberfläche lädt gleich neu, um den Status zu aktualisieren."
+
+#: application/controllers/LocaleController.php
+msgid "This podcast doesn't have any episodes!"
+msgstr "Dieser Podcast hat keine Episoden!"
+
+#: application/controllers/LocaleController.php
+msgid "This will restart EVERY RASTATIME service in the background.  Audio output will briefly drop, the UI will be unreachable for ~10 seconds, and the page will auto-reload.  Continue?"
+msgstr "Damit werden ALLE RASTATIME-Dienste im Hintergrund neu gestartet.  Der Ton fällt kurz aus, die Oberfläche ist etwa 10 Sekunden nicht erreichbar, und die Seite lädt danach von selbst neu.  Fortfahren?"
+
+#: application/controllers/LocaleController.php
+msgid "Tomorrow"
+msgstr "Morgen"
+
+#: application/controllers/LocaleController.php
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: application/controllers/LocaleController.php
+msgid "Warning: All other repetitions of this show will have their contents replaced to match the show you selected 'Edit Show' with."
+msgstr "Warnung: Bei allen anderen Wiederholungen dieser Sendung wird der Inhalt durch den der Sendung ersetzt, bei der Sie „Sendung bearbeiten“ gewählt haben."
+
+#: application/controllers/LocaleController.php
+msgid "When enabled, the Show is recorded to the folder configured in Settings → Local Machine"
+msgstr "Falls aktiviert, wird diese Sendung in den Ordner aufgezeichnet, der unter Einstellungen → Lokale Maschine konfiguriert ist."
+
+#: application/controllers/LocaleController.php
+msgid "Yes, help %s"
+msgstr "Ja, %s helfen"
+
+#: application/controllers/LocaleController.php
+msgid "after"
+msgstr "nach"
+
+#: application/controllers/LocaleController.php
+msgid "before"
+msgstr "vor"
+
+#: application/controllers/LocaleController.php
+msgid "between"
+msgstr "zwischen"
+
+#: application/controllers/LocaleController.php
+msgid "for show"
+msgstr "für Sendung"
+
+#: application/controllers/LocaleController.php
+msgid "instead of"
+msgstr "statt auf"
+
+#: application/controllers/LocaleController.php
+msgid "is missing"
+msgstr "fehlt"
+
+#: application/controllers/LocaleController.php
+msgid "is not currently reachable."
+msgstr "ist derzeit nicht erreichbar."
+
+#: application/controllers/LocaleController.php
+msgid "is not writable"
+msgstr "ist nicht beschreibbar"
+
+#: application/controllers/LocaleController.php
+msgid "no output device"
+msgstr "kein Ausgabegerät"
+
+#: application/controllers/LocaleController.php
+msgid "unknown error"
+msgstr "unbekannter Fehler"
+
+#: application/controllers/PluploadController.php
+msgid "The original of this failed import is no longer in the organize folder."
+msgstr "Das Original dieses fehlgeschlagenen Imports liegt nicht mehr im organize-Ordner."
+
+#: application/controllers/PreferenceController.php
+msgid "%d playable track(s), the longest %s."
+msgstr "%d spielbare Titel, der längste %s."
+
+#: application/controllers/PreferenceController.php
+msgid "Audio chain restarted — the Main Output setting is now active."
+msgstr "Audiokette neu gestartet — die Einstellung für den Hauptausgang ist jetzt aktiv."
+
+#: application/controllers/PreferenceController.php
+msgid "CSRF token did not match."
+msgstr "Das CSRF-Token stimmte nicht überein."
+
+#: application/controllers/PreferenceController.php
+msgid "No playable track of this playlist is longer than %d s (maximum gap + 5 s) - small gaps stay silent."
+msgstr "Kein spielbarer Titel dieser Playlist ist länger als %d s (maximale Lücke + 5 s) - kleine Lücken bleiben still."
+
+#: application/controllers/PreferenceController.php
+msgid "Restart failed: %s"
+msgstr "Neustart fehlgeschlagen: %s"
+
+#: application/controllers/PreferenceController.php
+msgid "The selected playlist no longer exists."
+msgstr "Die gewählte Playlist gibt es nicht mehr."
+
+#: application/controllers/ScheduleController.php
+msgid "Template not found."
+msgstr "Vorlage nicht gefunden."
+
+#: application/forms/AddShowAutoPlaylist.php
+msgid "Add Autoloading Playlist?"
+msgstr "Autoloading Playlist hinzufügen?"
+
+#: application/forms/AddShowLiveStream.php
+msgid "Use RASTATIME Authentication:"
+msgstr "Verwende RASTATIME Authentication:"
+
+#: application/forms/AddShowRR.php
+msgid "Record this show:"
+msgstr "Sendung aufzeichnen:"
+
+#: application/forms/EditAudioMD.php
+msgid "Cue In:"
+msgstr "Cue In:"
+
+#: application/forms/EditAudioMD.php
+msgid "Cue Out:"
+msgstr "Cue Out:"
+
+#: application/forms/EditAudioMD.php
+msgid "Specify cue in time in the format %s"
+msgstr "Geben Sie den Cue-In im Format %s an"
+
+#: application/forms/EditAudioMD.php
+msgid "Specify cue out time in the format %s"
+msgstr "Geben Sie den Cue-Out im Format %s an"
+
+#: application/forms/EditAudioMD.php
+msgid "Track Number:"
+msgstr "Titelnummer:"
+
+#: application/forms/GeneralPreferences.php
+msgid "Recommended: square PNG, at least 32x32 pixels.  ICO also accepted."
+msgstr "Empfohlen: quadratisches PNG, mindestens 32x32 Pixel.  ICO geht auch."
+
+#: application/forms/GeneralPreferences.php
+msgid "Song-Request Pool (smart blocks)"
+msgstr "Musikwunsch-Pool (Smart Blocks)"
+
+#: application/forms/GeneralPreferences.php
+msgid "Station Favicon:"
+msgstr "Favicon der Station:"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Access key (optional):"
+msgstr "Zugangsschlüssel (optional):"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "How many of the last played tracks the feed lists (0..20)."
+msgstr "Wie viele der zuletzt gespielten Titel der Feed auflistet (0..20)."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Jingles and station IDs stay out of the list of previous tracks and out of \"now\". 0 = list everything."
+msgstr "Jingles und Station-IDs bleiben aus der Liste der vorherigen Titel und aus „now“ heraus. 0 = alles auflisten."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Leave out tracks shorter than (s):"
+msgstr "Titel auslassen, die kürzer sind als (s):"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Letters, digits, - and _ only (at most 64)."
+msgstr "Nur Buchstaben, Ziffern, - und _ (höchstens 64)."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Letters, digits, ., - and _ only (at most 32)."
+msgstr "Nur Buchstaben, Ziffern, ., - und _ (höchstens 32)."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Number of previous tracks:"
+msgstr "Anzahl vorheriger Titel:"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Please enter a number from 0 to 20."
+msgstr "Bitte geben Sie eine Zahl von 0 bis 20 ein."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Please enter a number of seconds."
+msgstr "Bitte geben Sie eine Anzahl Sekunden ein."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Provide the \"now playing\" feed (Radioplayer events)?"
+msgstr "„Now playing“-Feed bereitstellen (Radioplayer-Events)?"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Sent to the partner as pollNext (5..120 s)."
+msgstr "Wird dem Partner als pollNext übermittelt (5..120 s)."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Shown when nothing else is known about the programme. Empty = the station description from General."
+msgstr "Wird angezeigt, wenn sonst nichts über das Programm bekannt ist. Leer = die Stationsbeschreibung aus Allgemein."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Station ID (rpId, optional):"
+msgstr "Stations-ID (rpId, optional):"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Station description (serviceDescription):"
+msgstr "Stationsbeschreibung (serviceDescription):"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "Suggested polling interval (s):"
+msgstr "Empfohlenes Abfrageintervall (s):"
+
+#: application/forms/RadioplayerPreferences.php
+msgid "The ID your distribution partner assigned to the station, if any. Empty = the field stays empty."
+msgstr "Die ID, die Ihr Verbreitungspartner der Station zugewiesen hat, falls vorhanden. Leer = das Feld bleibt leer."
+
+#: application/forms/RadioplayerPreferences.php
+msgid "When set, the feed answers only with ?key=<this value> in the address (give the full address to your distribution partner). Letters, digits, - and _ only. Empty = no key."
+msgstr "Wenn gesetzt, antwortet der Feed nur mit ?key=<dieser Wert> in der Adresse (geben Sie Ihrem Verbreitungspartner die vollständige Adresse). Nur Buchstaben, Ziffern, - und _. Leer = kein Schlüssel."
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Allow only requested tracks:"
+msgstr "Erlaube nur Tracks, die gewünscht wurden:"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Allow only tracks not played yet:"
+msgstr "Erlaube nur bisher nicht gespielte Tracks:"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Allow only tracks with expiry date:"
+msgstr "Erlaube nur Tracks mit Ablaufdatum:"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Earliest expiry first"
+msgstr "Am frühesten ablaufender zuerst"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Exclude artists played in the last minutes"
+msgstr "Schließe Artists aus, die in den letzten Minuten gespielt wurden"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Exclude artists played lately:"
+msgstr "Schließe zuletzt gespielte Artists aus:"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Exclude tracks played in the last minutes"
+msgstr "Schließe Tracks aus, die in den letzten Minuten gespielt wurden"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Exclude tracks played lately:"
+msgstr "Schließe zuletzt gespielte Titel aus:"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Most requested first"
+msgstr "Am öftesten gewünschter zuerst"
+
+#: application/forms/SmartBlockCriteria.php
+msgid "Oldest request first"
+msgstr "Ältester gewünschter zuerst"
+
+#: application/forms/StreamSettingSubForm.php
+msgid "Admin Username"
+msgstr "Admin-Benutzername"
+
+#: application/forms/StreamSettingSubForm.php
+msgid "Source Password"
+msgstr "Source-Passwort"
+
+#: application/forms/StreamSettingSubForm.php
+msgid "Source Username"
+msgstr "Source-Benutzername"
+
+#: application/forms/StreamSettingSubForm.php
+msgid "Website URL"
+msgstr "Website-URL"
+
+#: application/forms/WidgetCurrentShowTrack.php
+msgid "No show on air:"
+msgstr "Wenn keine Sendung läuft:"
+
+#: application/forms/WidgetCurrentShowTrack.php
+msgid "No track playing:"
+msgstr "Wenn kein Titel läuft:"
+
+#: application/forms/WidgetCurrentShowTrack.php
+msgid "No upcoming show:"
+msgstr "Wenn keine Sendung folgt:"
+
+#: application/forms/WidgetCurrentShowTrack.php
+msgid "No upcoming track:"
+msgstr "Wenn kein Titel folgt:"
+
+#: application/forms/WidgetMultiViewSchedule.php
+msgid "No shows scheduled:"
+msgstr "Wenn keine Sendungen geplant sind:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Background color:"
+msgstr "Hintergrundfarbe:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Bold text:"
+msgstr "Fette Schrift:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Date format:"
+msgstr "Datumsformat:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Font size (px):"
+msgstr "Schriftgröße (px):"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Font:"
+msgstr "Schriftart:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "No past shows:"
+msgstr "Wenn keine vergangenen Sendungen da sind:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "No upcoming shows:"
+msgstr "Wenn keine kommenden Sendungen da sind:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Preview show:"
+msgstr "Vorschau für Sendung:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Show name:"
+msgstr "Sendungsname:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Show the show name as heading:"
+msgstr "Sendungsname als Überschrift zeigen:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "Text color:"
+msgstr "Textfarbe:"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "e.g. Morning Show"
+msgstr "z. B. Morgensendung"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "theme"
+msgstr "Theme"
+
+#: application/forms/WidgetNextLatestShows.php
+msgid "transparent"
+msgstr "transparent"
+
+#: application/forms/WidgetOnAirToday.php
+msgid "No shows on air today:"
+msgstr "Wenn heute keine Sendungen laufen:"
+
+#: application/forms/WidgetPlayer.php
+msgid "Show cover artwork:"
+msgstr "Cover anzeigen:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Already requested:"
+msgstr "Schon gewünscht:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Error:"
+msgstr "Fehler:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "More than 5 requests an hour from one address (or more than 60 searches a minute)."
+msgstr "Mehr als 5 Wünsche pro Stunde von einer Adresse (oder mehr als 60 Suchen pro Minute)."
+
+#: application/forms/WidgetSongRequest.php
+msgid "No search matches:"
+msgstr "Wenn die Suche nichts findet:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "No tracks in the pool:"
+msgstr "Wenn der Pool keine Titel hat:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Note on many matches:"
+msgstr "Hinweis bei vielen Treffern:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Note under the list:"
+msgstr "Hinweis unter der Liste:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Request button:"
+msgstr "Wunsch-Knopf:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Request limit reached:"
+msgstr "Wunsch-Grenze erreicht:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Request received:"
+msgstr "Wunsch angekommen:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Requests unavailable:"
+msgstr "Wünsche nicht verfügbar:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Search box:"
+msgstr "Suchfeld:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "Shown instead of the list while no song request pool is set."
+msgstr "Wird statt der Liste angezeigt, solange kein Musikwunsch-Pool gesetzt ist."
+
+#: application/forms/WidgetSongRequest.php
+msgid "Shown when a search reaches its limit (50 matches).  {shown} becomes the number of matches listed."
+msgstr "Wird angezeigt, wenn eine Suche ihre Grenze erreicht (50 Treffer).  {shown} wird zur Zahl der aufgelisteten Treffer."
+
+#: application/forms/WidgetSongRequest.php
+msgid "Shown when the pool holds more tracks than the list (500).  {shown} becomes the number of tracks listed, {total} the number in the pool."
+msgstr "Wird angezeigt, wenn der Pool mehr Titel enthält als die Liste (500).  {shown} wird zur Zahl der aufgelisteten Titel, {total} zur Zahl im Pool."
+
+#: application/forms/WidgetSongRequest.php
+msgid "The same address asked for the same track within the last 30 minutes."
+msgstr "Dieselbe Adresse hat denselben Titel innerhalb der letzten 30 Minuten gewünscht."
+
+#: application/forms/WidgetSongRequest.php
+msgid "While loading:"
+msgstr "Während des Ladens:"
+
+#: application/forms/WidgetSongRequest.php
+msgid "{total} becomes the number of tracks listeners can request."
+msgstr "{total} wird zur Zahl der Titel, die sich Hörer wünschen können."
+
+#: application/forms/WidgetTrackHistory.php
+msgid "Exclude short tracks:"
+msgstr "Kurze Titel auslassen:"
+
+#: application/forms/WidgetTrackHistory.php
+msgid "Exclude tracks shorter than (s):"
+msgstr "Titel auslassen, die kürzer sind als (s):"
+
+#: application/forms/WidgetTrackHistory.php
+msgid "Line-Input label:"
+msgstr "Bezeichnung für Line-Input:"
+
+#: application/forms/WidgetTrackHistory.php
+msgid "No tracks played on this day:"
+msgstr "Wenn an diesem Tag keine Titel gespielt wurden:"
+
+#: application/forms/WidgetWeeklySchedule.php
+msgid "No shows scheduled on this day:"
+msgstr "Wenn an diesem Tag keine Sendungen geplant sind:"
+
+#: application/layouts/scripts/layout.phtml
+#: application/views/scripts/showbuilder/builderDialog.phtml
+#: application/views/scripts/showbuilder/index.phtml
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: application/layouts/scripts/layout.phtml
+msgid "Line Input"
+msgstr "Line-Input"
+
+#: application/layouts/scripts/layout.phtml
+#: application/views/scripts/plupload/index.phtml
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Upload"
+msgstr "Hochladen"
+
+#: application/layouts/scripts/layout.phtml
+msgid "Webstream"
+msgstr "Webstream"
+
+#: application/layouts/scripts/layout.phtml
+#: application/views/scripts/dashboard/help.phtml
+#: application/views/scripts/form/setup-lang-timezone.phtml
+msgid "Welcome to %s!"
+msgstr "Willkommen bei %s!"
+
+#: application/models/Linein.php
+msgid "Untitled Line-In"
+msgstr "Unbenannter Line-In"
+
+#: application/models/Playlist.php
+#: application/models/Scheduler.php
+msgid "A selected Line-In does not exist or is disabled!"
+msgstr "Ein gewählter Line-In existiert nicht oder ist deaktiviert!"
+
+#: application/models/Webstream.php
+msgid "Length needs to be greater than zero"
+msgstr "Die Länge muss größer als null sein"
+
+#: application/models/Webstream.php
+msgid "Length should be of form \"00h 00m 00s\""
+msgstr "Die Länge muss die Form „00h 00m 00s“ haben"
+
+#: application/services/ImportExportBlocks.php
+msgid "criterion \"%s\": modifier \"%s\" does not fit this criterion"
+msgstr "Kriterium „%s“: Modifikator „%s“ passt nicht zu diesem Kriterium"
+
+#: application/services/ShowTemplateService.php
+msgid "A template named \"%s\" already exists."
+msgstr "Eine Vorlage namens „%s“ gibt es schon."
+
+#: application/services/ShowTemplateService.php
+msgid "Another template is already named \"%s\"."
+msgstr "Eine andere Vorlage heißt bereits „%s“."
+
+#: application/services/ShowTemplateService.php
+msgid "Cannot save template without a show name."
+msgstr "Eine Vorlage kann ohne Sendungsnamen nicht gespeichert werden."
+
+#: application/services/ShowTemplateService.php
+msgid "Template name cannot be empty."
+msgstr "Der Vorlagenname darf nicht leer sein."
+
+#: application/views/scripts/audiopreview/audio-preview.phtml
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Mute"
+msgstr "Stumm"
+
+#: application/views/scripts/audiopreview/audio-preview.phtml
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "Pause"
+msgstr "Pause"
+
+#: application/views/scripts/dashboard/about.phtml
+msgid "%1$s %2$s is distributed under the %3$s"
+msgstr "%1$s %2$s steht unter der %3$s"
+
+#: application/views/scripts/dashboard/about.phtml
+msgid "%1$s %2$s, the open radio software for scheduling and remote station management."
+msgstr "%1$s %2$s, die offene Radiosoftware für Sendeplanung und Stationsbetrieb aus der Ferne."
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Add tracks to your show"
+msgstr "Fügen Sie Ihrer Sendung Titel hinzu"
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Click on 'Calendar' in the navigation bar on the left. From there click the '+ New Show' button and fill out the required fields."
+msgstr "Klicken Sie links in der Navigation auf „Kalender“. Klicken Sie dort auf „+ Neue Sendung“ und füllen Sie die Pflichtfelder aus."
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Click on your show in the calendar and select 'Schedule Show'. In the popup window drag tracks into your show."
+msgstr "Klicken Sie im Kalender auf Ihre Sendung und wählen Sie „Sendungsinhalte verwalten“. Ziehen Sie im Fenster Titel in Ihre Sendung."
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Click the 'Upload' button in the left corner to upload tracks to your library."
+msgstr "Klicken Sie links oben auf „Hochladen“, um Titel in Ihre Bibliothek hochzuladen."
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Here's how you can get started using %s to automate your broadcasts: "
+msgstr "So starten Sie mit %s in die Automatisierung Ihres Sendebetriebs: "
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Now you're good to go!"
+msgstr "Jetzt kann es losgehen!"
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Schedule a show"
+msgstr "Eine Sendung planen"
+
+#: application/views/scripts/dashboard/help.phtml
+msgid "Upload audio tracks"
+msgstr "Audiotitel hochladen"
+
+#: application/views/scripts/dashboard/stream-player.phtml
+msgid "LIVE"
+msgstr "LIVE"
+
+#: application/views/scripts/dashboard/table-test.phtml
+msgid "Table Test"
+msgstr "Tabellentest"
+
+#: application/views/scripts/embed/now-playing-show.phtml
+msgid "Now Playing — Show"
+msgstr "Läuft gerade — Sendung"
+
+#: application/views/scripts/embed/now-playing-track.phtml
+msgid "Now Playing — Track"
+msgstr "Läuft gerade — Titel"
+
+#: application/views/scripts/embed/player.phtml
+msgid "Play / Stop"
+msgstr "Abspielen / Stopp"
+
+#: application/views/scripts/embed/player.phtml
+msgid "Stream Player"
+msgstr "Stream-Player"
+
+#: application/views/scripts/embed/player.phtml
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: application/views/scripts/embed/track-history.phtml
+msgid "Played in the show:"
+msgstr "Gespielt in der Sendung:"
+
+#: application/views/scripts/embed/track-history.phtml
+#: application/configs/navigation.php
+msgid "Track History"
+msgstr "Titelverlauf"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+msgid "Current Show / Track Widgets"
+msgstr "Widgets Aktuelle Show / Track"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+msgid "Current Show widget"
+msgstr "Widget Aktuelle Sendung"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+msgid "Current Track widget"
+msgstr "Widget Aktueller Titel"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Embeddable code"
+msgstr "Einbettungscode"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Example: "
+msgstr "Beispiel: "
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+msgid "Labels"
+msgstr "Beschriftungen"
+
+#: application/views/scripts/embeddablewidgets/current-show-track.phtml
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Labels saved.  Refresh any open preview to see the new text."
+msgstr "Beschriftungen gespeichert.  Laden Sie eine offene Vorschau neu, um den neuen Text zu sehen."
+
+#: application/views/scripts/embeddablewidgets/facebook.phtml
+msgid "Add to My Facebook Page"
+msgstr "Zu meiner Facebook-Seite hinzufügen"
+
+#: application/views/scripts/embeddablewidgets/facebook.phtml
+msgid "Facebook Radio Player"
+msgstr "Facebook-Radioplayer"
+
+#: application/views/scripts/embeddablewidgets/facebook.phtml
+msgid "Then, drag the Radio Player item higher in the list, and click Save. It will now appear as one of the default tabs instead of being buried under 'More':"
+msgstr "Ziehen Sie dann den Eintrag Radio Player in der Liste nach oben und klicken Sie auf Speichern. Er erscheint dann als einer der Standard-Tabs, statt unter „Mehr“ zu verschwinden:"
+
+#: application/views/scripts/embeddablewidgets/facebook.phtml
+msgid "Tips:"
+msgstr "Tipps:"
+
+#: application/views/scripts/embeddablewidgets/facebook.phtml
+msgid "To make the tab more visible on your Facebook page, click 'More', and 'Manage Tabs':"
+msgstr "Damit der Tab auf Ihrer Facebook-Seite besser sichtbar ist, klicken Sie auf „Mehr“ und „Tabs verwalten“:"
+
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+msgid "2-Day view"
+msgstr "2-Tage-Ansicht"
+
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+msgid "Day view (default)"
+msgstr "Tagesansicht (Standard)"
+
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+#: application/views/scripts/embeddablewidgets/on-air-today.phtml
+#: application/views/scripts/embeddablewidgets/schedule.phtml
+msgid "Label saved.  Refresh the preview to see the new text."
+msgstr "Beschriftung gespeichert.  Laden Sie die Vorschau neu, um den neuen Text zu sehen."
+
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+msgid "Multi-View Schedule Widget"
+msgstr "Widget Programm-Mehrfachansicht"
+
+#: application/views/scripts/embeddablewidgets/multi-view-schedule.phtml
+msgid "Week view"
+msgstr "Wochenansicht"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Latest Shows widget"
+msgstr "Widget Letzte Sendungen"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Next / Latest Shows Widgets"
+msgstr "Widgets Nächste / Letzte Sendungen"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Next Shows widget"
+msgstr "Widget Nächste Sendungen"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Show & labels"
+msgstr "Sendung & Beschriftungen"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Theme colors"
+msgstr "Theme-Farben"
+
+#: application/views/scripts/embeddablewidgets/next-latest-shows.phtml
+msgid "Transparent"
+msgstr "Transparent"
+
+#: application/views/scripts/embeddablewidgets/on-air-today.phtml
+msgid "On Air Today Widget"
+msgstr "Widget Heute auf Sendung"
+
+#: application/views/scripts/embeddablewidgets/on-air-today.phtml
+msgid "On Air Today widget"
+msgstr "Widget Heute auf Sendung"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "Bottom bar (full width, e.g. fixed at the page bottom)"
+msgstr "Leiste unten (volle Breite, z. B. am Seitenende fixiert)"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "Card (default)"
+msgstr "Karte (Standard)"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "Cover artwork"
+msgstr "Cover"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "Saved.  Refresh the preview to see the change."
+msgstr "Gespeichert.  Laden Sie die Vorschau neu, um die Änderung zu sehen."
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "Stream Player Widget"
+msgstr "Widget Stream-Player"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "The old <code>style=premium</code> parameter keeps working and maps to the bottom bar."
+msgstr "Der alte Parameter <code>style=premium</code> funktioniert weiter und entspricht der Leiste unten."
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "header text; without it the header row is hidden"
+msgstr "Text der Kopfzeile; ohne ihn ist die Kopfzeile ausgeblendet"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "metadata poll cache in seconds"
+msgstr "Cache der Metadaten-Abfrage in Sekunden"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "override the cover-artwork setting above"
+msgstr "überschreibt die Cover-Einstellung oben"
+
+#: application/views/scripts/embeddablewidgets/player.phtml
+msgid "pin one configured stream instead of the automatic pick"
+msgstr "einen konfigurierten Stream fest wählen statt der automatischen Wahl"
+
+#: application/views/scripts/embeddablewidgets/schedule.phtml
+msgid "Weekly Schedule Widget"
+msgstr "Widget Wochenprogramm"
+
+#: application/views/scripts/embeddablewidgets/schedule.phtml
+msgid "Weekly Schedule widget"
+msgstr "Widget Wochenprogramm"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "%1$d waiting, %2$d scheduled"
+msgstr "%1$d wartend, %2$d geplant"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "(auto follows the visitor's device)."
+msgstr "(auto folgt dem Gerät der Besucher)."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Covers"
+msgstr "Cover"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Drop-in iframe widget for your station's public website.  Listeners search the tracks of the song request pool and ask for one with a click; the requested tracks air in your request shows.  The search covers the whole pool, the list without a search shows the first 500 tracks."
+msgstr "Iframe-Widget zum Einbetten in die öffentliche Website Ihrer Station.  Hörer durchsuchen die Titel des Musikwunsch-Pools und wünschen sich einen mit einem Klick; die gewünschten Titel laufen in Ihren Wunschsendungen.  Die Suche umfasst den ganzen Pool, die Liste ohne Suche zeigt die ersten 500 Titel."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Every text the widget shows to listeners.  Leave a field empty to keep the standard text: the greyed text in the field shows it, in the station language (Settings → General → Default Language).  Your own text is shown as typed, whatever the station language."
+msgstr "Alle Texte, die das Widget den Hörern zeigt.  Lassen Sie ein Feld leer, um den Standardtext zu behalten: Der graue Text im Feld zeigt ihn in der Stationssprache (Einstellungen → Allgemein → Standardsprache).  Ihr eigener Text erscheint so, wie Sie ihn eingeben, egal in welcher Stationssprache."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Listener texts"
+msgstr "Texte für Hörer"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "None - requests are taken but never played."
+msgstr "Keine - Wünsche werden angenommen, aber nie gespielt."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Not set - the widget says \"Song requests are currently unavailable.\""
+msgstr "Nicht gesetzt - das Widget meldet „Song requests are currently unavailable.“"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Not shown - \"Public RASTATIME API\" is off"
+msgstr "Nicht angezeigt - „Öffentliche RASTATIME-API“ ist aus"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Open requests"
+msgstr "Offene Wünsche"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Optional URL parameter: "
+msgstr "Optionaler URL-Parameter: "
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Pick the smart blocks under %s."
+msgstr "Wählen Sie die Smart Blocks unter %s."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Request shows"
+msgstr "Wunschsendungen"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "See the operator manual chapter \"Song Requests\" for how request shows play the requests."
+msgstr "Wie Wunschsendungen die Wünsche spielen, steht im Kapitel „Song Requests“ des Handbuchs."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Settings → General"
+msgstr "Einstellungen → Allgemein"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Shown"
+msgstr "Angezeigt"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Shows whose autoloading playlist holds a smart block with \"Use requests\":"
+msgstr "Sendungen, deren Autoloading Playlist einen Smart Block mit „Use requests“ enthält:"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Song Request Widget"
+msgstr "Widget Musikwünsche"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Song Request widget"
+msgstr "Widget Musikwünsche"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Song request pool"
+msgstr "Musikwunsch-Pool"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Texts saved.  The preview below shows them."
+msgstr "Texte gespeichert.  Die Vorschau unten zeigt sie."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "The preview is live: a click on \"Request\" in it files a real request."
+msgstr "Die Vorschau ist echt: Ein Klick auf „Request“ darin stellt einen echten Wunsch."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "The script line lets the widget grow and shrink with its content (once per page is enough); without it the iframe keeps the height in the code and the list scrolls inside it."
+msgstr "Die Skriptzeile lässt das Widget mit seinem Inhalt wachsen und schrumpfen (einmal pro Seite reicht); ohne sie behält der Iframe die Höhe aus dem Code und die Liste scrollt darin."
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "Tracks listeners can request"
+msgstr "Titel, die sich Hörer wünschen können"
+
+#: application/views/scripts/embeddablewidgets/song-request.phtml
+msgid "last request %s"
+msgstr "letzter Wunsch %s"
+
+#: application/views/scripts/embeddablewidgets/track-history.phtml
+msgid "Default (pagesize 10)"
+msgstr "Standard (pagesize 10)"
+
+#: application/views/scripts/embeddablewidgets/track-history.phtml
+msgid "Label & filters"
+msgstr "Beschriftung & Filter"
+
+#: application/views/scripts/embeddablewidgets/track-history.phtml
+msgid "Larger page (pagesize 50)"
+msgstr "Größere Seite (pagesize 50)"
+
+#: application/views/scripts/embeddablewidgets/track-history.phtml
+msgid "Track History Widget"
+msgstr "Widget Titelverlauf"
+
+#: application/views/scripts/error/error-400.phtml
+#: application/views/scripts/error/error-403.phtml
+#: application/views/scripts/error/error-404.phtml
+msgid "An error has occurred."
+msgstr "Ein Fehler ist aufgetreten."
+
+#: application/views/scripts/error/error-400.phtml
+msgid "Bad Request!"
+msgstr "Ungültige Anfrage!"
+
+#: application/views/scripts/error/error-400.phtml
+msgid "The requested action is not supported!"
+msgstr "Die angeforderte Aktion wird nicht unterstützt!"
+
+#: application/views/scripts/error/error-403.phtml
+msgid "Access Denied!"
+msgstr "Zugriff verweigert!"
+
+#: application/views/scripts/error/error-403.phtml
+msgid "You do not have permission to access this page!"
+msgstr "Sie haben keine Berechtigung für diese Seite!"
+
+#: application/views/scripts/error/error-404.phtml
+msgid "We couldn't find the page you were looking for."
+msgstr "Die gesuchte Seite wurde nicht gefunden."
+
+#: application/views/scripts/error/error-500.phtml
+msgid "Oops!"
+msgstr "Hoppla!"
+
+#: application/views/scripts/error/error-500.phtml
+msgid "Troubleshooting"
+msgstr "Fehlersuche"
+
+#: application/views/scripts/form/add-show-live-stream.phtml
+msgid "DJs can use these settings to connect with compatible software and broadcast live during this show. Assign a DJ below."
+msgstr "DJs können diese Einstellungen verwenden, um mit kompatibler Software während dieser Sendung live zu senden. Weisen Sie unten einen DJ zu."
+
+#: application/views/scripts/form/password-restore.phtml
+msgid "Please enter both your username and email address."
+msgstr "Bitte geben Sie Ihren Benutzernamen und Ihre E-Mail-Adresse ein."
+
+#: application/views/scripts/form/player.phtml
+msgid "* Chrome on Android is known to take about 4 seconds to buffer a 128 kbps MP3 stream. Lower bitrates take longer to buffer."
+msgstr "* Chrome auf Android braucht bekanntlich etwa 4 Sekunden, um einen MP3-Stream mit 128 kbps zu puffern. Niedrigere Bitraten puffern länger."
+
+#: application/views/scripts/form/player.phtml
+msgid "Customize the player by configuring the options below. When you are done,\n            copy the embeddable code below and paste it into your website's HTML."
+msgstr "Passen Sie den Player mit den Optionen unten an. Wenn Sie fertig sind,\n            kopieren Sie den Einbettungscode unten und fügen Sie ihn in das HTML Ihrer Website ein."
+
+#: application/views/scripts/form/player.phtml
+msgid "Desktop"
+msgstr "Desktop"
+
+#: application/views/scripts/form/player.phtml
+msgid "MP3/AAC only"
+msgstr "Nur MP3/AAC"
+
+#: application/views/scripts/form/player.phtml
+msgid "MP3/OGG* only"
+msgstr "Nur MP3/OGG*"
+
+#: application/views/scripts/form/player.phtml
+msgid "Mobile"
+msgstr "Mobil"
+
+#: application/views/scripts/form/player.phtml
+msgid "Stream Compatibility"
+msgstr "Stream-Kompatibilität"
+
+#: application/views/scripts/form/player.phtml
+msgid "Yes (Flash)"
+msgstr "Ja (Flash)"
+
+#: application/views/scripts/form/preferences.phtml
+msgid "Radioplayer Feed"
+msgstr "Radioplayer-Feed"
+
+#: application/views/scripts/form/preferences_danger.phtml
+msgid "<strong>Warning:</strong> These functions will have <strong>permanent and lasting effects</strong> on your Airtime station. Think carefully before using them!"
+msgstr "<strong>Warnung!</strong> Diese Funktionen haben <strong>permanenten und unwiderruflichen Effekt</strong> auf die RASTATIME-Station. Überlegen Sie gut, bevor Sie sie verwenden!"
+
+#: application/views/scripts/form/preferences_livestream.phtml
+msgid "DJs can use these settings in their broadcasting software to broadcast live only during shows assigned to them."
+msgstr "DJs können diese Einstellungen in ihrer Sende-Software verwenden, um nur während der ihnen zugewiesenen Sendungen live zu senden."
+
+#: application/views/scripts/form/preferences_livestream.phtml
+msgid "Live Broadcasting"
+msgstr "Live-Übertragung"
+
+#: application/views/scripts/form/preferences_livestream.phtml
+msgid "Use these settings in your broadcasting software to stream live at any time."
+msgstr "Verwenden Sie diese Einstellungen in Ihrer Sende-Software, um jederzeit live zu streamen."
+
+#: application/views/scripts/form/preferences_radioplayer.phtml
+msgid "A JSON feed in the format of the Radioplayer \"events\" lookup (previous / now / next) that distribution partners poll for stations outside the Radioplayer platform: the last played tracks, the running track with its cover, or the running show for webstreams, Line-In and live DJs. Independent of Live Text Info and of the public API switch."
+msgstr "Ein JSON-Feed im Format der Radioplayer-„events“-Abfrage (previous / now / next), den Verbreitungspartner für Stationen außerhalb der Radioplayer-Plattform abfragen: die zuletzt gespielten Titel, der laufende Titel mit Cover oder die laufende Sendung bei Webstreams, Line-In und Live-DJs. Unabhängig von Live Text Info und vom Schalter für die öffentliche API."
+
+#: application/views/scripts/form/preferences_radioplayer.phtml
+msgid "Feed address:"
+msgstr "Feed-Adresse:"
+
+#: application/views/scripts/form/setup-lang-timezone.phtml
+msgid "You can change these later in your preferences and user settings."
+msgstr "Sie können das später in Ihren Einstellungen und Benutzereinstellungen ändern."
+
+#: application/views/scripts/form/showbuilder.phtml
+msgid "Display shows in the specified date and time range"
+msgstr "Sendungen im angegebenen Datums- und Zeitraum anzeigen"
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid " ago "
+msgstr " zuvor "
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "Advanced options"
+msgstr "Erweiterte Optionen"
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "New Criteria"
+msgstr "Neues Kriterium"
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "New Modifier"
+msgstr "Neuer Modifikator"
+
+#: application/views/scripts/form/stream-setting-form.phtml
+msgid "Saved after first configuration"
+msgstr "Nach der ersten Konfiguration gespeichert"
+
+#: application/views/scripts/index/index.phtml
+msgid "Now Playing:"
+msgstr "Läuft gerade:"
+
+#: application/views/scripts/index/index.phtml
+#: application/views/scripts/podcast/podcast_url_dialog.phtml
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Cue Controls"
+msgstr "Cue-Steuerung"
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Cue Point Editor"
+msgstr "Cue-Punkt-Editor"
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Play Controls"
+msgstr "Wiedergabe-Steuerung"
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Playhead"
+msgstr "Abspielposition"
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Viewing "
+msgstr "Ansicht "
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "You do not have permission to edit this track."
+msgstr "Sie haben keine Berechtigung, diesen Titel zu bearbeiten."
+
+#: application/views/scripts/library/edit-file-md.phtml
+msgid "Zoom"
+msgstr "Zoom"
+
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Artwork Data:"
+msgstr "Cover-Daten:"
+
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "Artwork:"
+msgstr "Cover:"
+
+#: application/views/scripts/library/get-file-metadata.ajax.phtml
+msgid "to"
+msgstr "bis"
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "Check the boxes above and hit 'Publish' to publish this track to the marked sources."
+msgstr "Setzen Sie oben die Häkchen und klicken Sie auf „Veröffentlichen“, um diesen Titel bei den markierten Zielen zu veröffentlichen."
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "Edit Metadata..."
+msgstr "Metadaten bearbeiten …"
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "Publish to:"
+msgstr "Veröffentlichen bei:"
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "Published on:"
+msgstr "Veröffentlicht bei:"
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "Published tracks can be removed or updated below."
+msgstr "Veröffentlichte Titel können unten entfernt oder aktualisiert werden."
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "You have already published this track to all available sources!"
+msgstr "Sie haben diesen Titel bereits bei allen verfügbaren Zielen veröffentlicht!"
+
+#: application/views/scripts/library/publish-dialog.phtml
+msgid "You haven't published this track to any sources!"
+msgstr "Sie haben diesen Titel noch bei keinem Ziel veröffentlicht!"
+
+#: application/views/scripts/linein/linein.phtml
+msgid "A stereo pair or a mono channel of the picked device — a multichannel interface can serve one studio per pair."
+msgstr "Ein Stereo-Paar oder Mono-Kanal des gewählten Geräts - ein Multi-Kanal-Gerät kann auch ein Studio pro Paar liefern."
+
+#: application/views/scripts/linein/linein.phtml
+msgid "Device:"
+msgstr "Gerät:"
+
+#: application/views/scripts/linein/linein.phtml
+msgid "No line-in"
+msgstr "Kein Line-In"
+
+#: application/views/scripts/listenerstat/index.phtml
+#: application/views/scripts/listenerstat/show.phtml
+msgid "Date Range"
+msgstr "Zeitrahmen"
+
+#: application/views/scripts/listenerstat/index.phtml
+msgid "Stream Data Collection Status"
+msgstr "Status der Stream-Datenerfassung"
+
+#: application/views/scripts/listenerstat/show.phtml
+msgid "Air Date"
+msgstr "Ausstrahlungsdatum"
+
+#: application/views/scripts/listenerstat/show.phtml
+msgid "Average Listeners"
+msgstr "Durchschnittliche Hörer"
+
+#: application/views/scripts/listenerstat/show.phtml
+msgid "Maximum Number of Listeners"
+msgstr "Maximale Hörerzahl"
+
+#: application/views/scripts/listenerstat/show.phtml
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Show Name"
+msgstr "Sendungsname"
+
+#: application/views/scripts/login/index.phtml
+msgid "Welcome to the %s demo! You can log in using the username 'admin' and the password 'admin'."
+msgstr "Willkommen bei der %s-Demo! Sie können sich mit dem Benutzernamen „admin“ und dem Passwort „admin“ anmelden."
+
+#: application/views/scripts/login/password-restore-after.phtml
+msgid "A password reset link has been sent to your email address. Please check your email and follow the instructions inside to reset your password. If you don't see the email, please check your spam folder!"
+msgstr "Ein Link zum Zurücksetzen des Passworts wurde an Ihre E-Mail-Adresse geschickt. Bitte folgen Sie den Anweisungen in der E-Mail. Falls Sie keine E-Mail sehen, sehen Sie bitte im Spam-Ordner nach!"
+
+#: application/views/scripts/login/password-restore-after.phtml
+msgid "Email Sent!"
+msgstr "E-Mail verschickt!"
+
+#: application/views/scripts/login/password-restore.phtml
+msgid "Password Reset"
+msgstr "Passwort zurücksetzen"
+
+#: application/views/scripts/partialviews/dashboard-sub-nav.php
+msgid "Line Inputs"
+msgstr "Line-Inputs"
+
+#: application/views/scripts/partialviews/header.phtml
+msgid "AUTO DJ"
+msgstr "AUTO-DJ"
+
+#: application/views/scripts/partialviews/header.phtml
+msgid "Auto DJ settings"
+msgstr "Auto-DJ-Einstellungen"
+
+#: application/views/scripts/playlist/permission-denied.phtml
+msgid "You do not have permission to edit this %s."
+msgstr "Sie haben keine Berechtigung, diese(n) %s zu bearbeiten."
+
+#: application/views/scripts/playlist/permission-denied.phtml
+msgid "You do not have permission to edit this playlist."
+msgstr "Sie haben keine Berechtigung, diese Playlist zu bearbeiten."
+
+#: application/views/scripts/playlist/permission-denied.phtml
+msgid "You do not have permission to edit this smart block."
+msgstr "Sie haben keine Berechtigung, diesen Smart Block zu bearbeiten."
+
+#: application/views/scripts/playlist/playlist.phtml
+msgid "Fade in:  "
+msgstr "Fade In:  "
+
+#: application/views/scripts/playlist/playlist.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Toggle Details"
+msgstr "Details ein-/ausblenden"
+
+#: application/views/scripts/playlist/playlist.phtml
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "seconds"
+msgstr "Sekunden"
+
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "No smart block currently open"
+msgstr "Kein Smart Block geöffnet"
+
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Remove all content from this smart block"
+msgstr "Den gesamten Inhalt dieses Smart Blocks entfernen"
+
+#: application/views/scripts/playlist/smart-block.phtml
+msgid "Save the smart block's title, description and criteria"
+msgstr "Titel, Beschreibung und Kriterien des Smart Blocks speichern"
+
+#: application/views/scripts/playlist/update.phtml
+msgid "%s tracks match your search criteria."
+msgstr "%s Tracks passen zu Ihren Suchkriterien."
+
+#: application/views/scripts/playlist/update.phtml
+msgid "1 track matches your search criteria."
+msgstr "1 Track passt zu Ihren Suchkriterien."
+
+#: application/views/scripts/playlist/update.phtml
+msgid "</br>This is only a preview of possible content generated by the smart block based upon the above criteria."
+msgstr "</br>Das ist nur eine Voransicht möglichen Inhalts, basierend auf den oben angegebenen Kriterien des Smart Blocks."
+
+#: application/views/scripts/playlist/update.phtml
+msgid "A track list will be generated when you schedule this smart block into a show."
+msgstr "Eine Tracklist wird generiert, sobald dieser Smart Block in einer Sendung geplant wird."
+
+#: application/views/scripts/playlist/update.phtml
+msgid "Choose some search criteria above and click Generate to create this playlist."
+msgstr "Wählen Sie oben Suchkriterien und klicken Sie auf „Generieren“, um diese Playlist zu erstellen."
+
+#: application/views/scripts/playlist/update.phtml
+msgid "Drag tracks here from your library to add them to the playlist"
+msgstr "Ziehen Sie Titel aus Ihrer Bibliothek hierher, um sie der Playlist hinzuzufügen"
+
+#: application/views/scripts/playlist/update.phtml
+msgid "Line-In source — no preview"
+msgstr "Line-In-Quelle — keine Vorschau"
+
+#: application/views/scripts/playlist/update.phtml
+msgid "No track matches the search criteria."
+msgstr "Kein Track passt zu den Suchkriterien."
+
+#: application/views/scripts/playouthistorytemplate/index.phtml
+msgid "Playout History Templates"
+msgstr "Vorlagen für den Playout-Verlauf"
+
+#: application/views/scripts/plupload/index.phtml
+msgid "%01.1fGB of %01.1fGB"
+msgstr "%01.1f GB von %01.1f GB"
+
+#: application/views/scripts/plupload/index.phtml
+msgid "Drop files here or click to browse your computer."
+msgstr "Dateien hier ablegen oder klicken, um auf Ihrem Computer zu suchen."
+
+#: application/views/scripts/plupload/index.phtml
+msgid "Recent Uploads"
+msgstr "Letzte Uploads"
+
+#: application/views/scripts/plupload/index.phtml
+msgid "Storage"
+msgstr "Speicher"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Auto-Expiry (days):"
+msgstr "Auto-Ablaufdatum (Tage):"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Auto-Expiry:"
+msgstr "Auto-Ablaufdatum:"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Download latest episodes:"
+msgstr "Lade die aktuellste Episode herunter:"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Generate Smartblock and Playlist"
+msgstr "Erstelle Smart Block und Playlist"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Podcast Name: "
+msgstr "Podcast-Name: "
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Podcast URL: "
+msgstr "Podcast-URL: "
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Save podcast"
+msgstr "Podcast speichern"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Scheduling:"
+msgstr "Vorbereitung:"
+
+#: application/views/scripts/podcast/podcast.phtml
+msgid "Smartblock and Playlist generated"
+msgstr "Smart Block und Playlist erstellt"
+
+#: application/views/scripts/podcast/podcast_url_dialog.phtml
+msgid "RSS Feed URL:"
+msgstr "RSS-Feed-URL:"
+
+#: application/views/scripts/podcast/station.phtml
+msgid "Explicit"
+msgstr "Explizit"
+
+#: application/views/scripts/podcast/station.phtml
+msgid "For detailed information on what these metadata fields mean, please see the %sRSS specification%s\n                    or %sApple's podcasting documentation%s."
+msgstr "Für mehr Informationen darüber, wofür diese Metadaten-Felder sind, werfen Sie einen Blick in die %sRSS-Spezifikation%s\n                    oder in %sApples Podcasting-Dokumentation%s."
+
+#: application/views/scripts/podcast/station.phtml
+msgid "Privacy Settings"
+msgstr "Einstellungen Privatsphäre"
+
+#: application/views/scripts/podcast/station.phtml
+msgid "Save station podcast"
+msgstr "Stations-Podcast speichern"
+
+#: application/views/scripts/podcast/station.phtml
+msgid "View Feed"
+msgstr "Feed ansehen"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "A playlist of long tracks that can be faded out at any moment (a music bed, an ambient piece). When a show would end more than 5 s early and nothing of the Auto DJ playlist fits the gap, Auto DJ appends one of them, the one played least recently first. It is the only track allowed to run past the show end and ends with the show. Not used for linked shows."
+msgstr "Eine Playlist mit langen Titeln, die sich jederzeit ausblenden lassen (ein Musikbett, ein Ambient-Stück). Würde eine Sendung mehr als 5 s zu früh enden und passt nichts aus der Auto-DJ-Playlist in die Lücke, hängt der Auto-DJ einen davon an, zuerst den am längsten nicht gespielten. Er ist der einzige Titel, der über das Sendungsende hinauslaufen darf, und endet mit der Sendung. Nicht für verknüpfte Sendungen."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "At the End of the Show"
+msgstr "Am Ende der Sendung"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Auto DJ Settings"
+msgstr "Auto-DJ-Einstellungen"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Auto DJ Show Defaults"
+msgstr "Auto-DJ-Vorgaben für Sendungen"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Automatically fill any show that is incomplete after the autoplaylist build"
+msgstr "Jede Sendung automatisch füllen, die nach dem Aufbau der Autoplaylist unvollständig ist"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Background Color"
+msgstr "Hintergrundfarbe"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Buffer Playlist"
+msgstr "Puffer-Playlist"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Buffer Track"
+msgstr "Puffer-Track"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Current default logo"
+msgstr "Aktuelles Standard-Logo"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Cut"
+msgstr "Schnitt"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Cut: the buffer track ends at the show end with the show crossfade of Settings → General. Fade Out: it fades out over the seconds set below (at most 3 s). The fade applies when the next show starts with a track; before a webstream, a line-in or silence the buffer track ends at the show end without a fade of its own."
+msgstr "Schnitt: Der Puffer-Track endet am Sendungsende mit dem Sendungs-Crossfade aus Einstellungen → Allgemein. Fade Out: Er blendet über die unten eingestellten Sekunden aus (höchstens 3 s). Die Blende gilt, wenn die nächste Sendung mit einem Titel beginnt; vor einem Webstream, einem Line-In oder Stille endet der Puffer-Track am Sendungsende ohne eigene Blende."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Default Playlist"
+msgstr "Standard-Playlist"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Enabled — Auto DJ will create and fill shows automatically"
+msgstr "Aktiviert — der Auto-DJ legt Sendungen automatisch an und füllt sie"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Fade Out Duration (s)"
+msgstr "Fade-Out-Dauer (s)"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "File too large (max 2 MB)."
+msgstr "Datei zu groß (höchstens 2 MB)."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Maximum Gap (s)"
+msgstr "Maximale Lücke (s)"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "No default logo set.  Upload a JPG / PNG / GIF (max 2 MB)."
+msgstr "Kein Standard-Logo gesetzt.  Laden Sie ein JPG / PNG / GIF hoch (höchstens 2 MB)."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "No file selected."
+msgstr "Keine Datei ausgewählt."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Remove default logo"
+msgstr "Standard-Logo entfernen"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Remove the default Auto DJ logo?"
+msgstr "Das Standard-Logo des Auto-DJ entfernen?"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Show Logo"
+msgstr "Sendungs-Logo"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Text Color"
+msgstr "Textfarbe"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "The buffer track only fills gaps up to this length; larger gaps stay with the Auto DJ playlist. A track of the buffer playlist is only used when it is longer than the gap + 5 s."
+msgstr "Der Puffer-Track füllt nur Lücken bis zu dieser Länge; größere Lücken bleiben bei der Auto-DJ-Playlist. Ein Titel der Puffer-Playlist wird nur verwendet, wenn er länger als die Lücke + 5 s ist."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Tip: use a playlist that contains a Smart Block with \"Limit to: Time remaining in show\" so the slot is filled exactly."
+msgstr "Tipp: Verwenden Sie eine Playlist mit einem Smart Block mit „Beschränken auf: verbleibende Zeit der Sendung“, damit der Platz genau gefüllt wird."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Upload a JPG / PNG / GIF (max 2 MB)."
+msgstr "Laden Sie ein JPG / PNG / GIF hoch (höchstens 2 MB)."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Upload failed:"
+msgstr "Hochladen fehlgeschlagen:"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Uploaded.  Reloading…"
+msgstr "Hochgeladen.  Seite wird neu geladen …"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Uploading…"
+msgstr "Wird hochgeladen …"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "Used as autoplaylist for created shows."
+msgstr "Wird als Autoplaylist für angelegte Sendungen verwendet."
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "— No buffer track —"
+msgstr "— Kein Puffer-Track —"
+
+#: application/views/scripts/preference/auto-dj.phtml
+msgid "— Select a playlist —"
+msgstr "— Playlist auswählen —"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "A Windows scheduled task (registered once, see the manual) runs the backup when due: every N days, same folder and media setting as above.  Old ZIPs are deleted after the retention period - the newest backup always survives.  0 days retention keeps everything."
+msgstr "Eine geplante Windows-Aufgabe (einmal eingerichtet, siehe Handbuch) führt das Backup aus, wenn es fällig ist: alle N Tage, mit demselben Ordner und derselben Medien-Einstellung wie oben.  Alte ZIPs werden nach der Aufbewahrungsfrist gelöscht - das neueste Backup bleibt immer erhalten.  0 Tage Aufbewahrung behält alles."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Automatic backups"
+msgstr "Automatische Backups"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Back up now"
+msgstr "Jetzt sichern"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backing up database + configuration …"
+msgstr "Datenbank + Konfiguration werden gesichert …"
+
+#: application/views/scripts/preference/backup.phtml
+#: application/configs/navigation.php
+msgid "Backup"
+msgstr "Backup"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backup failed:"
+msgstr "Backup fehlgeschlagen:"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backup finished:"
+msgstr "Backup fertig:"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backup folder"
+msgstr "Backup-Ordner"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backup running …"
+msgstr "Backup läuft …"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Backup settings saved."
+msgstr "Backup-Einstellungen gespeichert."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Cancelled - the ZIP is complete, the media mirror resumes on the next run."
+msgstr "Abgebrochen - das ZIP ist vollständig, die Spiegelung der Medien geht beim nächsten Lauf weiter."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Choose and save a backup folder first."
+msgstr "Wählen und speichern Sie zuerst einen Backup-Ordner."
+
+#: application/views/scripts/preference/backup.phtml
+#: application/views/scripts/preference/show-templates.phtml
+msgid "Created"
+msgstr "Erstellt"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Enable automatic backups"
+msgstr "Automatische Backups aktivieren"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Every backup in the folder, newest first.  Download saves the ZIP through the browser; the files on disk stay untouched - delete old ones by hand or keep them all."
+msgstr "Alle Backups im Ordner, das neueste zuerst.  „Download“ speichert das ZIP über den Browser; die Dateien auf der Platte bleiben unberührt - löschen Sie alte von Hand oder behalten Sie alle."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Existing backups"
+msgstr "Vorhandene Backups"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Include media library"
+msgstr "Medienbibliothek einschließen"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Keep backups for"
+msgstr "Backups aufbewahren für"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Loading …"
+msgstr "Wird geladen …"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Manual Backup"
+msgstr "Manuelles Backup"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Mirroring media library …"
+msgstr "Medienbibliothek wird gespiegelt …"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Mirrors the media library into the subfolder 'media' next to the ZIPs.  The mirror is incremental: only changed files are copied, files deleted from the library disappear from the mirror.  Verified file-by-file after every run.  The first run copies everything and can take a while - Cancel stops it, the next run resumes."
+msgstr "Spiegelt die Medienbibliothek in den Unterordner „media“ neben den ZIPs.  Die Spiegelung ist inkrementell: Nur geänderte Dateien werden kopiert, aus der Bibliothek gelöschte Dateien verschwinden aus der Spiegelung.  Nach jedem Lauf Datei für Datei geprüft.  Der erste Lauf kopiert alles und kann dauern - „Abbrechen“ hält ihn an, der nächste Lauf setzt fort."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "No backups yet."
+msgstr "Noch keine Backups."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "One click writes a self-contained ZIP with the full database (pg_dump custom format) and every configuration file into the backup folder.  The media library is not included in this stage - see the user manual.  Restoring is a documented offline procedure, deliberately not a button."
+msgstr "Ein Klick schreibt ein eigenständiges ZIP mit der vollständigen Datenbank (pg_dump, Custom-Format) und allen Konfigurationsdateien in den Backup-Ordner.  Die Medienbibliothek ist in dieser Stufe nicht enthalten - siehe Benutzerhandbuch.  Die Wiederherstellung ist ein dokumentierter Offline-Ablauf, bewusst kein Knopf."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Requires the one-time task registration described in the Backup chapter of the manual (scripts\\backup-auto.ps1)."
+msgstr "Setzt die einmalige Einrichtung der Aufgabe voraus, die im Kapitel Backup des Handbuchs beschrieben ist (scripts\\backup-auto.ps1)."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Restoring"
+msgstr "Wiederherstellen"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Restoring replaces the running database and is a deliberate offline procedure, not a button: stop the services, restore db.dump from the ZIP with pg_restore, start the services.  The exact steps are in the Backup chapter of the user manual and in docs/operator/BACKUP.md, section 7.  To restore media, copy the contents of the 'media' subfolder back into the library root."
+msgstr "Die Wiederherstellung ersetzt die laufende Datenbank und ist ein bewusster Offline-Ablauf, kein Knopf: Dienste anhalten, db.dump aus dem ZIP mit pg_restore wiederherstellen, Dienste starten.  Die genauen Schritte stehen im Kapitel Backup des Benutzerhandbuchs und in docs/operator/BACKUP.md, Abschnitt 7.  Um Medien wiederherzustellen, kopieren Sie den Inhalt des Unterordners „media“ zurück in das Stammverzeichnis der Bibliothek."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Run every"
+msgstr "Ausführen alle"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "The folder is usable."
+msgstr "Der Ordner ist verwendbar."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "The last backup was interrupted - run it again."
+msgstr "Das letzte Backup wurde unterbrochen - bitte noch einmal ausführen."
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Verifying media mirror …"
+msgstr "Spiegelung der Medien wird geprüft …"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "day(s), 0 = keep everything"
+msgstr "Tag(e), 0 = alles behalten"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "media mirror synced"
+msgstr "Medienspiegel abgeglichen"
+
+#: application/views/scripts/preference/show-templates.phtml
+msgid "Last update"
+msgstr "Letztes Update"
+
+#: application/views/scripts/preference/show-templates.phtml
+msgid "No templates saved yet. Create one in Calendar → New Show → Save as Template."
+msgstr "Noch keine Vorlagen gespeichert. Legen Sie eine an unter Kalender → Neue Sendung → Als Vorlage speichern."
+
+#: application/views/scripts/preference/show-templates.phtml
+msgid "Rename"
+msgstr "Umbenennen"
+
+#: application/views/scripts/preference/show-templates.phtml
+#: application/configs/navigation.php
+msgid "Show Templates"
+msgstr "Sendungsvorlagen"
+
+#: application/views/scripts/preference/show-templates.phtml
+msgid "Templates are created from the Calendar's 'New Show' dialog (Save as Template). Here you can rename or delete existing templates."
+msgstr "Vorlagen können über den „Neue Sendung“-Dialog im Kalender gespeichert werden (Als Vorlage speichern). Hier kann man bestehende Vorlagen umbenennen oder löschen."
+
+#: application/views/scripts/preference/stream-setting.phtml
+msgid "Global"
+msgstr "Global"
+
+#: application/views/scripts/preference/stream-setting.phtml
+msgid "Output Streams"
+msgstr "Ausgangs-Streams"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Load"
+msgstr "Laden"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Load Template:"
+msgstr "Vorlage laden:"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Record"
+msgstr "Aufzeichnen"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Save as Template"
+msgstr "Als Vorlage speichern"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "Templates"
+msgstr "Vorlagen"
+
+#: application/views/scripts/schedule/add-show-form.phtml
+msgid "— Select a template —"
+msgstr "— Vorlage auswählen —"
+
+#: application/views/scripts/schedule/teaser-dialog.phtml
+msgid "Teaser type"
+msgstr "Teaser-Typ"
+
+#: application/views/scripts/showbuilder/builderDialog.phtml
+#: application/views/scripts/showbuilder/index.phtml
+msgid "Scheduled Shows"
+msgstr "Geplante Sendungen"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Action"
+msgstr "Aktion"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Celery background task worker (podcast downloads, smartblock evaluation)."
+msgstr "Celery-Hintergrund-Worker (Podcast-Downloads, Auswertung von Smart Blocks)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Check your RabbitMQ settings in %s."
+msgstr "Prüfen Sie Ihre RabbitMQ-Einstellungen in %s."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Check your database settings in %s."
+msgstr "Prüfen Sie Ihre Datenbank-Einstellungen in %s."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Database"
+msgstr "Datenbank"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Database configuration for RASTATIME"
+msgstr "Datenbank-Konfiguration für RASTATIME"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Django REST API for file/show/schedule CRUD (used by frontend and playout)."
+msgstr "Django-REST-API für Dateien, Sendungen und Sendeplan (von Oberfläche und Playout genutzt)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "PDO and PostgreSQL libraries"
+msgstr "PDO- und PostgreSQL-Bibliotheken"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "PHP frontend (Settings, Library, Calendar, Login, Dashboard)."
+msgstr "PHP-Oberfläche (Einstellungen, Bibliothek, Kalender, Login, Dashboard)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Playout scheduler (drives Liquidsoap over telnet: scheduled playback, recording, source switcher between Master/Show/Scheduled)."
+msgstr "Playout-Planer (steuert Liquidsoap über Telnet: geplante Wiedergabe, Aufnahme, Quellen-Umschalter zwischen Master/Show/Scheduled)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Processes file imports (FFmpeg metadata extraction, playability check, storage placement)."
+msgstr "Verarbeitet Datei-Importe (Metadaten mit FFmpeg, Abspielprüfung, Ablage im Speicher)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME Apache web server (NSSM)"
+msgstr "RASTATIME-Apache-Webserver (NSSM)"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME Icecast streaming server (NSSM)"
+msgstr "RASTATIME-Icecast-Streaming-Server (NSSM)"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME Version"
+msgstr "RASTATIME-Version"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RASTATIME analyzer service (NSSM)"
+msgstr "RASTATIME-Analyzer-Dienst (NSSM)"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "RabbitMQ configuration for RASTATIME"
+msgstr "RabbitMQ-Konfiguration für RASTATIME"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart"
+msgstr "Neu starten"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart All Services"
+msgstr "Alle Dienste neu starten"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart every RASTATIME service in one go.  The UI will be unreachable for ~10 seconds."
+msgstr "Alle RASTATIME-Dienste auf einmal neu starten.  Die Oberfläche ist etwa 10 Sekunden nicht erreichbar."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: API errors in dashboard, after API code changes or DB migrations."
+msgstr "Neu starten bei: API-Fehlern im Dashboard, nach Änderungen am API-Code oder DB-Migrationen."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: file imports hang, after analyzer code changes."
+msgstr "Neu starten bei: hängenden Datei-Importen, nach Änderungen am Analyzer-Code."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: frontend PHP code changed, after .mo locale rebuild, after cc_pref schema change. UI is briefly unreachable."
+msgstr "Neu starten bei: geändertem PHP-Code der Oberfläche, nach neu gebauten .mo-Sprachdateien, nach Änderungen am cc_pref-Schema. Die Oberfläche ist kurz nicht erreichbar."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: icecast.xml changed, stuck source-auth state, mount listing drifted."
+msgstr "Neu starten bei: geänderter icecast.xml, hängender Source-Anmeldung, abweichender Mountpoint-Liste."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: output stream is dead, after soundcard setting change, after playout code change."
+msgstr "Neu starten bei: totem Ausgangs-Stream, nach geänderter Soundkarten-Einstellung, nach Änderungen am Playout-Code."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Restart when: podcast imports stuck, after worker code change."
+msgstr "Neu starten bei: hängenden Podcast-Importen, nach Änderungen am Worker-Code."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Service"
+msgstr "Dienst"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Streaming server (source authentication, mountpoints, listener connections)."
+msgstr "Streaming-Server (Source-Anmeldung, Mountpoints, Hörer-Verbindungen)."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Try running %s and ensure the PHP pgsql extension is enabled."
+msgstr "Führen Sie %s aus und stellen Sie sicher, dass die PHP-Erweiterung pgsql aktiviert ist."
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "Verify the service is running: %s"
+msgstr "Prüfen Sie, ob der Dienst läuft: %s"
+
+#: application/views/scripts/systemstatus/index.phtml
+msgid "What it does / When to restart"
+msgstr "Was er tut / Wann neu starten"
+
+#: application/views/scripts/tracktype/add-tracktype.phtml
+msgid "Manage Track Types"
+msgstr "Track-Typen verwalten"
+
+#: application/views/scripts/tracktype/add-tracktype.phtml
+msgid "New Track Type"
+msgstr "Neuer Track-Typ"
+
+#: application/views/scripts/tracktype/add-tracktype.phtml
+msgid "Visibility"
+msgstr "Sichtbarkeit"
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "Exclude tracks played in the last %s minutes"
+msgstr "Schließe Tracks aus, die in den letzten %s Minuten gespielt wurden"
+
+#: application/views/scripts/form/smart-block-criteria.phtml
+msgid "Exclude artists played in the last %s minutes"
+msgstr "Schließe Artists aus, die in den letzten %s Minuten gespielt wurden"
+
+#: application/views/scripts/preference/backup.phtml
+msgid "Absolute path on a local drive, for example D:\\rastatime-backups.  The folder is created if needed and must not lie inside the media library.  Ideally a different drive than the database."
+msgstr "Absoluter Pfad auf einem lokalen Laufwerk, zum Beispiel D:\\rastatime-backups.  Der Ordner wird bei Bedarf angelegt und darf nicht in der Medienbibliothek liegen.  Am besten ein anderes Laufwerk als das der Datenbank."
+
+#: application/controllers/LocaleController.php
+msgid "You don't have permission to view this resource."
+msgstr "Sie haben keine Berechtigung, diese Ressource anzusehen."

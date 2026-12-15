@@ -100,7 +100,7 @@ Was die Rollen unterschiedlich sehen:
 
 - **Gäste** bekommen Dashboard und Kalender.  Die Bibliothek zeigt
   „Sie haben keine Berechtigung, die Bibliothek anzusehen.“; das Menü
-  **Neu**, **Upload** und das Menü **Widgets** werden nicht angeboten.
+  **Neu**, **Hochladen** und das Menü **Widgets** werden nicht angeboten.
 - **DJs** sehen alle Tracks, Playlisten und Smart Blocks der Station,
   ändern aber nur ihre eigenen.  Sie planen in die Sendungen ein, deren
   Host sie sind - jeden Track, jede Playlist und jeden Smart Block, auch
@@ -111,8 +111,8 @@ Was die Rollen unterschiedlich sehen:
   bearbeiten und löschen.  Die Podcast-Liste ist für DJs nur lesbar,
   das Menü **Widgets** wird ihnen nicht angeboten.
 - **Program Manager** führen das Programm, nutzen die
-  **Widgets**-Seiten und öffnen drei Einstellungsseiten: **Auto DJ**,
-  **Show Templates** und Mein Profil.  Show-Vorlagen werden im
+  **Widgets**-Seiten und öffnen drei Einstellungsseiten: **Auto-DJ**,
+  **Sendungsvorlagen** und Mein Profil.  Show-Vorlagen werden im
   Sendungsdialog gespeichert und angewendet und unter Einstellungen →
   Show Templates umbenannt oder gelöscht.
 - **Admins** verwalten zusätzlich die Station: Einstellungen, Streams,

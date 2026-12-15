@@ -6,11 +6,15 @@ if ($isSmartBlock && $this->showPoolCount) { ?>
     <div class='sp_text_font sp_text_font_bold'>
         <span id='sp_pool_count' class='sp_text_font sp_text_font_bold'>
             <?php
-            if($this->poolCount) {
-                echo $this->poolCount;
-                echo ngettext(" track matches your search criteria.", " tracks match your search criteria.", $this->poolCount);
+            // RASTATIME 2026-12-15 - one msgid per form: the catalogs carry
+            // no plural entries, so ngettext() always fell back to English;
+            // the empty case was not translatable at all
+            if ($this->poolCount) {
+                echo (int) $this->poolCount === 1
+                    ? _('1 track matches your search criteria.')
+                    : sprintf(_('%s tracks match your search criteria.'), $this->poolCount);
             } else {
-                echo "No track match the search criteria";
+                echo _('No track matches the search criteria.');
             }
             ?>
         </span>

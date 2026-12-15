@@ -32,9 +32,9 @@ speichert ein **Save** oben und unten beide Abschnitte der Seite).
 
 ## 2. Jetzt sichern
 
-**Back up now** startet die Sicherung auf dem Server und meldet sich
+**Jetzt sichern** startet die Sicherung auf dem Server und meldet sich
 unter den Knöpfen; wenige Sekunden später erscheint die neue Datei
-unter **Existing backups**.  Jede Sicherung ist ein ZIP, benannt nach
+unter **Vorhandene Backups**.  Jede Sicherung ist ein ZIP, benannt nach
 ihrer Erstellzeit:
 
 ```
@@ -52,7 +52,7 @@ sie einfach erneut.
 
 ## 3. Die Medienbibliothek einbeziehen
 
-Setzen Sie das Häkchen **Include media library** und klicken Sie
+Setzen Sie das Häkchen **Medienbibliothek einschließen** und klicken Sie
 **Save**.  Von da an synchronisiert jeder Lauf zusätzlich die
 Bibliothek in den Unterordner `media` neben den ZIPs:
 
@@ -83,8 +83,8 @@ nicht mehr brauchen.
 
 ## 5. Automatische Sicherungen
 
-Setzen Sie **Enable automatic backups**, wählen Sie die Häufigkeit
-(**Run every** N Tage) und die Aufbewahrung (**Keep backups for** N
+Setzen Sie **Automatische Backups aktivieren**, wählen Sie die Häufigkeit
+(**Ausführen alle** N Tage) und die Aufbewahrung (**Backups aufbewahren für** N
 Tage, 0 = alles behalten), dann **Save**.
 
 Das Uhrwerk ist eine Windows-Aufgabe, die ein Administrator **einmal**

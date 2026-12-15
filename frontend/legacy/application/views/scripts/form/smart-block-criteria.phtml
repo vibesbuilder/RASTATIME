@@ -201,9 +201,9 @@
         <dl id='sp_exclude_played_lately_minutes_wrap' style="margin-left: 20px;<?php echo $excludeRowDisplay; ?>">
             <dd id='sp_exclude_played_lately_minutes-element'>
                 <label class='sp_text_font' for='sp_exclude_played_lately_minutes'>
-                    <?php echo _('Exclude tracks played in the last'); ?>
-                    <?php echo $this->element->getElement('sp_exclude_played_lately_minutes') ?>
-                    <?php echo _('minutes'); ?>
+                    <?php /* RASTATIME 2026-12-15 - one sentence with the input as %s:
+                           German needs words after the number */ ?>
+                    <?php printf(_('Exclude tracks played in the last %s minutes'), $this->element->getElement('sp_exclude_played_lately_minutes')); ?>
                 </label>
                 <?php if ($this->element->getElement("sp_exclude_played_lately_minutes")->hasErrors()) : ?>
                     <?php foreach ($this->element->getElement("sp_exclude_played_lately_minutes")->getMessages() as $error) : ?>
@@ -245,9 +245,9 @@
         <dl id='sp_exclude_artists_played_lately_minutes_wrap' style="margin-left: 20px;<?php echo $excludeArtistsRowDisplay; ?>">
             <dd id='sp_exclude_artists_played_lately_minutes-element'>
                 <label class='sp_text_font' for='sp_exclude_artists_played_lately_minutes'>
-                    <?php echo _('Exclude artists played in the last'); ?>
-                    <?php echo $this->element->getElement('sp_exclude_artists_played_lately_minutes') ?>
-                    <?php echo _('minutes'); ?>
+                    <?php /* RASTATIME 2026-12-15 - one sentence with the input as %s:
+                           German needs words after the number */ ?>
+                    <?php printf(_('Exclude artists played in the last %s minutes'), $this->element->getElement('sp_exclude_artists_played_lately_minutes')); ?>
                 </label>
                 <?php if ($this->element->getElement("sp_exclude_artists_played_lately_minutes")->hasErrors()) : ?>
                     <?php foreach ($this->element->getElement("sp_exclude_artists_played_lately_minutes")->getMessages() as $error) : ?>
