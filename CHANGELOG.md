@@ -57,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hieß „Mostrar“, jetzt „Programa“; der Menüpunkt „Show Listener Stats“ (Hörerstatistik je Sendung) hieß
   „Mostrar las estadísticas de los oyentes“, jetzt „Estadísticas de oyentes por programa“; der Menüpunkt
   „Streams“ hieß „Streamer“, jetzt „Streams“.  Die übrigen „Mostrar“ sind echte Verben und bleiben.
-  Spanisches Handbuch angepasst.  Wirksam nach einem Neustart von RASTATIME-APACHE.
+  Spanisches Handbuch angepasst.  Wirksam nach einem Neustart von RASTATIME-APACHE (28c20f52).
 - **Französische und spanische Oberfläche vollständig (2026-12-15)** - Dieselbe Lücke wie im Deutschen:
   rund 640 Texte je Sprache waren englisch.  Texte, für die es eine alte Upstream-Übersetzung genau dieses
   Wortlauts gab (Französisch 191, Spanisch 172), sind geprüft und korrigiert übernommen, der Rest ist
