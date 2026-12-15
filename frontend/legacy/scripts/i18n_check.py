@@ -60,15 +60,37 @@ def _php_double(s: str) -> str:
     return _po_unquote(s.replace("\\$", "$"))
 
 
+def _entries(text: str):
+    """The .po split into entries (lists of lines).  A blank line ends an
+    entry, and so does a comment or msgid line after a msgstr - an entry
+    whose blank line is missing must not swallow the next one (msgfmt reads
+    both; a missing blank line in es_ES once hid two entries)."""
+    cur: list[str] = []
+    seen_msgstr = False
+    for ln in text.splitlines():
+        if not ln.strip():
+            if cur:
+                yield cur
+            cur, seen_msgstr = [], False
+            continue
+        s = ln[2:].strip() if ln.startswith("#~") else ln.strip()
+        starts_entry = ln.startswith("#") and not ln.startswith("#~ ") and not ln.startswith('#~"')
+        if seen_msgstr and (starts_entry or s.startswith("msgid ")):
+            yield cur
+            cur, seen_msgstr = [], False
+        if s.startswith("msgstr"):
+            seen_msgstr = True
+        cur.append(ln)
+    if cur:
+        yield cur
+
+
 def load_catalog(lang: str) -> tuple[dict[str, str], dict[str, str]]:
     """(active, obsolete): msgid -> msgstr; fuzzy entries are left out."""
     path = LEGACY / "locale" / lang / "LC_MESSAGES" / "rastatime.po"
     active: dict[str, str] = {}
     obsolete: dict[str, str] = {}
-    for block in path.read_text(encoding="utf-8").split("\n\n"):
-        lines = [ln for ln in block.strip().splitlines() if ln.strip()]
-        if not lines:
-            continue
+    for lines in _entries(path.read_text(encoding="utf-8")):
         is_obsolete = any(ln.startswith("#~") for ln in lines)
         fuzzy = any(ln.startswith("#,") and "fuzzy" in ln for ln in lines)
         msgid: list[str] = []

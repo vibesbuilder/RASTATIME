@@ -279,7 +279,7 @@ retient les crêtes.  Les flux web et les entrées ligne ne sont pas
 touchés - ils ont leur propre *Input Gain*.  La chaîne audio applique un
 changement à son prochain redémarrage planifié.
 
-Sur la page Streams, la section **Live Broadcasting** comporte trois
+Sur la page Streams, la section **Diffusion en direct** comporte trois
 blocs : **Passage de relais DJ** (le fondu ci-dessus), **Master Source** et
 **Show Source** (les données de connexion, voir *Se connecter comme
 Source Live* ci-dessous).  Depuis le 2026-10-08, l'explication d'une
@@ -296,7 +296,7 @@ configuré avec :
 | Serveur | Hostname / IP public de la station |
 | Port | Le **Master Source Port** / **Show Source Port** affiché sous Paramètres → Streams (8001 par défaut ; 8000 est le port auditeur) |
 | Mount | Le **Master Source Mount** / **Show Source Mount** affiché sous Paramètres → Streams (`main` et `show` par défaut) |
-| Nom d'utilisateur | Master DJ : le nom d'utilisateur sous Paramètres → Streams → **Master Source**. Show DJ : le login RASTATIME d'un animateur inscrit, ou le nom personnalisé de la section **Live Stream Input** de l'émission |
+| Nom d'utilisateur | Master DJ : le nom d'utilisateur sous Paramètres → Streams → **Master Source**. Show DJ : le login RASTATIME d'un animateur inscrit, ou le nom personnalisé de la section **Entrée du Flux Direct** de l'émission |
 | Mot de passe | Le mot de passe correspondant |
 | Format | MP3 (correspondance avec le format stream principal préférée) |
 

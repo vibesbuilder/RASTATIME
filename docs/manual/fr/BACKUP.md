@@ -15,8 +15,7 @@ de configuration.  La page **Backup** écrit les deux dans un seul ZIP
 autonome par exécution.
 
 La bibliothèque média (les fichiers audio eux-mêmes) n'est jamais
-zippée — elle pèse de nombreux gigaoctets.  Activez plutôt **Include
-media library** : elle est alors mise en miroir côté serveur à côté
+zippée — elle pèse de nombreux gigaoctets.  Activez plutôt **Inclure la médiathèque** : elle est alors mise en miroir côté serveur à côté
 des ZIP ; voir la section 3.
 
 ## 1. Le dossier de sauvegarde
@@ -34,9 +33,9 @@ sections de la page).
 
 ## 2. Sauvegarder maintenant
 
-**Back up now** lance la sauvegarde sur le serveur et rend compte sous
+**Sauvegarder maintenant** lance la sauvegarde sur le serveur et rend compte sous
 les boutons ; quelques secondes plus tard, le nouveau fichier apparaît
-sous **Existing backups**.  Chaque sauvegarde est un ZIP nommé d'après
+sous **Sauvegardes existantes**.  Chaque sauvegarde est un ZIP nommé d'après
 son heure de création :
 
 ```
@@ -54,7 +53,7 @@ simplement.
 
 ## 3. Inclure la bibliothèque média
 
-Cochez **Include media library** puis cliquez sur **Save**.
+Cochez **Inclure la médiathèque** puis cliquez sur **Save**.
 Dès lors, chaque exécution synchronise aussi la bibliothèque dans le
 sous-dossier `media` à côté des ZIP :
 
@@ -84,8 +83,7 @@ main quand vous n'en avez plus besoin.
 
 ## 5. Sauvegardes automatiques
 
-Cochez **Enable automatic backups**, choisissez la fréquence (**Run
-every** N jours) et la durée de conservation (**Keep backups for** N
+Cochez **Activer les sauvegardes automatiques**, choisissez la fréquence (**Exécuter tous les** N jours) et la durée de conservation (**Conserver les sauvegardes pendant** N
 jours, 0 = tout garder), puis **Save**.
 
 Le mécanisme d'horlogerie est une tâche planifiée Windows qu'un

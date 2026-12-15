@@ -29,7 +29,7 @@ Navegación izquierda → **Ajustes** abre el submenú:
 | **Tipos de pista** | Tipos de pista con sus ajustes previos de crossfade, crossover y metadatos del stream y su análisis de puntos de cue al importar. | Admin | [Biblioteca](./LIBRARY.md) |
 | **Tipos de programa** | Los tipos de programa para Editar programa → What → **Tipo de programa** y los informes (desde el 2026-11-16, vea abajo). | Admin | Este capítulo §1 |
 | **Auto DJ** | Relleno de huecos y completado de programas incompletos. | Program Manager, Admin | [Auto DJ](./AUTO_DJ.md) |
-| **Show Templates** | Resumen de las plantillas de programa guardadas: renombrar, eliminar. | Program Manager, Admin | [Plantillas de programa](./SHOW_TEMPLATES.md) |
+| **Plantillas de programa** | Resumen de las plantillas de programa guardadas: renombrar, eliminar. | Program Manager, Admin | [Plantillas de programa](./SHOW_TEMPLATES.md) |
 | **Archivo** | Productores de los programas: una persona o un equipo cada uno (nombre, cuenta opcional; uno por programa, elegido en Archivo); para los Admins, debajo, los usuarios de cba.media con los que se archivan los programas (usuario, contraseña de aplicación), prueba de conexión, límite de subida, tiempo de espera del archivo automático. Hasta el 2026-11-03, dos entradas, *Equipo de redacción* y *Cuentas de CBA*. | Program Manager (productores), Admin | [Archivo](./ARCHIVING.md) |
 | **Alertas** | Mensajes por correo y Telegram en caso de silencio (dead air), servicios caídos y avisos previos (pre-flight); un interruptor por canal. Desde 2026-11-03; debajo de Máquina local desde 2026-11-04. | Admin | Este capítulo §6 |
 | **Importar / Exportar** | Usuarios, programas, listas, bloques inteligentes, webstreams y suscripciones a podcasts como archivos CSV/JSON, con vista previa al importar. | Admin | [Importar / Exportar](./IMPORT_EXPORT.md) |
@@ -143,7 +143,7 @@ Feed).
 | Campo | Notas | Capítulo |
 |---|---|---|
 | **Intro / Outro Autoloading Playlist** | Suena una vez al principio / al final de cada programa que se llena con su lista de autoloading (no en programas de peticiones ni de tráfico); un programa puede elegir la suya. None = sin introducción / salida. | [Listas de autoloading](./AUTOLOADING_PLAYLISTS.md) |
-| **Song-Request Pool (smart blocks)** | Los bloques inteligentes cuyas pistas pueden pedir los oyentes. | [Peticiones de canciones](./SONG_REQUESTS.md) |
+| **Pool de peticiones musicales (bloques inteligentes)** | Los bloques inteligentes cuyas pistas pueden pedir los oyentes. | [Peticiones de canciones](./SONG_REQUESTS.md) |
 | **Traffic-Alert Smart Block** | El bloque para avisos de tráfico. | [Avisos de tráfico](./TRAFFIC_ALERTS.md) |
 | **Show-Shift Filler Playlist** | Rellena el hueco cuando se desplaza un programa. | [Inicio retrasado](./DELAYED_START.md) |
 | **Teaser del día "en breve": minutos antes del programa** | Un teaser del día «en breve» se emite cuando el programa anunciado empieza en menos de estos minutos; un teaser «hoy» ya no se emite entonces.  Por defecto 15, 0 = desactivado. | [Automatización de teasers](./TEASERS.md) |
@@ -183,13 +183,13 @@ Info y del interruptor de la API pública.
 
 | Campo | Notas |
 |---|---|
-| **Provide the "now playing" feed (Radioplayer events)?** | Interruptor principal.  Desactivado = la dirección responde 404. |
+| **¿Ofrecer el feed «now playing» (eventos de Radioplayer)?** | Interruptor principal.  Desactivado = la dirección responde 404. |
 | **Access key** | Opcional.  Si está definida, el feed solo responde con `?key=<valor>` en la dirección (si no, 403); entregue al socio la dirección completa que aparece bajo el interruptor.  Letras, dígitos, `-` y `_`. |
 | **Station ID (rpId)** | El identificador asignado por el socio, si existe; si no, vacío. |
 | **Station description** | `serviceDescription` de cada entrada; vacío = la descripción de la emisora de esta página. |
-| **Number of previous tracks** | Cuántas de las últimas pistas emitidas se listan (0..20, predeterminado 7). |
-| **Leave out tracks shorter than (s)** | Jingles e identificativos quedan fuera de las pistas anteriores y de «now» (predeterminado 60, 0 = todo). |
-| **Suggested polling interval (s)** | Se envía como `pollNext` (5..120, predeterminado 6). |
+| **Número de pistas anteriores** | Cuántas de las últimas pistas emitidas se listan (0..20, predeterminado 7). |
+| **Omitir pistas más cortas que (s)** | Jingles e identificativos quedan fuera de las pistas anteriores y de «now» (predeterminado 60, 0 = todo). |
+| **Intervalo de consulta sugerido (s)** | Se envía como `pollNext` (5..120, predeterminado 6). |
 | **Retardo (s)** | Desde 2026-11-10.  El feed responde con el estado de hace esos segundos; ahora, siguiente y los temas anteriores cambian más tarde (0..60, predeterminado 0).  La consulta del socio, la caché de 5 s y los sistemas del socio ya añaden unos segundos: empiece con 0 y fije un valor solo tras comparar la app del socio con lo que se oye. |
 
 Qué contiene el feed:
@@ -255,10 +255,10 @@ Ajustes → **Estado**.  De arriba abajo:
 
 | Sección | Contenido |
 |---|---|
-| **RASTATIME Version** | La versión instalada. |
+| **Versión de RASTATIME** | La versión instalada. |
 | **Componentes** | Bibliotecas PDO y PostgreSQL, configuración de la base de datos y de RabbitMQ, y los servicios de Windows RASTATIME-PLAYOUT, -WORKER, -API, -ANALYZER, -ICECAST y -APACHE con su estado. Un servicio mostrado como detenido es la señal para revisarlo (`Get-Service RASTATIME-*` en PowerShell, o el runbook [`CRASH_RECOVERY`](../../operator/CRASH_RECOVERY.md)). |
 | **Espacio en disco** | Espacio libre y usado del almacenamiento. |
-| **Reinicios de servicios** | Un botón **Restart** por servicio (Analyzer, API, Apache, Icecast, Playout, Worker), con lo que hace el servicio y cuándo ayuda un reinicio, más **Restart All Services** (la interfaz no está accesible unos 10 segundos). |
+| **Reinicios de servicios** | Un botón **Reiniciar** por servicio (Analyzer, API, Apache, Icecast, Playout, Worker), con lo que hace el servicio y cuándo ayuda un reinicio, más **Reiniciar todos los servicios** (la interfaz no está accesible unos 10 segundos). |
 | **Direcciones permitidas** | Direcciones y redes que ningún freno de inicio de sesión bloquea nunca, cada una con un comentario y la fecha en que se añadió. |
 | **Direcciones bloqueadas** | Cada dirección o usuario bloqueado ahora por nivel (inicio de sesión web, conexión de DJ, cortafuegos) con **Unblock** y **Allow**. |
 

@@ -256,9 +256,9 @@ alerte de blanc d'antenne).
 
 | Champ | Signification |
 |---|---|
-| **Buffer Playlist** | Une playlist de pistes longues, produites pour pouvoir être fondues à tout moment (un tapis musical, une pièce d'ambiance, plusieurs minutes chacune). **— No buffer track —** désactive la fonction. Sous le champ, la page indique combien de pistes jouables la playlist contient et la plus longue, ou un avertissement si aucune n'est assez longue. |
-| **Maximum Gap (s)** | La piste tampon comble les trous de plus de 5 s et d'au plus cette durée (6-600 s, 60 par défaut). Les trous plus grands restent l'affaire de la playlist Auto-DJ. |
-| **At the End of the Show** | **Cut** : la piste tampon se termine à la fin de l'émission avec le fondu d'émission de Paramètres → Général. **Fade Out** : elle est fondue sur la **Fade Out Duration** (0,5-3 s) et se termine à la fin de l'émission. |
+| **Playlist tampon** | Une playlist de pistes longues, produites pour pouvoir être fondues à tout moment (un tapis musical, une pièce d'ambiance, plusieurs minutes chacune). **— Aucune piste tampon —** désactive la fonction. Sous le champ, la page indique combien de pistes jouables la playlist contient et la plus longue, ou un avertissement si aucune n'est assez longue. |
+| **Écart maximal (s)** | La piste tampon comble les trous de plus de 5 s et d'au plus cette durée (6-600 s, 60 par défaut). Les trous plus grands restent l'affaire de la playlist Auto-DJ. |
+| **À la fin de l'émission** | **Coupure** : la piste tampon se termine à la fin de l'émission avec le fondu d'émission de Paramètres → Général. **Fade Out** : elle est fondue sur la **Fade Out Duration** (0,5-3 s) et se termine à la fin de l'émission. |
 
 Fonctionnement :
 

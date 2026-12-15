@@ -207,9 +207,9 @@ una alerta de aire muerto).
 
 | Campo | Significado |
 |---|---|
-| **Buffer Playlist** | Una playlist de pistas largas, producidas para poder desvanecerse en cualquier momento (una cama musical, una pieza ambiental, de varios minutos cada una). **— No buffer track —** desactiva la función. Bajo el campo la página muestra cuántas pistas reproducibles tiene la playlist y la más larga, o un aviso cuando ninguna es lo bastante larga. |
-| **Maximum Gap (s)** | La pista de reserva llena huecos de más de 5 s y como máximo esta duración (6-600 s, por defecto 60). Los huecos mayores siguen siendo cosa de la playlist Auto-DJ. |
-| **At the End of the Show** | **Cut**: la pista de reserva termina al final del programa con el fundido de programa de Ajustes → General. **Fade Out**: se desvanece durante la **Fade Out Duration** (0,5-3 s) y termina al final del programa. |
+| **Lista de reproducción de reserva** | Una playlist de pistas largas, producidas para poder desvanecerse en cualquier momento (una cama musical, una pieza ambiental, de varios minutos cada una). **— Sin pista de reserva —** desactiva la función. Bajo el campo la página muestra cuántas pistas reproducibles tiene la playlist y la más larga, o un aviso cuando ninguna es lo bastante larga. |
+| **Hueco máximo (s)** | La pista de reserva llena huecos de más de 5 s y como máximo esta duración (6-600 s, por defecto 60). Los huecos mayores siguen siendo cosa de la playlist Auto-DJ. |
+| **Al final del programa** | **Corte**: la pista de reserva termina al final del programa con el fundido de programa de Ajustes → General. **Fade Out**: se desvanece durante la **Fade Out Duration** (0,5-3 s) y termina al final del programa. |
 
 Cómo funciona:
 

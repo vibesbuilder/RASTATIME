@@ -255,7 +255,7 @@ webstreams y las entradas de línea no se tocan: tienen su propia *Input
 Gain*.  La cadena de audio aplica un cambio en su próximo reinicio
 planificado.
 
-En la página Streams, la sección **Live Broadcasting** tiene tres
+En la página Streams, la sección **Transmisión en vivo** tiene tres
 bloques: **Relevo del DJ** (el fundido de arriba), **Master Source** y
 **Show Source** (los datos de conexión, vea *Conectarse como Fuente en
 vivo* más abajo).  Desde el 2026-10-08 la explicación de una línea de
@@ -272,7 +272,7 @@ con:
 | Servidor | Hostname / IP público de la emisora |
 | Puerto | El **Master Source Port** / **Show Source Port** que muestra Ajustes → Streams (8001 por defecto; 8000 es el puerto de oyentes) |
 | Mount | El **Master Source Mount** / **Show Source Mount** que muestra Ajustes → Streams (`main` y `show` por defecto) |
-| Usuario | Master DJ: el usuario de Ajustes → Streams → **Master Source**. Show DJ: el login RASTATIME de un presentador registrado, o el usuario personalizado de la sección **Live Stream Input** del programa |
+| Usuario | Master DJ: el usuario de Ajustes → Streams → **Master Source**. Show DJ: el login RASTATIME de un presentador registrado, o el usuario personalizado de la sección **Entrada de stream en vivo** del programa |
 | Contraseña | La contraseña correspondiente |
 | Formato | MP3 |
 

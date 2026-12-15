@@ -106,7 +106,7 @@ même playlist s'ajoutent au créneau.
 
 ## 3. Rotation : jamais deux fois le même jingle dans une émission
 
-Combinez le critère avec **Exclude tracks played lately** (par exemple
+Combinez le critère avec **Exclure les pistes diffusées récemment** (par exemple
 3 heures).  Depuis le 2026-10-16, ce filtre compte aussi les lignes
 **planifiées** : une piste programmée dans la fenêtre - avant ou après le
 créneau, y compris les lignes qu'un bloc précédent du même remplissage

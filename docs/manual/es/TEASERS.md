@@ -104,7 +104,7 @@ temas anteriores de la misma lista se suman al hueco.
 
 ## 3. Rotación: ningún jingle dos veces en un programa
 
-Combine el criterio con **Exclude tracks played lately** (por ejemplo
+Combine el criterio con **Excluir pistas reproducidas recientemente** (por ejemplo
 3 horas).  Desde 2026-10-16 ese filtro cuenta también las filas
 **planificadas**: una pista programada dentro de la ventana, antes o
 después del hueco, incluidas las filas que un bloque anterior del mismo

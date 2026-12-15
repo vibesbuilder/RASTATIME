@@ -101,7 +101,7 @@ Lo que cada rol ve de forma distinta:
 
 - **Los invitados** reciben el panel y el calendario.  La biblioteca
   muestra «No tienes permiso para ver la biblioteca.»; el menú
-  **Nuevo**, **Upload** y el menú **Widgets** no se ofrecen.
+  **Nuevo**, **Subir** y el menú **Widgets** no se ofrecen.
 - **Los DJ** ven todas las pistas, listas y bloques inteligentes de la
   emisora, pero solo cambian los suyos.  Planifican en los programas que
   presentan - cualquier pista, lista o bloque inteligente, también los
@@ -112,10 +112,9 @@ Lo que cada rol ve de forma distinta:
   editar y eliminar entradas allí.  La lista de podcasts es de solo
   lectura para ellos, y el menú **Widgets** no se les ofrece.
 - **Los Program Managers** dirigen la programación, usan las páginas
-  **Widgets** y abren tres páginas de ajustes: **Auto DJ**, **Show
-  Templates** y Mi Perfil.  Las plantillas de programa se guardan y
+  **Widgets** y abren tres páginas de ajustes: **Auto DJ**, **Plantillas de programa** y Mi Perfil.  Las plantillas de programa se guardan y
   aplican en el diálogo del programa y se renombran o eliminan en
-  Ajustes → Show Templates.
+  Ajustes → Plantillas de programa.
 - **Los Admins** gestionan además la emisora: ajustes, streams, tarjeta
   de sonido, usuarios, tipos de pista, copia de seguridad, importar /
   exportar, estado del sistema.

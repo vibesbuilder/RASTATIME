@@ -107,7 +107,7 @@ seuls les Admins la voient.
 
 Modifiez une émission (calendrier → clic droit → **Modifier
 l'émission**, ou une nouvelle émission) et ouvrez la section
-**Archivage**, entre **Who** et **Style** - comme les autres sections,
+**Archivage**, entre **Qui** et **Style** - comme les autres sections,
 elle s'affiche repliée ; cliquez sur son titre.  Les valeurs valent
 pour chaque épisode de l'émission tant qu'un épisode ne définit pas les
 siennes.
@@ -144,7 +144,7 @@ seulement à des fins non commerciales ; *Domaine public* ne garde aucun
 droit.
 
 Le nombre de participants ne se trouve plus dans cette section (depuis
-le 2026-11-04) : il se trouve dans la section **What**, sous
+le 2026-11-04) : il se trouve dans la section **Quoi**, sous
 **Production propre**, comme **Animateurs** (Hosts involved, 0-999 ;
 *Nombre de participants* jusqu'au 2026-11-07), et apparaît dès que
 **Production propre** est cochée - il compte dans Statistiques →

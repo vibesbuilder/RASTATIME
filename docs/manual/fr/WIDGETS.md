@@ -29,15 +29,15 @@ les intégrer sur un site externe.
 
 | Widget | URL | But |
 |---|---|---|
-| **Now Playing — Show** | `/embed/now-playing-show` | Widget texte deux lignes. Nom de l'émission actuelle + durée restante ; nom de l'émission suivante + heures début-fin. |
-| **Now Playing — Track** | `/embed/now-playing-track` | Widget texte deux lignes. Piste actuelle "Artiste - Titre" + durée restante ; piste suivante + heures début-fin. |
+| **En cours — Émission** | `/embed/now-playing-show` | Widget texte deux lignes. Nom de l'émission actuelle + durée restante ; nom de l'émission suivante + heures début-fin. |
+| **En cours — Piste** | `/embed/now-playing-track` | Widget texte deux lignes. Piste actuelle "Artiste - Titre" + durée restante ; piste suivante + heures début-fin. |
 | **Next Shows** | `/embed/next-shows` | Widget liste. Titre de l'émission + liste chronologique des prochains épisodes d'une émission récurrente. |
 | **Latest Shows** | `/embed/latest-shows` | Widget liste. Titre de l'émission + liste chronologique inverse des derniers épisodes passés d'une émission récurrente. |
 | **On Air Today** | `/embed/on-air-today` | Widget grille-du-jour. Bande d'en-tête + émission actuelle + prochaines du jour, chaque ligne "HH:MM – HH:MM   Nom (lien)". |
 | **Weekly Schedule** | `/embed/weekly-program` | Widget à onglets sur sept jours. En-tête avec ◀ / ▶ navigation hebdomadaire + libellé de plage de dates ; onglets de jour ; liste de lignes par onglet avec HH:MM – HH:MM + nom d'émission (lien). Image de fond optionnelle via `?bg=URL`. |
 | **Multi-View Schedule** | `/embed/multi-view-schedule` | Widget calendrier basé sur FullCalendar 6 (hébergé localement). Vues Day / 2-Day / Week commutables via boutons in-widget ou `?view=`. Créneaux d'émission colorés depuis `cc_show.background_color`. Clic → modal avec description + bouton URL. Auto-scroll vers la ligne now. |
-| **Track History** | `/embed/track-history` | Journal de lecture des pistes (7 derniers jours). Date-picker HTML5 + time-picker + bouton Now + dropdown pagesize (10/20/50/100). Lignes "HH:MM - HH:MM Artiste - Titre"; clic → modal avec contexte d'émission + lien URL. Bouton Load-more avec cap dur à 1000 lignes. |
-| **Stream Player** | `/embed/player` | Bouton d'écoute en direct avec lignes now-playing / next et curseur de volume. Layouts carte et barre inférieure pleine largeur. Choisit le premier stream décodable par le navigateur, bascule sur le suivant en cas de panne. |
+| **Historique des pistes** | `/embed/track-history` | Journal de lecture des pistes (7 derniers jours). Date-picker HTML5 + time-picker + bouton Now + dropdown pagesize (10/20/50/100). Lignes "HH:MM - HH:MM Artiste - Titre"; clic → modal avec contexte d'émission + lien URL. Bouton Load-more avec cap dur à 1000 lignes. |
+| **Lecteur de flux** | `/embed/player` | Bouton d'écoute en direct avec lignes now-playing / next et curseur de volume. Layouts carte et barre inférieure pleine largeur. Choisit le premier stream décodable par le navigateur, bascule sur le suivant en cas de panne. |
 | **Song Request** | `/embed/song-request` | Widget de demandes pour les auditeurs : un champ de recherche sur tout le pool de demandes, la liste de ses 500 premiers titres, un bouton de demande par titre. Mise en place et émissions à la demande : [Song Requests](./SONG_REQUESTS.md). |
 
 D'autres widgets sont prévus (voir [BACKLOG.md](../../../BACKLOG.md)).
@@ -237,29 +237,27 @@ ven. 24 mai                                 06:00 - 08:00
 ```
 
 - **Ligne titre** : nom de l'émission depuis `cc_show.name`
-- **Titre** : peut être masqué (réglage **Show the show name
-  as heading**, ou `?title=0` pour une seule intégration) ;
-  la taille de police vient de **Font size (px)** ou
-  `?size=`, la couleur du texte de **Text color** (sélecteur
-  de couleur ; **Theme colors** vide le champ et le thème
+- **Titre** : peut être masqué (réglage **Afficher le nom de l'émission comme titre**, ou `?title=0` pour une seule intégration) ;
+  la taille de police vient de **Taille de police (px)** ou
+  `?size=`, la couleur du texte de **Couleur du texte** (sélecteur
+  de couleur ; **Couleurs du thème** vide le champ et le thème
   décide à nouveau) ou `?color=` (depuis le 2026-11-10)
-- **Gras** : réglage **Bold text** ou `?bold=1` (depuis le
+- **Gras** : réglage **Texte en gras** ou `?bold=1` (depuis le
   2026-11-10)
-- **Police** : réglage **Font** - police système (défaut),
+- **Police** : réglage **Police** - police système (défaut),
   Archivo, Arial, Verdana, Georgia, Times New Roman,
   Monospace ; ou `?font=`.  Archivo (SIL Open Font License)
   est servie depuis `public/fonts/archivo` sur ce serveur, le
   widget n'interroge donc aucun CDN de polices (depuis le
   2026-11-10)
-- **Couleur de fond** : réglage **Background color**
+- **Couleur de fond** : réglage **Couleur d'arrière-plan**
   (sélecteur de couleur ; **Transparent** vide le champ et la
   page qui intègre transparaît de nouveau) ou `?bgcolor=`
   (depuis le 2026-11-10)
 - **Lignes liste** : une ligne par épisode, la date à
   gauche, `H:MM - H:MM` à droite
 - **Format de date** (depuis le 2026-11-10) : se choisit
-  sous Paramètres → Widgets → Next/Latest Shows → **Date
-  format**, pour les deux widgets.  Quatre variantes dans la
+  sous Paramètres → Widgets → Prochaines/dernières émissions → **Format de date**, pour les deux widgets.  Quatre variantes dans la
   langue de la station (Paramètres → Général → Langue par
   défaut) ; en français : `mar. 15 déc.` (défaut),
   `mar 15 déc`, `mar 15/12`, `15/12`.  La liste déroulante
@@ -288,12 +286,12 @@ sans attendre la TTL du cache.
 | `theme` | `auto`, `dark`, `light` | `auto` | Identique aux widgets deux lignes — voir §2. |
 | `cache` | entier secondes 10..3600 | `60` | Identique aux widgets deux lignes — voir §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Comportement du titre d'émission quand plus large que 300 px. |
-| `title` | `0`, `1` | réglage **Show the show name as heading** (activé) | `0` masque le titre avec le nom de l'émission (p. ex. sur la page de l'émission elle-même), `1` l'affiche.  Sans paramètre, le réglage sous Widgets → Next/Latest Shows s'applique (depuis le 2026-11-10). |
-| `size` | entier px 10..32 | réglage **Font size (px)** (14) | Taille de police de tout le widget ; titre et lignes suivent.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
-| `bold` | `0`, `1` | réglage **Bold text** (désactivé) | `1` met les lignes en gras (le titre un cran plus épais), `0` normal.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
-| `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | réglage **Font** (`system`) | Police de tout le widget.  `archivo` est servie par RASTATIME lui-même (aucun CDN de polices), les autres existent sur pratiquement tous les appareils.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
-| `color` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Text color** (vide = couleurs du thème) | Couleur du texte de tout le widget, remplace les couleurs du thème ; le texte d'état vide l'utilise à 70 %.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
-| `bgcolor` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Background color** (vide = transparent) | Fond de tout l'iframe ; sans couleur, la page qui intègre transparaît.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `title` | `0`, `1` | réglage **Afficher le nom de l'émission comme titre** (activé) | `0` masque le titre avec le nom de l'émission (p. ex. sur la page de l'émission elle-même), `1` l'affiche.  Sans paramètre, le réglage sous Widgets → Prochaines/dernières émissions s'applique (depuis le 2026-11-10). |
+| `size` | entier px 10..32 | réglage **Taille de police (px)** (14) | Taille de police de tout le widget ; titre et lignes suivent.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `bold` | `0`, `1` | réglage **Texte en gras** (désactivé) | `1` met les lignes en gras (le titre un cran plus épais), `0` normal.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | réglage **Police** (`system`) | Police de tout le widget.  `archivo` est servie par RASTATIME lui-même (aucun CDN de polices), les autres existent sur pratiquement tous les appareils.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `color` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur du texte** (vide = couleurs du thème) | Couleur du texte de tout le widget, remplace les couleurs du thème ; le texte d'état vide l'utilise à 70 %.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `bgcolor` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur d'arrière-plan** (vide = transparent) | Fond de tout l'iframe ; sans couleur, la page qui intègre transparaît.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `timezone` | tout fuseau standard | défaut station | Toutes les heures rendues dans cette zone. |
 
 > **Conseil.** Choisissez l'émission depuis le menu déroulant
@@ -618,7 +616,7 @@ iframe prêt à l'emploi (~500 px de haut) :
 
 **Format de ligne** : `HH:MM - HH:MM Artiste - Titre` — heure de début + fin à gauche, puis artiste / titre en **gras**.
 
-La page **Paramètres → Widgets → Track History** héberge en plus la case **Exclude short tracks** + le champ de seuil en secondes (style Auto-Expiry — le champ secondes n'apparaît que quand la case est cochée).
+La page **Paramètres → Widgets → Historique des pistes** héberge en plus la case **Exclure les pistes courtes** + le champ de seuil en secondes (style Auto-Expiry — le champ secondes n'apparaît que quand la case est cochée).
 
 Source : `cc_playout_history` LEFT JOIN `cc_files` LEFT JOIN
 `cc_show_instances` → `cc_show` avec fallback sur
@@ -658,7 +656,7 @@ Source : `cc_playout_history` LEFT JOIN `cc_files` LEFT JOIN
    "Show Source".
 
 Libellé pour types 5+6 configurable sous Paramètres →
-Widgets → Track History → "Line-Input label".  Le type
+Widgets → Historique des pistes → "Line-Input label".  Le type
 3 utilise à la place le `name` par-line-in de
 `rastatime_linein`, défini par l'opérateur dans la
 Line-In Library.
@@ -668,7 +666,7 @@ précède la ligne du nom d'émission.  Pour les entrées
 webstream sans liaison d'épisode, le bloc contexte
 d'émission est masqué.
 
-**Paramètres → Widgets → Track History** héberge le libellé
+**Paramètres → Widgets → Historique des pistes** héberge le libellé
 d'état vide, le texte du bouton Load more (**Load more
 button text**, vide = valeur traduite de la langue de la
 station, p. ex. « Charger plus » ; depuis le 2026-11-10),
@@ -735,7 +733,7 @@ sont décrits dans ce chapitre, §6.
   dernière, les émissions à la demande (émissions dont la playlist
   d'autoloading contient un smart block avec *Use requests*) et
   l'affichage ou non des pochettes (Public RASTATIME API) ;
-- **Listener texts** (depuis le 2026-11-14) : un champ par texte du
+- **Textes pour les auditeurs** (depuis le 2026-11-14) : un champ par texte du
   widget - champ de recherche, chargement, pool vide, aucun résultat,
   les deux remarques, le bouton, les quatre réponses et
   « indisponible ».  Un champ vide conserve le texte standard, affiché
@@ -770,7 +768,7 @@ le widget affiche un court texte placeholder.  Les opérateurs
 peuvent personnaliser les quatre placeholders sans toucher au
 code sous :
 
-**Paramètres → Widgets → Current Show/Track**
+**Paramètres → Widgets → Émission/piste en cours**
 
 | Libellé du paramètre | Valeur par défaut |
 |---|---|
@@ -794,7 +792,7 @@ La même page de paramètres héberge aussi :
 Les widgets Next-Shows / Latest-Shows ont leur propre page
 de libellés sous :
 
-**Paramètres → Widgets → Next/Latest Shows**
+**Paramètres → Widgets → Prochaines/dernières émissions**
 
 | Libellé du paramètre | Valeur par défaut |
 |---|---|
@@ -855,7 +853,7 @@ Deux widgets peuvent afficher la pochette du titre en cours :
 
 | Widget | Défaut | Comment le changer |
 |---|---|---|
-| Stream Player | case **Show cover artwork** sous Settings → Widgets → Player (activée d'usine) | par intégration : `?art=on` / `?art=off` |
+| Stream Player | case **Afficher la pochette** sous Settings → Widgets → Player (activée d'usine) | par intégration : `?art=on` / `?art=off` |
 | Now Playing — Track | **désactivé** | par intégration : `?art=on` |
 
 La case du lecteur est un réglage enregistré : elle s'applique aussi

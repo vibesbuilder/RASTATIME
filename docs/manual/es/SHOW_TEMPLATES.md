@@ -221,7 +221,7 @@ No. Las plantillas están en el diálogo del programa, y solo
 los Program Managers y los Admins crean y editan programas;
 también son ellos quienes guardan, renombran y eliminan las
 plantillas, en el diálogo y en la página de resumen
-Ajustes → Show Templates.
+Ajustes → Plantillas de programa.
 
 ### "Cambié la lista de presentadores en la plantilla — ¿por qué los programas existentes no han cambiado?"
 

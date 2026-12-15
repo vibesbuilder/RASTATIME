@@ -14,8 +14,7 @@ archivos de configuración.  La página **Backup** escribe ambos en un
 único ZIP autocontenido por ejecución.
 
 La biblioteca de medios (los archivos de audio en sí) nunca se
-comprime — ocupa muchos gigabytes.  Active en su lugar **Include
-media library** y se replicará en el lado del servidor junto a los
+comprime — ocupa muchos gigabytes.  Active en su lugar **Incluir la biblioteca de medios** y se replicará en el lado del servidor junto a los
 ZIP; vea la sección 3.
 
 ## 1. La carpeta de copias
@@ -32,9 +31,9 @@ solo **Save** arriba y abajo guarda las dos secciones de la página).
 
 ## 2. Copiar ahora
 
-**Back up now** inicia la copia en el servidor e informa bajo los
+**Hacer copia de seguridad ahora** inicia la copia en el servidor e informa bajo los
 botones; unos segundos después el nuevo archivo aparece bajo
-**Existing backups**.  Cada copia es un ZIP con el nombre de su hora
+**Copias de seguridad existentes**.  Cada copia es un ZIP con el nombre de su hora
 de creación:
 
 ```
@@ -51,7 +50,7 @@ muestra como interrumpida — simplemente ejecútela de nuevo.
 
 ## 3. Incluir la biblioteca de medios
 
-Marque **Include media library** y pulse **Save**.  Desde
+Marque **Incluir la biblioteca de medios** y pulse **Save**.  Desde
 entonces cada ejecución sincroniza además la biblioteca en la
 subcarpeta `media` junto a los ZIP:
 
@@ -81,8 +80,7 @@ no las necesite.
 
 ## 5. Copias automáticas
 
-Marque **Enable automatic backups**, elija la frecuencia (**Run
-every** N días) y la conservación (**Keep backups for** N días,
+Marque **Activar copias de seguridad automáticas**, elija la frecuencia (**Ejecutar cada** N días) y la conservación (**Conservar las copias de seguridad durante** N días,
 0 = conservar todo), y pulse **Save**.
 
 El mecanismo de relojería es una tarea programada de Windows que un

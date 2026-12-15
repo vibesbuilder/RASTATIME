@@ -23,18 +23,18 @@ Publicar está reservado a los Program Managers y Admins (véase
 1. En **Tracks**, abra el menú contextual de la pista y elija
    **Publish...**.  El diálogo de publicación se abre en su propia
    pestaña.
-2. En **Publish to:**, marque **My Podcast**.
+2. En **Publicar a:**, marque **My Podcast**.
 3. Opcional: introduzca **Published until:**, el último día en que la
    pista sigue en el podcast (AAAA-MM-DD, o elíjalo en el calendario
    que se abre).  Déjelo vacío para que no tenga fin.  La fecha más
    temprana es hoy.
 4. Haga clic en **Publish**.
 
-La pista aparece entonces en **Published on:** en el mismo diálogo,
+La pista aparece entonces en **Publicado en:** en el mismo diálogo,
 con su fecha (o *no end date*) al lado.
 
 El título, el autor y la descripción del feed proceden de los
-metadatos de la pista: **Edit Metadata...** en el diálogo abre el
+metadatos de la pista: **Editar Metadatos...** en el diálogo abre el
 editor de pistas.
 
 ---
@@ -88,9 +88,9 @@ del podcast y a la derecha sus episodios.
 - **General Fields / iTunes Fields**: nombre, descripción, idioma,
   autor, categoría, etc., tal como los muestran las aplicaciones de
   podcasts.  Haga clic en **Save** después de los cambios.
-- **Privacy Settings**: **Public** (cualquiera con la dirección del
+- **Ajustes de privacidad**: **Public** (cualquiera con la dirección del
   feed) o **Private** (solo con la dirección del feed que lleva la
-  clave para compartir).  **Feed URL** y **View Feed** muestran la
+  clave para compartir).  **Feed URL** y **Ver Feed** muestran la
   dirección que hay que difundir.
 - **Lista de episodios**: cada pista publicada con su fecha
   **Published until** (vacío = sin fin).  Seleccione episodios y haga

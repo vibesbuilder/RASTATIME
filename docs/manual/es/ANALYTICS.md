@@ -37,23 +37,22 @@ emisión envió realmente al aire, sin importar cómo llegó a la
 parrilla (programa del calendario, Auto DJ, override manual, DJ en
 vivo).
 
-Arriba, un **selector de rango de fecha/hora** con **Filter
-History** limita cada vista a una ventana — por defecto, el día
+Arriba, un **selector de rango de fecha/hora** con **Filtrar historial** limita cada vista a una ventana — por defecto, el día
 actual.
 
 Debajo, tres pestañas (los DJ solo ven la tercera, con los programas
 que presentan; allí añaden, editan y eliminan entradas - los Program
 Managers y los Admins editan todas las entradas):
 
-* **Log Sheet** — el registro bruto de emisión, una fila por
+* **Hoja de Registro** — el registro bruto de emisión, una fila por
   elemento reproducido, con su hora de inicio / fin y las columnas
   de metadatos que define su plantilla activa (véase §2). Esta es
   la vista que se exporta para las sociedades de gestión de
   derechos.
-* **File Summary** — la misma ventana agregada **por pista**:
+* **Resumen de Archivos** — la misma ventana agregada **por pista**:
   cuántas veces sonó cada archivo en el período. Ordenable por
   cualquier columna.
-* **Show Summary** — la misma ventana agrupada **por
+* **Resumen de Shows** — la misma ventana agrupada **por
   episodio**. Despliegue un programa para ver qué sonó dentro.
 
 > **Consejo para el operador.** El Log Sheet registra lo que
@@ -87,7 +86,7 @@ Summary Template** — y exactamente una de cada tipo es la
 plantilla predeterminada activa.
 
 Añada campos por nombre y tipo (cadena / entero / fecha …),
-ordénelos y pulse **Set Default Template**. Las filas nuevas del
+ordénelos y pulse **Establecer plantilla predeterminada**. Las filas nuevas del
 historial registran los campos de la plantilla activa *en el
 momento de la emisión*; cambiar de plantilla no reescribe las
 filas antiguas.
@@ -117,14 +116,14 @@ relay, CDN o agregador aparecen como **una sola** conexión.
 > Icecast configurado, con las credenciales de administrador de la
 > configuración de ese flujo, y guarda un punto de datos por
 > montaje en `cc_listener_count`. Solo se consultan los flujos
-> cuyo **Admin Password** está definido en **Settings → Streams**;
+> cuyo **Contraseña administrativa** está definido en **Settings → Streams**;
 > los flujos sin contraseña se omiten con una advertencia en
 > `logs/playout.log`.
 > *(Restaurado en Windows en RASTATIME 2026-08-30 — en versiones
 > anteriores este gráfico quedaba vacío porque no corría ningún
 > colector.)*
 
-**Stream Data Collection Status** (el recuadro a la derecha, desde el
+**Estado de la recogida de datos del Stream** (el recuadro a la derecha, desde el
 26/10/2026): una línea por flujo activo con su punto de montaje.
 **OK** significa que la última consulta funcionó.  Si no, la línea
 indica la causa y desde cuándo: Icecast rechaza el usuario/contraseña
@@ -140,7 +139,7 @@ estadísticas para él.
 
 1. El servicio **RASTATIME-PLAYOUT** no está en ejecución (él
    aloja el colector).
-2. El **Admin Password** del flujo en **Settings → Streams** está
+2. El **Contraseña administrativa** del flujo en **Settings → Streams** está
    vacío o es incorrecto — busque en `logs/playout.log` una
    advertencia de omisión o un HTTP 401.
 3. Está mirando un rango anterior al inicio de la recolección —

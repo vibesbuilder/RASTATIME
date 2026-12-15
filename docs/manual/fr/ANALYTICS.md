@@ -37,8 +37,7 @@ diffusion a réellement envoyé à l'antenne, quelle que soit la façon
 dont c'est arrivé dans la grille (émission du calendrier, Auto DJ,
 override manuel, DJ en direct).
 
-En haut, un **sélecteur de plage date/heure** avec **Filter
-History** restreint chaque vue à une fenêtre — par défaut, le jour
+En haut, un **sélecteur de plage date/heure** avec **Filtre de l'historique** restreint chaque vue à une fenêtre — par défaut, le jour
 courant.
 
 Trois onglets en dessous (les DJ ne voient que le troisième, avec les
@@ -46,14 +45,14 @@ Trois onglets en dessous (les DJ ne voient que le troisième, avec les
 entrées - les Program Managers et les Admins modifient toutes les
 entrées) :
 
-* **Log Sheet** — le journal brut de diffusion, une ligne par
+* **Fichier de Log** — le journal brut de diffusion, une ligne par
   élément joué, avec ses heures de début / fin et les colonnes de
   métadonnées définies par votre modèle actif (voir §2). C'est la
   vue que vous exportez pour les sociétés de gestion des droits.
-* **File Summary** — la même fenêtre agrégée **par piste** :
+* **Résumé du fichier** — la même fenêtre agrégée **par piste** :
   combien de fois chaque fichier est passé sur la période. Triable
   par n'importe quelle colonne.
-* **Show Summary** — la même fenêtre groupée **par
+* **Résumé de l'émission** — la même fenêtre groupée **par
   épisode**. Dépliez une émission pour voir ce qui y est passé.
 
 > **Astuce opérateur.** Le Log Sheet enregistre ce que le *moteur*
@@ -88,7 +87,7 @@ Template** et **File Summary Template** — et exactement un de
 chaque est le modèle par défaut actif.
 
 Ajoutez des champs par nom et type (chaîne / entier / date …),
-ordonnez-les, puis **Set Default Template**. Les nouvelles lignes
+ordonnez-les, puis **Définir le modèle par défaut**. Les nouvelles lignes
 d'historique enregistrent les champs du modèle actif *au moment de
 la diffusion* ; changer de modèle ne réécrit pas les anciennes
 lignes.
@@ -127,7 +126,7 @@ derrière un relais, un CDN ou un agrégateur apparaissent comme
 > versions antérieures, ce graphique restait vide car aucun
 > collecteur ne tournait.)*
 
-**Stream Data Collection Status** (l'encadré à droite, depuis le
+**Statut de collecte de données de flux** (l'encadré à droite, depuis le
 26/10/2026) : une ligne par flux actif avec son point de montage.
 **OK** signifie que la dernière requête a réussi.  Sinon, la ligne
 indique la cause et depuis quand : Icecast refuse l'utilisateur/mot de
@@ -143,7 +142,7 @@ Admin Password indique qu'aucune statistique n'est collectée pour lui.
 
 1. Le service **RASTATIME-PLAYOUT** ne tourne pas (c'est lui qui
    héberge le collecteur).
-2. Le **Admin Password** du flux dans **Settings → Streams** est
+2. Le **Mot de Passe Admin** du flux dans **Settings → Streams** est
    vide ou incorrect — cherchez dans `logs/playout.log` un
    avertissement de saut ou un HTTP 401.
 3. Vous regardez une plage antérieure au début de la collecte —

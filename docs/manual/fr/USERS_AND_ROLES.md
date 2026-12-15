@@ -102,7 +102,7 @@ Ce que les rôles voient différemment :
 
 - **Les invités** ont le tableau de bord et le calendrier.  La
   bibliothèque affiche « Vous n'avez pas l'autorisation de voir la
-  bibliothèque. » ; le menu **Nouveau**, **Upload** et le menu
+  bibliothèque. » ; le menu **Nouveau**, **Téléversement** et le menu
   **Widgets** ne sont pas proposés.
 - **Les DJ** voient toutes les pistes, playlists et smart blocks de la
   station, mais ne modifient que les leurs.  Ils programment dans les
@@ -115,10 +115,9 @@ Ce que les rôles voient différemment :
   entrées.  La liste des podcasts est en lecture seule pour eux, et le
   menu **Widgets** ne leur est pas proposé.
 - **Les Program Managers** dirigent le programme, utilisent les pages
-  **Widgets** et ouvrent trois pages de paramètres : **Auto DJ**, **Show
-  Templates** et Mon profil.  Les modèles d'émission s'enregistrent et
+  **Widgets** et ouvrent trois pages de paramètres : **Auto DJ**, **Modèles d'émission** et Mon profil.  Les modèles d'émission s'enregistrent et
   s'appliquent dans la boîte de dialogue de l'émission et se renomment
-  ou se suppriment sous Paramètres → Show Templates.
+  ou se suppriment sous Paramètres → Modèles d'émission.
 - **Les Admins** gèrent en plus la station : paramètres, flux, carte
   son, utilisateurs, types de piste, sauvegarde, import / export, statut
   du système.

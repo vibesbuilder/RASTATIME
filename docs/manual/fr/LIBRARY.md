@@ -627,10 +627,10 @@ restreignent l'ensemble candidat *avant* l'exécution du tri
 
 | Bascule | Restriction du pool |
 |---|---|
-| **Allow only tracks not played yet** (Autoriser uniquement les pistes pas encore jouées) | Pistes dont `cc_files.lptime` est `NULL` (le playout ne les a jamais journalisées). Utile pour les blocs de découverte / rotation de nouveau contenu. |
-| **Exclude tracks played lately** (Exclure les pistes jouées récemment) | Pistes dont `lptime` est `NULL` *ou* plus ancien que la fenêtre de retour configurée, en **minutes** depuis le 2026-10-23 (1..525600 min, par défaut 1440 = 24 h ; une fenêtre enregistrée en heures est affichée en minutes). Utilisez ceci quand vous voulez éviter une re-rotation récente sans interdire toute lecture antérieure. Le champ compagnon "Exclude tracks played in the last minutes" apparaît lorsque la bascule est activée.  Depuis le 2026-10-16, la fenêtre est mesurée depuis le créneau pour lequel le bloc est développé et **les lignes planifiées comptent aussi** : une piste programmée dans la fenêtre - avant ou après le créneau, y compris les lignes qu'un bloc précédent du même remplissage a placées dans la même émission - est exclue bien qu'elle n'ait pas encore été diffusée.  Depuis le 2026-10-23 cela vaut aussi **au sein d'une playlist** : une playlist est développée bloc par bloc avant toute insertion, et une piste (pour le filtre artistes : un artiste) déjà rassemblée par un bloc précédent ou un élément fixe de la même playlist est laissée de côté par les blocs suivants - deux blocs "Dayteaser" d'une même playlist ne choisissent plus le même teaser. |
-| **Exclude artists played lately** (Exclure les artistes joués récemment) | Pistes dont `artist_name` est NULL / vide *ou* dont l'artiste n'a pas été entendu via une autre piste dans la fenêtre de retour configurée, en **minutes** depuis le 2026-10-23 (1..525600 min, par défaut 1440). Utilisez ceci pour éviter que deux pistes du même artiste se regroupent — indépendamment de la piste spécifique jouée. Le champ compagnon "Exclude artists played in the last minutes" apparaît lorsque la bascule est activée. |
-| **Allow only tracks with expiry date** (Autoriser uniquement les pistes avec date d'expiration) | Pistes dont `cc_files.expires_at IS NOT NULL`. Utile pour les blocs qui doivent puiser uniquement dans du contenu éphémère (segments d'info datés, bandes-annonces). |
+| **Autoriser uniquement les pistes pas encore diffusées** | Pistes dont `cc_files.lptime` est `NULL` (le playout ne les a jamais journalisées). Utile pour les blocs de découverte / rotation de nouveau contenu. |
+| **Exclure les pistes diffusées récemment** | Pistes dont `lptime` est `NULL` *ou* plus ancien que la fenêtre de retour configurée, en **minutes** depuis le 2026-10-23 (1..525600 min, par défaut 1440 = 24 h ; une fenêtre enregistrée en heures est affichée en minutes). Utilisez ceci quand vous voulez éviter une re-rotation récente sans interdire toute lecture antérieure. Le champ compagnon "Exclude tracks played in the last minutes" apparaît lorsque la bascule est activée.  Depuis le 2026-10-16, la fenêtre est mesurée depuis le créneau pour lequel le bloc est développé et **les lignes planifiées comptent aussi** : une piste programmée dans la fenêtre - avant ou après le créneau, y compris les lignes qu'un bloc précédent du même remplissage a placées dans la même émission - est exclue bien qu'elle n'ait pas encore été diffusée.  Depuis le 2026-10-23 cela vaut aussi **au sein d'une playlist** : une playlist est développée bloc par bloc avant toute insertion, et une piste (pour le filtre artistes : un artiste) déjà rassemblée par un bloc précédent ou un élément fixe de la même playlist est laissée de côté par les blocs suivants - deux blocs "Dayteaser" d'une même playlist ne choisissent plus le même teaser. |
+| **Exclure les artistes diffusés récemment** | Pistes dont `artist_name` est NULL / vide *ou* dont l'artiste n'a pas été entendu via une autre piste dans la fenêtre de retour configurée, en **minutes** depuis le 2026-10-23 (1..525600 min, par défaut 1440). Utilisez ceci pour éviter que deux pistes du même artiste se regroupent — indépendamment de la piste spécifique jouée. Le champ compagnon "Exclude artists played in the last minutes" apparaît lorsque la bascule est activée. |
+| **Autoriser uniquement les pistes avec date d'expiration** | Pistes dont `cc_files.expires_at IS NOT NULL`. Utile pour les blocs qui doivent puiser uniquement dans du contenu éphémère (segments d'info datés, bandes-annonces). |
 
 Les quatre se composent en ET et se combinent avec chaque
 critère de la section Critères principale.
@@ -732,8 +732,7 @@ Au lieu de glisser, vous pouvez aussi sélectionner des items et
 cliquer **Add to current playlist** dans la barre d'outils de la
 bibliothèque, ou choisir **Add to Playlist** dans le menu contextuel
 d'une ligne (titres, smart blocks, flux web, entrées ligne ; depuis le
-2026-10-21).  Les deux visent l'onglet d'édition actif ; si **Scheduled
-Shows** est actif, le bouton ajoute à l'émission à la place.
+2026-10-21).  Les deux visent l'onglet d'édition actif ; si **Émissions programmées** est actif, le bouton ajoute à l'émission à la place.
 
 | Comportement par type d'item |  |
 |---|---|
@@ -868,7 +867,7 @@ Vérifiez le badge de statut de téléversement :
 > d'envoi affiche **Failed (N)** dès qu'un envoi a échoué, et la ligne dit
 > *pourquoi* (la raison de l'analyzer, p. ex. « ffprobe could not read the
 > file »).  **Download** fournit l'original tel qu'il a été envoyé, pour
-> l'examiner ou le réparer ; **Clear** supprime la ligne avec l'original
+> l'examiner ou le réparer ; **Vider** supprime la ligne avec l'original
 > que l'analyzer conserve dans `organize/` pour les imports échoués.  Le
 > tableau de bord avertit quand des envois échoués de plus d'une heure
 > attendent ou quand des fichiers de plus d'un jour restent dans

@@ -29,7 +29,7 @@ Navigation de gauche → **Paramètres** ouvre le sous-menu :
 | **Types de piste** | Types de piste avec leurs préréglages de fondu, crossover et métadonnées du flux et leur analyse des points de repère à l'import. | Admin | [Bibliothèque](./LIBRARY.md) |
 | **Types d'émission** | Les types d'émission pour Modifier l'émission → What → **Type d'émission** et les rapports (depuis le 2026-11-16, voir ci-dessous). | Admin | Ce chapitre §1 |
 | **Auto DJ** | Remplissage des trous et complément des émissions incomplètes. | Program Manager, Admin | [Auto DJ](./AUTO_DJ.md) |
-| **Show Templates** | Aperçu des modèles d'émission enregistrés : renommer, supprimer. | Program Manager, Admin | [Modèles d'émission](./SHOW_TEMPLATES.md) |
+| **Modèles d'émission** | Aperçu des modèles d'émission enregistrés : renommer, supprimer. | Program Manager, Admin | [Modèles d'émission](./SHOW_TEMPLATES.md) |
 | **Archivage** | Producteurs des émissions - une personne ou une équipe chacune (nom, compte facultatif ; un par émission, choisi sous Archivage) ; pour les Admins, en dessous, les utilisateurs cba.media sous lesquels les émissions sont archivées (nom d'utilisateur, mot de passe d'application), test de connexion, limite d'envoi, délai de l'archivage automatique. Jusqu'au 2026-11-03, deux entrées, *Équipe de rédaction* et *Comptes CBA*. | Program Manager (producteurs), Admin | [Archivage](./ARCHIVING.md) |
 | **Alertes** | Messages par e-mail et Telegram en cas de silence (dead air), de service arrêté et d'avertissement de pré-vol ; un interrupteur par canal. Depuis le 2026-11-03 ; sous Machine locale depuis le 2026-11-04. | Admin | Ce chapitre §6 |
 | **Import / Export** | Utilisateurs, émissions, playlists, smart blocks, webstreams et abonnements podcast en fichiers CSV/JSON, avec aperçu à l'import. | Admin | [Import / Export](./IMPORT_EXPORT.md) |
@@ -145,7 +145,7 @@ les champs situés plus bas (Live Text Info, Radioplayer Feed).
 | Champ | Notes | Chapitre |
 |---|---|---|
 | **Intro / Outro Autoloading Playlist** | Jouée une fois au début / à la fin de chaque émission remplie par sa playlist autoloading (pas dans les émissions de dédicaces ou d'infos trafic) ; une émission peut choisir la sienne. None = pas d'intro / d'outro. | [Playlists autoloading](./AUTOLOADING_PLAYLISTS.md) |
-| **Song-Request Pool (smart blocks)** | Les smart blocks dont les auditeurs peuvent demander les titres. | [Demandes de titres](./SONG_REQUESTS.md) |
+| **Pool de demandes musicales (blocs intelligents)** | Les smart blocks dont les auditeurs peuvent demander les titres. | [Demandes de titres](./SONG_REQUESTS.md) |
 | **Traffic-Alert Smart Block** | Le bloc des infos trafic. | [Infos trafic](./TRAFFIC_ALERTS.md) |
 | **Show-Shift Filler Playlist** | Remplit le trou quand une émission est décalée. | [Démarrage différé](./DELAYED_START.md) |
 | **Teaser du jour "bientôt" : minutes avant l'émission** | Un teaser du jour « bientôt » passe lorsque l'émission annoncée commence dans moins de minutes que cette valeur ; un teaser « aujourd'hui » ne passe alors plus.  Par défaut 15, 0 = désactivé. | [Automatisation des teasers](./TEASERS.md) |
@@ -186,13 +186,13 @@ Live Text Info et de l'interrupteur de l'API publique.
 
 | Champ | Remarques |
 |---|---|
-| **Provide the "now playing" feed (Radioplayer events)?** | Interrupteur principal.  Désactivé = l'adresse répond 404. |
+| **Fournir le flux « now playing » (événements Radioplayer) ?** | Interrupteur principal.  Désactivé = l'adresse répond 404. |
 | **Access key** | Facultatif.  S'il est défini, le flux ne répond qu'avec `?key=<valeur>` dans l'adresse (sinon 403) ; donnez au partenaire l'adresse complète affichée sous l'interrupteur.  Lettres, chiffres, `-` et `_`. |
 | **Station ID (rpId)** | L'identifiant attribué par le partenaire, le cas échéant ; sinon vide. |
 | **Station description** | `serviceDescription` de chaque entrée ; vide = la description de la station de cette page. |
-| **Number of previous tracks** | Nombre de titres récemment diffusés listés (0..20, défaut 7). |
-| **Leave out tracks shorter than (s)** | Jingles et identifiants de station restent hors des titres précédents et de « now » (défaut 60, 0 = tout). |
-| **Suggested polling interval (s)** | Envoyé comme `pollNext` (5..120, défaut 6). |
+| **Nombre de pistes précédentes** | Nombre de titres récemment diffusés listés (0..20, défaut 7). |
+| **Ignorer les pistes plus courtes que (s)** | Jingles et identifiants de station restent hors des titres précédents et de « now » (défaut 60, 0 = tout). |
+| **Intervalle d'interrogation suggéré (s)** | Envoyé comme `pollNext` (5..120, défaut 6). |
 | **Délai (s)** | Depuis le 2026-11-10.  Le flux répond avec l'état d'il y a autant de secondes ; maintenant, suivant et les titres précédents changent donc plus tard (0..60, défaut 0).  L'interrogation du partenaire, le cache de 5 s et les systèmes du partenaire ajoutent déjà quelques secondes – commencez par 0 et ne fixez une valeur qu'après avoir comparé l'application du partenaire avec ce qui s'entend. |
 
 Contenu du flux :
@@ -258,10 +258,10 @@ Paramètres → **Statut**.  De haut en bas :
 
 | Section | Contenu |
 |---|---|
-| **RASTATIME Version** | La version installée. |
+| **Version de RASTATIME** | La version installée. |
 | **Composants** | Bibliothèques PDO et PostgreSQL, configuration de la base et de RabbitMQ, et les services Windows RASTATIME-PLAYOUT, -WORKER, -API, -ANALYZER, -ICECAST et -APACHE avec leur état. Un service affiché arrêté est le signal d'aller voir (`Get-Service RASTATIME-*` dans PowerShell, ou le runbook [`CRASH_RECOVERY`](../../operator/CRASH_RECOVERY.md)). |
 | **Espace disque** | Espace libre et utilisé du stockage. |
-| **Redémarrages de services** | Un bouton **Restart** par service (Analyzer, API, Apache, Icecast, Playout, Worker), avec ce que fait le service et quand un redémarrage aide, plus **Restart All Services** (l'interface est injoignable environ 10 secondes). |
+| **Redémarrages de services** | Un bouton **Redémarrer** par service (Analyzer, API, Apache, Icecast, Playout, Worker), avec ce que fait le service et quand un redémarrage aide, plus **Redémarrer tous les services** (l'interface est injoignable environ 10 secondes). |
 | **Adresses autorisées** | Adresses et réseaux qu'aucun frein de connexion ne bloque jamais, chacun avec un commentaire et sa date d'ajout. |
 | **Adresses bloquées** | Chaque adresse ou utilisateur actuellement bloqué par niveau (connexion web, connexion DJ, pare-feu) avec **Unblock** et **Allow**. |
 

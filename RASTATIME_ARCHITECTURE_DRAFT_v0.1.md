@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.196
+Draft version: 0.197
 Date: 2026-12-15
 
 > **Revision history**
+> - **0.197 (2026-12-15)** - Legacy interface complete in French and Spanish as well; the
+>   checker reads entries whose blank line is missing; test covers de/fr/es; I18N chapter (×4)
+>   corrected (§23.165).
 > - **0.196 (2026-12-15)** - Legacy interface fully German: the template texts upstream's
 >   extraction never collected are in the German catalog, the JS dictionary has every text the
 >   JS asks for, new checker `frontend/legacy/scripts/i18n_check.py` + test (§23.164).
@@ -14573,3 +14576,57 @@ gap, no JS dictionary gap, placeholders `%s` / `%1$s` / `_TOTAL_` /
 preview, permission page, track editor, system status and the JS
 dictionary rendered with German, 19/19.  Open: French 638 and Spanish
 637 texts without translation (same checker).
+
+### 23.165 Legacy Interface: French and Spanish Complete (2026-12-15)
+
+**Why.**  §23.164 closed the German gap; the checker listed the same
+gap for French (638 texts) and Spanish (637).  The operator asked for
+both to be closed the same way.
+
+**Design.**
+- Texts whose obsolete (`#~`) entry carried an upstream translation of
+  exactly the same English were revived with it (French 191, Spanish
+  172), reviewed: broken line breaks and spaces, typos, wrong meanings
+  (e.g. *unmute* as "deactivate") and the address form fixed.  The rest
+  (French 447, Spanish 465) was translated machine-assisted from the
+  English source with the German as a reference for meaning, following
+  the catalog's glossary (French *vous*, *émission*, *piste*, *bloc
+  intelligent*; Spanish *usted*, *programa*, *pista*, *bloque
+  inteligente*).  Every translation keeps the placeholders, HTML tags,
+  line breaks and leading/trailing spaces of its source.
+- Consistency fixes of existing entries that clashed with the new
+  texts: French *Track Types* "Types de flux" → "Types de piste";
+  Spanish *Fade In / Fade Out* ("Unirse" / "Desaparecer") → "Fundido de
+  entrada / salida", *Cue In / Cue Out* → "Punto de entrada / salida".
+- `es_ES/rastatime.po` lacked the blank line between two entries.
+  msgfmt and `po2mo.py` read both, but the checker split the catalog at
+  blank lines and saw one merged entry - two false gaps.  The blank line
+  is back, and `i18n_check.load_catalog()` now also ends an entry at a
+  comment or `msgid` line after a `msgstr`; checker and `po2mo.py` read
+  exactly the same entries in all three catalogs.
+- Test renamed to `tests/unit/test_legacy_i18n_complete.py`,
+  parametrized over `de_DE`, `fr_FR`, `es_ES`.
+- Manual: I18N chapter (×4) - status table (all complete), the legacy
+  compiler is `frontend/legacy/scripts/po2mo.py` (not
+  `scripts/compile_messages.py`, which builds the Django catalogs), a
+  new `.mo` needs a restart of RASTATIME-APACHE (not a browser refresh),
+  JS texts come from the LocaleController dictionary (`common.json` is
+  an unused scaffold), the checker and the no-plural rule.  French and
+  Spanish manuals: bold English labels that are French / Spanish now
+  follow the interface (67 / 70 places, menu paths of the widget pages).
+
+**Rollout.**  The new `.mo` files after a restart of RASTATIME-APACHE.
+No migration, no setting.
+
+**Risk.**  Low - texts only.  A lost `%s` would make `sprintf()` throw
+under PHP 8; the test and the probe check every printf-style
+translation.  Fallback: tag `live-2026-12-15b`.
+
+**Checks.**  `tests/unit/test_legacy_i18n_complete.py` (10: three
+languages × gap / placeholders / `.mo` = compiled `.po`, plus the JS
+dictionary).  Probe `C:/Temp/optd/i18n_lang_probe.php <locale>`:
+Auto DJ, Backup, Show Templates, smart block form and preview, track
+editor, system status, users, track types rendered with sample texts
+looked up through gettext, the minutes sentence around its input, all
+277 printf-style catalog texts formatted, JS dictionary - 13/13 for
+`de_DE`, `fr_FR` and `es_ES`.

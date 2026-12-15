@@ -542,10 +542,10 @@ el orden + límite:
 
 | Toggle | A qué restringe el pool |
 |---|---|
-| **Allow only tracks not played yet** (Permitir solo pistas no reproducidas todavía) | Pistas donde `cc_files.lptime` es `NULL` (el playout nunca las ha registrado). Útil para bloques de descubrimiento / rotación de contenido nuevo. |
-| **Exclude tracks played lately** (Excluir pistas reproducidas recientemente) | Pistas donde `lptime` es `NULL` *o* más antiguo que la ventana de retrospección configurada, en **minutos** desde el 2026-10-23 (1..525600 min, por defecto 1440 = 24 h; una ventana guardada en horas se muestra en minutos). Use esto cuando quiera evitar re-rotación reciente sin prohibir toda reproducción previa. El campo compañero "Exclude tracks played in the last minutes" aparece cuando el toggle está activado.  Desde 2026-10-16 la ventana se mide desde el hueco para el que se expande el bloque y **las filas planificadas también cuentan**: una pista programada dentro de la ventana, antes o después del hueco, incluidas las filas que un bloque anterior del mismo relleno colocó en el mismo programa, queda excluida aunque todavía no haya sonado.  Desde el 2026-10-23 esto vale también **dentro de una playlist**: una playlist se expande bloque a bloque antes de insertar nada, y una pista (en el filtro de artistas: un artista) que un bloque anterior o un elemento fijo de la misma playlist ya reunió queda fuera para los bloques siguientes; dos bloques "Dayteaser" de una playlist ya no eligen el mismo teaser. |
-| **Exclude artists played lately** (Excluir artistas reproducidos recientemente) | Pistas cuyo `artist_name` es NULL / vacío *o* cuyo artista no ha sonado vía cualquier otra pista en la ventana de retrospección configurada, en **minutos** desde el 2026-10-23 (1..525600 min, por defecto 1440). Use esto cuando quiera evitar que dos pistas del mismo artista se agrupen — independientemente de qué pista específica se reprodujo. El campo compañero "Exclude artists played in the last minutes" aparece cuando el toggle está activado. |
-| **Allow only tracks with expiry date** (Permitir solo pistas con fecha de caducidad) | Pistas donde `cc_files.expires_at IS NOT NULL`. Útil para bloques que solo deben extraer de contenido perecedero (segmentos de noticias datados, trailers). |
+| **Permitir solo pistas aún no reproducidas** | Pistas donde `cc_files.lptime` es `NULL` (el playout nunca las ha registrado). Útil para bloques de descubrimiento / rotación de contenido nuevo. |
+| **Excluir pistas reproducidas recientemente** | Pistas donde `lptime` es `NULL` *o* más antiguo que la ventana de retrospección configurada, en **minutos** desde el 2026-10-23 (1..525600 min, por defecto 1440 = 24 h; una ventana guardada en horas se muestra en minutos). Use esto cuando quiera evitar re-rotación reciente sin prohibir toda reproducción previa. El campo compañero "Exclude tracks played in the last minutes" aparece cuando el toggle está activado.  Desde 2026-10-16 la ventana se mide desde el hueco para el que se expande el bloque y **las filas planificadas también cuentan**: una pista programada dentro de la ventana, antes o después del hueco, incluidas las filas que un bloque anterior del mismo relleno colocó en el mismo programa, queda excluida aunque todavía no haya sonado.  Desde el 2026-10-23 esto vale también **dentro de una playlist**: una playlist se expande bloque a bloque antes de insertar nada, y una pista (en el filtro de artistas: un artista) que un bloque anterior o un elemento fijo de la misma playlist ya reunió queda fuera para los bloques siguientes; dos bloques "Dayteaser" de una playlist ya no eligen el mismo teaser. |
+| **Excluir artistas reproducidos recientemente** | Pistas cuyo `artist_name` es NULL / vacío *o* cuyo artista no ha sonado vía cualquier otra pista en la ventana de retrospección configurada, en **minutos** desde el 2026-10-23 (1..525600 min, por defecto 1440). Use esto cuando quiera evitar que dos pistas del mismo artista se agrupen — independientemente de qué pista específica se reprodujo. El campo compañero "Exclude artists played in the last minutes" aparece cuando el toggle está activado. |
+| **Permitir solo pistas con fecha de caducidad** | Pistas donde `cc_files.expires_at IS NOT NULL`. Útil para bloques que solo deben extraer de contenido perecedero (segmentos de noticias datados, trailers). |
 
 Los cuatro se componen de forma Y y se combinan con cada
 criterio de la sección Criterios principal.
@@ -642,7 +642,7 @@ current playlist** en la barra de herramientas de la biblioteca, o
 elegir **Add to Playlist** en el menú contextual de una fila (pistas,
 bloques inteligentes, retransmisiones, entradas de línea; desde
 2026-10-21).  Ambos se refieren a la pestaña de edición activa; con
-**Scheduled Shows** activa el botón añade al programa en su lugar.
+**Shows programados** activa el botón añade al programa en su lugar.
 
 ### Longitud por defecto
 
@@ -742,7 +742,7 @@ Verifique la insignia de estado de subida:
 > subida muestra **Failed (N)** en cuanto algo falla, y la fila dice *por
 > qué* (el motivo del analyzer, p. ej. «ffprobe could not read the file»).
 > **Download** entrega el original tal como se subió, para examinarlo o
-> repararlo; **Clear** elimina la fila junto con el original que el
+> repararlo; **Vaciar** elimina la fila junto con el original que el
 > analyzer conserva en `organize/` para las importaciones fallidas.  El
 > panel avisa cuando hay subidas fallidas de más de una hora esperando o
 > archivos de más de un día en `organize/`.  Un tipo de daño se repara

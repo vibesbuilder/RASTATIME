@@ -24,18 +24,18 @@ La publication est réservée aux Program Managers et aux Admins (voir
 1. Dans **Tracks**, ouvrez le menu contextuel du titre et choisissez
    **Publish...**.  La boîte de dialogue de publication s'ouvre dans
    son propre onglet.
-2. Sous **Publish to:**, cochez **My Podcast**.
+2. Sous **Publier vers:**, cochez **My Podcast**.
 3. Facultatif : saisissez **Published until:** - le dernier jour où le
    titre reste dans le podcast (AAAA-MM-JJ, ou choisissez-le dans le
    calendrier qui s'ouvre).  Laissez vide pour aucune fin.  La date la
    plus proche possible est aujourd'hui.
 4. Cliquez sur **Publish**.
 
-Le titre apparaît alors sous **Published on:** dans la même boîte de
+Le titre apparaît alors sous **Publié le:** dans la même boîte de
 dialogue, avec sa date (ou *no end date*) à côté.
 
 Le titre, l'auteur et la description du flux proviennent des
-métadonnées du titre - **Edit Metadata...** dans la boîte de dialogue
+métadonnées du titre - **Modifier les méta-données...** dans la boîte de dialogue
 ouvre l'éditeur de titre.
 
 ---
@@ -91,9 +91,9 @@ podcast et à droite ses épisodes.
 - **General Fields / iTunes Fields** - nom, description, langue,
   auteur, catégorie, etc., tels que les applications de podcasts les
   affichent.  Cliquez sur **Save** après vos modifications.
-- **Privacy Settings** - **Public** (toute personne ayant l'adresse du
+- **Paramètres de confidentialité** - **Public** (toute personne ayant l'adresse du
   flux) ou **Private** (uniquement avec l'adresse du flux qui contient
-  la clé de partage).  **Feed URL** et **View Feed** affichent
+  la clé de partage).  **Feed URL** et **Voir le feed** affichent
   l'adresse à communiquer.
 - **Liste des épisodes** - chaque titre publié avec sa date
   **Published until** (vide = sans fin).  Sélectionnez des épisodes et

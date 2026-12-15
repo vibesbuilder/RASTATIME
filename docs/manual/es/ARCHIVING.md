@@ -103,8 +103,8 @@ aparecen con su nombre.  La parte inferior de **Ajustes → Archivo**,
 ## 3. Valores del programa: sección «Archivo»
 
 Edite un programa (calendario → clic derecho → **Editar programa**, o
-un programa nuevo) y abra la sección **Archivo**, entre **Who** y
-**Style**: como las demás secciones, aparece plegada; haga clic en su
+un programa nuevo) y abra la sección **Archivo**, entre **Quién** y
+**Estilo**: como las demás secciones, aparece plegada; haga clic en su
 título.  Los valores valen para cada episodio del programa mientras un
 episodio no fije los suyos.
 
@@ -139,7 +139,7 @@ licencia las responde:
 fines comerciales; *Dominio público* no conserva ningún derecho.
 
 El número de participantes ya no está en esta sección (desde el
-2026-11-04): se encuentra en la sección **What**, debajo de **Producción
+2026-11-04): se encuentra en la sección **Qué**, debajo de **Producción
 propia**, como **Presentadores** (Hosts involved, 0-999; *Número de
 participantes* hasta el 2026-11-07), y aparece en cuanto se marca
 **Producción propia**; cuenta en Estadísticas → Participantes (§6).

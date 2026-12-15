@@ -52,6 +52,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Französische und spanische Oberfläche vollständig (2026-12-15)** - Dieselbe Lücke wie im Deutschen:
+  rund 640 Texte je Sprache waren englisch.  Texte, für die es eine alte Upstream-Übersetzung genau dieses
+  Wortlauts gab (Französisch 191, Spanisch 172), sind geprüft und korrigiert übernommen, der Rest ist
+  maschinell gestützt übersetzt (Französisch mit „vous“, Spanisch mit „usted“, Begriffe wie im Katalog).
+  Dazu Korrekturen bestehender Einträge, die mit den neuen Texten kollidierten: „Types de flux“ →
+  „Types de piste“, „Unirse“/„Desaparecer“ → „Fundido de entrada/salida“, „Señal de entrada/salida“ →
+  „Punto de entrada/salida“.  Im spanischen Katalog fehlte eine Leerzeile zwischen zwei Einträgen; das
+  Prüfwerkzeug liest so etwas jetzt richtig.  Handbuch: Kapitel I18N in allen vier Sprachen berichtigt
+  (alle Sprachen vollständig, richtiger Compiler `po2mo.py`, neue Sprachdateien erst nach einem Neustart
+  von RASTATIME-APACHE), französisches und spanisches Handbuch nennen die Beschriftungen wie die
+  Oberfläche.  Keine Migration; wirksam nach einem Neustart von RASTATIME-APACHE (§23.165).
 - **Deutsche Oberfläche vollständig (2026-12-15)** - Unter deutscher Oberflächensprache waren rund 640
   Texte englisch oder falsch übersetzt, unter anderem Smart-Block-Optionen und -Vorschau, die Seiten unter
   Widgets, Auto-DJ, Backup, Sendungsvorlagen, Playout-Verlauf, Podcasts, Benutzer und Track-Typen; dazu
