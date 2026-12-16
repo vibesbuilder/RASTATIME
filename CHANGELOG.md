@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   die Sprache (Befund 2026-12-16).  Das Sprach-Cookie hält jetzt ein Jahr statt bis zum Schließen des
   Browsers; nach der Anmeldung setzt der Server es auf die Sprache des Kontos, My Profile ebenso.  Ein Cookie
   mit unbekanntem Wert zählt nicht mehr (dann die Stationssprache).  Operator-Go 2026-12-16 (Variante A + C);
-  die Übersetzung des neuen Eintrags nach einem Neustart von Apache (§23.167).
+  die Übersetzung des neuen Eintrags nach einem Neustart von Apache (§23.167, 7d3eacea).
 
 ### Fixed
 
@@ -50,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Issue-Tracker; der Link nimmt nur Schema, Host und Port aus `public_url` (vorher mit doppeltem
   Schrägstrich).  Operator-Go 2026-12-16 (Variante A).  Wirkt nach einem Neustart von RASTATIME-API (neue
   Route) und RASTATIME-APACHE (Übersetzungen); bis dahin meldet die Seite „konnte nicht gesendet werden“
-  statt HTTP 500 (§23.168).
+  statt HTTP 500 (§23.168, 7d3eacea).
 
 ### Security
 
@@ -58,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Application_Model_Auth::generateToken` schrieb den Klartext-Token ins Log (Stufe debug); mit ihm hätte
   jeder Log-Leser ein neues Passwort setzen können.  Jetzt stehen dort nur Aktion und Benutzer-ID.  Die
   öffentliche Seite verschickt höchstens eine Mail je Konto in 10 Minuten (eine zweite Anfrage zeigt dieselbe
-  Bestätigung ohne Versand); scheitert der Versand, wird der eben erzeugte Token wieder gelöscht (§23.168).
+  Bestätigung ohne Versand); scheitert der Versand, wird der eben erzeugte Token wieder gelöscht (§23.168, 7d3eacea).
 
 ## [1.18.0] - 2026-12-15
 
