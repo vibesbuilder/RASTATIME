@@ -10229,3 +10229,71 @@ PLAYOUT-Instanz kannte die vom Vorgänger gestartete Aufnahme nicht (Log 15:00: 
 instance … - nothing reported to the library“), also kein „recording finished“ und kein Import.  Mit Löschen bleibt so ein Original stehen („Originals kept for now“).  💡 Offen:
 abgeschnittene Aufnahmen nach einem PLAYOUT-Neustart trotzdem importieren (z. B. beim Start nach
 verwaisten Aufnahmen der letzten Stunden ohne `file_id` suchen) - eigene Evaluierung.
+
+## 💡 Add/Edit Show: Pflichtfelder, „Own production“ und „Record this show“ je Show-Typ (Evaluierung 2026-12-16) - wartet auf das Go des Operators
+
+**Wunsch des Operators 2026-12-16:**
+1. In den Einstellungen festlegen, welche Felder in Add/Edit Show Pflicht sind: URL, Genre, Show Type,
+   Category, Description (Name ist schon Pflicht).
+2. Unter Settings → Show Types je Typ ein Häkchen: bei der Wahl dieses Typs wird „Own production“
+   automatisch angehakt.
+3. Ebenso für „Record this show“.
+
+**Befunde aus dem Code:**
+- Name ist `required`, aber mit „Untitled Show“ vorbelegt - eine Sendung lässt sich ohne echten Namen speichern.
+- Show Type und Category erscheinen erst nach ihren Migrationen (0088, 0082); Pflicht nur, wenn das Feld da ist.
+- Die Episoden-Bearbeitung validiert den „What“-Teil schreibgeschützt mit - dort darf die Pflicht nicht greifen,
+  sonst ließe sich eine Episode nicht mehr speichern, solange der Sendung ein Pflichtwert fehlt.
+- Der Show-Import (Settings → Import / Export) läuft durch dieselbe Formularprüfung - die Pflicht gälte dort mit.
+- Verschieben/Ziehen im Kalender und Vorlagen laufen nicht durch die Prüfung.
+- „Record this show“ ist seit §23.13 jederzeit schaltbar; angehakt nimmt es „Link“ weg und sperrt es
+  (eine aufgenommene Sendung kann nicht verknüpft sein).
+- Die Farben je Typ (§23.135) füllen schon heute beim Wechsel des Typs von Hand - dasselbe Muster passt für 2 und 3.
+
+**Vorschlag:**
+- **1 Pflichtfelder:** eine Einstellung (cc_pref, keine Migration) mit fünf Kästchen; der „What“-Teil setzt die
+  Felder danach auf Pflicht, nur beim Anlegen/Bearbeiten der ganzen Sendung und beim Import, nicht bei
+  Episoden.  Show Type nur Pflicht, wenn es mindestens einen Typ gibt.  Pflichtfelder mit Sternchen.
+  ~150-200 Zeilen in 6-7 Dateien, ~8 Texte × 3 Sprachen, Manual × 4.  ~0,5-1 Tag.
+- **2 + 3 je Show-Typ:** zusammen bauen - Migration 0095 (`cc_show_types.auto_own_production`,
+  `auto_record`, Standard aus), zwei Häkchen in Settings → Show Types, add-show.js hakt beim Wechsel des Typs
+  von Hand an (nie ab; Öffnen von Edit Show und Vorlagen ändern nichts) und zieht die Folgen nach wie ein
+  Klick (Personen-Felder, Rebroadcast, „Link“ aus).  ~200 Zeilen in ~7 Dateien, ~6 Texte × 3 Sprachen,
+  Manual × 4.  ~1 Tag.
+
+**Offene Entscheidungen (Operator):**
+- Ort der Pflichtfeld-Einstellung: Settings → General (Block „Add/Edit Show“, empfohlen) oder oben auf
+  Settings → Show Types.
+- „Untitled Show“ als Name ablehnen? (empfohlen: ja)
+- Pflicht auch beim Show-Import? (empfohlen: ja, die Vorschau nennt das fehlende Feld)
+- Knopf „Auf bestehende Sendungen dieses Typs anwenden“ für Own production (wie bei den Farben)?
+  Für Record nicht empfohlen (schaltet Aufnahmen kommender Episoden ein).
+
+**Vorbedingungen:** Go des Operators; für 2 + 3 frisches Backup vor Migration 0095 und Einspielen außerhalb
+einer Sendungsgrenze.
+
+## 💡 Anmeldung überschreibt die Sprache des Kontos (Befund 2026-12-16 11:00)
+
+Die Oberfläche eines Kontos sprang mitten in der Arbeit von Deutsch auf Englisch.  Ursache: Die
+Anmeldeseite hat ein Sprachfeld; `LoginController::indexAction` schreibt bei jeder Anmeldung dessen Wert als
+`user_locale` ins Konto.  Vorbelegt ist es mit dem Sprach-Cookie des Browsers, ohne Cookie mit der
+Stationssprache (Englisch).  Meldet sich dasselbe Konto in einem zweiten Browser an, ohne die Sprache zu
+wählen, steht das Konto auf Englisch - die schon offene Sitzung zeigt es beim nächsten Seitenaufruf.  Am
+2026-12-16 lag eine Anmeldung desselben Kontos aus dem Studionetz zwischen der letzten deutschen und der
+ersten englischen Seite; das Konto hatte danach zwei offene Sitzungen.  Kein Browserfehler.  Zusätzlich ist
+das Sprach-Cookie nur ein Sitzungs-Cookie (js.cookie ohne Ablauf) - nach jedem Browser-Neustart zeigt die
+Anmeldeseite wieder Englisch.
+
+**Möglichkeiten:** A erster Eintrag „Kontosprache“ als Vorgabe im Sprachfeld, das Konto ändert sich nur bei
+aktiver Wahl (empfohlen, klein); B Sprachfeld entfernen, Sprache nur im Profil; C Cookie dauerhaft (1 Jahr),
+nur zusammen mit A sinnvoll.  Sofort: Sprache im Profil zurückstellen bzw. bei der Anmeldung „Deutsch“
+wählen; besser je Person ein eigenes Konto.  Die Stationssprache auf Deutsch zu stellen ist keine Lösung -
+ihr folgen auch die öffentlichen Widgets.
+
+## 💡 „Passwort vergessen“ endet mit HTTP 500 (Befund 2026-12-16 08:53)
+
+`Application_Model_Email::send` ruft PHP `mail()` gegen `localhost:25`; dort läuft kein Mailserver, die
+Warnung wird zur ErrorException (Legacy-Error-Handler) und die Seite endet mit 500 (zweimal am
+2026-12-16 08:53/08:54).  Die Alarme verschicken schon per SMTP mit Anmeldung/TLS (Alarme Stufe 1).
+**Möglichkeiten:** A über dieselben SMTP-Einstellungen senden (Zend_Mail_Transport_Smtp oder über den
+WORKER); B mindestens den Fehler abfangen und eine verständliche Meldung zeigen.  Eigene Evaluierung.
