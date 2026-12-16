@@ -6,9 +6,9 @@
 **Radio automation for Windows: schedule, play out, stream and archive a
 radio station from one Windows 11 PC.**
 
-https://github.com/user-attachments/assets/f54bfc6e-1a4b-489b-9353-f03872ed2170
+https://github.com/user-attachments/assets/621fe536-8bab-4e4f-9036-c4d32846e1fd
 
-*A three-minute tour of RASTATIME (v1.6.0): dashboard, scheduling, library, playlists and
+*A three-minute tour of RASTATIME: dashboard, scheduling, library, playlists and
 smart blocks, sources, Auto DJ, playout and streams, widgets, archiving, reporting, operations,
 four languages.*
 
