@@ -12402,3 +12402,27 @@ msgstr "Coche « Enregistrer cette émission » :"
 #: application/views/scripts/tracktype/showtypes.phtml
 msgid "Ticks automatically"
 msgstr "Coche automatiquement"
+
+#: application/forms/Login.php
+msgid "Account language"
+msgstr "Langue du compte"
+
+#: application/models/Auth.php
+msgid "The link is valid for two days."
+msgstr "Le lien est valable deux jours."
+
+#: application/models/Auth.php
+msgid "If you did not ask for a new password, you can ignore this e-mail."
+msgstr "Si vous n'avez pas demandé de nouveau mot de passe, vous pouvez ignorer ce courriel."
+
+#: application/controllers/LoginController.php
+msgid "This account has no e-mail address. Please ask an administrator to set a new password."
+msgstr "Ce compte n'a pas d'adresse électronique. Veuillez demander à un administrateur de définir un nouveau mot de passe."
+
+#: application/controllers/LoginController.php
+msgid "No mail server is set up for this station yet. Please ask an administrator to set a new password."
+msgstr "Aucun serveur de messagerie n'est encore configuré pour cette station. Veuillez demander à un administrateur de définir un nouveau mot de passe."
+
+#: application/controllers/LoginController.php
+msgid "The e-mail could not be sent. Please try again later or ask an administrator."
+msgstr "Le courriel n'a pas pu être envoyé. Veuillez réessayer plus tard ou vous adresser à un administrateur."

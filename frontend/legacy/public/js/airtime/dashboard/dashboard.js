@@ -651,7 +651,13 @@ $(document).ready(function () {
   });
 
   $("body").on("click", "#cu_save_user, #cu_save_user_top", function () {
-    Cookies.set("airtime_locale", $("#cu_locale").val(), { path: "/" });
+    // RASTATIME 2026-12-16 (§23.167) - kept for a year, not only until the
+    // browser closes: the login page shows this language next time
+    Cookies.set("airtime_locale", $("#cu_locale").val(), {
+      path: "/",
+      expires: 365,
+      sameSite: "Lax",
+    });
   });
 
   // When the 'Listen' button is clicked we set the width

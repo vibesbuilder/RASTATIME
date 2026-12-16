@@ -175,6 +175,8 @@ nombre de usuario es fijo.  La página guarda siempre la cuenta con la
 que ha iniciado sesión; las demás cuentas las edita un Admin en
 Ajustes → Usuarios.
 
+**Idioma al iniciar sesión (desde el 16/12/2026).**  El campo de idioma de la página de acceso está en *Idioma de la cuenta*: al iniciar sesión se conserva el idioma de su cuenta; solo un idioma elegido allí lo cambia - como en Mi Perfil.  Este navegador recuerda el idioma de la cuenta durante un año, así que la página de acceso aparece en él la próxima vez; un navegador nuevo muestra el *idioma por defecto* de la emisora (Ajustes → General).  Antes, el campo venía rellenado con el idioma del navegador y cada inicio de sesión lo escribía en la cuenta - una cuenta usada en dos navegadores cambiaba de idioma en mitad del trabajo.
+
 ---
 
 ## 5. Credenciales para conexiones en directo
@@ -365,6 +367,33 @@ fecha.
 > pida ayuda a un compañero desde otra dirección.  En caso de urgencia,
 > los contadores están en las tablas `cc_login_attempts` (por dirección)
 > y `cc_subjs.login_attempts` (por usuario).
+
+### ¿Olvidó su contraseña? (desde el 16/12/2026)
+
+*¿Olvidó su contraseña?* debajo del formulario de acceso pide la
+dirección de correo de la cuenta (el nombre de usuario es opcional;
+ayuda cuando varias cuentas comparten una dirección).  RASTATIME envía
+un enlace a la dirección guardada en la cuenta.  El enlace es válido
+durante **dos días**; en cuanto se establece una nueva contraseña
+(según las reglas de contraseña de arriba), caducan todos los enlaces de
+la cuenta.
+
+- El correo sale por el **servidor de correo de Ajustes → Alertas**
+  (servidor y remitente; la casilla *Enviar alertas por correo* y los
+  destinatarios de las alertas no influyen).  Sin servidor, la página lo
+  indica - entonces un Admin establece una nueva contraseña en
+  Ajustes → Usuarios.
+- **Un correo por cuenta cada 10 minutos**: una segunda solicitud en ese
+  plazo muestra la misma confirmación sin enviar otro correo, de modo que
+  la página pública no sirve para inundar un buzón.
+- Una cuenta sin dirección de correo, un servidor de correo que rechaza y
+  una dirección que no se encuentra reciben cada uno un mensaje en la
+  página.  Antes del 16/12/2026 la página intentaba usar un servidor de
+  correo en la propia máquina y terminaba con una página de error
+  (HTTP 500).
+- El enlace apunta a la dirección pública de la emisora (`public_url` en
+  `rastatime.conf`); el correo va firmado con el nombre de la emisora y
+  redactado en el idioma de la página de acceso.
 
 ---
 

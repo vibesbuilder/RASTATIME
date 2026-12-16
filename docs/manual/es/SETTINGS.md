@@ -118,7 +118,7 @@ Feed).
 
 | Campo | Notas |
 |---|---|
-| **Idioma por defecto** | Idioma de la interfaz para usuarios nuevos y la pantalla de inicio de sesión, e idioma de todos los widgets (fechas, días de la semana, botones; desde el 25/10/2026). Cada usuario conserva su propio idioma de Mi Perfil. |
+| **Idioma por defecto** | Idioma de la interfaz para usuarios nuevos y para la pantalla de inicio de sesión de un navegador que aún no ha iniciado sesión, e idioma de todos los widgets (fechas, días de la semana, botones; desde el 25/10/2026). Cada usuario conserva su propio idioma de Mi Perfil. |
 | **Zona horaria de la emisora** | Solo se muestra como información.  La zona horaria de la emisora se fija en `config/rastatime.conf` (`general.timezone`); cada usuario puede elegir una zona horaria de visualización en Mi Perfil. |
 | **La semana comienza el** | Primer día de la semana en el calendario y en los widgets (Weekly Schedule, Multi-View Schedule). |
 | **Public RASTATIME API** | *Enabled* permite que widgets integrados en otros sitios web lean los datos de la parrilla. Necesario para los widgets de parrilla integrables. |
@@ -324,7 +324,7 @@ carga de página.  Excepciones:
 |---|---|
 | Crossfades, streams, tarjeta de sonido | Cuando la cadena de audio se reinicia - planificado automáticamente en un momento tranquilo; **Aplicar ahora** en Ajustes → Máquina local lo fuerza. |
 | Colores principal y secundario, logo, favicon | Con la siguiente carga de página (F5). |
-| Su propio idioma | Con la siguiente carga de página; la pantalla de inicio de sesión usa el idioma por defecto. |
+| Su propio idioma | Con la siguiente carga de página; la pantalla de inicio de sesión de este navegador lo sigue a partir del próximo inicio de sesión (antes, el idioma por defecto). |
 | Live Text Info, TuneIn | En el siguiente cambio de pista o de fuente (el retardo de Live Text cuenta desde ese cambio). |
 | Radioplayer Feed | Al instante (el feed se guarda en caché 5 s). |
 
@@ -422,7 +422,7 @@ problema desaparece.
 | **Services** | Playout (vigilado por el servicio API), API, Apache, Icecast, Analyzer y Worker, comprobados cada minuto; dos fallos seguidos disparan una alerta. |
 | **Pre-flight warnings** | Cada tipo de aviso del banner dispara una alerta una vez y la levanta cuando desaparece. |
 | **Send alerts by e-mail** (enviar alertas por correo) | Activa el canal de correo (desde 2026-11-04; antes, un interruptor principal para ambos canales).  Los campos del canal aparecen mientras está marcado; al guardar se rechaza sin servidor, remitente y destinatario. |
-| **E-mail (SMTP)** | Servidor, puerto, cifrado (STARTTLS, SSL/TLS, ninguno), usuario y contraseña (autenticación; la contraseña nunca se vuelve a mostrar), remitente, destinatarios separados por comas.  El correo de restablecimiento de contraseña de la página de acceso no se ve afectado. |
+| **E-mail (SMTP)** | Servidor, puerto, cifrado (STARTTLS, SSL/TLS, ninguno), usuario y contraseña (autenticación; la contraseña nunca se vuelve a mostrar), remitente, destinatarios separados por comas.  Desde el 16/12/2026 el correo de restablecimiento de contraseña de la página de acceso también sale por este servidor y remitente - con o sin la casilla; los destinatarios no se usan para él. |
 | **Send alerts by Telegram** (enviar alertas por Telegram) | Activa el canal de Telegram (desde 2026-11-04); sus campos aparecen mientras está marcado; al guardar se rechaza sin token del bot e id de chat. |
 | **Telegram** | Token del bot de @BotFather (solo escritura) e ids de chat separados por comas; el bot debe ser miembro del chat o grupo y haber recibido un mensaje.  Un id de grupo empieza con un menos. |
 | **Send test e-mail / message** | Tras guardar: un mensaje de prueba con los ajustes guardados, enviado por el servicio playout. |

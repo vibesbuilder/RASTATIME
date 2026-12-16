@@ -118,7 +118,7 @@ konnte ein solches Speichern die weiter unten liegenden Felder leeren
 
 | Feld | Hinweise |
 |---|---|
-| **Standardsprache** | Oberflächensprache für neue Benutzer und den Anmeldebildschirm sowie Sprache aller Widgets (Datum, Wochentage, Knöpfe; seit 25.10.2026). Jeder Benutzer behält seine eigene Sprache aus Mein Profil. |
+| **Standardsprache** | Oberflächensprache für neue Benutzer und für den Anmeldebildschirm eines Browsers, der sich noch nie angemeldet hat, sowie Sprache aller Widgets (Datum, Wochentage, Knöpfe; seit 25.10.2026). Jeder Benutzer behält seine eigene Sprache aus Mein Profil. |
 | **Stations-Zeitzone** | Nur zur Information angezeigt.  Die Zeitzone der Station steht in `config/rastatime.conf` (`general.timezone`); jeder Benutzer kann in Mein Profil eine Anzeige-Zeitzone wählen. |
 | **Woche beginnt am** | Erster Wochentag im Kalender und in den Widgets (Weekly Schedule, Multi-View Schedule). |
 | **Public RASTATIME API** | *Enabled* erlaubt Widgets, die in andere Websites eingebettet sind, die Sendeplan-Daten zu lesen. Nötig für die einbettbaren Sendeplan-Widgets. |
@@ -323,7 +323,7 @@ Seitenaufruf.  Ausnahmen:
 |---|---|
 | Crossfades, Streams, Soundkarte | Wenn die Audiokette neu startet - automatisch in einem ruhigen Moment geplant; **Jetzt anwenden** in Einstellungen → Lokale Maschine erzwingt es. |
 | Primär- und Sekundärfarbe, Logo, Favicon | Beim nächsten Seitenaufruf (F5). |
-| Ihre eigene Sprache | Beim nächsten Seitenaufruf; der Anmeldebildschirm nutzt die Standardsprache. |
+| Ihre eigene Sprache | Beim nächsten Seitenaufruf; der Anmeldebildschirm dieses Browsers folgt ab der nächsten Anmeldung (vorher die Standardsprache). |
 | Live Text Info, TuneIn | Beim nächsten Wechsel von Titel oder Quelle (die Live-Text-Verzögerung zählt ab diesem Wechsel). |
 | Radioplayer Feed | Sofort (der Feed wird 5 s zwischengespeichert). |
 
@@ -419,7 +419,7 @@ erscheint, und gibt Entwarnung, sobald das Problem weg ist.
 | **Services** | Playout (vom API-Dienst überwacht), API, Apache, Icecast, Analyzer und Worker, minütlich geprüft; zwei Fehlversuche hintereinander lösen einen Alarm aus. |
 | **Pre-flight warnings** | Jede Warnungsart des Dashboard-Banners löst einmal einen Alarm aus und gibt Entwarnung, wenn sie weg ist. |
 | **Send alerts by e-mail** (Alarme per E-Mail senden) | Schaltet den E-Mail-Kanal ein (seit 2026-11-04; vorher ein Hauptschalter für beide Kanäle).  Die Felder des Kanals erscheinen, solange er angekreuzt ist; das Speichern lehnt ihn ohne Server, Absender und Empfänger ab. |
-| **E-mail (SMTP)** | Server, Port, Verschlüsselung (STARTTLS, SSL/TLS, keine), Benutzername und Passwort (Anmeldung; das Passwort wird nie wieder angezeigt), Absender, Empfänger durch Komma getrennt.  Die Passwort-Zurücksetzen-Mail der Anmeldeseite ist davon unabhängig. |
+| **E-mail (SMTP)** | Server, Port, Verschlüsselung (STARTTLS, SSL/TLS, keine), Benutzername und Passwort (Anmeldung; das Passwort wird nie wieder angezeigt), Absender, Empfänger durch Komma getrennt.  Seit 16.12.2026 geht auch die Passwort-Zurücksetzen-Mail der Anmeldeseite über diesen Server und Absender - mit oder ohne Haken; die Empfänger werden dafür nicht benutzt. |
 | **Send alerts by Telegram** (Alarme per Telegram senden) | Schaltet den Telegram-Kanal ein (seit 2026-11-04), seine Felder erscheinen, solange er angekreuzt ist; das Speichern lehnt ihn ohne Bot-Token und Chat-ID ab. |
 | **Telegram** | Bot-Token von @BotFather (nur schreibbar) und Chat-IDs durch Komma getrennt; der Bot muss Mitglied des Chats oder der Gruppe sein und eine Nachricht erhalten haben.  Eine Gruppen-ID beginnt mit Minus. |
 | **Send test e-mail / message** | Nach dem Speichern: eine Testnachricht mit den gespeicherten Einstellungen, gesendet vom Playout-Dienst. |

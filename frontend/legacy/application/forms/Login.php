@@ -63,13 +63,19 @@ class Application_Form_Login extends Zend_Form
             ],
         ]);
 
+        // RASTATIME 2026-12-16 (operator Go, §23.167) - the first entry
+        // "Account language" is the default: a login keeps the language of
+        // the account and changes it only when a language is chosen here.
+        // Before, the field was preset with the browser cookie or the
+        // station language and every login wrote it into the account - an
+        // account used in two browsers switched language mid-session.
         $locale = new Zend_Form_Element_Select('locale');
         $locale->setLabel(_('Language:'));
-        $locale->setMultiOptions(Application_Model_Locale::getLocales());
+        $locale->setMultiOptions(['' => _('Account language')] + Application_Model_Locale::getLocales());
         $locale->setDecorators(['ViewHelper']);
         $this->addElement($locale);
         $this->setDefaults([
-            'locale' => Application_Model_Locale::getUserLocale(),
+            'locale' => '',
         ]);
 
         // Add the submit button

@@ -112,7 +112,7 @@ again.  Before, such a save could empty the fields further down
 
 | Field | Notes |
 |---|---|
-| **Default Language** | Interface language for new users and the login screen, and the language of all widgets (dates, weekdays, buttons; since 2026-10-25). Every user keeps their own language from My Profile. |
+| **Default Language** | Interface language for new users and for the login screen of a browser that has not logged in yet, and the language of all widgets (dates, weekdays, buttons; since 2026-10-25). Every user keeps their own language from My Profile. |
 | **Station Timezone** | Shown for information only.  The station time zone is set in `config/rastatime.conf` (`general.timezone`); each user can choose a display time zone in My Profile. |
 | **Week Starts On** | First day of the week in the calendar and in the widgets (Weekly Schedule, Multi-View Schedule). |
 | **Public RASTATIME API** | *Enabled* lets external widgets embedded in other websites read the schedule data. Required for the embeddable schedule widgets. |
@@ -312,7 +312,7 @@ Exceptions:
 |---|---|
 | Crossfades, streams, sound card | When the audio chain restarts - planned automatically at a quiet moment; **Apply now** in Settings → Local Machine forces it. |
 | Primary and secondary colour, logo, favicon | With the next page load (F5). |
-| Your own language | With the next page load; the login screen uses the Default Language. |
+| Your own language | With the next page load; the login screen of this browser follows from the next login (before, the Default Language). |
 | Live Text Info, TuneIn | At the next change of track or source (the Live Text delay counts from that change). |
 | Radioplayer Feed | At once (the feed is cached for 5 s). |
 
@@ -397,7 +397,7 @@ pre-flight warning appears, and an all-clear when the problem is gone.
 | **Services** | Playout (watched by the API service), API, Apache, Icecast, Analyzer and Worker, checked once a minute; two misses in a row raise an alert. |
 | **Pre-flight warnings** | Every warning type of the dashboard banner raises an alert once and clears when it is gone. |
 | **Send alerts by e-mail** | Switches the e-mail channel on (since 2026-11-04; before, one master switch for both channels).  The fields of the channel appear while it is ticked; saving refuses it without a server, a sender and a recipient. |
-| **E-mail (SMTP)** | Server, port, encryption (STARTTLS, SSL/TLS, none), user name and password (login with authentication; the password is write-only), sender, comma-separated recipients.  The password-reset mail of the login page is not affected. |
+| **E-mail (SMTP)** | Server, port, encryption (STARTTLS, SSL/TLS, none), user name and password (login with authentication; the password is write-only), sender, comma-separated recipients.  Since 2026-12-16 the password-reset mail of the login page goes out over this server and sender too - with or without the tick; the recipients are not used for it. |
 | **Send alerts by Telegram** | Switches the Telegram channel on (since 2026-11-04), its fields appear while it is ticked; saving refuses it without a bot token and a chat id. |
 | **Telegram** | Bot token from @BotFather (write-only) and comma-separated chat ids; the bot must be a member of the chat or group and have received one message.  A group id starts with a minus. |
 | **Send test e-mail / message** | After saving: a test message with the stored settings, sent by the playout service. |

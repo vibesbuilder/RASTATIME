@@ -10277,7 +10277,11 @@ Neustart, dann Abnahme TEST_PLAN A2.37.
 **Vorbedingungen:** ~~Go des Operators~~ (2026-12-16); für 2 + 3 frisches Backup vor Migration 0095 und
 Einspielen außerhalb einer Sendungsgrenze.
 
-## 🟢 Anmeldung überschreibt die Sprache des Kontos (Befund 2026-12-16 11:00) - Go für A (+ C), nach den Show-Feldern
+## 🟢 Anmeldung überschreibt die Sprache des Kontos (Befund 2026-12-16 11:00) - GEBAUT 2026-12-16 (§23.167)
+
+**Gebaut 2026-12-16:** A + C - erster Eintrag *Account language* (vorgewählt, behält die Sprache des Kontos),
+Sprach-Cookie ein Jahr, nach der Anmeldung = Sprache des Kontos; unbekannte Cookie-Werte zählen nicht.
+Abnahme TEST_PLAN A2.38.
 
 **Operator 2026-12-16:** Go; kommt als Nächstes nach den Pflichtfeldern / Häkchen je Show-Typ (§23.166).
 Umfang: A „Kontosprache“ als Vorgabe im Sprachfeld der Anmeldung + C Sprach-Cookie dauerhaft.
@@ -10298,7 +10302,14 @@ nur zusammen mit A sinnvoll.  Sofort: Sprache im Profil zurückstellen bzw. bei 
 wählen; besser je Person ein eigenes Konto.  Die Stationssprache auf Deutsch zu stellen ist keine Lösung -
 ihr folgen auch die öffentlichen Widgets.
 
-## 🟡 „Passwort vergessen“ endet mit HTTP 500 (Befund 2026-12-16 08:53) - nach den Show-Feldern
+## 🟢 „Passwort vergessen“ endet mit HTTP 500 (Befund 2026-12-16 08:53) - GEBAUT 2026-12-16 (§23.168)
+
+**Gebaut 2026-12-16 (Operator: Variante A, über die SMTP-Einstellungen der Alarme):** neue API-Route
+`POST /api/v2/auth/password-reset-mail` (nur Api-Key, Adresse aus dem Konto) mit dem Python-Versand der
+Alarme statt Zend_Mail (nicht installiert) oder WORKER (asynchron, die Seite wüsste nichts vom Ergebnis);
+jeder Ausgang eine Meldung statt 500; Token nicht mehr im Log; eine Mail je Konto alle 10 Minuten.  Braucht
+einen Neustart von RASTATIME-API.  Abnahme TEST_PLAN A2.39.  Offen gelassen (nur vermerkt): Die Meldung
+„nicht gefunden“ verrät weiterhin, ob eine Adresse zu einem Konto gehört.
 
 **Operator 2026-12-16:** kommt nach den Pflichtfeldern / Häkchen je Show-Typ (§23.166) und der
 Kontosprache dran; vorher kurz A oder B mit dem Operator klären (Versandweg).

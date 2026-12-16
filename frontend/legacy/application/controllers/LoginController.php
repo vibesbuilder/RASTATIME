@@ -23,12 +23,12 @@ class LoginController extends Zend_Controller_Action
 
         $request = $this->getRequest();
         $response = $this->getResponse();
-        $stationLocale = Application_Model_Preference::GetDefaultLocale();
 
         // Enable AJAX requests from www.airtime.pro for the sign-in process.
         CORSHelper::enableCrossOriginRequests($request, $response);
 
-        Application_Model_Locale::configureLocalization($request->getcookie('airtime_locale', $stationLocale));
+        // RASTATIME 2026-12-16 - the cookie only when it names a known language
+        Application_Model_Locale::configureLocalization(Application_Model_Locale::cookieLocale());
 
         if (Zend_Session::isStarted()) {
             // Open the session for writing, because we close it for writing by default in Bootstrap.php as an optimization.
@@ -102,8 +102,14 @@ class LoginController extends Zend_Controller_Action
                 Application_Model_LoginAttempts::resetAttempts($_SERVER['REMOTE_ADDR']);
                 Application_Model_Subjects::resetLoginAttempts($username);
 
-                // set the user locale in case user changed it in when logging in
-                Application_Model_Preference::SetUserLocale($locale);
+                // RASTATIME 2026-12-16 (§23.167) - the account's language changes
+                // only when a language was chosen in the login form ("Account
+                // language" = keep); this browser remembers the account's
+                // language for its next login page
+                if (is_string($locale) && isset(Application_Model_Locale::getLocales()[$locale])) {
+                    Application_Model_Preference::SetUserLocale($locale);
+                }
+                Application_Model_Locale::rememberLocale(Application_Model_Preference::GetUserLocale());
 
                 $this->_redirect('showbuilder');
             } else {
@@ -135,9 +141,7 @@ class LoginController extends Zend_Controller_Action
     public function passwordRestoreAction()
     {
         $request = $this->getRequest();
-        $stationLocale = Application_Model_Preference::GetDefaultLocale();
-
-        Application_Model_Locale::configureLocalization($request->getcookie('airtime_locale', $stationLocale));
+        Application_Model_Locale::configureLocalization(Application_Model_Locale::cookieLocale());
 
         // uses separate layout without a navigation.
         $this->_helper->layout->setLayout('login');
@@ -162,13 +166,24 @@ class LoginController extends Zend_Controller_Action
                 $user = $query->findOne();
 
                 if (!empty($user)) {
-                    $auth = new Application_Model_Auth();
-
-                    $success = $auth->sendPasswordRestoreLink($user, $this->view);
-                    if ($success) {
+                    // RASTATIME 2026-12-16 (operator Go, §23.168) - sent over the
+                    // SMTP server of Settings -> Alerts; every outcome is a
+                    // message on the page, never an HTTP 500
+                    try {
+                        $auth = new Application_Model_Auth();
+                        $status = $auth->sendPasswordRestoreLink($user, $this->view);
+                    } catch (Throwable $e) {
+                        Logging::warn('password reset mail: ' . get_class($e) . ': ' . $e->getMessage());
+                        $status = Application_Model_Email::FAILED;
+                    }
+                    if ($status === Application_Model_Email::SENT) {
                         $this->_helper->redirector('password-restore-after', 'login');
+                    } elseif ($status === Application_Model_Email::NO_EMAIL) {
+                        $form->email->addError(_('This account has no e-mail address. Please ask an administrator to set a new password.'));
+                    } elseif ($status === Application_Model_Email::NOT_CONFIGURED) {
+                        $form->email->addError(_('No mail server is set up for this station yet. Please ask an administrator to set a new password.'));
                     } else {
-                        $form->email->addError($this->view->translate(_('Email could not be sent. Check your mail server settings and ensure it has been configured properly.')));
+                        $form->email->addError(_('The e-mail could not be sent. Please try again later or ask an administrator.'));
                     }
                 } else {
                     $form->email->addError($this->view->translate(_('That username or email address could not be found.')));
@@ -184,9 +199,7 @@ class LoginController extends Zend_Controller_Action
     public function passwordRestoreAfterAction()
     {
         $request = $this->getRequest();
-        $stationLocale = Application_Model_Preference::GetDefaultLocale();
-
-        Application_Model_Locale::configureLocalization($request->getcookie('airtime_locale', $stationLocale));
+        Application_Model_Locale::configureLocalization(Application_Model_Locale::cookieLocale());
 
         // uses separate layout without a navigation.
         $this->_helper->layout->setLayout('login');
@@ -205,9 +218,7 @@ class LoginController extends Zend_Controller_Action
         $auth = new Application_Model_Auth();
         $user = CcSubjsQuery::create()->findPK($user_id);
 
-        $stationLocale = Application_Model_Preference::GetDefaultLocale();
-
-        Application_Model_Locale::configureLocalization($request->getcookie('airtime_locale', $stationLocale));
+        Application_Model_Locale::configureLocalization(Application_Model_Locale::cookieLocale());
 
         // check validity of token
         if (!$auth->checkToken($user_id, $token, 'password.restore')) {

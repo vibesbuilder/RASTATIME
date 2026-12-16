@@ -12277,3 +12277,27 @@ msgstr "Hakt „Sendung aufzeichnen“ an:"
 #: application/views/scripts/tracktype/showtypes.phtml
 msgid "Ticks automatically"
 msgstr "Hakt automatisch an"
+
+#: application/forms/Login.php
+msgid "Account language"
+msgstr "Sprache des Kontos"
+
+#: application/models/Auth.php
+msgid "The link is valid for two days."
+msgstr "Der Link ist zwei Tage lang gültig."
+
+#: application/models/Auth.php
+msgid "If you did not ask for a new password, you can ignore this e-mail."
+msgstr "Falls Sie kein neues Passwort angefordert haben, können Sie diese E-Mail ignorieren."
+
+#: application/controllers/LoginController.php
+msgid "This account has no e-mail address. Please ask an administrator to set a new password."
+msgstr "Für dieses Konto ist keine E-Mail-Adresse hinterlegt. Bitte lassen Sie das Passwort von einem Administrator neu setzen."
+
+#: application/controllers/LoginController.php
+msgid "No mail server is set up for this station yet. Please ask an administrator to set a new password."
+msgstr "Für diese Station ist noch kein Mailserver eingerichtet. Bitte lassen Sie das Passwort von einem Administrator neu setzen."
+
+#: application/controllers/LoginController.php
+msgid "The e-mail could not be sent. Please try again later or ask an administrator."
+msgstr "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an einen Administrator."

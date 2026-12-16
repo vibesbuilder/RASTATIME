@@ -121,7 +121,7 @@ les champs situés plus bas (Live Text Info, Radioplayer Feed).
 
 | Champ | Notes |
 |---|---|
-| **Langue par défaut** | Langue d'interface des nouveaux utilisateurs et de l'écran de connexion, et langue de tous les widgets (dates, jours de la semaine, boutons ; depuis le 25/10/2026). Chaque utilisateur garde sa propre langue de Mon profil. |
+| **Langue par défaut** | Langue d'interface des nouveaux utilisateurs et de l'écran de connexion d'un navigateur qui ne s'est encore jamais connecté, et langue de tous les widgets (dates, jours de la semaine, boutons ; depuis le 25/10/2026). Chaque utilisateur garde sa propre langue de Mon profil. |
 | **Fuseau horaire de la station** | Affiché pour information seulement.  Le fuseau horaire de la station se règle dans `config/rastatime.conf` (`general.timezone`) ; chaque utilisateur peut choisir un fuseau d'affichage dans Mon profil. |
 | **La semaine commence le** | Premier jour de la semaine dans le calendrier et dans les widgets (Weekly Schedule, Multi-View Schedule). |
 | **Public RASTATIME API** | *Enabled* permet aux widgets intégrés dans d'autres sites web de lire les données de programmation. Nécessaire pour les widgets de programme intégrables. |
@@ -330,7 +330,7 @@ chargement de page.  Exceptions :
 |---|---|
 | Fondus enchaînés, flux, carte son | Au redémarrage de la chaîne audio - planifié automatiquement à un moment calme ; **Appliquer maintenant** dans Paramètres → Machine locale le force. |
 | Couleurs principale et secondaire, logo, favicon | Au prochain chargement de page (F5). |
-| Votre propre langue | Au prochain chargement de page ; l'écran de connexion utilise la langue par défaut. |
+| Votre propre langue | Au prochain chargement de page ; l'écran de connexion de ce navigateur suit à partir de la prochaine connexion (auparavant la langue par défaut). |
 | Live Text Info, TuneIn | Au prochain changement de titre ou de source (le délai Live Text compte à partir de ce changement). |
 | Radioplayer Feed | Aussitôt (le flux est mis en cache 5 s). |
 
@@ -428,7 +428,7 @@ problème a disparu.
 | **Services** | Playout (surveillé par le service API), API, Apache, Icecast, Analyzer et Worker, contrôlés chaque minute ; deux échecs d'affilée déclenchent une alerte. |
 | **Pre-flight warnings** | Chaque type d'avertissement du bandeau déclenche une alerte une fois et la lève quand il disparaît. |
 | **Send alerts by e-mail** | Active le canal e-mail (depuis le 2026-11-04 ; avant, un seul interrupteur principal pour les deux canaux).  Les champs du canal apparaissent tant que la case est cochée ; l'enregistrement est refusé sans serveur, expéditeur et destinataire. |
-| **E-mail (SMTP)** | Serveur, port, chiffrement (STARTTLS, SSL/TLS, aucun), nom d'utilisateur et mot de passe (authentification ; le mot de passe n'est jamais réaffiché), expéditeur, destinataires séparés par des virgules.  L'e-mail de réinitialisation du mot de passe de la page de connexion n'est pas concerné. |
+| **E-mail (SMTP)** | Serveur, port, chiffrement (STARTTLS, SSL/TLS, aucun), nom d'utilisateur et mot de passe (authentification ; le mot de passe n'est jamais réaffiché), expéditeur, destinataires séparés par des virgules.  Depuis le 16/12/2026, l'e-mail de réinitialisation du mot de passe de la page de connexion part lui aussi par ce serveur et cet expéditeur - avec ou sans la case ; les destinataires ne sont pas utilisés pour lui. |
 | **Send alerts by Telegram** | Active le canal Telegram (depuis le 2026-11-04) ; ses champs apparaissent tant que la case est cochée ; l'enregistrement est refusé sans jeton de bot et identifiant de chat. |
 | **Telegram** | Jeton du bot de @BotFather (écriture seule) et identifiants de chat séparés par des virgules ; le bot doit être membre du chat ou du groupe et avoir reçu un message.  Un identifiant de groupe commence par un moins. |
 | **Send test e-mail / message** | Après enregistrement : un message de test avec les réglages enregistrés, envoyé par le service playout. |

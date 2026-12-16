@@ -17,6 +17,7 @@ from .health import health
 from .history.router import urls as history_urls
 from .linein_api import linein_detail, linein_list_or_create
 from .now_playing import now_playing
+from .password_reset_mail import password_reset_mail
 from .podcasts.router import urls as podcasts_urls
 from .preflight_api import preflight_warnings_list, preflight_warnings_replace
 from .schedule.router import urls as schedule_urls
@@ -71,6 +72,12 @@ urlpatterns = [
         "api/v2/archiving/episodes/<int:instance_id>/sections",
         episode_sections_view,
         name="archiving-episode-sections",
+    ),
+    # RASTATIME 2026-12-16 - "Forgot your password?" over the alerts' SMTP (§23.168)
+    path(
+        "api/v2/auth/password-reset-mail",
+        password_reset_mail,
+        name="auth-password-reset-mail",
     ),
     # RASTATIME 2026-11-13 - Auto DJ buffer status for the preflight scan (§23.107)
     path("api/v2/auto-dj/buffer", auto_dj_buffer_status, name="auto-dj-buffer"),

@@ -111,4 +111,37 @@ final class Application_Model_Locale
 
         return $request->getCookie('airtime_locale', Application_Model_Preference::GetLocale());
     }
+
+    /**
+     * RASTATIME 2026-12-16 (§23.167) - the language of the login pages: the
+     * airtime_locale cookie when it names a language of the list, else the
+     * station language (an empty or unknown cookie used to reach
+     * configureLocalization() as it was).
+     */
+    public static function cookieLocale(): string
+    {
+        $request = Zend_Controller_Front::getInstance()->getRequest();
+        $cookie = $request ? (string) $request->getCookie('airtime_locale', '') : '';
+
+        return isset(self::$locales[$cookie]) ? $cookie : (string) Application_Model_Preference::GetDefaultLocale();
+    }
+
+    /**
+     * RASTATIME 2026-12-16 (§23.167) - remember the language in this browser
+     * for a year (it was a session cookie: after every browser restart the
+     * login page came up in the station language).  Not HttpOnly: the
+     * profile dialog sets it from JS as well.
+     */
+    public static function rememberLocale($locale): void
+    {
+        $locale = (string) $locale;
+        if (!isset(self::$locales[$locale]) || headers_sent()) {
+            return;
+        }
+        setcookie('airtime_locale', $locale, [
+            'expires' => time() + 365 * 24 * 60 * 60,
+            'path' => '/',
+            'samesite' => 'Lax',
+        ]);
+    }
 }

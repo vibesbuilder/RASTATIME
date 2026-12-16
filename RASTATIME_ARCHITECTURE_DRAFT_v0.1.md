@@ -1,10 +1,15 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.198
+Draft version: 0.199
 Date: 2026-12-16
 
 > **Revision history**
+> - **0.199 (2026-12-16)** - Login page: the language field starts on "Account language"
+>   (a login changes the account's language only when one is chosen), the language cookie is
+>   kept for a year (§23.167); "Forgot your password?" mails over the SMTP server of Settings ->
+>   Alerts through a new API route (`POST /api/v2/auth/password-reset-mail`), no more HTTP 500,
+>   no token in the log, one mail per account every 10 minutes (§23.168).
 > - **0.198 (2026-12-16)** - Show form: required fields chosen under Settings -> General ->
 >   Add/Edit Show (not for Edit Episode), the "Untitled Show" placeholder refused, show types
 >   tick "Own production" / "Record this show" when chosen (migration 0095), "Apply own
@@ -14725,3 +14730,113 @@ row named "Untitled Show" fails with `name: ...`, a named one passes.
 `pytest tests/unit/test_legacy_i18n_complete.py
 tests/unit/api/test_migration_baseline.py` (22).  `add-show.js` and
 `showtype.js` parsed in the browser as served.
+
+### 23.167 Login Page: Account Language and a Lasting Language Cookie (2026-12-16)
+
+**Why.**  An account's interface switched from German to English in the
+middle of the work.  The login page has a language field; every login
+wrote its value into the account (`user_locale`).  It was preset with
+the browser's `airtime_locale` cookie, without one with the station
+language - so the same account logged in from a second browser without
+choosing a language set the account to that language, and the session
+already open showed it at its next page.  The cookie was a session
+cookie (js.cookie without expiry): after every browser restart the login
+page came up in the station language.  Finding and operator Go
+2026-12-16 (BACKLOG, variant A + C).
+
+**Design.**
+- `Application_Form_Login`: the select's first entry is `''` =>
+  *Account language*, preselected; the four languages follow (the
+  form's InArray validator still refuses anything else).
+- `LoginController::indexAction` writes `user_locale` only when the
+  posted value is a listed language; afterwards it calls
+  `Application_Model_Locale::rememberLocale(GetUserLocale())`: the cookie
+  `airtime_locale` = the account's language, one year, path `/`,
+  SameSite=Lax, not HttpOnly (My Profile sets it from JS as well).
+- `Application_Model_Locale::cookieLocale()`: the login, restore and
+  password-change pages take the cookie only when it names a listed
+  language, else the station default (an unknown value used to reach
+  `configureLocalization()` as it was).
+- `login.js` sets the cookie only for a chosen language (empty = keep),
+  `dashboard.js` (My Profile) with one year as well.
+- One new text in German, French and Spanish; Manual USERS_AND_ROLES
+  section 4, I18N FAQ, SETTINGS (Default Language rows) x4.
+
+**Rollout.**  Live at once (no OPcache); the translation of the new
+entry after a restart of RASTATIME-APACHE.  Existing session cookies
+stay until the browser closes and are replaced at the next login.
+
+**Risk.**  Low.  A user who relied on the login field preset from the
+cookie now keeps the account's language - which is what the field
+showed in nearly every case.  Fallback: tag `live-2026-12-16b`.
+
+**Checks.**  `php C:/Temp/optd/login_lang_probe.php` (read only): cookie
+values (listed, empty, unknown, injected) -> language, form options and
+preselection, empty choice valid, unknown refused, the write rule, the
+texts in German.  Live: `/login` 200 with the new first entry for every
+cookie; `login.js` and `dashboard.js` parsed in the browser as served.
+
+### 23.168 "Forgot your password?" over the SMTP Server of the Alerts (2026-12-16)
+
+**Why.**  `Application_Model_Email::send` called PHP `mail()`, which on
+Windows talks to `localhost:25`; no mail server runs there, the warning
+became an ErrorException (legacy error handler) and the page ended with
+HTTP 500 (twice on 2026-12-16 08:53/08:54).  PHP `mail()` cannot log in
+or speak TLS anyway.  The alerts already send over SMTP with login and
+STARTTLS/SSL (§23.84, Python, certifi - Python TLS on this machine needs
+it).  Operator Go 2026-12-16: send over the SMTP settings of the alerts.
+
+**Design.**
+- API: `POST /api/v2/auth/password-reset-mail`
+  (`rastatime_api/password_reset_mail.py`), plain Django view, **Api-Key
+  only** (also on loopback - stricter than `internal_only`, a mail goes
+  out).  Body `{user_id, subject, body}`; subject folded to one line, at
+  most 200 characters, body at most 4,000.  The address is the one stored
+  on the account (`cc_subjs.email`) - never one the caller names, so the
+  route cannot relay mail.  Settings from `read_alert_settings()`;
+  needs server and sender only (`alerts_mail_enabled` and the alert
+  recipients do not matter, like the CBA link mail §23.134); sent with
+  `rastatime_shared.alerts.send_mail(recipients=[...])`.  Answers 200
+  `{ok}`, 403, 400, 422 `no-email`, 503 `not-configured`, 502
+  `send-failed`; the log names the user id and the exception type, not
+  the address.
+- Legacy: `Application_Model_Email::sendPasswordReset()` posts there
+  with the API key (curl, 3 s connect, 25 s total) and maps the answer
+  to SENT / NO_EMAIL / NOT_CONFIGURED / FAILED (also 404 before the API
+  restart, unreachable API).  `mail()` is gone.
+- `Application_Model_Auth::sendPasswordRestoreLink()`: one mail per
+  account every `RESTORE_MAIL_PAUSE_MINUTES` (10) - a younger
+  `password.restore` token means one went out, the request then answers
+  SENT without sending (the public form must not flood an inbox); a mail
+  that did not go out drops its token again; signed with the station
+  name; "valid for two days" and "ignore if you did not ask" lines; the
+  support line to the issue tracker is gone; the link takes scheme, host
+  and port from `public_url` and the path from the route (it carries the
+  base path; before: a double slash).  `generateToken()` no longer logs
+  the token.
+- `LoginController::passwordRestoreAction`: every outcome is a message
+  under the e-mail field; a Throwable is logged and shown as "could not
+  be sent".  Unchanged: the token check, its lifetime (P2D), the
+  invalidation after a new password, the "not found" message.
+- Five new texts in German, French and Spanish; Manual USERS_AND_ROLES
+  section 8 *Forgot your password?*, SETTINGS (Alerts SMTP row) x4;
+  TEST_PLAN A2.39.
+
+**Rollout.**  PHP live at once: until RASTATIME-API is restarted the
+route is unknown (404) and the page says the mail could not be sent -
+no HTTP 500 any more.  After the API restart mails go out; the texts in
+German etc. after the Apache restart.
+
+**Risk.**  Low.  A reset mail can now actually reach a mailbox - the
+existing "not found" message still tells whether an address belongs to
+an account (unchanged, noted).  The 10-minute pause applies per account,
+not per address of the requester.  Fallback: tag `live-2026-12-16b`;
+the API route is additive.
+
+**Checks.**  `pytest backend/api/rastatime_api/tests/test_password_reset_mail.py`
+(17: key required even on loopback, GET refused, bad bodies, one-line
+capped subject, no address, no server or sender, send failure without
+the address in the log).  `php C:/Temp/optd/login_lang_probe.php`: the
+API answer for a missing user (no mail either way), the texts, no token
+log line, no `mail()` call.  Live: POST `/login/password-restore` with an
+unknown address -> 200 and the German "not found" message.

@@ -170,6 +170,8 @@ fields, your **interface language** and your **time zone**.  The user
 name is fixed.  The page always saves the account you are logged in
 with; other accounts are edited by an Admin under Settings → Users.
 
+**Language at login (since 2026-12-16).**  The language field of the login page starts on *Account language*: logging in keeps the language of your account, and only a language chosen there changes it - as in My Profile.  This browser remembers the account's language for a year, so the login page appears in it next time; a new browser shows the station's *Default Language* (Settings → General).  Before, the field was preset with the browser's language and every login wrote it into the account - an account used in two browsers switched language in the middle of the work.
+
 ---
 
 ## 5. Live dial-in logins
@@ -346,6 +348,29 @@ before 2026-11-23 have no date.
 > colleague on another address.  In an emergency the counters sit in the
 > tables `cc_login_attempts` (per address) and `cc_subjs.login_attempts`
 > (per user).
+
+### Forgot your password? (since 2026-12-16)
+
+*Forgot your password?* below the login form asks for the e-mail address
+of the account (the user name is optional; it helps when several accounts
+share one address).  RASTATIME sends a link to the address stored on the
+account.  The link is valid for **two days**; once a new password is set
+(under the password rules above), every link of the account expires.
+
+- The mail goes out over the **e-mail server of Settings → Alerts**
+  (server and sender; the *Send alerts by e-mail* tick and the alert
+  recipients do not matter).  Without a server the page says so - an
+  Admin then sets a new password under Settings → Users.
+- **One mail per account every 10 minutes**: a second request within that
+  time shows the same confirmation without sending another mail, so the
+  public page cannot be used to flood an inbox.
+- An account without an e-mail address, a mail server that refuses and an
+  address that is not found are each answered with a message on the page.
+  Before 2026-12-16 the page tried a mail server on the machine itself and
+  ended with an error page (HTTP 500).
+- The link points to the public address of the station (`public_url` in
+  `rastatime.conf`); the mail is signed with the station name and written
+  in the language of the login page.
 
 ---
 

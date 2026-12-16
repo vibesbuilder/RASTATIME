@@ -181,6 +181,8 @@ passe, les champs de contact, votre **langue d'interface** et votre
 toujours le compte avec lequel vous êtes connecté ; les autres comptes
 sont modifiés par un Admin sous Paramètres → Utilisateurs.
 
+**Langue à la connexion (depuis le 16/12/2026).**  Le champ de langue de la page de connexion est positionné sur *Langue du compte* : la connexion conserve la langue de votre compte, seule une langue choisie à cet endroit la modifie - comme dans Mon profil.  Ce navigateur retient la langue du compte pendant un an, la page de connexion s'affiche donc dans cette langue la fois suivante ; un nouveau navigateur affiche la *langue par défaut* de la station (Paramètres → Général).  Auparavant, le champ était prérempli avec la langue du navigateur et chaque connexion l'inscrivait dans le compte - un compte utilisé dans deux navigateurs changeait de langue en plein travail.
+
 ---
 
 ## 5. Identifiants pour les connexions en direct
@@ -378,6 +380,32 @@ pas de date.
 > demandez à un collègue sur une autre adresse.  En cas d'urgence, les
 > compteurs se trouvent dans les tables `cc_login_attempts` (par
 > adresse) et `cc_subjs.login_attempts` (par utilisateur).
+
+### Mot de passe oublié ? (depuis le 16/12/2026)
+
+*Mot de passe oublié ?* sous le formulaire de connexion demande l'adresse
+e-mail du compte (le nom d'utilisateur est facultatif ; il aide lorsque
+plusieurs comptes partagent une adresse).  RASTATIME envoie un lien à
+l'adresse enregistrée dans le compte.  Le lien est valable **deux
+jours** ; dès qu'un nouveau mot de passe est défini (selon les règles de
+mot de passe ci-dessus), tous les liens du compte expirent.
+
+- Le courriel part par le **serveur e-mail de Paramètres → Alertes**
+  (serveur et expéditeur ; la case *Envoyer les alertes par e-mail* et
+  les destinataires des alertes ne jouent aucun rôle).  Sans serveur, la
+  page l'indique - un Admin définit alors un nouveau mot de passe sous
+  Paramètres → Utilisateurs.
+- **Un courriel par compte toutes les 10 minutes** : une deuxième
+  demande dans ce délai affiche la même confirmation sans envoyer
+  d'autre courriel - la page publique ne peut ainsi pas servir à inonder
+  une boîte de réception.
+- Un compte sans adresse e-mail, un serveur de messagerie qui refuse et
+  une adresse introuvable reçoivent chacun un message sur la page.
+  Avant le 16/12/2026, la page essayait un serveur de messagerie sur la
+  machine elle-même et se terminait par une page d'erreur (HTTP 500).
+- Le lien pointe vers l'adresse publique de la station (`public_url`
+  dans `rastatime.conf`) ; le courriel est signé du nom de la station et
+  rédigé dans la langue de la page de connexion.
 
 ---
 

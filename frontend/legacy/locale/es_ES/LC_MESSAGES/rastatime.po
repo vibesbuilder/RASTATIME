@@ -12293,3 +12293,27 @@ msgstr "Marca «Grabar este programa»:"
 #: application/views/scripts/tracktype/showtypes.phtml
 msgid "Ticks automatically"
 msgstr "Marca automáticamente"
+
+#: application/forms/Login.php
+msgid "Account language"
+msgstr "Idioma de la cuenta"
+
+#: application/models/Auth.php
+msgid "The link is valid for two days."
+msgstr "El enlace es válido durante dos días."
+
+#: application/models/Auth.php
+msgid "If you did not ask for a new password, you can ignore this e-mail."
+msgstr "Si no ha solicitado una nueva contraseña, puede ignorar este correo electrónico."
+
+#: application/controllers/LoginController.php
+msgid "This account has no e-mail address. Please ask an administrator to set a new password."
+msgstr "Esta cuenta no tiene dirección de correo electrónico. Pida a un administrador que establezca una nueva contraseña."
+
+#: application/controllers/LoginController.php
+msgid "No mail server is set up for this station yet. Please ask an administrator to set a new password."
+msgstr "Todavía no hay ningún servidor de correo configurado para esta emisora. Pida a un administrador que establezca una nueva contraseña."
+
+#: application/controllers/LoginController.php
+msgid "The e-mail could not be sent. Please try again later or ask an administrator."
+msgstr "No se pudo enviar el correo electrónico. Vuelva a intentarlo más tarde o consulte a un administrador."

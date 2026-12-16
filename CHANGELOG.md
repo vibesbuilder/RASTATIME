@@ -26,6 +26,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beim Import, Anwenden-Knopf für Own production).  Die Pflichtfelder wirken sofort; die Häkchen je Typ
   nach Migration 0095, die Übersetzungen nach einem Neustart von Apache (§23.166, 17f58b73).
 
+### Changed
+
+- **Anmeldung: Sprachfeld „Account language“, Sprach-Cookie ein Jahr (2026-12-16)** - Das Sprachfeld der
+  Anmeldeseite steht jetzt auf dem neuen ersten Eintrag *Account language*: Die Anmeldung behält die Sprache
+  des Kontos, nur eine dort gewählte Sprache ändert sie.  Bisher war es mit dem Sprach-Cookie des Browsers
+  (ohne Cookie mit der Stationssprache) vorbelegt, und jede Anmeldung schrieb den Wert ins Konto - meldete
+  sich dasselbe Konto in einem zweiten Browser an, wechselte die schon offene Sitzung mitten in der Arbeit
+  die Sprache (Befund 2026-12-16).  Das Sprach-Cookie hält jetzt ein Jahr statt bis zum Schließen des
+  Browsers; nach der Anmeldung setzt der Server es auf die Sprache des Kontos, My Profile ebenso.  Ein Cookie
+  mit unbekanntem Wert zählt nicht mehr (dann die Stationssprache).  Operator-Go 2026-12-16 (Variante A + C);
+  die Übersetzung des neuen Eintrags nach einem Neustart von Apache (§23.167).
+
+### Fixed
+
+- **„Forgot your password?“ endete mit HTTP 500 (2026-12-16)** - Die Mail ging über PHP `mail()` an
+  `localhost:25`, wo kein Mailserver läuft; die Warnung wurde zur Ausnahme.  Jetzt geht sie über den
+  SMTP-Server unter Settings → Alerts (Server und Absender, unabhängig vom Haken *Send alerts by e-mail*):
+  Die Anmeldeseite baut den Text, die API (`POST /api/v2/auth/password-reset-mail`, nur mit Api-Key) schickt
+  ihn mit dem Python-Versand der Alarme an die im Konto hinterlegte Adresse.  Jeder Ausgang ist eine Meldung
+  auf der Seite (keine Adresse im Konto, kein Mailserver eingerichtet, Versand gescheitert).  Die Mail ist mit
+  dem Stationsnamen unterschrieben, nennt die Gültigkeit (zwei Tage) und verweist nicht mehr auf den
+  Issue-Tracker; der Link nimmt nur Schema, Host und Port aus `public_url` (vorher mit doppeltem
+  Schrägstrich).  Operator-Go 2026-12-16 (Variante A).  Wirkt nach einem Neustart von RASTATIME-API (neue
+  Route) und RASTATIME-APACHE (Übersetzungen); bis dahin meldet die Seite „konnte nicht gesendet werden“
+  statt HTTP 500 (§23.168).
+
+### Security
+
+- **Passwort-Zurücksetzen: Token nicht mehr im Log, eine Mail je Konto alle 10 Minuten (2026-12-16)** -
+  `Application_Model_Auth::generateToken` schrieb den Klartext-Token ins Log (Stufe debug); mit ihm hätte
+  jeder Log-Leser ein neues Passwort setzen können.  Jetzt stehen dort nur Aktion und Benutzer-ID.  Die
+  öffentliche Seite verschickt höchstens eine Mail je Konto in 10 Minuten (eine zweite Anfrage zeigt dieselbe
+  Bestätigung ohne Versand); scheitert der Versand, wird der eben erzeugte Token wieder gelöscht (§23.168).
+
 ## [1.18.0] - 2026-12-15
 
 ### Added

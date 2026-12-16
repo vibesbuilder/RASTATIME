@@ -174,6 +174,8 @@ Sie ändern Vor- und Nachname, E-Mail, Passwort, die Kontaktfelder, Ihre
 fest.  Die Seite speichert immer das Konto, mit dem Sie angemeldet
 sind; andere Konten bearbeitet ein Admin unter Einstellungen → Benutzer.
 
+**Sprache bei der Anmeldung (seit 16.12.2026).**  Das Sprachfeld der Anmeldeseite steht auf *Sprache des Kontos*: Die Anmeldung behält die Sprache Ihres Kontos, nur eine dort gewählte Sprache ändert sie - wie in Mein Profil.  Dieser Browser merkt sich die Sprache des Kontos ein Jahr lang, die Anmeldeseite erscheint beim nächsten Mal darin; ein neuer Browser zeigt die *Standardsprache* der Station (Einstellungen → Allgemein).  Vorher war das Feld mit der Sprache des Browsers vorbelegt, und jede Anmeldung schrieb sie ins Konto - ein Konto, das in zwei Browsern benutzt wurde, wechselte mitten in der Arbeit die Sprache.
+
 ---
 
 ## 5. Logins für Live-Einwahlen
@@ -365,6 +367,30 @@ vor dem 23.11.2026 haben kein Datum.
 > anderen Adresse.  Im Notfall stehen die Zähler in den Tabellen
 > `cc_login_attempts` (je Adresse) und `cc_subjs.login_attempts` (je
 > Benutzer).
+
+### Passwort vergessen? (seit 16.12.2026)
+
+*Passwort vergessen?* unter dem Anmeldeformular fragt nach der
+E-Mail-Adresse des Kontos (der Benutzername ist freiwillig; er hilft,
+wenn sich mehrere Konten eine Adresse teilen).  RASTATIME schickt einen
+Link an die im Konto hinterlegte Adresse.  Der Link gilt **zwei Tage**;
+sobald ein neues Passwort gesetzt ist (nach den Passwortregeln oben),
+verfallen alle Links des Kontos.
+
+- Die Mail geht über den **E-Mail-Server unter Einstellungen → Alarme**
+  (Server und Absender; der Haken *Alarme per E-Mail senden* und die
+  Alarm-Empfänger spielen keine Rolle).  Ohne Server sagt die Seite das -
+  dann setzt ein Admin unter Einstellungen → Benutzer ein neues Passwort.
+- **Eine Mail je Konto alle 10 Minuten**: Eine zweite Anfrage in dieser
+  Zeit zeigt dieselbe Bestätigung, ohne eine weitere Mail zu senden - so
+  taugt die öffentliche Seite nicht dazu, ein Postfach zu fluten.
+- Ein Konto ohne E-Mail-Adresse, ein ablehnender Mailserver und eine
+  nicht gefundene Adresse werden jeweils mit einer Meldung auf der Seite
+  beantwortet.  Vor dem 16.12.2026 versuchte die Seite einen Mailserver
+  auf dem Rechner selbst und endete mit einer Fehlerseite (HTTP 500).
+- Der Link zeigt auf die öffentliche Adresse der Station (`public_url` in
+  `rastatime.conf`); die Mail ist mit dem Stationsnamen unterschrieben
+  und in der Sprache der Anmeldeseite verfasst.
 
 ---
 
