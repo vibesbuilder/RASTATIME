@@ -1,7 +1,9 @@
 <dt id="<?php echo $this->element->getName() ?>-label" class="<?php echo $this->class ?>">
     <?php echo $this->formLabel(
         $this->element->getName(),
-        $this->element->getLabel()
+        $this->element->getLabel(),
+        // RASTATIME 2026-12-16 - the asterisk of a required field (add-show.css)
+        $this->element->isRequired() ? ['class' => 'required'] : []
     ) ?>
 </dt>
 <dd id="<?php echo $this->element->getName() ?>-element" class="<?php echo $this->class ?>">

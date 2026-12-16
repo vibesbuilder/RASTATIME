@@ -51,6 +51,7 @@ unter Sendung bearbeiten → What → **Show-Typ** (siehe
 | **Reihenfolge** | Position in der Liste und im Sendungsformular. |
 | **Sendungen** | Wie viele Sendungen den Typ verwenden. |
 | **Hintergrundfarbe**, **Textfarbe** | Seit 2026-11-24 (Datenbank-Migration 0090): Die Wahl des Typs unter Neue Sendung / Sendung bearbeiten füllt die Farben der Sendung; dort lassen sie sich weiter ändern.  Leer = das Sendungsformular lässt diese Farbe, wie sie ist. |
+| **Hakt „Eigenproduktion“ an**, **Hakt „Sendung aufzeichnen“ an** | Seit 2026-12-16 (Datenbank-Migration 0095): Die Wahl des Typs unter Neue Sendung / Sendung bearbeiten hakt **Eigenproduktion** und / oder **Sendung aufzeichnen** der Sendung an; die Spalte **Hakt automatisch an** führt sie auf.  *Sendung aufzeichnen* nimmt dabei **Verknüpfen** weg, wie ein Klick von Hand. |
 
 Eine neue Installation bringt Music, Live, Recording, Repeat (zählt als
 Wiederholung), News und Partner show mit; benennen Sie sie um, ergänzen
@@ -68,6 +69,18 @@ Typs (sichtbar, wenn der Typ Farben und Sendungen hat) gibt nach einer
 Rückfrage allen seinen Sendungen die Farben des Typs; eine Farbe, die der
 Typ leer lässt, bleibt bei jeder Sendung, wie sie ist.
 
+**Häkchen eines Typs** (seit 2026-12-16).  Die Häkchen werden nur gesetzt,
+wenn der Typ im Sendungsformular von Hand gewählt wird: Die Wahl eines
+anderen Typs hakt nichts ab, das Öffnen von Sendung bearbeiten oder das
+Anwenden einer Vorlage ändert kein Häkchen, und bereits gespeicherte
+Sendungen bleiben, wie sie sind.  **Eigenproduktion anwenden** in der Zeile
+eines Typs, der *Eigenproduktion* anhakt (sichtbar, solange einige seiner
+Sendungen kein Häkchen haben), hakt es nach einer Rückfrage bei allen
+seinen Sendungen an.  Das ändert auch die Zahlen vergangener Jahre in
+Analytics → [Programme Minutes](./ANALYTICS.md) und Teilnehmende.  Für
+*Sendung aufzeichnen* gibt es diesen Knopf bewusst nicht: Er würde die
+Aufnahme aller kommenden Episoden einschalten.
+
 Line-In-Quellen werden unter **Dashboard → Line Inputs** verwaltet (siehe
 [Line-In](./LINE_IN.md)); die Oberflächensprachen behandelt
 [Sprachen](./I18N.md).
@@ -80,8 +93,9 @@ Einstellungen → **Allgemein**.
 
 Die Seite ist in **eingeklappte Abschnitte** gegliedert (seit
 08.10.2026): Stationsname und -beschreibung stehen oben, darunter
-*Station*, *Styling*, *Playout* und *Automation*, dann *Live Text Info*,
-*TuneIn Settings* und *Dangerous Options*.  Ein Klick auf eine Überschrift
+*Station*, *Styling*, *Playout*, *Automation* und *Sendung
+anlegen/bearbeiten* (seit 16.12.2026), dann *Live Text Info*, *TuneIn
+Settings* und *Dangerous Options*.  Ein Klick auf eine Überschrift
 öffnet den Abschnitt; ein Abschnitt mit einem Prüffehler nach
 **Speichern** öffnet sich von selbst.
 
@@ -150,6 +164,16 @@ konnte ein solches Speichern die weiter unten liegenden Felder leeren
 | **Tagesteaser "in Kürze": eine Sendung dazwischen, bis (min)** | Ein „in Kürze"-Tagesteaser läuft auch, wenn genau eine Sendung dazwischen liegt und die angekündigte Sendung innerhalb so vieler Minuten beginnt.  Standard 60, 0 = aus. | [Teaser-Automatik](./TEASERS.md) |
 | **Overwrite Podcast Episode Metatags** | Setzt Interpret, Titel und Album heruntergeladener Episoden aus dem Podcast-Feed. | [Bibliothek](./LIBRARY.md) |
 | **Generate a smartblock and a playlist upon creation of a new podcast** | Legt für jedes neue Podcast-Abo einen passenden Smart Block und eine Playlist an. | [Bibliothek](./LIBRARY.md) |
+
+### Sendung anlegen/bearbeiten (seit 2026-12-16)
+
+| Feld | Hinweise |
+|---|---|
+| **Pflichtfelder** | Die Felder des Sendungsformulars (Abschnitt *Was*), die neben dem Namen ausgefüllt sein müssen: **URL**, **Genre**, **Show-Typ**, **Kategorie**, **Beschreibung**; anfangs ist keines angehakt.  Sie gelten unter Neue Sendung und Sendung bearbeiten und beim Sendungs-Import (Einstellungen → [Import / Export](./IMPORT_EXPORT.md), die Vorschau nennt das fehlende Feld); ein Pflichtfeld trägt ein Sternchen.  Das Bearbeiten einer einzelnen Episode ist nicht betroffen.  *Show-Typ* zählt erst, wenn es mindestens einen Show-Typ gibt.  Der Name ist immer Pflicht und darf nicht *Unbenannte Sendung* bleiben. |
+
+Einer Sendung, der ein Pflichtwert fehlt, bleibt er, bis jemand sie
+bearbeitet: Das nächste **Sendung bearbeiten** verlangt den Wert vor dem
+Speichern.  Das Verschieben einer Sendung im Kalender ist nicht betroffen.
 
 ### Live Text Info
 

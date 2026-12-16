@@ -51,6 +51,7 @@ Un programa recibe uno en Editar programa → What → **Tipo de programa**
 | **Orden** | Posición en la lista y en el formulario del programa. |
 | **Programas** | Cuántos programas usan el tipo. |
 | **Color de fondo**, **Color del texto** | Desde el 2026-11-24 (migración de base de datos 0090): elegir el tipo en Nuevo programa / Editar programa rellena los colores del programa; allí se pueden seguir cambiando.  Vacío = el formulario deja ese color como está. |
+| **Marca «Producción propia»**, **Marca «Grabar este programa»** | Desde el 2026-12-16 (migración de base de datos 0095): elegir el tipo en Nuevo programa / Editar programa marca **Producción propia** y / o **Grabar este programa** del programa; la columna **Marca automáticamente** los indica.  *Grabar este programa* desmarca entonces **Enlace**, como un clic a mano. |
 
 Una instalación nueva trae Music, Live, Recording, Repeat (cuenta como
 repetición), News y Partner show; cámbielos de nombre, añada o borre
@@ -68,6 +69,18 @@ fila de un tipo (visible cuando el tipo tiene colores y programas) da,
 tras una pregunta, los colores del tipo a todos sus programas; un color
 que el tipo deja vacío se queda como lo tiene cada programa.
 
+**Casillas que marca un tipo** (desde el 2026-12-16).  Las casillas solo se
+marcan cuando el tipo se elige a mano en el formulario del programa:
+elegir otro tipo no desmarca nada, abrir Editar programa o aplicar una
+plantilla no cambia ninguna casilla, y los programas ya guardados se
+quedan como están.  **Aplicar producción propia** en la fila de un tipo
+que marca *Producción propia* (visible mientras algunos de sus programas
+no están marcados) la marca, tras una pregunta, en todos sus programas.
+Eso también cambia las cifras de años anteriores en Analytics →
+[Programme Minutes](./ANALYTICS.md) y Participantes.  Este botón no
+existe para *Grabar este programa*: activaría la grabación de todos los
+episodios venideros.
+
 Las fuentes Line-In se gestionan en **Panel → Line Inputs** (vea
 [Line-In](./LINE_IN.md)); los idiomas de la interfaz se tratan en
 [Idiomas](./I18N.md).
@@ -80,8 +93,9 @@ Ajustes → **General**.
 
 La página está dividida en **secciones plegadas** (desde el 08/10/2026):
 el nombre y la descripción de la emisora quedan arriba, debajo
-*Station*, *Styling*, *Playout* y *Automation*, después *Live Text
-Info*, *TuneIn Settings* y *Dangerous Options*.  Un clic en un título
+*Station*, *Styling*, *Playout*, *Automation* y *Añadir/editar
+programa* (desde el 16/12/2026), después *Live Text Info*, *TuneIn
+Settings* y *Dangerous Options*.  Un clic en un título
 abre la sección; una sección con un error de validación tras **Guardar**
 se abre sola.
 
@@ -150,6 +164,16 @@ Feed).
 | **Teaser del día "en breve": un programa entre medias, hasta (min)** | Un teaser del día «en breve» también se emite cuando hay exactamente un programa entre medias y el programa anunciado empieza dentro de estos minutos.  Por defecto 60, 0 = desactivado. | [Automatización de teasers](./TEASERS.md) |
 | **Overwrite Podcast Episode Metatags** | Fija artista, título y álbum de los episodios descargados a partir del feed del podcast. | [Biblioteca](./LIBRARY.md) |
 | **Generate a smartblock and a playlist upon creation of a new podcast** | Crea un bloque inteligente y una lista correspondientes para cada nueva suscripción a un podcast. | [Biblioteca](./LIBRARY.md) |
+
+### Añadir/editar programa (desde el 2026-12-16)
+
+| Campo | Notas |
+|---|---|
+| **Campos obligatorios** | Los campos del formulario del programa (sección *Qué*) que deben estar rellenados además del nombre: **URL**, **Género**, **Tipo de programa**, **Categoría**, **Descripción**; al principio ninguno está marcado.  Se aplican en Nuevo Show y Editar Show y en la importación de programas (Ajustes → [Importar / Exportar](./IMPORT_EXPORT.md), la vista previa nombra el campo que falta); un campo obligatorio lleva un asterisco.  La edición de un solo episodio no se ve afectada.  *Tipo de programa* solo cuenta cuando existe al menos un tipo de programa.  El nombre es siempre obligatorio y no puede quedarse en *Show sin nombre*. |
+
+A un programa al que le falta un valor obligatorio le sigue faltando hasta
+que alguien lo edita: el siguiente **Editar Show** pide el valor antes de
+guardar.  Mover un programa en el calendario no se ve afectado.
 
 ### Live Text Info
 

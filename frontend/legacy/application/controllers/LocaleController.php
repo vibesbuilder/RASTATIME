@@ -596,6 +596,8 @@ final class LocaleController extends Zend_Controller_Action
             'Delete this show type?' => _('Delete this show type?'),
             // RASTATIME 2026-11-24 - colours of a show type
             'Give all %d show(s) of the type "%s" its colours? Their own colours are replaced.' => _('Give all %d show(s) of the type "%s" its colours? Their own colours are replaced.'),
+            // RASTATIME 2026-12-16 - "Apply own production" of a show type
+            'Tick "Own production" for %d show(s) of the type "%s"? This also changes the figures of past years in Analytics.' => _('Tick "Own production" for %d show(s) of the type "%s"? This also changes the figures of past years in Analytics.'),
             'Cancel upload' => _('Cancel upload'),
             'Type' => _('Type'),
             "Autoloading playlists' contents are added to shows one hour before the show airs. <a target='_blank' href='https://libretime.org/docs/user-manual/playlists/'>More information</a>" => _("Autoloading playlists' contents are added to shows one hour before the show airs. <a target='_blank' href='https://libretime.org/docs/user-manual/playlists/'>More information</a>"),

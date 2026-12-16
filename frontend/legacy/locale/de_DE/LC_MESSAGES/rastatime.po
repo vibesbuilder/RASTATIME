@@ -12225,3 +12225,55 @@ msgstr "Absoluter Pfad auf einem lokalen Laufwerk, zum Beispiel D:\\rastatime-ba
 #: application/controllers/LocaleController.php
 msgid "You don't have permission to view this resource."
 msgstr "Sie haben keine Berechtigung, diese Ressource anzusehen."
+
+#: application/controllers/LocaleController.php
+msgid "Tick \"Own production\" for %d show(s) of the type \"%s\"? This also changes the figures of past years in Analytics."
+msgstr "„Eigenproduktion“ bei %d Sendung(en) des Typs „%s“ anhaken? Das ändert auch die Zahlen vergangener Jahre in den Statistiken."
+
+#: application/controllers/TracktypeController.php
+msgid "\"Own production\" ticked for %d show(s)."
+msgstr "„Eigenproduktion“ bei %d Sendung(en) angehakt."
+
+#: application/forms/AddShowWhat.php
+msgid "Please enter the name of the show - \"Untitled Show\" is only the placeholder."
+msgstr "Bitte geben Sie den Namen der Sendung ein - „Unbenannte Sendung“ ist nur der Platzhalter."
+
+#: application/forms/GeneralPreferences.php
+msgid "A show can only be saved under New Show / Edit Show and imported (Settings → Import / Export) when these fields are filled in. The name is always required and must not stay \"Untitled Show\". Editing a single episode is not affected. \"Show Type\" only counts once there is at least one show type."
+msgstr "Eine Sendung lässt sich unter Neue Sendung / Sendung bearbeiten nur speichern und unter Einstellungen → Import / Export nur importieren, wenn diese Felder ausgefüllt sind. Der Name ist immer Pflicht und darf nicht „Unbenannte Sendung“ bleiben. Das Bearbeiten einer einzelnen Episode ist nicht betroffen. „Show-Typ“ zählt erst, wenn es mindestens einen Show-Typ gibt."
+
+#: application/forms/GeneralPreferences.php
+msgid "Required fields:"
+msgstr "Pflichtfelder:"
+
+#: application/forms/GeneralPreferences.php
+msgid "Show Type"
+msgstr "Show-Typ"
+
+#: application/views/scripts/form/preferences_general.phtml
+msgid "Add/Edit Show"
+msgstr "Sendung anlegen/bearbeiten"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Apply own production"
+msgstr "Eigenproduktion anwenden"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Own production\" of the show. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are - \"Apply own production\" in the row of the type ticks it for all its shows."
+msgstr "Die Wahl dieses Typs unter Neue Sendung / Sendung bearbeiten hakt „Eigenproduktion“ der Sendung an. Nur bei einer Wahl von Hand; die Wahl eines anderen Typs hakt nichts ab, und bereits gespeicherte Sendungen bleiben, wie sie sind - „Eigenproduktion anwenden“ in der Zeile des Typs hakt es bei allen seinen Sendungen an."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Record this show\", which unticks \"Link\" as a click by hand does. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are."
+msgstr "Die Wahl dieses Typs unter Neue Sendung / Sendung bearbeiten hakt „Sendung aufzeichnen“ an; das nimmt „Verknüpfen“ weg wie ein Klick von Hand. Nur bei einer Wahl von Hand; die Wahl eines anderen Typs hakt nichts ab, und bereits gespeicherte Sendungen bleiben, wie sie sind."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Own production\":"
+msgstr "Hakt „Eigenproduktion“ an:"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Record this show\":"
+msgstr "Hakt „Sendung aufzeichnen“ an:"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks automatically"
+msgstr "Hakt automatisch an"

@@ -398,6 +398,22 @@ class Application_Form_GeneralPreferences extends Zend_Form_SubForm
             'value' => Application_Model_Preference::getPasswordMinLength(),
         ]);
 
+        // RASTATIME 2026-12-16 - segment "Add/Edit Show" (operator Go, §23.166):
+        // the fields of the show form (What) that must be filled in besides
+        // the name; Application_Form_AddShowWhat::applyShowRules
+        $showRequired = new Zend_Form_Element_MultiCheckbox('showRequiredFields');
+        $showRequired->setLabel(_('Required fields:'));
+        $showRequired->setMultiOptions([
+            'url' => _('URL'),
+            'genre' => _('Genre'),
+            'type' => _('Show Type'),
+            'category' => _('Category'),
+            'description' => _('Description'),
+        ]);
+        $showRequired->setDescription(_('A show can only be saved under New Show / Edit Show and imported (Settings → Import / Export) when these fields are filled in. The name is always required and must not stay "Untitled Show". Editing a single episode is not affected. "Show Type" only counts once there is at least one show type.'));
+        $showRequired->setValue(Application_Model_Preference::getShowRequiredFields());
+        $this->addElement($showRequired);
+
         // RASTATIME 2026-05-15 - Feature Previews removed: phantom setting, never
         // consumed by any code path. Form element + render + Preference accessors
         // + PreferenceController save line all deleted. cc_pref row left in place

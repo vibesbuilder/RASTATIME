@@ -228,6 +228,11 @@ Paramètres → Types de piste). Le flux est récupéré à l'import ; les
   avec *ignorer*, seules les nouvelles lignes sont créées.
 * Deux lignes du même fichier qui se chevauchent : la première est
   créée, la seconde échoue à l'import avec le message de chevauchement.
+* Émissions : les champs obligatoires de Paramètres → Général →
+  *Ajouter/modifier une émission* s'appliquent à chaque ligne (depuis le
+  2026-12-16), et une ligne nommée *Untitled Show* ou *Émission sans
+  Titre* échoue - l'aperçu nomme le champ, p. ex. `genre: Une valeur est
+  requise, ne peut pas être vide`.
 * Logos volumineux : la limite d'envoi du serveur est indiquée sous le
   champ de fichier.
 

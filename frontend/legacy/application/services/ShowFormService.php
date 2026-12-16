@@ -108,6 +108,8 @@ class Application_Service_ShowFormService
          * when the user edits a repeating instance
          */
         $forms['what']->makeReadonly();
+        // RASTATIME 2026-12-16 - no required fields / name rule for an episode
+        $forms['what']->relaxShowRules();
         // RASTATIME 2026-11-03 - archiving stage 2 (operator): the episode
         // description is edited in the calendar's "Archive Online" dialog only;
         // ShowService keeps the stored text when the field is absent

@@ -217,6 +217,10 @@ are not exported — the feed delivers them again.
   with *skip* only new rows are created.
 * Two rows of the same file that overlap each other: the first is
   created, the second fails at import time with the overlap message.
+* Shows: the required fields of Settings → General → *Add/Edit Show*
+  apply to every row (since 2026-12-16), and a row named *Untitled Show*
+  fails - the preview names the field, e.g. `genre: Value is required
+  and can't be empty`.
 * Large logos: the upload limit of the server is shown below the
   file field.
 

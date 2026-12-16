@@ -132,13 +132,16 @@ class TracktypeController extends Zend_Controller_Action
         $this->view->headLink()->appendStylesheet(Assets::url('css/colorpicker/css/colorpicker.css'));
         $this->view->showTypesReady = Application_Model_Showtype::ready();
         $this->view->showTypeColorsReady = Application_Model_Showtype::colorsReady();
+        // 2026-12-16 the boxes a type ticks in the show form (migration 0095)
+        $this->view->showTypeAutoReady = Application_Model_Showtype::autoReady();
         $this->view->showTypes = Application_Model_Showtype::all();
     }
 
     /**
      * RASTATIME 2026-11-16 - create / update a show type (POST id, code,
-     * type_name, counts_as_repeat, sort_order).  Answers the errors or the
-     * re-rendered show type panel.
+     * type_name, counts_as_repeat, sort_order; 2026-11-24 background_color,
+     * color; 2026-12-16 auto_own_production, auto_record - absent = keep).
+     * Answers the errors or the re-rendered show type panel.
      */
     public function saveShowtypeAction()
     {
@@ -155,7 +158,9 @@ class TracktypeController extends Zend_Controller_Action
             (string) $r->getPost('counts_as_repeat', '0') === '1',
             $r->getPost('sort_order', '0'),
             $r->getPost('background_color', ''),
-            $r->getPost('color', '')
+            $r->getPost('color', ''),
+            $r->getPost('auto_own_production') === null ? null : (string) $r->getPost('auto_own_production') === '1',
+            $r->getPost('auto_record') === null ? null : (string) $r->getPost('auto_record') === '1'
         );
         $this->_helper->json->sendJson(['ok' => !$errors, 'errors' => $errors, 'html' => $errors ? '' : $this->renderShowtypes()]);
     }
@@ -195,10 +200,34 @@ class TracktypeController extends Zend_Controller_Action
         ]);
     }
 
+    /**
+     * RASTATIME 2026-12-16 - tick "Own production" for every show of a type
+     * that ticks it in the show form (POST id; operator Go, the page asks
+     * first).  Never unticks.  Answers the number of shows and the panel.
+     */
+    public function applyShowtypeOwnProductionAction()
+    {
+        $r = $this->getRequest();
+        if (!$r->isPost()) {
+            $this->_helper->json->sendJson(['ok' => false]);
+
+            return;
+        }
+        $count = Application_Model_Showtype::applyOwnProduction($r->getPost('id'));
+        $this->_helper->json->sendJson([
+            'ok' => true,
+            'count' => $count,
+            'message' => sprintf(_('"Own production" ticked for %d show(s).'), $count),
+            'html' => $this->renderShowtypes(),
+        ]);
+    }
+
     private function renderShowtypes(): string
     {
         $this->view->showTypesReady = Application_Model_Showtype::ready();
         $this->view->showTypeColorsReady = Application_Model_Showtype::colorsReady();
+        // 2026-12-16 the boxes a type ticks in the show form (migration 0095)
+        $this->view->showTypeAutoReady = Application_Model_Showtype::autoReady();
         $this->view->showTypes = Application_Model_Showtype::all();
 
         return $this->view->render('tracktype/showtypes.phtml');

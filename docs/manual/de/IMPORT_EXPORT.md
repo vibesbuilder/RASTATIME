@@ -227,6 +227,11 @@ Episoden werden nicht exportiert — der Feed liefert sie erneut.
 * Zwei Zeilen derselben Datei, die sich gegenseitig überschneiden: Die
   erste wird angelegt, die zweite scheitert beim Import mit der
   Überschneidungs-Meldung.
+* Sendungen: Die Pflichtfelder unter Einstellungen → Allgemein →
+  *Sendung anlegen/bearbeiten* gelten für jede Zeile (seit 2026-12-16),
+  und eine Zeile mit dem Namen *Untitled Show* bzw. *Unbenannte Sendung*
+  scheitert - die Vorschau nennt das Feld, z. B. `genre: Wert ist
+  erforderlich und darf nicht leer sein`.
 * Große Logos: Die Upload-Grenze des Servers steht unter dem Dateifeld.
 
 ## 5. Siehe auch

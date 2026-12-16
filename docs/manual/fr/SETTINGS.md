@@ -51,6 +51,7 @@ d'émission** (voir [Calendrier](./CALENDAR.md)).
 | **Ordre** | Position dans la liste et dans le formulaire de l'émission. |
 | **Émissions** | Combien d'émissions utilisent le type. |
 | **Couleur de fond**, **Couleur du texte** | Depuis le 2026-11-24 (migration de base de données 0090) : choisir le type sous Nouvelle émission / Modifier l'émission remplit les couleurs de l'émission ; elles restent modifiables.  Vide = le formulaire laisse cette couleur telle quelle. |
+| **Coche « Production propre »**, **Coche « Enregistrer cette émission »** | Depuis le 2026-12-16 (migration de base de données 0095) : choisir le type sous Nouvelle émission / Modifier l'émission coche **Production propre** et / ou **Enregistrer cette émission** de l'émission ; la colonne **Coche automatiquement** les indique.  *Enregistrer cette émission* décoche alors **Lien**, comme un clic à la main. |
 
 Une nouvelle installation apporte Music, Live, Recording, Repeat (compte
 comme rediffusion), News et Partner show ; renommez-les, ajoutez-en ou
@@ -70,6 +71,19 @@ la ligne d'un type (visible quand le type a des couleurs et des
 émissions ; une couleur que le type laisse vide reste telle que chaque
 émission l'a.
 
+**Cases cochées par un type** (depuis le 2026-12-16).  Les cases ne sont
+cochées que lorsque le type est choisi à la main dans le formulaire de
+l'émission : choisir un autre type ne décoche rien, ouvrir Modifier
+l'émission ou appliquer un modèle ne change aucune case, et les émissions
+déjà enregistrées restent telles quelles.  **Appliquer production
+propre** dans la ligne d'un type qui coche *Production propre* (visible
+tant que certaines de ses émissions ne sont pas cochées) la coche, après
+une question, pour toutes ses émissions.  Cela modifie aussi les
+chiffres des années passées dans Analytics → [Programme
+Minutes](./ANALYTICS.md) et Participants.  Ce bouton n'existe pas pour
+*Enregistrer cette émission* : il activerait l'enregistrement de tous
+les épisodes à venir.
+
 Les sources Line-In se gèrent sous **Tableau de bord → Line Inputs**
 (voir [Line-In](./LINE_IN.md)) ; les langues d'interface sont traitées
 dans [Langues](./I18N.md).
@@ -82,8 +96,9 @@ Paramètres → **Général**.
 
 La page est divisée en **sections repliées** (depuis le 08/10/2026) : le
 nom et la description de la station restent en haut, en dessous
-*Station*, *Styling*, *Playout* et *Automation*, puis *Live Text Info*,
-*TuneIn Settings* et *Dangerous Options*.  Un clic sur un titre ouvre la
+*Station*, *Styling*, *Playout*, *Automation* et *Ajouter/modifier une
+émission* (depuis le 16/12/2026), puis *Live Text Info*, *TuneIn
+Settings* et *Dangerous Options*.  Un clic sur un titre ouvre la
 section ; une section qui contient une erreur de validation après
 **Enregistrer** s'ouvre d'elle-même.
 
@@ -152,6 +167,17 @@ les champs situés plus bas (Live Text Info, Radioplayer Feed).
 | **Teaser du jour "bientôt" : une émission entre les deux, jusqu'à (min)** | Un teaser du jour « bientôt » passe aussi lorsqu'exactement une émission se trouve entre les deux et que l'émission annoncée commence dans ce nombre de minutes au plus.  Par défaut 60, 0 = désactivé. | [Automatisation des teasers](./TEASERS.md) |
 | **Overwrite Podcast Episode Metatags** | Fixe artiste, titre et album des épisodes téléchargés d'après le flux du podcast. | [Bibliothèque](./LIBRARY.md) |
 | **Generate a smartblock and a playlist upon creation of a new podcast** | Crée un smart block et une playlist correspondants pour chaque nouvel abonnement podcast. | [Bibliothèque](./LIBRARY.md) |
+
+### Ajouter/modifier une émission (depuis le 2026-12-16)
+
+| Champ | Remarques |
+|---|---|
+| **Champs obligatoires** | Les champs du formulaire de l'émission (section *Quoi*) qui doivent être remplis en plus du nom : **URL**, **Genre**, **Type d'émission**, **Catégorie**, **Description** ; aucun n'est coché au départ.  Ils s'appliquent sous Nouvelle émission et Édition de l'émission ainsi qu'à l'import d'émissions (Paramètres → [Import / Export](./IMPORT_EXPORT.md), l'aperçu nomme le champ manquant) ; un champ obligatoire porte un astérisque.  La modification d'un seul épisode n'est pas concernée.  *Type d'émission* ne compte que s'il existe au moins un type d'émission.  Le nom est toujours obligatoire et ne doit pas rester *Émission sans Titre*. |
+
+Une émission à laquelle il manque une valeur obligatoire la garde
+manquante jusqu'à ce que quelqu'un la modifie : la prochaine **Édition de
+l'émission** demande la valeur avant d'enregistrer.  Déplacer une
+émission dans le calendrier n'est pas concerné.
 
 ### Live Text Info
 

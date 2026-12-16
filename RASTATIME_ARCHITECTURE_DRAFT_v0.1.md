@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.197
-Date: 2026-12-15
+Draft version: 0.198
+Date: 2026-12-16
 
 > **Revision history**
+> - **0.198 (2026-12-16)** - Show form: required fields chosen under Settings -> General ->
+>   Add/Edit Show (not for Edit Episode), the "Untitled Show" placeholder refused, show types
+>   tick "Own production" / "Record this show" when chosen (migration 0095), "Apply own
+>   production" per type (§23.166).
 > - **0.197 (2026-12-15)** - Legacy interface complete in French and Spanish as well; the
 >   checker reads entries whose blank line is missing; test covers de/fr/es; I18N chapter (×4)
 >   corrected (§23.165).
@@ -14630,3 +14634,94 @@ editor, system status, users, track types rendered with sample texts
 looked up through gettext, the minutes sentence around its input, all
 277 printf-style catalog texts formatted, JS dictionary - 13/13 for
 `de_DE`, `fr_FR` and `es_ES`.
+
+### 23.166 Show Form: Required Fields and the Boxes a Show Type Ticks (2026-12-16)
+
+**Why.**  Analytics (Programme Minutes per type, category and genre), the
+CBA archiving and the feeds live on the values of the show form, yet a
+show could be saved with the placeholder name and every other field
+empty.  And some show types are nearly always own productions that are
+recorded, but the ticks were forgotten.  Operator wish and evaluation
+2026-12-16 (BACKLOG), decisions: the setting under Settings -> General,
+refuse "Untitled Show", apply the rules to the show import, a button
+that applies "Own production" to the shows of a type (none for
+"Record").
+
+**Design.**
+- Setting `cc_pref show_required_fields`, a comma list out of `url`,
+  `genre`, `type`, `category`, `description`
+  (`Application_Model_Preference::SHOW_REQUIRABLE_FIELDS`, unknown keys
+  dropped); no migration.  Settings -> General has a new collapsed
+  segment *Add/Edit Show* with the multi-checkbox `showRequiredFields`.
+  No box ticked posts nothing; the `form_complete` guard (§23.139) tells
+  a cut-off page apart, so absent = none.
+- `Application_Form_AddShowWhat::applyShowRules(?array $required)`,
+  called by `init()` with the stored setting: the chosen elements become
+  required with the gettext NotEmpty validator (blanks count as empty).
+  An element the form does not have (category before 0082, type before
+  0088) and *Show Type* while no type exists stay optional.  The name
+  gets a Callback validator that refuses "Untitled Show" and its
+  translation in the current language (trimmed, any case).
+  `relaxShowRules()` undoes both and runs for Edit Episode in
+  `ShowFormService::delegateShowInstanceFormPopulation()` (the dialog)
+  and `ScheduleController::editRepeatingShowInstanceAction()` (the
+  save): an episode stays savable while its show lacks a value.  New
+  Show, Edit Show and `ImportExportShows::validate()/create()` use the
+  same `createShowForms()`, so the rules apply there; the import preview
+  names the field (`genre: Value is required ...`).  Moving shows in the
+  calendar, templates and the Extras dialogs do not go through the form.
+- Asterisk: the label of a required element carries the class `required`
+  (Zend's Label decorator; `form/add-show-tip-row.phtml` and
+  `form/add-show-block.phtml` pass it now), `add-show.css` draws " *" in
+  the accent colour inside `#schedule-show-what` only.  The name is
+  always required, so Edit Episode shows the asterisk on the name alone.
+- Migration 0095: `cc_show_types.auto_own_production` and `auto_record`,
+  BOOLEAN NOT NULL DEFAULT FALSE.  `Application_Model_Showtype`:
+  `autoReady()`, `all()` reads both through `to_jsonb()` (false before
+  0095), `autoMap()`, `save(..., $autoOwn = null, $autoRecord = null)`
+  (null keeps the stored value), `applyOwnProduction($id)` (`UPDATE
+  cc_show SET own_production = TRUE WHERE show_type_id = :id AND
+  own_production IS NOT TRUE`, only for a type that ticks it; never
+  unticks) and `showsWithoutOwnProduction($id)`.
+- Show form: `add_show_type` carries `data-rt-auto` (`{id: {own, rec}}`).
+  The `add-show.js` change handler fires only on a change by hand, like
+  the colours of §23.135 (templates set the value without an event), and
+  not while the select is read-only (Edit Episode).  It ticks
+  `add_show_own_production` and triggers `change` (syncOwnProduction
+  shows the host fields), and clicks `add_show_record` natively when it
+  is unticked and enabled, so the record click handler shows
+  *Rebroadcast* and unticks and locks *Link* as by hand.  Choosing
+  another type unticks nothing.
+- Settings -> Show Types: column *Ticks automatically*, two boxes in the
+  form (posted only when they exist; absent = keep), row action *Apply
+  own production* while the type ticks it and some of its shows lack
+  the tick -> `Tracktype/apply-showtype-own-production` after a question
+  that says past years' figures change too.  No such action for
+  "Record": it would switch on the recording of every coming episode.
+- 13 new texts in German, French and Spanish; Manual CALENDAR, SETTINGS,
+  IMPORT_EXPORT (x4); TEST_PLAN A2.37.
+
+**Rollout.**  PHP and JS are live at once (no OPcache).  The required
+fields work at once (nothing ticked = as before, except the name rule).
+The boxes per type need migration 0095 (fresh backup, outside a show
+boundary); the readers check the columns, so the order does not matter.
+The translations after a restart of RASTATIME-APACHE.
+
+**Risk.**  Low.  A required field blocks Edit Show of an existing show
+without that value until it is filled in (intended; the message is under
+the field).  The name rule applies at once: a show still named "Untitled
+Show" needs a name at its next Edit Show, import rows named so fail.
+Ticking "Record" by type unticks "Link" (as by hand; the tip says so).
+"Apply own production" changes the figures of past years (asked first).
+Fallback: tag `live-2026-12-16`; the columns of 0095 may stay.
+
+**Checks.**  `php C:/Temp/optd/show_rules_probe.php [de_DE]` (read only;
+the field list is handed in, the panel gets view data): name rule,
+all five required with errors and labels, blanks, unknown type, apply
+twice, relax, Edit Episode / Edit Show population, `data-rt-auto`, model
+before 0095, Show Types panel, General element - 45/45 in English and
+German.  `php C:/Temp/optd/show_rules_import_probe.php de_DE`: an import
+row named "Untitled Show" fails with `name: ...`, a named one passes.
+`pytest tests/unit/test_legacy_i18n_complete.py
+tests/unit/api/test_migration_baseline.py` (22).  `add-show.js` and
+`showtype.js` parsed in the browser as served.

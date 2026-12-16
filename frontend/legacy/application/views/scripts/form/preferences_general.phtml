@@ -139,3 +139,13 @@
         </dl>
     </fieldset>
 </div>
+
+<?php /* RASTATIME 2026-12-16 - segment "Add/Edit Show": required fields of the show form (§23.166) */ ?>
+<h3 class="collapsible-header closed" id="show-form-heading"><span class="arrow-icon"></span><?php echo _("Add/Edit Show") ?></h3>
+<div class="collapsible-content" id="show-form-settings" style="display:none;">
+    <fieldset class="padded">
+        <dl class="zend_form">
+        <?php echo $this->element->getElement('showRequiredFields')->render() ?>
+        </dl>
+    </fieldset>
+</div>

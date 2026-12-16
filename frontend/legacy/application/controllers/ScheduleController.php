@@ -1170,6 +1170,10 @@ class ScheduleController extends Zend_Controller_Action
         $service_show = new Application_Service_ShowService(null, $data);
 
         $forms = $this->createShowFormAction();
+        // RASTATIME 2026-12-16 - the required fields of Settings -> General ->
+        // Add/Edit Show and the name rule belong to the whole show: an episode
+        // must stay savable while its show lacks a value
+        $forms['what']->relaxShowRules();
 
         [$data, $validateStartDate, $validateStartTime, $originalShowStartDateTime] =
             $service_showForm->preEditShowValidationCheck($data);

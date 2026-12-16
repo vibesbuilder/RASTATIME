@@ -10230,7 +10230,12 @@ instance … - nothing reported to the library“), also kein „recording finis
 abgeschnittene Aufnahmen nach einem PLAYOUT-Neustart trotzdem importieren (z. B. beim Start nach
 verwaisten Aufnahmen der letzten Stunden ohne `file_id` suchen) - eigene Evaluierung.
 
-## 💡 Add/Edit Show: Pflichtfelder, „Own production“ und „Record this show“ je Show-Typ (Evaluierung 2026-12-16) - wartet auf das Go des Operators
+## 🟢 Add/Edit Show: Pflichtfelder, „Own production“ und „Record this show“ je Show-Typ (Evaluierung 2026-12-16) - GEBAUT 2026-12-16 (§23.166)
+
+**Go des Operators 2026-12-16** für alle drei, Entscheidungen: Einstellung unter Settings → General
+(Abschnitt *Add/Edit Show*), „Untitled Show“ ablehnen, Pflicht auch beim Show-Import, Knopf „Apply own
+production“ je Typ (nicht für Record).  Gebaut wie unten vorgeschlagen; offen: Migration 0095 + Apache-
+Neustart, dann Abnahme TEST_PLAN A2.37.
 
 **Wunsch des Operators 2026-12-16:**
 1. In den Einstellungen festlegen, welche Felder in Add/Edit Show Pflicht sind: URL, Genre, Show Type,
@@ -10269,10 +10274,13 @@ verwaisten Aufnahmen der letzten Stunden ohne `file_id` suchen) - eigene Evaluie
 - Knopf „Auf bestehende Sendungen dieses Typs anwenden“ für Own production (wie bei den Farben)?
   Für Record nicht empfohlen (schaltet Aufnahmen kommender Episoden ein).
 
-**Vorbedingungen:** Go des Operators; für 2 + 3 frisches Backup vor Migration 0095 und Einspielen außerhalb
-einer Sendungsgrenze.
+**Vorbedingungen:** ~~Go des Operators~~ (2026-12-16); für 2 + 3 frisches Backup vor Migration 0095 und
+Einspielen außerhalb einer Sendungsgrenze.
 
-## 💡 Anmeldung überschreibt die Sprache des Kontos (Befund 2026-12-16 11:00)
+## 🟢 Anmeldung überschreibt die Sprache des Kontos (Befund 2026-12-16 11:00) - Go für A (+ C), nach den Show-Feldern
+
+**Operator 2026-12-16:** Go; kommt als Nächstes nach den Pflichtfeldern / Häkchen je Show-Typ (§23.166).
+Umfang: A „Kontosprache“ als Vorgabe im Sprachfeld der Anmeldung + C Sprach-Cookie dauerhaft.
 
 Die Oberfläche eines Kontos sprang mitten in der Arbeit von Deutsch auf Englisch.  Ursache: Die
 Anmeldeseite hat ein Sprachfeld; `LoginController::indexAction` schreibt bei jeder Anmeldung dessen Wert als
@@ -10290,7 +10298,10 @@ nur zusammen mit A sinnvoll.  Sofort: Sprache im Profil zurückstellen bzw. bei 
 wählen; besser je Person ein eigenes Konto.  Die Stationssprache auf Deutsch zu stellen ist keine Lösung -
 ihr folgen auch die öffentlichen Widgets.
 
-## 💡 „Passwort vergessen“ endet mit HTTP 500 (Befund 2026-12-16 08:53)
+## 🟡 „Passwort vergessen“ endet mit HTTP 500 (Befund 2026-12-16 08:53) - nach den Show-Feldern
+
+**Operator 2026-12-16:** kommt nach den Pflichtfeldern / Häkchen je Show-Typ (§23.166) und der
+Kontosprache dran; vorher kurz A oder B mit dem Operator klären (Versandweg).
 
 `Application_Model_Email::send` ruft PHP `mail()` gegen `localhost:25`; dort läuft kein Mailserver, die
 Warnung wird zur ErrorException (Legacy-Error-Handler) und die Seite endet mit 500 (zweimal am

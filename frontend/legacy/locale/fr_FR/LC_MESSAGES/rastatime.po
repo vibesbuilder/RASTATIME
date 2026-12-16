@@ -12350,3 +12350,55 @@ msgstr "Nouveau type de piste"
 #: application/views/scripts/tracktype/add-tracktype.phtml
 msgid "Visibility"
 msgstr "Visibilité"
+
+#: application/controllers/LocaleController.php
+msgid "Tick \"Own production\" for %d show(s) of the type \"%s\"? This also changes the figures of past years in Analytics."
+msgstr "Cocher « Production propre » pour %d émission(s) du type « %s » ? Cela modifie aussi les chiffres des années passées dans les Statistiques."
+
+#: application/controllers/TracktypeController.php
+msgid "\"Own production\" ticked for %d show(s)."
+msgstr "« Production propre » cochée pour %d émission(s)."
+
+#: application/forms/AddShowWhat.php
+msgid "Please enter the name of the show - \"Untitled Show\" is only the placeholder."
+msgstr "Veuillez saisir le nom de l'émission - « Émission sans Titre » n'est que l'espace réservé."
+
+#: application/forms/GeneralPreferences.php
+msgid "A show can only be saved under New Show / Edit Show and imported (Settings → Import / Export) when these fields are filled in. The name is always required and must not stay \"Untitled Show\". Editing a single episode is not affected. \"Show Type\" only counts once there is at least one show type."
+msgstr "Une émission ne peut être enregistrée sous Nouvelle émission / Édition de l'émission et importée (Paramètres → Import / Export) que si ces champs sont remplis. Le nom est toujours obligatoire et ne doit pas rester « Émission sans Titre ». La modification d'un seul épisode n'est pas concernée. « Type d'émission » ne compte que s'il existe au moins un type d'émission."
+
+#: application/forms/GeneralPreferences.php
+msgid "Required fields:"
+msgstr "Champs obligatoires :"
+
+#: application/forms/GeneralPreferences.php
+msgid "Show Type"
+msgstr "Type d'émission"
+
+#: application/views/scripts/form/preferences_general.phtml
+msgid "Add/Edit Show"
+msgstr "Ajouter/modifier une émission"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Apply own production"
+msgstr "Appliquer production propre"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Own production\" of the show. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are - \"Apply own production\" in the row of the type ticks it for all its shows."
+msgstr "Choisir ce type sous Nouvelle émission / Édition de l'émission coche « Production propre » de l'émission. Seulement lorsque le type est choisi à la main ; choisir un autre type ne décoche rien, et les émissions déjà enregistrées restent telles quelles - « Appliquer production propre » dans la ligne du type la coche pour toutes ses émissions."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Record this show\", which unticks \"Link\" as a click by hand does. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are."
+msgstr "Choisir ce type sous Nouvelle émission / Édition de l'émission coche « Enregistrer cette émission », ce qui décoche « Lien » comme un clic à la main. Seulement lorsque le type est choisi à la main ; choisir un autre type ne décoche rien, et les émissions déjà enregistrées restent telles quelles."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Own production\":"
+msgstr "Coche « Production propre » :"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Record this show\":"
+msgstr "Coche « Enregistrer cette émission » :"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks automatically"
+msgstr "Coche automatiquement"

@@ -12241,3 +12241,55 @@ msgstr "Nuevo tipo de pista"
 #: application/views/scripts/tracktype/add-tracktype.phtml
 msgid "Visibility"
 msgstr "Visibilidad"
+
+#: application/controllers/LocaleController.php
+msgid "Tick \"Own production\" for %d show(s) of the type \"%s\"? This also changes the figures of past years in Analytics."
+msgstr "¿Marcar «Producción propia» en %d programa(s) del tipo «%s»? Esto también cambia las cifras de años anteriores en Estadísticas."
+
+#: application/controllers/TracktypeController.php
+msgid "\"Own production\" ticked for %d show(s)."
+msgstr "«Producción propia» marcada en %d programa(s)."
+
+#: application/forms/AddShowWhat.php
+msgid "Please enter the name of the show - \"Untitled Show\" is only the placeholder."
+msgstr "Introduzca el nombre del programa: «Show sin nombre» es solo el texto provisional."
+
+#: application/forms/GeneralPreferences.php
+msgid "A show can only be saved under New Show / Edit Show and imported (Settings → Import / Export) when these fields are filled in. The name is always required and must not stay \"Untitled Show\". Editing a single episode is not affected. \"Show Type\" only counts once there is at least one show type."
+msgstr "Un programa solo se puede guardar en Nuevo Show / Editar Show e importar (Ajustes → Importar / Exportar) cuando estos campos están rellenados. El nombre es siempre obligatorio y no puede quedarse en «Show sin nombre». La edición de un solo episodio no se ve afectada. «Tipo de programa» solo cuenta cuando existe al menos un tipo de programa."
+
+#: application/forms/GeneralPreferences.php
+msgid "Required fields:"
+msgstr "Campos obligatorios:"
+
+#: application/forms/GeneralPreferences.php
+msgid "Show Type"
+msgstr "Tipo de programa"
+
+#: application/views/scripts/form/preferences_general.phtml
+msgid "Add/Edit Show"
+msgstr "Añadir/editar programa"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Apply own production"
+msgstr "Aplicar producción propia"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Own production\" of the show. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are - \"Apply own production\" in the row of the type ticks it for all its shows."
+msgstr "Elegir este tipo en Nuevo Show / Editar Show marca «Producción propia» del programa. Solo cuando el tipo se elige a mano; elegir otro tipo no desmarca nada, y los programas ya guardados se quedan como están: «Aplicar producción propia» en la fila del tipo la marca en todos sus programas."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Choosing this type under New Show / Edit Show ticks \"Record this show\", which unticks \"Link\" as a click by hand does. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are."
+msgstr "Elegir este tipo en Nuevo Show / Editar Show marca «Grabar este programa», lo que desmarca «Enlace» como un clic a mano. Solo cuando el tipo se elige a mano; elegir otro tipo no desmarca nada, y los programas ya guardados se quedan como están."
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Own production\":"
+msgstr "Marca «Producción propia»:"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks \"Record this show\":"
+msgstr "Marca «Grabar este programa»:"
+
+#: application/views/scripts/tracktype/showtypes.phtml
+msgid "Ticks automatically"
+msgstr "Marca automáticamente"

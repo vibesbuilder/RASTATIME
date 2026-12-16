@@ -224,6 +224,11 @@ episodios no se exportan: el feed los entrega de nuevo.
   cambios; con *omitir* solo se crean las filas nuevas.
 * Dos filas del mismo archivo que se solapan entre sí: la primera se
   crea, la segunda falla al importar con el mensaje de solapamiento.
+* Programas: los campos obligatorios de Ajustes → General →
+  *Añadir/editar programa* se aplican a cada fila (desde el 2026-12-16),
+  y una fila con el nombre *Untitled Show* o *Show sin nombre* falla: la
+  vista previa nombra el campo, p. ej. `genre: El valor es necesario y no
+  puede estar vacío`.
 * Logotipos grandes: el límite de subida del servidor se muestra bajo
   el campo de archivo.
 

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Add/Edit Show: Pflichtfelder, kein „Untitled Show“, „Own production“ / „Record“ je Show-Typ
+  (2026-12-16)** - Unter Settings → General gibt es den neuen Abschnitt *Add/Edit Show*: Dort legt die
+  Station fest, welche Felder einer Sendung neben dem Namen ausgefüllt sein müssen - URL, Genre, Show Type,
+  Category, Description (anfangs keines).  Sie gelten unter New Show / Edit Show und beim Sendungs-Import
+  (die Vorschau nennt das Feld), nicht beim Bearbeiten einer einzelnen Episode (sonst ließe sich eine
+  Episode nicht speichern, solange der Sendung ein Wert fehlt); Show Type erst, wenn es einen Typ gibt.
+  Pflichtfelder tragen ein Sternchen.  Der Name darf nicht mehr der Platzhalter „Untitled Show“ (oder seine
+  Übersetzung) bleiben.  Settings → Show Types hat je Typ zwei neue Häkchen, „Ticks "Own production"“ und
+  „Ticks "Record this show"“ (Migration 0095): Wer den Typ im Sendungsformular von Hand wählt, bekommt
+  das Feld angehakt; Record nimmt dabei wie ein Klick „Link“ weg.  Abgehakt wird nie, Öffnen von Edit Show
+  und Vorlagen ändern nichts.  „Apply own production“ in der Zeile eines Typs hakt Own production nach einer
+  Rückfrage bei allen seinen Sendungen an (ändert auch die Zahlen vergangener Jahre in Analytics); für
+  Record gibt es das bewusst nicht, es würde die Aufnahme aller kommenden Episoden einschalten.  Wunsch
+  und Entscheidungen des Operators 2026-12-16 (Einstellung unter General, Platzhalter ablehnen, Pflicht
+  beim Import, Anwenden-Knopf für Own production).  Die Pflichtfelder wirken sofort; die Häkchen je Typ
+  nach Migration 0095, die Übersetzungen nach einem Neustart von Apache (§23.166).
+
 ## [1.18.0] - 2026-12-15
 
 ### Added

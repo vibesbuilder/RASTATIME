@@ -15,11 +15,18 @@
  * the type in the show form fills the show's colours (add-show.js); the
  * show keeps its own colours as before, applyColors() recolours every show
  * of a type on request.
+ *
+ * 2026-12-16 (migration 0095, ARCHITECTURE 23.166): a type may tick "Own
+ * production" and / or "Record this show" of its own accord when it is
+ * chosen in the show form (auto_own_production / auto_record, add-show.js;
+ * never unticks); applyOwnProduction() gives every show of a type the
+ * own-production tick on request.
  */
 class Application_Model_Showtype
 {
     private static $ready;
     private static $colorsReady;
+    private static $autoReady;
 
     /** True once migration 0088 created cc_show_types (and cc_show.show_type_id). */
     public static function ready(): bool
@@ -62,6 +69,34 @@ class Application_Model_Showtype
         return self::$colorsReady;
     }
 
+    /** True once migration 0095 added auto_own_production / auto_record (2026-12-16). */
+    public static function autoReady(): bool
+    {
+        if (self::$autoReady === null) {
+            self::$autoReady = false;
+            if (self::ready()) {
+                try {
+                    $row = Application_Common_Database::prepareAndExecute(
+                        "SELECT 1 AS ok FROM information_schema.columns WHERE table_name = 'cc_show_types' AND column_name = 'auto_record'",
+                        [],
+                        Application_Common_Database::SINGLE
+                    );
+                    self::$autoReady = !empty($row);
+                } catch (Exception $e) {
+                    self::$autoReady = false;
+                }
+            }
+        }
+
+        return self::$autoReady;
+    }
+
+    /** A boolean as PostgreSQL / to_jsonb hands it out. */
+    private static function flag($v): bool
+    {
+        return in_array($v, [true, 't', '1', 1, 'true'], true);
+    }
+
     /** A colour as stored: six lower-case hex digits, '' for none, null when invalid. */
     public static function normalizeColor($value): ?string
     {
@@ -77,7 +112,8 @@ class Application_Model_Showtype
      * All types in their order, each with the number of shows using it.
      *
      * @return array[] id, code, type_name, counts_as_repeat (bool), sort_order, shows,
-     *                 background_color, color ('' = none; 2026-11-24)
+     *                 background_color, color ('' = none; 2026-11-24),
+     *                 auto_own_production, auto_record (bool; 2026-12-16)
      */
     public static function all(): array
     {
@@ -87,6 +123,7 @@ class Application_Model_Showtype
         $rows = Application_Common_Database::prepareAndExecute(
             "SELECT t.id, t.code, t.type_name, t.counts_as_repeat, t.sort_order,
                     (to_jsonb(t) ->> 'background_color') AS background_color, (to_jsonb(t) ->> 'color') AS color,
+                    (to_jsonb(t) ->> 'auto_own_production') AS auto_own_production, (to_jsonb(t) ->> 'auto_record') AS auto_record,
                     (SELECT count(*) FROM cc_show s WHERE (to_jsonb(s) ->> 'show_type_id')::int = t.id) AS shows
              FROM cc_show_types t
              ORDER BY t.sort_order, lower(t.type_name), t.id"
@@ -97,11 +134,13 @@ class Application_Model_Showtype
                 'id' => (int) $r['id'],
                 'code' => (string) $r['code'],
                 'type_name' => (string) $r['type_name'],
-                'counts_as_repeat' => in_array($r['counts_as_repeat'], [true, 't', '1', 1, 'true'], true),
+                'counts_as_repeat' => self::flag($r['counts_as_repeat']),
                 'sort_order' => (int) $r['sort_order'],
                 'shows' => (int) $r['shows'],
                 'background_color' => (string) self::normalizeColor($r['background_color']),
                 'color' => (string) self::normalizeColor($r['color']),
+                'auto_own_production' => self::flag($r['auto_own_production']),
+                'auto_record' => self::flag($r['auto_record']),
             ];
         }, $rows ?: []);
     }
@@ -131,6 +170,59 @@ class Application_Model_Showtype
         }
 
         return $out;
+    }
+
+    /**
+     * 2026-12-16 - the types that tick boxes of the show form when chosen:
+     * [id => ['own' => bool, 'rec' => bool]] (add-show.js; only types with a
+     * tick are listed).
+     */
+    public static function autoMap(): array
+    {
+        $out = [];
+        foreach (self::all() as $t) {
+            if ($t['auto_own_production'] || $t['auto_record']) {
+                $out[$t['id']] = ['own' => $t['auto_own_production'], 'rec' => $t['auto_record']];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * 2026-12-16 - tick "Own production" for every show of the type that is
+     * not ticked yet (never unticks; only for a type marked "Own
+     * production").  Changes the figures of past years in Analytics too.
+     * Returns the number of shows changed.
+     */
+    public static function applyOwnProduction($id): int
+    {
+        $t = self::autoReady() ? self::get($id) : null;
+        if ($t === null || !$t['auto_own_production'] || !Application_Service_YearlyReportService::columnReady()) {
+            return 0;
+        }
+        $con = Propel::getConnection();
+        $stmt = $con->prepare(
+            'UPDATE cc_show SET own_production = TRUE WHERE show_type_id = :id AND own_production IS NOT TRUE'
+        );
+        $stmt->execute([':id' => $t['id']]);
+
+        return $stmt->rowCount();
+    }
+
+    /** The shows of the type that are not ticked "Own production" yet. */
+    public static function showsWithoutOwnProduction($id): int
+    {
+        if (!self::ready() || !Application_Service_YearlyReportService::columnReady()) {
+            return 0;
+        }
+        $row = Application_Common_Database::prepareAndExecute(
+            'SELECT count(*) AS n FROM cc_show WHERE show_type_id = :id AND own_production IS NOT TRUE',
+            [':id' => (int) $id],
+            Application_Common_Database::SINGLE
+        );
+
+        return (int) ($row['n'] ?? 0);
     }
 
     /**
@@ -168,9 +260,10 @@ class Application_Model_Showtype
 
     /**
      * Create (id empty) or update a type.  Returns a list of error messages
-     * (empty = saved).
+     * (empty = saved).  $autoOwn / $autoRecord (2026-12-16): null keeps the
+     * stored value.
      */
-    public static function save($id, $code, $name, $countsAsRepeat, $sortOrder, $bgColor = '', $textColor = ''): array
+    public static function save($id, $code, $name, $countsAsRepeat, $sortOrder, $bgColor = '', $textColor = '', $autoOwn = null, $autoRecord = null): array
     {
         if (!self::ready()) {
             return [_('The show types are not available yet (database migration 0088 pending).')];
@@ -226,6 +319,19 @@ class Application_Model_Showtype
             Application_Common_Database::prepareAndExecute(
                 "UPDATE cc_show_types SET background_color = NULLIF(:bg, ''), color = NULLIF(:fg, '') WHERE id = :id",
                 [':bg' => $bg, ':fg' => $fg, ':id' => $id],
+                Application_Common_Database::EXECUTE
+            );
+        }
+        // 2026-12-16 the boxes a type ticks in the show form (migration 0095)
+        if (self::autoReady() && ($autoOwn !== null || $autoRecord !== null)) {
+            Application_Common_Database::prepareAndExecute(
+                'UPDATE cc_show_types SET auto_own_production = COALESCE(:own::boolean, auto_own_production),
+                                          auto_record = COALESCE(:rec::boolean, auto_record) WHERE id = :id',
+                [
+                    ':own' => $autoOwn === null ? null : ($autoOwn ? 'true' : 'false'),
+                    ':rec' => $autoRecord === null ? null : ($autoRecord ? 'true' : 'false'),
+                    ':id' => $id,
+                ],
                 Application_Common_Database::EXECUTE
             );
         }

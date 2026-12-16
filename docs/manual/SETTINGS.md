@@ -49,6 +49,7 @@ under Edit Show → What → **Show Type** (see [Calendar](./CALENDAR.md)).
 | **Order** | Position in the list and in the show form. |
 | **Shows** | How many shows use the type. |
 | **Background Colour**, **Text Colour** | Since 2026-11-24 (database migration 0090): choosing the type under New Show / Edit Show fills the colours of the show; they can still be changed there.  Empty = the show form leaves that colour as it is. |
+| **Ticks "Own production"**, **Ticks "Record this show"** | Since 2026-12-16 (database migration 0095): choosing the type under New Show / Edit Show ticks **Own production** and / or **Record this show** of the show; the column **Ticks automatically** lists them.  Ticking *Record this show* unticks **Link**, as a click by hand does. |
 
 A new installation brings Music, Live, Recording, Repeat (counts as
 repeat), News and Partner show; rename, add or delete them as you
@@ -65,6 +66,17 @@ form does.  **Apply colours** in the row of a type (shown when the type
 has colours and shows) gives all its shows the colours of the type after
 a question; a colour the type leaves empty stays as each show has it.
 
+**Boxes a type ticks** (since 2026-12-16).  The ticks are set only when
+the type is chosen by hand in the show form: choosing another type
+unticks nothing, opening Edit Show or applying a template changes no
+box, and shows already saved stay as they are.  **Apply own
+production** in the row of a type that ticks *Own production* (shown
+while some of its shows are not ticked) ticks it for all its shows after
+a question.  That also changes the figures of past years in Analytics
+→ [Programme Minutes](./ANALYTICS.md) and People Involved.  There is no
+such button for *Record this show*: it would switch on the recording of
+every coming episode.
+
 Line-In sources are managed under **Dashboard → Line Inputs** (see
 [Line-In](./LINE_IN.md)); the interface languages are covered in
 [Languages](./I18N.md).
@@ -77,8 +89,9 @@ Settings → **General**.
 
 The page is divided into **collapsed segments** (since 2026-10-08): the
 station name and description stay on top, below them *Station*,
-*Styling*, *Playout* and *Automation*, then *Live Text Info*, *TuneIn
-Settings* and *Dangerous Options*.  Click a heading to open it; a
+*Styling*, *Playout*, *Automation* and *Add/Edit Show* (since
+2026-12-16), then *Live Text Info*, *TuneIn Settings* and *Dangerous
+Options*.  Click a heading to open it; a
 segment that holds a validation error after **Save** opens by itself.
 
 **Save** stores the page only when it has loaded completely (since
@@ -145,6 +158,16 @@ again.  Before, such a save could empty the fields further down
 | **Day Teaser "soon": One Show in Between, up to (min)** | A "soon" day teaser also plays when exactly one show lies in between and the announced show starts within this many minutes.  Default 60, 0 = off. | [Teaser Automation](./TEASERS.md) |
 | **Overwrite Podcast Episode Metatags** | Sets artist, title and album of downloaded episodes from the podcast feed. | [Library](./LIBRARY.md) |
 | **Generate a smartblock and a playlist upon creation of a new podcast** | Creates a matching smart block and playlist for every new podcast subscription. | [Library](./LIBRARY.md) |
+
+### Add/Edit Show (since 2026-12-16)
+
+| Field | Notes |
+|---|---|
+| **Required fields** | The fields of the show form (section *What*) that must be filled in besides the name: **URL**, **Genre**, **Show Type**, **Category**, **Description**; none ticked at first.  They apply under New Show and Edit Show and to the show import (Settings → [Import / Export](./IMPORT_EXPORT.md), the preview names the missing field); a required field carries an asterisk.  Editing a single episode is not affected.  *Show Type* counts only once there is at least one show type.  The name is always required and must not stay *Untitled Show*. |
+
+A show that lacks a required value keeps it until someone edits it: the
+next **Edit Show** asks for the value before it saves.  Moving a show
+in the calendar is not affected.
 
 ### Live Text Info
 

@@ -67,6 +67,9 @@ class Application_Form_AddShowWhat extends Zend_Form_SubForm
                 // 2026-11-24 the colours of the types: choosing one fills the
                 // show's colours (add-show.js; migration 0090)
                 'data-rt-colors' => json_encode(Application_Model_Showtype::colorMap(), JSON_FORCE_OBJECT),
+                // 2026-12-16 the boxes a type ticks when chosen by hand:
+                // "Own production" / "Record this show" (add-show.js; migration 0095)
+                'data-rt-auto' => json_encode(Application_Model_Showtype::autoMap(), JSON_FORCE_OBJECT),
             ]);
         }
 
@@ -168,6 +171,86 @@ class Application_Form_AddShowWhat extends Zend_Form_SubForm
             'class' => 'block-display',
         ]]]);
         $instanceDesc->setAttrib('disabled', 'disabled');
+
+        $this->applyShowRules();
+    }
+
+    /**
+     * RASTATIME 2026-12-16 - the fields Settings -> General -> Add/Edit Show
+     * can make required (keys of Application_Model_Preference::
+     * SHOW_REQUIRABLE_FIELDS => element).
+     */
+    private const REQUIRABLE = [
+        'url' => 'add_show_url',
+        'genre' => 'add_show_genre',
+        'type' => 'add_show_type',
+        'category' => 'add_show_category',
+        'description' => 'add_show_description',
+    ];
+
+    /** Elements made required by applyShowRules(): name => whether it added a NotEmpty validator. */
+    private $rtRequired = [];
+
+    /**
+     * RASTATIME 2026-12-16 (operator Go, ARCHITECTURE 23.166) - the rules of
+     * a whole show (New Show, Edit Show, show import): the fields chosen
+     * under Settings -> General -> Add/Edit Show are required (a field the
+     * form does not have yet, or "Show Type" while no type exists, stays
+     * optional) and the name must not be the "Untitled Show" placeholder.
+     * Editing a single episode drops them again (relaxShowRules), or an
+     * episode could not be saved while its show lacks a value.
+     *
+     * @param null|string[] $required keys of SHOW_REQUIRABLE_FIELDS; null =
+     *                                the stored setting (init() does that)
+     */
+    public function applyShowRules(?array $required = null): void
+    {
+        $this->relaxShowRules();
+        foreach ($required ?? Application_Model_Preference::getShowRequiredFields() as $key) {
+            if (!isset(self::REQUIRABLE[$key])) {
+                continue;
+            }
+            $el = $this->getElement(self::REQUIRABLE[$key]);
+            if ($el === null || ($key === 'type' && !Application_Model_Showtype::options())) {
+                continue;
+            }
+            $el->setRequired(true);
+            $added = !$el->getValidator('NotEmpty');
+            if ($added) {
+                $el->addValidator(Application_Form_Helper_ValidationTypes::overrideNotEmptyValidator(), true);
+            }
+            $this->rtRequired[$el->getName()] = $added;
+        }
+
+        $placeholders = array_unique([mb_strtolower('Untitled Show'), mb_strtolower(_('Untitled Show'))]);
+        $untitled = new Zend_Validate_Callback(static function ($value) use ($placeholders) {
+            return !in_array(mb_strtolower(trim((string) $value)), $placeholders, true);
+        });
+        $untitled->setMessage(_('Please enter the name of the show - "Untitled Show" is only the placeholder.'), Zend_Validate_Callback::INVALID_VALUE);
+        $this->getElement('add_show_name')->addValidator($untitled, true);
+    }
+
+    /**
+     * RASTATIME 2026-12-16 - Edit Episode: the What fields are read-only and
+     * belong to the show, so the rules of a whole show do not apply.
+     */
+    public function relaxShowRules(): void
+    {
+        foreach ($this->rtRequired as $name => $added) {
+            $el = $this->getElement($name);
+            if ($el === null) {
+                continue;
+            }
+            $el->setRequired(false);
+            if ($added) {
+                $el->removeValidator('NotEmpty');
+            }
+        }
+        $this->rtRequired = [];
+        $name = $this->getElement('add_show_name');
+        if ($name !== null) {
+            $name->removeValidator('Callback');
+        }
     }
 
     /**

@@ -4,6 +4,8 @@
 // panel, which replaces #showtype_panel (delegated handlers).
 // 2026-11-24: the colours of a type (colour picker of the show form) and
 // "Apply colours" (every show of the type gets them, after a question).
+// 2026-12-16 (§23.166): the boxes a type ticks in the show form ("Own
+// production", "Record this show") and "Apply own production".
 
 function rtShowtypeTips() {
   $("#showtype_panel")
@@ -65,6 +67,8 @@ function rtShowtypeForm(row) {
   $("#showtype_order").val(row ? row.data("order") : "");
   $("#showtype_bg").val(row ? row.data("bg") || "" : "");
   $("#showtype_color").val(row ? row.data("color") || "" : "");
+  $("#showtype_own").prop("checked", row ? String(row.data("own")) === "1" : false);
+  $("#showtype_record").prop("checked", row ? String(row.data("record")) === "1" : false);
   $form.show();
   $("#showtype_name").trigger("focus");
 }
@@ -84,17 +88,23 @@ $(document).on("click", "#showtype_cancel", function () {
 
 $(document).on("click", "#showtype_save", function () {
   var $btn = $(this).prop("disabled", true);
+  var data = {
+    id: $("#showtype_id").val(),
+    code: $("#showtype_code").val(),
+    type_name: $("#showtype_name").val(),
+    counts_as_repeat: $("#showtype_repeat").prop("checked") ? "1" : "0",
+    sort_order: $("#showtype_order").val(),
+    background_color: $("#showtype_bg").val() || "",
+    color: $("#showtype_color").val() || "",
+  };
+  // 2026-12-16 only once the boxes exist (migration 0095); absent = keep
+  if ($("#showtype_own").length) {
+    data.auto_own_production = $("#showtype_own").prop("checked") ? "1" : "0";
+    data.auto_record = $("#showtype_record").prop("checked") ? "1" : "0";
+  }
   $.post(
     baseUrl + "Tracktype/save-showtype/format/json",
-    {
-      id: $("#showtype_id").val(),
-      code: $("#showtype_code").val(),
-      type_name: $("#showtype_name").val(),
-      counts_as_repeat: $("#showtype_repeat").prop("checked") ? "1" : "0",
-      sort_order: $("#showtype_order").val(),
-      background_color: $("#showtype_bg").val() || "",
-      color: $("#showtype_color").val() || "",
-    },
+    data,
     function (json) {
       if (json && json.ok) {
         rtShowtypeReplace(json.html);
@@ -147,6 +157,29 @@ $(document).on("click", "#showtypes_table .showtype-apply-colors", function (e) 
   }
   $.post(
     baseUrl + "Tracktype/apply-showtype-colors/format/json",
+    { id: $row.data("id") },
+    function (json) {
+      if (json && json.ok) {
+        rtShowtypeReplace(json.html, json.message);
+      }
+    },
+    "json",
+  );
+});
+
+// 2026-12-16 tick "Own production" for all shows of the type (never unticks)
+$(document).on("click", "#showtypes_table .showtype-apply-own", function (e) {
+  e.preventDefault();
+  var $row = $(this).closest("tr");
+  var question = $.i18n
+    ._('Tick "Own production" for %d show(s) of the type "%s"? This also changes the figures of past years in Analytics.')
+    .replace("%d", parseInt($row.data("unowned"), 10) || 0)
+    .replace("%s", $row.data("name"));
+  if (!confirm(question)) {
+    return;
+  }
+  $.post(
+    baseUrl + "Tracktype/apply-showtype-own-production/format/json",
     { id: $row.data("id") },
     function (json) {
       if (json && json.ok) {

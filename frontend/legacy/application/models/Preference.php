@@ -3493,6 +3493,27 @@ class Application_Model_Preference
         self::setValue('password_min_length', Application_Model_PasswordPolicy::clampMinLength((int) $value));
     }
 
+    /**
+     * RASTATIME 2026-12-16 - Settings -> General -> Add/Edit Show: the fields
+     * of the show form (What) that must be filled in besides the name
+     * (Application_Form_AddShowWhat; ARCHITECTURE 23.166).  Keys in this
+     * order; stored as a comma list, unknown keys are dropped.
+     */
+    public const SHOW_REQUIRABLE_FIELDS = ['url', 'genre', 'type', 'category', 'description'];
+
+    public static function getShowRequiredFields(): array
+    {
+        $set = array_map('trim', explode(',', (string) self::getValue('show_required_fields')));
+
+        return array_values(array_intersect(self::SHOW_REQUIRABLE_FIELDS, $set));
+    }
+
+    public static function setShowRequiredFields($list)
+    {
+        $set = array_map('strval', is_array($list) ? $list : []);
+        self::setValue('show_required_fields', implode(',', array_values(array_intersect(self::SHOW_REQUIRABLE_FIELDS, $set))));
+    }
+
     public static function getTrafficAlertBlockId()
     {
         return (int) self::getValue('traffic_alert_block_id');

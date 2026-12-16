@@ -833,6 +833,36 @@ function setAddShowEvents(form) {
     }
   });
 
+  // RASTATIME 2026-12-16 - a show type can tick "Own production" and
+  // "Record this show" (Settings -> Show Types, §23.166).  Like the colours
+  // only on a change by hand, and it only ticks: nothing is unticked, and
+  // opening Edit Show or applying a template changes nothing.  Edit Episode
+  // shows the type read-only - no ticks there.
+  form.find("#add_show_type").on("change", function () {
+    if ($(this).attr("readonly") || $(this).prop("disabled")) {
+      return;
+    }
+    var auto = ($(this).data("rtAuto") || {})[$(this).val()];
+    if (!auto) {
+      return;
+    }
+    if (auto.own) {
+      var $own = form.find("#add_show_own_production");
+      if ($own.length && !$own.prop("checked") && !$own.prop("disabled")) {
+        // the change handler shows the host fields (syncOwnProduction)
+        $own.prop("checked", true).trigger("change");
+      }
+    }
+    if (auto.rec) {
+      var rec = form.find("#add_show_record").get(0);
+      if (rec && !rec.checked && !rec.disabled) {
+        // a real click, so the click handler does what a click by hand does:
+        // shows "Rebroadcast" and unticks and locks "Link"
+        rec.click();
+      }
+    }
+  });
+
   // when an image is uploaded, we want to show it to the user
   form.find("#add_show_logo").change(function (event) {
     if (this.files && this.files[0]) {

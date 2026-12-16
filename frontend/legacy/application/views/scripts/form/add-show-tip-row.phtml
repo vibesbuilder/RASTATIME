@@ -2,12 +2,14 @@
 // RASTATIME 2026-11-04 - one row of the show form with a help icon right of
 // the label (tooltip convention); the tip is the element's description.
 // Used for "Own production" and "Number of involved people" (What).
+// 2026-12-16: a required element gets the label class "required" (the
+// asterisk of add-show.css) like the elements with the standard decorators.
 $el = $this->element;
 $name = $el->getName();
 $h = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 ?>
 <dt id="<?php echo $name; ?>-label" class="<?php echo $h($this->class); ?>">
-    <?php echo $this->formLabel($name, $el->getLabel()); ?><span class="help_icon" data-rt-tip="<?php echo $h($el->getDescription()); ?>"></span>
+    <?php echo $this->formLabel($name, $el->getLabel(), $el->isRequired() ? ['class' => 'required'] : []); ?><span class="help_icon" data-rt-tip="<?php echo $h($el->getDescription()); ?>"></span>
 </dt>
 <dd id="<?php echo $name; ?>-element" class="<?php echo $h($this->class); ?>">
     <?php echo $this->{$el->helper}($name, $el->getValue(), $el->getAttribs(), $el->options ?? null); ?>
