@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Record gibt es das bewusst nicht, es würde die Aufnahme aller kommenden Episoden einschalten.  Wunsch
   und Entscheidungen des Operators 2026-12-16 (Einstellung unter General, Platzhalter ablehnen, Pflicht
   beim Import, Anwenden-Knopf für Own production).  Die Pflichtfelder wirken sofort; die Häkchen je Typ
-  nach Migration 0095, die Übersetzungen nach einem Neustart von Apache (§23.166).
+  nach Migration 0095, die Übersetzungen nach einem Neustart von Apache (§23.166, 17f58b73).
 
 ## [1.18.0] - 2026-12-15
 
