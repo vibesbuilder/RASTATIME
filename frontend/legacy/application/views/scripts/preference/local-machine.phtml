@@ -702,6 +702,10 @@ $rtTip = function ($text) {
     $rec247Retention = Application_Model_Preference::getLocal247RecordingRetentionDays();
     $rec247Formats   = ['mp3' => 'MP3', 'aac' => 'AAC', 'ogg' => 'OGG (Vorbis)', 'opus' => 'Opus'];
     $rec247Bitrates  = [96, 128, 192, 256, 320];
+    // RASTATIME 2026-12-17 (§23.170) - "Split every" + the change still pending
+    $rec247Interval     = Application_Model_Preference::getLocal247RecordingInterval();
+    $rec247IntervalNote = Application_Model_Preference::getLocal247RecordingIntervalNote();
+    $rec247RewindOn     = (bool) Application_Model_Preference::getRewindExportSettings()['enabled'];
     // RASTATIME 2026-11-14 - the copy task's last report as a status line
     // under "Copy finished recordings to"; 2026-12-06 also under "Copy
     // finished hours to", with the deleted originals.
@@ -756,7 +760,7 @@ $rtTip = function ($text) {
     );
     ?>
 
-    <h3><?php echo _("24/7 Recording") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Continuous around-the-clock recording of the on-air output, one file per clock hour, independent of shows — it captures everything aired (filler, silence, unscheduled content, emergencies) for compliance, catch-up and emergency backup.  Files are written as <YYYY-MM-DD>/<YYYY-MM-DD HH>-00.<ext> under a per-day subfolder.")); ?>"></span></h3>
+    <h3><?php echo _("24/7 Recording") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Continuous around-the-clock recording of the on-air output, one file per piece of 60, 30, 15 or 10 minutes (\"Split every\"), independent of shows — it captures everything aired (filler, silence, unscheduled content, emergencies) for compliance, catch-up and emergency backup.  Files are written as <YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.<ext> under a per-day subfolder, named after the start of the piece.")); ?>"></span></h3>
 
     <fieldset class="padded stream-setting-global">
         <dl class="zend_form">
@@ -797,6 +801,20 @@ $rtTip = function ($text) {
                 <span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Higher = better quality, more disk.")); ?>"></span>
             </dd>
 
+            <dt><label for="rec247_interval"><?php echo _("Split every") ?></label></dt>
+            <dd>
+                <select id="rec247_interval" name="rec247_interval" style="min-width: 8em;">
+                    <?php foreach (Application_Model_Preference::LOCAL_247_INTERVALS as $iv) { ?>
+                        <option value="<?php echo $iv; ?>"<?php echo (int) $rec247Interval === $iv ? ' selected="selected"' : ''; ?>><?php echo htmlspecialchars(sprintf(_('%d minutes'), $iv), ENT_QUOTES); ?></option>
+                    <?php } ?>
+                </select>
+                <span class="help_icon" data-rt-tip="<?php echo $rtTip(_("How often the 24/7 recording starts a new file: every 60, 30, 15 or 10 minutes, on the clock (14:00, 14:15, 14:30 ...).  A file is named after its start, <YYYY-MM-DD HH-MM>.  A change takes effect at the first full hour at least ten minutes after saving, so no file is cut short; no restart is needed.  Shorter pieces reach the copy folder and the catch-up export sooner after a show ends.")); ?>"></span>
+                <div id="rec247_interval_note" style="margin-top: 4px; color: #c98a1b;"><?php echo htmlspecialchars($rec247IntervalNote, ENT_QUOTES); ?></div>
+                <?php if ($rec247RewindOn) { ?>
+                <div id="rec247_interval_rewind" style="margin-top: 4px; color: #888;"><?php echo htmlspecialchars(_('The catch-up export follows: each piece goes to RASTAREWIND about two minutes after it ends.  Pieces shorter than 60 minutes are named <YYYY-MM-DD HH-MM> - agree on them with the RASTAREWIND side before you switch.'), ENT_QUOTES); ?></div>
+                <?php } ?>
+            </dd>
+
             <dt><label for="rec247_retention"><?php echo _("Delete after (days)") ?></label></dt>
             <dd>
                 <input id="rec247_retention" name="rec247_retention"
@@ -812,7 +830,7 @@ $rtTip = function ($text) {
                        type="text" class="input_text"
                        style="width: 372px; max-width: 100%;"
                        value="<?php echo htmlspecialchars((string) $rec247CopyFolder, ENT_QUOTES); ?>"
-                       placeholder="\\server\share\recordings-247" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Finished hours of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH>-00.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each hour is copied once, within about two minutes after it ended, and only hours finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off.")); ?>"></span>
+                       placeholder="\\server\share\recordings-247" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Finished pieces of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH-MM>.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each piece is copied once, within about two minutes after it ended, and only pieces finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off.")); ?>"></span>
                 <div id="rec247_copy_status" style="margin-top: 4px; color: <?php echo $rec247CopyColor; ?>;"><?php echo htmlspecialchars($rec247CopyText, ENT_QUOTES); ?></div>
             </dd>
 
@@ -1407,7 +1425,7 @@ $rtTip = function ($text) {
         // the page's Save since 2026-10-27).
         var rt247CopyFolderAtLoad = $("#rec247_copy_folder").val();
         var rec247Section = RtPageSave.register("recording_247",
-            "#rec247_enabled, #rec247_folder, #rec247_format, #rec247_bitrate, #rec247_retention, #rec247_copy_folder, #rec247_copy_delete_original", function () {
+            "#rec247_enabled, #rec247_folder, #rec247_format, #rec247_bitrate, #rec247_interval, #rec247_retention, #rec247_copy_folder, #rec247_copy_delete_original", function () {
             var done = $.Deferred();
             var msg = $("#rec247_status_msg");
             msg.text("…").css("color", "#666");
@@ -1419,6 +1437,7 @@ $rtTip = function ($text) {
                     format: $("#rec247_format").val(),
                     bitrate: $("#rec247_bitrate").val(),
                     retention_days: $("#rec247_retention").val(),
+                    interval: $("#rec247_interval").val(),
                     copy_folder: $("#rec247_copy_folder").val(),
                     delete_original: $("#rec247_copy_delete_original").is(":checked") ? "true" : "false",
                     csrf_token: $("#csrf").val()
@@ -1427,6 +1446,8 @@ $rtTip = function ($text) {
                     if (resp && resp.ok) {
                         msg.text("✓ Saved.  The playout applies it in the next quiet moment (or at the next track boundary).")
                            .css("color", "#5cb85c");
+                        // RASTATIME 2026-12-17 (§23.170) - from which full hour the new length applies
+                        $("#rec247_interval_note").text(resp.interval_note || "");
                         // RASTATIME 2026-12-06 - the copy task reports within two minutes
                         if (resp.copy_folder !== rt247CopyFolderAtLoad) {
                             rt247CopyFolderAtLoad = resp.copy_folder;

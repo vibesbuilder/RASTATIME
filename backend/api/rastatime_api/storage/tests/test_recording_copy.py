@@ -669,3 +669,79 @@ def test_delete_hands_the_ledger_entry_to_the_condition(folders):
     assert path.exists() and state["waiting"] == 1
     assert seen and seen[0]["verified"] is True
     assert state["ledger"][next(iter(state["ledger"]))]["md5"] == "remembered"
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-17 (§23.170) - pieces of 60 / 30 / 15 / 10 minutes
+# ---------------------------------------------------------------------------
+
+
+def _plan(local_wall, minutes):
+    """One change at ``local_wall`` (a full hour on this machine's clock)."""
+    from rastatime_shared import recording_segments as rs  # noqa: PLC0415
+
+    return (rs.Change(int(local_wall.timestamp()), minutes),)
+
+
+def test_piece_names_and_their_end():
+    plan = _plan(rc.datetime(2026, 11, 14, 9, 0), 15)
+    assert rc.hour_end("2026-11-14 09-45.mp3", plan) == rc.datetime(2026, 11, 14, 10, 0)
+    assert rc.hour_end("2026-11-14 09-15.2.mp3", plan) == rc.datetime(2026, 11, 14, 9, 30)
+    assert rc.hour_end("2026-11-14 09-15.cues.json", plan) == rc.datetime(2026, 11, 14, 9, 30)
+    # before the change: still a full hour
+    assert rc.hour_end("2026-11-14 08-00.mp3", plan) == rc.datetime(2026, 11, 14, 9, 0)
+    # without a plan a "HH-MM" name is a full hour from its start
+    assert rc.hour_end("2026-11-14 09-15.mp3") == rc.datetime(2026, 11, 14, 10, 15)
+    assert rc.hour_end("2026-11-14 09-61.mp3", plan) is None
+    assert rc.hour_finished("2026-11-14 09-45.mp3", rc.datetime(2026, 11, 14, 10, 1, 31), plan)
+    assert not rc.hour_finished("2026-11-14 09-45.mp3", rc.datetime(2026, 11, 14, 10, 1, 0), plan)
+
+
+def test_hourly_copies_finished_pieces_in_order(folders):
+    source, target = folders
+    plan = _plan(rc.datetime(2026, 11, 14, 9, 0), 15)
+    _recording(source, "2026-11-14 09-30.cues.json", age=1500, data=b"{}")
+    _recording(source, "2026-11-14 09-30.mp3", age=1000)
+    _recording(source, "2026-11-14 09-45.mp3", age=300)
+    _recording(source, "2026-11-14 09-45.cues.json", age=300, data=b"{}")
+    _recording(source, "2026-11-14 10-00.mp3", age=20)  # the running piece
+    found = rc.find_candidates(
+        source, SINCE, {}, NOW, lambda _p: False, hourly=True, local_now=LOCAL_NOW, plan=plan
+    )
+    assert [p.name for p in found] == [
+        "2026-11-14 09-30.mp3",
+        "2026-11-14 09-30.cues.json",
+        "2026-11-14 09-45.mp3",
+        "2026-11-14 09-45.cues.json",
+    ]
+    state = _hourly(source, target, plan=plan)
+    assert state["copied_total"] == 4
+    assert not (target / "2026-11-14" / "2026-11-14 10-00.mp3").exists()
+
+
+def test_run_from_settings_reads_the_plan_for_the_247_job(monkeypatch):
+    from rastatime_shared import recording_segments as rs  # noqa: PLC0415
+
+    from rastatime_api.storage import root as storage_root  # noqa: PLC0415
+
+    settings = {
+        rc.HOURLY_JOB.target_key: "T:/copy",
+        rc.HOURLY_JOB.source_key: "S:/247",
+        rc.HOURLY_JOB.since_key: "2026-11-14T00:00:00Z",
+        rs.PLAN_KEY: '[{"from": "2026-11-14T08:00:00Z", "minutes": 10}]',
+    }
+    monkeypatch.setattr(storage_root, "read_setting", lambda key: settings.get(key))
+    monkeypatch.setattr(storage_root, "write_setting", lambda key, value: None)
+    seen = {}
+
+    def fake_run(*args, **kwargs):
+        seen.update(kwargs)
+        return {"ok": True}
+
+    monkeypatch.setattr(rc, "run", fake_run)
+    rc.run_from_settings(lambda _l: None, rc.HOURLY_JOB)
+    assert seen["plan"] == (rs.Change(1794643200, 10),)
+    seen.clear()
+    settings[rc.SHOW_JOB.target_key] = "T:/copy"
+    rc.run_from_settings(lambda _l: None, rc.SHOW_JOB)
+    assert seen["plan"] == ()

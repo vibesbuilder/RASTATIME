@@ -1177,6 +1177,16 @@ class PreferenceController extends Zend_Controller_Action
         if ($retention < 0) {
             $retention = 0;
         }
+        // RASTATIME 2026-12-17 (§23.170) - "Split every" (absent = keep)
+        $interval = $this->_getParam('interval');
+        if ($interval !== null) {
+            $interval = (int) $interval;
+            if (!in_array($interval, Application_Model_Preference::LOCAL_247_INTERVALS, true)) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => _('Split every: choose 60, 30, 15 or 10 minutes.')]);
+
+                return;
+            }
+        }
 
         // A non-empty recording OUTPUT folder is created on demand (unlike
         // the import drop-folder) so the operator can point anywhere
@@ -1234,6 +1244,17 @@ class PreferenceController extends Zend_Controller_Action
         if ($deleteOriginal !== null) {
             Application_Model_Preference::setLocal247RecordingCopyDeleteOriginal($deleteOriginal);
         }
+        $intervalBefore = Application_Model_Preference::getLocal247RecordingInterval();
+        if ($interval !== null && $interval !== $intervalBefore) {
+            Application_Model_Preference::setLocal247RecordingInterval($interval);
+            $pending = Application_Model_Preference::getLocal247RecordingIntervalPending();
+            Logging::info(sprintf(
+                '24/7 Recording split interval: %d min -> %d min from %s',
+                $intervalBefore,
+                $interval,
+                $pending === null ? 'now (no change pending)' : gmdate('Y-m-d H:i', $pending[1]) . ' UTC'
+            ));
+        }
 
         Logging::info(sprintf(
             '24/7 Recording config saved: enabled=%s folder=%s format=%s bitrate=%dk retention=%dd copy=%s delete original=%s',
@@ -1256,6 +1277,8 @@ class PreferenceController extends Zend_Controller_Action
             'restart_required' => true,
             'copy_folder' => Application_Model_Preference::getLocal247RecordingCopyFolder(),
             'delete_original' => Application_Model_Preference::getLocal247RecordingCopyDeleteOriginal(),
+            'interval' => Application_Model_Preference::getLocal247RecordingInterval(),
+            'interval_note' => Application_Model_Preference::getLocal247RecordingIntervalNote(),
         ]);
     }
 

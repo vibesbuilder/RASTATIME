@@ -1,10 +1,15 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.200
+Draft version: 0.201
 Date: 2026-12-17
 
 > **Revision history**
+> - **0.201 (2026-12-17)** - 24/7 recording: *Split every* 60 / 30 / 15 / 10 minutes; pieces
+>   named `<YYYY-MM-DD HH-MM>` after their start, a change takes effect at the first full hour at
+>   least ten minutes ahead (plan in cc_pref `local_247_recording_interval_plan`,
+>   `rastatime_shared.recording_segments`), pushed to Liquidsoap with `var.set` (no restart); cue
+>   writer, copy task and RASTAREWIND export per piece, contract revision g (§23.170).
 > - **0.200 (2026-12-17)** - Show recordings: the file name is a template of blocks under
 >   Settings -> Local Machine -> Show Recording -> File name (show, genre, category, show type,
 >   date and time parts, 12-hour clock, month and weekday names in en/de/fr/es), rendered by the API
@@ -14946,3 +14951,110 @@ the hidden `#csrf` field further down the page existed, so it went out
 without a token.  The first preview now runs on DOM ready (`$(refresh)`);
 a refused token answers with the translated "Session expired - reload
 the page." instead of the code.  The probe checks the message.
+
+### 23.170 24/7 Recording Split Interval (2026-12-17)
+
+**Why.**  Operator wish 2026-12-17: the 24/7 recording started a new
+file only at every full hour, so a show reached the copy folder and the
+catch-up export (RASTAREWIND, §23.151) up to ~65 minutes after it ended.
+The interval becomes a setting - 60, 30, 15 or 10 minutes - and the copy
+task and the export follow it.  Target value 15 minutes (measured over
+1,215 episodes: the wait from the end of a show to the end of its file
+drops from 25.8 min on average / 59 at most to 2.6 / 14).  The default
+stays 60, so nothing changes until the operator switches; with the
+export on, RASTAREWIND confirms contract revision g first.
+
+**Design.**
+- `rastatime_shared.recording_segments` (new, pure functions; PHP twin in
+  `Application_Model_Preference`): the plan of changes in cc_pref
+  `local_247_recording_interval_plan`, a JSON list
+  `[{"from": "<full UTC hour>Z", "minutes": n}]` (no entry = 60).  A
+  choice takes effect at the first full hour at least 600 s after the
+  save (`effective_at`), so no piece is ever cut short - all four
+  lengths divide the hour.  A pending change is replaced by the next
+  choice; choosing the length in force drops it; entries older than 90
+  days go (the one in force stays), at most 50.  `minutes_at(plan, t)`
+  gives the length of the piece containing `t`; every consumer asks it
+  for the start of a piece, so they agree right after a change.
+- Recorder (`liquidsoap_config._render_hourly_recording_block`): three
+  interactive floats `rec247.minutes` (before the last change),
+  `rec247.change_minutes`, `rec247.change_at` (epoch of that change);
+  `rec247_length(t)` (only 60/30/15/10, else 3600),
+  `rec247_start_of(t) = floor(t / l) * l` on the UTC clock; the reopen
+  predicate compares piece starts; `rec247_path` names the file after
+  the start of the piece it opens in (`time.string(time=start,
+  "%H-%M")`), also after a restart in the middle of a piece.  60 minutes
+  gives the old `<HH>-00` names.  The variables are rendered also while
+  the recorder is off (var.set never fails).  The values name the last
+  change, not "the one in force", so they change only when the operator
+  saves - the script switches at `change_at` by itself.
+- No Liquidsoap restart: the plan is NOT part of
+  `read_hourly_recording_config_from_db` (the settings fingerprint);
+  `read_247_interval_plan_from_db` seeds the rendered defaults, and
+  `PlayoutScheduler._sync_247_interval` pushes the values once per
+  refresh when they changed (`LiquidsoapPlayoutEngine.
+  recording_247_interval`: minutes, then change_at, then change_minutes
+  - every state in between is right for the running piece), again after
+  a Liquidsoap restart; a failed push is repeated.  The 600-s lead
+  covers the 120-s refresh.
+- Cue writer: one sidecar per piece (`get_plan` reader; the piece of the
+  mark's instant), base name `HH-MM`; `hour_start` / `hour_start_utc` =
+  start of the piece (names kept for revision f receivers), new key
+  `segment_minutes`; repeated autumn hour and parts as before, per piece.
+- Copy task (`recording_copy`): `HOUR_NAME` with a minute group;
+  `hour_end(name, plan)` = start + `minutes_at`; the plan is read once
+  per run for the 24/7 job.  The cleanup deletes day folders - unchanged.
+- Export (`rewind_export`): `HOUR_FILE` `HH-MM`; `hour_bounds`,
+  `delivered_until` and "finished" per piece; meta file adds
+  `segment_start` / `segment_minutes`; the cue filter keeps
+  `segment_minutes`.  Contract `RASTAREWIND_EXPORT.md` revision g
+  (proposal: sections 2, 4-12).
+- Legacy: Settings -> Local Machine -> 24/7 Recording -> *Split every*
+  (select, tooltip, an orange line "until hh:mm every 60 minutes, from
+  hh:mm every 15" while a change is pending, a hint when the catch-up
+  export is on); saved with the section (`interval`, absent = keep;
+  other values refused).  Two tooltips reworded (pieces, `HH-MM`); 8
+  texts in German, French and Spanish.  Manual RECORD_PER_HOUR (§3.1
+  new, §2/4/4.1/5/6.5/6.6/9) and LOCAL_MACHINE x4; TEST_PLAN A2.41.
+
+**Probe.**  Throw-away Liquidsoap 2.4.6 (own folder, telnet 12999, sine
+source), the rendered block scaled 1 min = 1 s: first open at 13:23:22
+named `13-23-00`; `var.set` 60 -> 15 from 13:24:00 gave `13-24-00`,
+`-15`, `-30`, `-45` of equal size, 15 -> 10 from 13:25:00 gave 10-s
+pieces.  A second run showed that `reopen_delay` is checked before the
+predicate: a boundary inside the delay after an open is not lost but
+late (the file is still named after its piece).  In production the delay
+is 120 s and the shortest piece 600 s, so this only affects a restart in
+the last two minutes before a boundary - known since 2026-11-19
+(BACKLOG), now more frequent with shorter pieces; no audio is lost, the
+cue sidecar's `audio_start_offset` says by how much the next piece
+starts late.
+
+**Rollout.**  PHP is live at once (the setting can be saved and shows
+its note); the Liquidsoap block, the push and the cue writer need a
+RASTATIME-PLAYOUT restart in a quiet window (re-renders and restarts
+Liquidsoap: the block changed); the export needs RASTATIME-WORKER; the
+copy task (Windows task) takes the code at its next run; the texts need
+the Apache restart.  Until the operator switches, the names and
+behaviour stay those of the hourly recorder.
+
+**Risk.**  Medium - the 24/7 recording is the gapless archive.  60
+minutes renders the same rotation and names; the change instant is a
+full hour on every side; an unreadable plan means 60 minutes
+everywhere; unknown lengths fall back to an hour in the script.
+RASTAREWIND must read `HH-MM` pieces and join them (96 seams a day at
+15 minutes); the copy folder gets more files.  Fallback: set *Split
+every* back to 60 (from the next full hour), or tag `live-2026-12-17d`.
+
+**Checks.**  `pytest backend/shared/tests/recording_segments_test.py`
+(15), `backend/playout/tests/test_liquidsoap_config.py` (rendered block,
+plan seeds, stub defines the variables), `test_cue_writer.py` (23: pieces,
+change at a full hour, unreadable plan, parts per piece),
+`test_recording_247_interval.py` (7: push order, once per change,
+repeat after failure and restart), `backend/api/rastatime_api/storage/
+tests/test_recording_copy.py` (39), `tests/unit/worker/
+test_rewind_export.py` (81: piece names, bounds, meta, run with
+`delivered_until`); whole playout suite 1231 passed;
+`php C:/Temp/optd/interval_probe.php` (rolled back: page, the PHP plan
+gives the Python twin's text, save, refusal);
+`python -I C:/Temp/optd/rec247_interval_probe.py main|delay`.

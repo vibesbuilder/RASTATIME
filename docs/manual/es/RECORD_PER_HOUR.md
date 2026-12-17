@@ -8,7 +8,9 @@
 
 La **Grabación 24/7** graba de forma continua todo lo que sale
 al aire — las 24 horas, independientemente de los programas — y
-lo divide en **un archivo por hora de reloj**. Captura los
+lo divide en **un archivo por hora de reloj** - o, desde
+2026-12-17, en tramos de 30, 15 o 10 minutos (**Split every**,
+§3.1). Captura los
 huecos que la grabación por programa se pierde (relleno de
 Auto-DJ, silencios entre programas, contenido no planificado,
 emergencias), lo que la hace la herramienta adecuada para
@@ -29,12 +31,12 @@ vez, en **carpetas separadas**.
 
 | | Por programa | 24/7 |
 |---|---|---|
-| **Alcance** | Un archivo por programa marcado «grabar» | Un archivo por hora de reloj, siempre activo |
+| **Alcance** | Un archivo por programa marcado «grabar» | Un archivo por hora de reloj (o cada 30 / 15 / 10 minutos), siempre activo |
 | **Captura** | Solo mientras un programa grabado está al aire | Todo, 24/7 (incl. huecos, relleno, emergencias) |
 | **Configurado** | Por programa (Calendario) | Una vez (Configuración → Máquina local) |
-| **Nombre de archivo** | `<YYYY-MM-DD HH-MM-SS> - <programa>.<ext>` por defecto, ajustable (desde 2026-12-17) | `<YYYY-MM-DD HH>-00.<ext>` |
+| **Nombre de archivo** | `<YYYY-MM-DD HH-MM-SS> - <programa>.<ext>` por defecto, ajustable (desde 2026-12-17) | `<YYYY-MM-DD HH-MM>.<ext>` (inicio del tramo; `HH-00` con horas en punto) |
 | **Calidad** | MP3 320 kbps fijo | Formato + tasa de bits a elección (predet. 192 kbps MP3) |
-| **Archivos de marcas** | No | Sí (`.cues.json` por hora) |
+| **Archivos de marcas** | No | Sí (`.cues.json` por archivo) |
 
 > **¿Por qué dos grabadores?** El modo por programa da un
 > archivo limpio, titulado por programa, para los programas que
@@ -48,15 +50,16 @@ vez, en **carpetas separadas**.
 
 Un segundo bloque `output.file` de Liquidsoap toma el mismo bus
 de audio interno que alimenta las salidas Icecast públicas, y
-rota a un archivo nuevo en cada cambio de hora:
+rota a un archivo nuevo en cada límite de la duración elegida (cada
+hora en punto, o cada 30 / 15 / 10 minutos según el reloj):
 
 ```liquidsoap
 output.file(
   id="recording_hourly",
-  reopen_when=rec247_reopen,   # verdadero cuando cambia la hora de reloj
+  reopen_when=rec247_reopen,   # verdadero cuando empieza un tramo nuevo
   fallible=true,
   %ffmpeg(format="mp3", %audio(codec="libmp3lame", b="192k")),
-  {rec247_path()},             # <carpeta>/<YYYY-MM-DD>/<YYYY-MM-DD HH>-00.mp3
+  {rec247_path()},             # <carpeta>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.mp3
   bus,
 )
 ```
@@ -83,6 +86,7 @@ sección justo encima de «Show Recording Folder»):
 | **Folder path** | Ruta absoluta en esta máquina — creada al guardar si no existe. Dentro o fuera del árbol del proyecto (p. ej. `C:\rastatime\recordings-247` o `D:\rec247`). Manténgala **separada** de la Show Recording Folder. |
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Predet. **MP3**. |
 | **Bitrate** | 96–320 kbps. Predet. **192** (calidad de archivo, ~la mitad del disco de 320). |
+| **Split every** | *(desde 2026-12-17)* 60 / 30 / 15 / 10 minutos - cada cuánto empieza un archivo nuevo. Predet. **60**. Surte efecto sin reinicio, véase [§3.1](#31-split-every-desde-2026-12-17). |
 | **Delete after (days)** | Ventana de limpieza automática. `0` = conservar para siempre. |
 | **Copy finished hours to** | *(desde 2026-12-06)* Segunda carpeta que recibe una copia de cada hora terminada, véase [§6.5](#65-copiar-las-horas-terminadas-a-una-segunda-carpeta-desde-2026-12-06). Vacío = desactivado. No hace falta reiniciar el playout. |
 | **Delete the original after the copy** | *(desde 2026-12-06)* Desactivado por defecto; elimina una hora de la carpeta 24/7 en cuanto su copia está verificada, véase [§6.5](#65-copiar-las-horas-terminadas-a-una-segunda-carpeta-desde-2026-12-06). |
@@ -97,26 +101,74 @@ se lo recuerda.
 > `rastatime.liq`; el demonio de limpieza y el escritor de
 > marcas también las leen.
 
+### 3.1 Split every *(desde 2026-12-17)*
+
+**Split every** fija cuánto dura un archivo de la grabación 24/7:
+**60 minutos** (por defecto, un archivo por hora de reloj como
+antes), **30**, **15** o **10 minutos**.  Los archivos empiezan
+siempre según el reloj - con 15 minutos a las 14:00, 14:15, 14:30 y
+14:45 - y llevan el nombre de su inicio: `2026-12-17 14-15.mp3`.  Con
+60 minutos los nombres siguen siendo `HH-00` como antes.
+
+Para qué sirven tramos más cortos: la
+[carpeta de copia](#65-copiar-las-horas-terminadas-a-una-segunda-carpeta-desde-2026-12-06)
+y la [exportación para escuchar más tarde](#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06)
+solo toman un archivo cuando está terminado.  Con 60 minutos, un
+programa que termina a las 14:07 espera al final del archivo de las
+14:00, a las 15:00; con 15 minutos, solo hasta las 14:15.  Medido
+sobre los programas de un mes, la espera desde el final de un
+programa hasta el final de su archivo es de media 26 minutos con 60,
+10 con 30, menos de 3 con 15 y 2 con 10 minutos (como mucho 59 / 29 /
+14 / 9), más los pocos minutos que necesitan la copia o la
+exportación.
+
+Un cambio **nunca recorta un archivo**: se aplica desde la primera
+hora en punto al menos diez minutos después de pulsar **Save**
+(guardado a las 14:52: desde las 16:00; a las 14:49: desde las
+15:00).  Hasta entonces, la línea bajo el campo indica en naranja qué
+duración vale hasta cuándo.  **No hace falta reiniciar** - el playout
+pasa la nueva duración al grabador en su próxima actualización, y el
+grabador cambia por sí mismo a esa hora en punto.  Guardar de nuevo la
+duración vigente anula un cambio que aún no ha empezado.
+
+A tener en cuenta:
+
+- Tramos más cortos significan más archivos: 24 al día con 60
+  minutos, 48 con 30, 96 con 15 y 144 con 10 (cada uno con su archivo
+  de marcas si algo empezó o terminó en él).  El espacio en disco es
+  el mismo.
+- La limpieza (§6) borra carpetas de día enteras y no se ve afectada.
+- Con la exportación para escuchar más tarde activada, RASTAREWIND
+  recibe tramos con el nombre `HH-MM` y debe unirlos sin cortes; la
+  página muestra un aviso.  **Acuerde una duración inferior a 60
+  minutos con el equipo de RASTAREWIND antes de cambiar** (interfaz
+  revisión g, véase §6.6).
+
 ---
 
 ## 4. Dónde viven las grabaciones
 
 ```
-   <carpeta>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.<ext>
-   <carpeta>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.cues.json
+   <carpeta>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.<ext>
+   <carpeta>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.cues.json
 ```
 
-Ejemplo (carpeta `C:\rastatime\recordings-247`, MP3):
+Ejemplo (carpeta `C:\rastatime\recordings-247`, MP3, **Split every**
+60 minutos):
 
 ```
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.mp3
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.cues.json
 ```
 
+Con 15 minutos, la hora desde las 14:00 son cuatro archivos,
+`2026-06-05 14-00`, `14-15`, `14-30` y `14-45`.
+
 Las horas son el **reloj local del ordenador del estudio**,
 para que el nombre del archivo coincida con lo que estaba al
-aire. Los archivos rotan en la hora en punto; la transición es
-sin cortes (ningún hueco audible entre horas).
+aire; un nombre es el inicio de su archivo.  Los archivos rotan en
+cada límite; la transición es sin cortes (ningún hueco audible entre
+archivos).
 
 ### 4.1 Archivos de marcas (cue sidecars)
 
@@ -143,12 +195,15 @@ programa o pista:
 ```
 
 `t` es el desplazamiento **en segundos desde el inicio de la
-hora**. `kind` es `track` / `show` / `webstream` / `linein`;
-`event` es `start` / `end`. Los límites de programa se deducen
-de un cambio de programa, así que cubren todo programa con
-contenido. Una pista que cruza el cambio de hora tiene su
-`start` en el archivo de marcas de la hora anterior y su `end`
-en el nuevo.
+hora** - más exactamente desde el inicio del archivo: con **Split
+every** por debajo de 60 minutos, `hour_start` es el inicio del tramo
+(14:15:00, la clave conserva su nombre) y el archivo de marcas lleva
+además `segment_minutes` (15).  `kind` es `track` / `show` /
+`webstream` / `linein`; `event` es `start` / `end`. Los límites de
+programa se deducen de un cambio de programa, así que cubren todo
+programa con contenido. Una pista que cruza un límite tiene su
+`start` en el archivo de marcas del archivo anterior y su `end` en
+el nuevo.
 
 Desde el 16/09/2026 el archivo de marcas anota también cuándo se
 creó el archivo de audio de la hora: `audio_start` (hora local) y
@@ -196,7 +251,8 @@ playout** para que regenere el script:
 
 La excepción es el valor **Delete after (days)**: el demonio de
 limpieza lo relee en cada ciclo, así que un cambio solo de la
-retención surte efecto en menos de una hora sin reinicio.
+retención surte efecto en menos de una hora sin reinicio.  **Split
+every** tampoco necesita reinicio (§3.1).
 
 > **Reversión.** Desmarque Enable, guarde y reinicie — el
 > bloque grabador ya no se renderiza y el flujo se comporta
@@ -223,7 +279,8 @@ archivo nunca se ven afectados. `0` desactiva la limpieza
 
 **Copy finished hours to** indica una segunda carpeta, normalmente
 en una unidad de red.  Unos dos minutos después de que termine una
-hora, su archivo de audio (más una segunda parte `… .2.<ext>` si el
+hora - o un tramo más corto, véase **Split every** (§3.1) -, su
+archivo de audio (más una segunda parte `… .2.<ext>` si el
 grabador la empezó) y su archivo de marcas aparecen allí:
 
 - en la misma carpeta del día que en la carpeta 24/7
@@ -278,13 +335,18 @@ los originales eliminados.
 RASTAREWIND es un reproductor de escucha diferida («volver a escuchar»)
 en un servidor propio.  Configuración → Máquina local →
 **Catch-up Export (RASTAREWIND)** le envía por SFTP cada hora terminada
-de la grabación 24/7.  El envío empieza unos dos minutos después de que
-termine la hora; con la transferencia, la hora suele estar completa en
-el servidor unos cinco minutos después de su final.  Lo que se envía:
+de la grabación 24/7 - cada tramo terminado si **Split every** (§3.1)
+es inferior a 60 minutos.  El envío empieza unos dos minutos después
+de que termine el archivo; con la transferencia, suele estar completo
+en el servidor unos cinco minutos después de su final.  Lo que se
+envía:
 
-- el archivo o los archivos de audio de la hora, sin cambios;
+- el archivo o los archivos de audio de la hora o del tramo, sin
+  cambios;
 - un archivo meta por cada archivo de audio (`<nombre>.meta.json`:
-  tamaño, suma de comprobación SHA-256, hora de inicio y de fin);
+  tamaño, suma de comprobación SHA-256, hora de inicio y de fin;
+  *desde 2026-12-17* también el inicio y la duración de su tramo,
+  `segment_start` y `segment_minutes`);
 - el archivo de marcas, reducido: sin direcciones de stream ni nombres
   de line-in;
 - un extracto de datos `rastatime-export.json` con el nombre de la
@@ -413,6 +475,11 @@ cifras (véase [Analytics](./ANALYTICS.md) § 8).
   datos.  Un cambio de servidor, puerto, nombre de usuario o carpeta de
   entrada cuenta como un destino nuevo: se vuelve a enviar toda la
   ventana.
+- **Split every** por debajo de 60 minutos cambia lo que recibe
+  RASTAREWIND: tramos con el nombre `<YYYY-MM-DD HH-MM>` en lugar de
+  horas (interfaz revisión g).  Acuérdelo antes con el equipo de
+  RASTAREWIND; el cambio en sí se aplica en una hora en punto, ningún
+  tramo se recorta.
 - Una hora en la que nada empezó ni terminó (un programa o stream que
   la ocupa entera) no tiene archivo de marcas; es normal, el extracto
   de datos la cubre igualmente.  *Desde 2026-12-11*, el extracto de
@@ -467,8 +534,20 @@ archivos de marcas son diminutos (unos pocos KB por hora).
 
 El grabador arranca cuando activa + reinicia, normalmente a
 mitad de hora — así que el primer archivo cubre solo el resto
-de esa hora. Cada archivo siguiente es una hora de reloj
-completa.
+de esa hora (o de ese tramo). Cada archivo siguiente es una hora de
+reloj completa (o un tramo completo de la duración fijada en
+**Split every**).
+
+### «Tras un reinicio, un archivo se pasa uno o dos minutos de su final»
+
+Después de abrir un archivo, el grabador no empieza otro durante dos
+minutos.  Si el playout reinicia Liquidsoap menos de dos minutos
+antes de un límite, el archivo anterior al límite sigue por eso hasta
+dos minutos más, y el siguiente empieza otro tanto más tarde (su
+archivo de marcas indica cuánto: `audio_start_offset`).  No se pierde
+audio y los nombres son correctos.  Con tramos más cortos ocurre más a
+menudo (un reinicio en los dos últimos minutos de un tramo de 15
+minutos en lugar de una hora).
 
 ### «Una hora salió unos minutos corta, ¿es un fallo?»
 
@@ -496,7 +575,8 @@ no tener su propia marca.)
 
 Sí — cámbielo en Configuración y reinicie el servicio de
 playout. Los archivos existentes conservan su formato original;
-las horas nuevas usan el nuevo ajuste.
+las horas nuevas usan el nuevo ajuste.  **Split every** funciona sin
+reinicio y a partir de una hora en punto (§3.1).
 
 ---
 

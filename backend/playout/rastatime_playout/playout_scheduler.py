@@ -39,6 +39,7 @@ from typing import Optional
 
 import requests
 from rastatime_api_client.v2 import ApiClient
+from rastatime_shared import recording_segments
 
 from . import liquidsoap_health
 from .config import CACHE_DIR
@@ -485,6 +486,11 @@ class PlayoutScheduler:
         # refresh and pushed over telnet only when they changed; bus_show
         # follows the show on air (see _sync_icy_metadata).
         self._read_icy_preferences = read_icy_preferences
+        # RASTATIME 2026-12-17 (§23.170) - piece length of the 24/7 recorder:
+        # the stored plan (text) is read every refresh and pushed with
+        # var.set only when the values changed (set_247_interval_reader).
+        self._rec247_plan_reader: Optional[Callable[[], str]] = None
+        self._rec247_pushed: Optional[tuple[float, float, float]] = None
         # RASTATIME 2026-09-28 - TuneIn now-playing pushes (title/artist at
         # every start, show name for live inputs, keep-alive every refresh).
         self._tunein = tunein
@@ -628,6 +634,8 @@ class PlayoutScheduler:
 
         # RASTATIME 2026-09-13 - ICY metadata settings + show on air.
         self._sync_icy_metadata(events, now)
+        # RASTATIME 2026-12-17 (§23.170) - piece length of the 24/7 recorder
+        self._sync_247_interval()
         t_icy = time.monotonic()
         # RASTATIME 2026-09-16 - the library root is a setting; follow it.
         self._refresh_storage_root()
@@ -1426,6 +1434,8 @@ class PlayoutScheduler:
         # this reset a Liquidsoap restart left Live Text off until the next
         # PLAYOUT restart (2026-11-10, file stale since 2026-11-09 14:07).
         self._live_text_pushed = None
+        # the 24/7 piece length starts at the rendered values (§23.170)
+        self._rec247_pushed = None
         return True, None
 
     def _retry_initial_liquidsoap_state(
@@ -4856,6 +4866,36 @@ class PlayoutScheduler:
     # ------------------------------------------------------------------
     # Source switcher (MASTER > SHOW > SCHEDULED)
     # ------------------------------------------------------------------
+
+    def set_247_interval_reader(self, reader: Callable[[], str]) -> None:
+        """
+        RASTATIME 2026-12-17 (§23.170) - wire the reader of the stored
+        24/7 interval plan (``read_247_interval_plan_from_db``).  Called once
+        from __main__; without it the recorder keeps its rendered length.
+        """
+        self._rec247_plan_reader = reader
+
+    def _sync_247_interval(self) -> None:
+        """
+        Once per refresh: push the 24/7 piece length to Liquidsoap when the
+        plan changed (``rastatime_shared.recording_segments``).  The values
+        name the last change, so they stay the same as time passes; a push
+        that failed is repeated on the next refresh.  A change takes effect
+        at least ten minutes after the save, so the 120 s refresh (sooner
+        after a save) reaches the script in time.
+        """
+        reader = getattr(self, "_rec247_plan_reader", None)
+        if reader is None or not hasattr(self._engine, "recording_247_interval"):
+            return
+        try:
+            values = recording_segments.liquidsoap_values(recording_segments.parse_plan(reader()))
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("24/7 piece length could not be read: %s", exc)
+            return
+        if values == getattr(self, "_rec247_pushed", None):
+            return
+        if self._engine.recording_247_interval(*values):
+            self._rec247_pushed = values
 
     def set_cue_writer(self, cue_writer) -> None:
         """

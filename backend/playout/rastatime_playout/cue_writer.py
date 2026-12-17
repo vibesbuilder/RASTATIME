@@ -67,6 +67,18 @@ the audio files created in its own hour.  A restart inside a normal hour
 still adds a part to the same sidecar (same UTC hour).  ``now_fn`` may
 return an aware datetime (its offset is used) or a naive local one (the
 platform's offset for that instant, honouring ``fold``).
+
+RASTATIME 2026-12-17 (§23.170) - pieces instead of hours.  The recorder
+starts a new file every 60, 30, 15 or 10 minutes (Settings -> Local
+Machine -> 24/7 Recording -> Split every), named ``<YYYY-MM-DD HH-MM>``
+after the start of the piece; the sidecar follows: one per piece,
+``hour_start`` / ``hour_start_utc`` are the start of the piece (the key
+names stay for the receivers of contract revision f), ``t`` counts from
+it, and ``segment_minutes`` says how long the piece is.  The length comes
+from the stored plan (``get_plan``, ``rastatime_shared.recording_segments``)
+at the instant of the mark - the same rule the recorder follows, so a
+change at a full hour lands in the same piece on both sides.  Without a
+plan reader the pieces are full hours, as before.
 """
 
 from __future__ import annotations
@@ -79,6 +91,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Optional
+
+from rastatime_shared import recording_segments
 
 # a part created up to this long before its hour still belongs to the hour
 # (the recorder reopens on the boundary, the file system rounds)
@@ -106,6 +120,9 @@ class CueWriter:
         change is picked up without a restart.
     now_fn:
         Injectable local-wall-clock provider (for tests).
+    get_plan:
+        RASTATIME 2026-12-17 (§23.170) - callable returning the stored plan
+        of the piece length (text); None = full hours.  Read per mark.
     """
 
     def __init__(
@@ -113,9 +130,11 @@ class CueWriter:
         get_config: Callable[[], dict],
         *,
         now_fn: Callable[[], datetime] = datetime.now,
+        get_plan: Optional[Callable[[], str]] = None,
     ) -> None:
         self._get_config = get_config
         self._now_fn = now_fn
+        self._get_plan = get_plan
         self._lock = threading.Lock()
         self._last_show: Optional[str] = None
 
@@ -174,24 +193,37 @@ class CueWriter:
             return None
         return cfg
 
+    def _minutes(self, aware: datetime) -> int:
+        """Length of the piece the instant ``aware`` falls into (§23.170)."""
+        if self._get_plan is None:
+            return recording_segments.DEFAULT_MINUTES
+        try:
+            plan = recording_segments.parse_plan(self._get_plan())
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("CueWriter: piece length unreadable, full hours: %s", exc)
+            plan = ()
+        return recording_segments.minutes_at(plan, aware.timestamp())
+
     def _append_many(self, cfg: dict, now: datetime, marks: list[dict]) -> None:
         # wall clock (naive, what the recorder names files by) and the real
-        # instant (aware) side by side
+        # instant (aware) side by side; "hour_start" is the start of the
+        # piece (§23.170 - a full hour unless Split every is shorter)
         aware = now if now.tzinfo is not None else now.astimezone()
         wall = aware.replace(tzinfo=None)
-        hour_start = wall.replace(minute=0, second=0, microsecond=0)
+        minutes = self._minutes(aware)
+        hour_start = recording_segments.wall_segment_start(wall, minutes)
         hour_start_utc = hour_start.replace(tzinfo=aware.tzinfo).astimezone(UTC)
         utc_offset = aware.utcoffset() or timedelta(0)
         offset = round((wall - hour_start).total_seconds(), 2)
         day = wall.strftime("%Y-%m-%d")
-        hour = wall.strftime("%H")
         ext = str(cfg.get("format") or "mp3").lower()
-        base = f"{day} {hour}-00"
+        base = recording_segments.base_name(hour_start)
         day_dir = Path(cfg["folder"]) / day
 
         sidecar, data, sibling_utc = self._sidecar_for(
             day_dir, base, ext, hour_start, hour_start_utc, utc_offset
         )
+        data.setdefault("segment_minutes", minutes)
         self._note_audio_files(
             data,
             day_dir,

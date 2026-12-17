@@ -729,6 +729,16 @@ section. Keep it **separate** from the Show Recording Folder so
 the retention cleanup never touches per-show files. The folder
 is created automatically on save if it does not yet exist.
 
+**Split every** *(since 2026-12-17)*: 60 (default), 30, 15 or 10
+minutes - how long one file is.  Files begin on the clock (14:00,
+14:15, ...) and are named after their start, `<YYYY-MM-DD HH-MM>`.
+A change takes effect at the first full hour at least ten minutes
+after saving (the line under the field says from when) and needs no
+restart.  Shorter pieces reach the copy folder and the catch-up
+export sooner after a show ends; with the export on, agree a length
+below 60 minutes with the RASTAREWIND side first.  Details in
+[24/7 Recording, section 3.1](./RECORD_PER_HOUR.md#31-split-every-since-2026-12-17).
+
 **Copy finished hours to** *(since 2026-12-06)*: a second folder,
 typically on a network drive, into which every finished hour (audio
 and cue sidecar) is copied once, about two minutes after the hour -
@@ -767,7 +777,8 @@ it into the Local Import Folder.
 > recorder settings are baked into the Liquidsoap script at
 > startup, so after changing them, restart **RASTATIME-PLAYOUT**
 > (the Save dialog reminds you). Only the 24/7
-> **Delete after (days)** value takes effect without a restart.
+> **Delete after (days)** and **Split every** values take effect
+> without a restart.
 
 ---
 

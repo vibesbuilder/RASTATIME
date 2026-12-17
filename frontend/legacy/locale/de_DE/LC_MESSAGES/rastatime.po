@@ -5581,8 +5581,8 @@ msgid "24/7 Recording"
 msgstr "24/7-Aufnahme"
 
 #: RASTATIME 2026-10-03 Local Machine page (preference/local-machine.phtml)
-msgid "Continuous around-the-clock recording of the on-air output, one file per clock hour, independent of shows — it captures everything aired (filler, silence, unscheduled content, emergencies) for compliance, catch-up and emergency backup.  Files are written as <YYYY-MM-DD>/<YYYY-MM-DD HH>-00.<ext> under a per-day subfolder."
-msgstr "Durchgehende Aufnahme des Sendesignals rund um die Uhr, eine Datei pro Uhr-Stunde, unabhängig von Sendungen — sie erfasst alles Gesendete (Filler, Stille, Ungeplantes, Notfälle) für Nachweispflicht, Nachhören und Notfall-Backup.  Dateien werden als <YYYY-MM-DD>/<YYYY-MM-DD HH>-00.<ext> in einem Unterordner pro Tag geschrieben."
+msgid "Continuous around-the-clock recording of the on-air output, one file per piece of 60, 30, 15 or 10 minutes (\"Split every\"), independent of shows — it captures everything aired (filler, silence, unscheduled content, emergencies) for compliance, catch-up and emergency backup.  Files are written as <YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.<ext> under a per-day subfolder, named after the start of the piece."
+msgstr "Durchgehende Aufnahme des Sendesignals rund um die Uhr, eine Datei pro Stück von 60, 30, 15 oder 10 Minuten („Neue Datei alle“), unabhängig von Sendungen — sie erfasst alles Gesendete (Filler, Stille, Ungeplantes, Notfälle) für Nachweispflicht, Nachhören und Notfall-Backup.  Dateien werden als <YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.<ext> in einem Unterordner pro Tag geschrieben, benannt nach dem Beginn des Stücks."
 
 #: RASTATIME 2026-10-03 Local Machine page (preference/local-machine.phtml)
 msgid "Record 24/7"
@@ -9536,8 +9536,8 @@ msgid "Delete the original after the copy"
 msgstr "Original nach dem Kopieren löschen"
 
 #: RASTATIME 2026-12-06 24/7 copy and delete the original
-msgid "Finished hours of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH>-00.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each hour is copied once, within about two minutes after it ended, and only hours finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off."
-msgstr "Fertige Stunden der 24/7-Aufnahme werden zusätzlich in diesen Ordner kopiert - in ihren Tagesunterordner, zusammen mit ihrer Cue-Datei (<YYYY-MM-DD HH>-00.cues.json) -, üblicherweise ein Ordner auf einem Netzlaufwerk.  Geben Sie den Netzwerkpfad an (\\\\server\\share\\folder): Ein verbundener Laufwerksbuchstabe ist für die Kopier-Aufgabe nicht sichtbar.  Jede Stunde wird einmal kopiert, etwa zwei Minuten nach ihrem Ende, und nur Stunden, die nach dem Setzen des Ordners fertig wurden; dort wird nie etwas gelöscht oder überschrieben (\"Löschen nach (Tagen)\" gilt nur für den Aufnahmeordner).  Benötigt die Windows-Aufgabe RASTATIME-RecordingCopy (siehe Handbuch).  Leer = aus."
+msgid "Finished pieces of the 24/7 recording are also copied into this folder - in their per-day subfolder, together with their cue file (<YYYY-MM-DD HH-MM>.cues.json) - typically a folder on a network drive.  Enter the network path (\\\\server\\share\\folder): a mapped drive letter is not visible to the copy task.  Each piece is copied once, within about two minutes after it ended, and only pieces finished after you set the folder; nothing is ever deleted or overwritten there (\"Delete after (days)\" applies to the recording folder only).  Needs the Windows task RASTATIME-RecordingCopy (see the manual).  Empty = off."
+msgstr "Fertige Stücke der 24/7-Aufnahme werden zusätzlich in diesen Ordner kopiert - in ihren Tagesunterordner, zusammen mit ihrer Cue-Datei (<YYYY-MM-DD HH-MM>.cues.json) -, üblicherweise ein Ordner auf einem Netzlaufwerk.  Geben Sie den Netzwerkpfad an (\\\\server\\share\\folder): Ein verbundener Laufwerksbuchstabe ist für die Kopier-Aufgabe nicht sichtbar.  Jedes Stück wird einmal kopiert, etwa zwei Minuten nach seinem Ende, und nur Stücke, die nach dem Setzen des Ordners fertig wurden; dort wird nie etwas gelöscht oder überschrieben (\"Löschen nach (Tagen)\" gilt nur für den Aufnahmeordner).  Benötigt die Windows-Aufgabe RASTATIME-RecordingCopy (siehe Handbuch).  Leer = aus."
 
 #: RASTATIME 2026-12-06 24/7 copy and delete the original
 msgid "Removes an hour (audio and cue file) from the 24/7 folder once its copy in the folder above has been read back and found identical (checksum), at the earliest ten minutes after the hour ended.  A file that changed after the copy is never deleted, nor one copied before this option existed.  Recordings are not part of the backup: with this on, the copy is the only file left.  Off by default."
@@ -12385,3 +12385,29 @@ msgstr "Uhrzeit"
 #: application/views/scripts/preference/local-machine.phtml
 msgid "Time, complete"
 msgstr "Uhrzeit komplett"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Split every"
+msgstr "Neue Datei alle"
+
+#: application/views/scripts/preference/local-machine.phtml
+#, php-format
+msgid "%d minutes"
+msgstr "%d Minuten"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "How often the 24/7 recording starts a new file: every 60, 30, 15 or 10 minutes, on the clock (14:00, 14:15, 14:30 ...).  A file is named after its start, <YYYY-MM-DD HH-MM>.  A change takes effect at the first full hour at least ten minutes after saving, so no file is cut short; no restart is needed.  Shorter pieces reach the copy folder and the catch-up export sooner after a show ends."
+msgstr "Wie oft die 24/7-Aufnahme eine neue Datei beginnt: alle 60, 30, 15 oder 10 Minuten, nach der Uhr (14:00, 14:15, 14:30 ...).  Eine Datei heißt nach ihrem Beginn, <YYYY-MM-DD HH-MM>.  Eine Änderung gilt ab der ersten vollen Stunde, die mindestens zehn Minuten nach dem Speichern liegt, damit keine Datei gekürzt wird; ein Neustart ist nicht nötig.  Kürzere Stücke kommen nach dem Ende einer Sendung früher im Kopierordner und beim Nachhör-Export an."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "The catch-up export follows: each piece goes to RASTAREWIND about two minutes after it ends.  Pieces shorter than 60 minutes are named <YYYY-MM-DD HH-MM> - agree on them with the RASTAREWIND side before you switch."
+msgstr "Der Nachhör-Export folgt: Jedes Stück geht etwa zwei Minuten nach seinem Ende an RASTAREWIND.  Stücke unter 60 Minuten heißen <YYYY-MM-DD HH-MM> - stimmen Sie das vor dem Umstellen mit der RASTAREWIND-Seite ab."
+
+#: application/models/Preference.php
+#, php-format
+msgid "Until %1$s the recording is split every %2$d minutes, from %1$s on every %3$d minutes (the first full hour at least ten minutes after saving, so no file is cut short)."
+msgstr "Bis %1$s wird die Aufnahme alle %2$d Minuten geteilt, ab %1$s alle %3$d Minuten (die erste volle Stunde mindestens zehn Minuten nach dem Speichern, damit keine Datei gekürzt wird)."
+
+#: application/controllers/PreferenceController.php
+msgid "Split every: choose 60, 30, 15 or 10 minutes."
+msgstr "Neue Datei alle: wählen Sie 60, 30, 15 oder 10 Minuten."

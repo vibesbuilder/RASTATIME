@@ -422,9 +422,14 @@ def test_hourly_enabled_basic_shape():
     )
     assert 'id="recording_hourly"' in out
     assert "reopen_when=rec247_reopen" in out
-    # seg seeded with the CURRENT hour (not -1) so there is no spurious
-    # reopen at boot that would split the first hour into two files.
-    assert "rec247_seg = ref(int(time() / 3600.))" in out
+    # seg seeded with the CURRENT piece (not -1) so there is no spurious
+    # reopen at boot that would split the first piece into two files.
+    assert "rec247_seg = ref(rec247_start_of(time()))" in out
+    # §23.170: no plan = full hours; named after the start of the piece
+    assert 'rec247_minutes = interactive.float("rec247.minutes", 60.0)' in out
+    assert 'rec247_change_at = interactive.float("rec247.change_at", 0.0)' in out
+    assert '  hm  = time.string(time=start, "%H-%M")\n' in out
+    assert '#{day} #{hm}"' in out
     # default 192 kbps MP3 (operator-chosen archive default).
     assert 'codec="libmp3lame"' in out
     assert 'b="192k"' in out
@@ -438,6 +443,36 @@ def test_hourly_enabled_basic_shape():
     assert "append=true" not in out
     assert "while file.exists(candidate(n())) do n := n() + 1 end" in out
     assert 'else "#{base}.#{n}.mp3" end' in out
+
+
+def test_hourly_piece_length_comes_from_the_last_change():
+    """§23.170 - the plan seeds the three interactive floats (last change)."""
+    plan = (
+        '[{"from": "2026-12-17T14:00:00Z", "minutes": 30},'
+        ' {"from": "2026-12-17T15:00:00Z", "minutes": 15}]'
+    )
+    out = lc._render_hourly_recording_block(enabled=True, folder="C:/r/247", plan=plan)
+    assert 'interactive.float("rec247.minutes", 30.0)' in out
+    assert 'interactive.float("rec247.change_minutes", 15.0)' in out
+    assert 'interactive.float("rec247.change_at", 1797519600.0)' in out
+    # the script switches at change_at by itself, and only to a known length
+    assert "if rec247_change_at() > 0. and t >= rec247_change_at() then" in out
+    assert "if m == 60. or m == 30. or m == 15. or m == 10. then m * 60. else 3600. end" in out
+    assert "floor(t / l) * l" in out
+
+
+def test_hourly_disabled_still_defines_the_piece_variables():
+    """var.set from the scheduler must not fail while the recorder is off."""
+    out = lc._render_hourly_recording_block(enabled=False, folder="")
+    assert 'id="recording_hourly"' not in out
+    assert 'interactive.float("rec247.minutes", 60.0)' in out
+    assert 'interactive.float("rec247.change_minutes", 0.0)' in out
+
+
+def test_hourly_bad_plan_is_full_hours():
+    out = lc._render_hourly_recording_block(enabled=True, folder="C:/r/247", plan="{nonsense")
+    assert 'interactive.float("rec247.minutes", 60.0)' in out
+    assert 'interactive.float("rec247.change_at", 0.0)' in out
 
 
 def test_hourly_folder_backslashes_normalised_to_forward():

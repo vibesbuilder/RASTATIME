@@ -8,7 +8,8 @@
 
 Die **24/7-Aufnahme** zeichnet rund um die Uhr alles auf, was
 auf Sendung geht — unabhängig von Sendungen — und teilt es in
-**eine Datei pro Uhr-Stunde**. Sie erfasst die Lücken, die die
+**eine Datei pro Uhr-Stunde** - oder, seit 2026-12-17, in Stücke von
+30, 15 oder 10 Minuten (**Split every**, §3.1). Sie erfasst die Lücken, die die
 Aufnahme pro Sendung verpasst (Auto-DJ-Füller, Stille zwischen
 Sendungen, ungeplante Inhalte, Notfälle) und ist damit das
 richtige Werkzeug für **Compliance-Archive, Nachhören/Catchup
@@ -28,12 +29,12 @@ laufen — in **getrennte Ordner**.
 
 | | Aufnahme pro Sendung | 24/7-Aufnahme |
 |---|---|---|
-| **Umfang** | Eine Datei je als „Aufnahme" markierter Sendung | Eine Datei pro Uhr-Stunde, immer an |
+| **Umfang** | Eine Datei je als „Aufnahme" markierter Sendung | Eine Datei pro Uhr-Stunde (oder je 30 / 15 / 10 Minuten), immer an |
 | **Erfasst** | Nur während eine aufgenommene Sendung läuft | Alles, 24/7 (inkl. Lücken, Füller, Notfälle) |
 | **Konfiguriert** | Pro Sendung (Kalender) | Einmalig (Einstellungen → Lokale Maschine) |
-| **Dateiname** | `<YYYY-MM-DD HH-MM-SS> - <Sendung>.<ext>` als Vorgabe, einstellbar (seit 2026-12-17) | `<YYYY-MM-DD HH>-00.<ext>` |
+| **Dateiname** | `<YYYY-MM-DD HH-MM-SS> - <Sendung>.<ext>` als Vorgabe, einstellbar (seit 2026-12-17) | `<YYYY-MM-DD HH-MM>.<ext>` (Beginn des Stücks; `HH-00` bei vollen Stunden) |
 | **Qualität** | Fix 320 kbps MP3 | Format + Bitrate wählbar (Default 192 kbps MP3) |
-| **Cue-Sidecars** | Nein | Ja (`.cues.json` pro Stunde) |
+| **Cue-Sidecars** | Nein | Ja (`.cues.json` pro Datei) |
 
 > **Warum zwei Recorder?** Die Sendungs-Aufnahme liefert eine
 > saubere, mit Sendungstitel benannte Datei für die Sendungen,
@@ -47,16 +48,17 @@ laufen — in **getrennte Ordner**.
 
 Ein zweiter Liquidsoap-`output.file`-Block greift denselben
 internen Audio-Bus ab, der auch die öffentlichen Icecast-
-Outputs speist, und rotiert zur vollen Stunde in eine neue
-Datei:
+Outputs speist, und rotiert an jeder Grenze der gewählten Länge
+in eine neue Datei (jede volle Stunde oder alle 30 / 15 / 10
+Minuten nach der Uhr):
 
 ```liquidsoap
 output.file(
   id="recording_hourly",
-  reopen_when=rec247_reopen,   # wahr, wenn die Wanduhr-Stunde wechselt
+  reopen_when=rec247_reopen,   # wahr, wenn ein neues Stück beginnt
   fallible=true,
   %ffmpeg(format="mp3", %audio(codec="libmp3lame", b="192k")),
-  {rec247_path()},             # <Ordner>/<YYYY-MM-DD>/<YYYY-MM-DD HH>-00.mp3
+  {rec247_path()},             # <Ordner>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.mp3
   bus,
 )
 ```
@@ -83,6 +85,7 @@ er ein No-Op-Kommentar und der Live-Stream bleibt unberührt.
 | **Folder path** | Absoluter Pfad auf dieser Maschine — wird beim Speichern angelegt, falls nicht vorhanden. Innerhalb oder außerhalb des Projektordners (z.B. `C:\rastatime\recordings-247` oder `D:\rec247`). Halten Sie ihn **getrennt** vom Show Recording Folder. |
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Default **MP3**. |
 | **Bitrate** | 96–320 kbps. Default **192** (archiv-tauglich, ~halber Platzbedarf von 320). |
+| **Split every** | *(seit 2026-12-17)* 60 / 30 / 15 / 10 Minuten - wie oft eine neue Datei beginnt. Standard **60**. Wirkt ohne Neustart, siehe [§3.1](#31-split-every-seit-2026-12-17). |
 | **Delete after (days)** | Automatisches Aufräum-Fenster. `0` = ewig behalten. |
 | **Copy finished hours to** | *(seit 2026-12-06)* Zweiter Ordner, der eine Kopie jeder fertigen Stunde erhält, siehe [§6.5](#65-fertige-stunden-in-einen-zweiten-ordner-kopieren-seit-2026-12-06). Leer = aus. Kein Playout-Neustart nötig. |
 | **Delete the original after the copy** | *(seit 2026-12-06)* Standardmäßig aus; entfernt eine Stunde aus dem 24/7-Ordner, sobald ihre Kopie geprüft ist, siehe [§6.5](#65-fertige-stunden-in-einen-zweiten-ordner-kopieren-seit-2026-12-06). |
@@ -97,26 +100,73 @@ Die Statuszeile erinnert daran.
 > gerendert; der Aufräum-Daemon und der Cue-Writer lesen sie
 > ebenfalls.
 
+### 3.1 Split every *(seit 2026-12-17)*
+
+**Split every** legt fest, wie lang eine Datei der 24/7-Aufnahme
+ist: **60 Minuten** (Standard, wie bisher eine Datei pro
+Uhr-Stunde), **30**, **15** oder **10 Minuten**.  Die Dateien
+beginnen immer nach der Uhr - bei 15 Minuten um 14:00, 14:15, 14:30
+und 14:45 - und heißen nach ihrem Beginn: `2026-12-17 14-15.mp3`.
+Bei 60 Minuten bleiben die Namen wie bisher `HH-00`.
+
+Wozu kürzere Stücke: Der
+[Kopierordner](#65-fertige-stunden-in-einen-zweiten-ordner-kopieren-seit-2026-12-06)
+und der [Nachhör-Export](#66-nachhör-export-an-rastarewind-seit-2026-12-06)
+übernehmen eine Datei erst, wenn sie fertig ist.  Bei 60 Minuten
+wartet eine Sendung, die um 14:07 endet, auf das Ende der Datei
+14:00 um 15:00; bei 15 Minuten nur bis 14:15.  Über die Sendungen
+eines Monats gemessen, beträgt die Wartezeit vom Sendungsende bis
+zum Ende ihrer Datei im Schnitt 26 Minuten bei 60, 10 bei 30, unter
+3 bei 15 und 2 bei 10 Minuten (höchstens 59 / 29 / 14 / 9), dazu die
+wenigen Minuten, die Kopie oder Export selbst brauchen.
+
+Eine Änderung **kürzt nie eine Datei**: Sie gilt ab der ersten
+vollen Stunde, die mindestens zehn Minuten nach dem Klick auf
+**Save** liegt (gespeichert um 14:52: ab 16:00; um 14:49: ab
+15:00).  Bis dahin sagt die Zeile unter dem Feld in Orange, welche
+Länge bis wann gilt.  **Ein Neustart ist nicht nötig** - das
+Playout gibt die neue Länge bei seiner nächsten Aktualisierung an
+den Recorder weiter, und der Recorder wechselt zu dieser vollen
+Stunde von selbst.  Wer die gerade geltende Länge erneut speichert,
+hebt eine noch nicht begonnene Änderung auf.
+
+Gut zu wissen:
+
+- Kürzere Stücke bedeuten mehr Dateien: 24 am Tag bei 60 Minuten,
+  48 bei 30, 96 bei 15 und 144 bei 10 (je mit Cue-Sidecar, wenn darin
+  etwas begann oder endete).  Der Plattenplatz bleibt gleich.
+- Das Aufräumen (§6) löscht ganze Tagesordner und ist nicht
+  betroffen.
+- Mit eingeschaltetem Nachhör-Export erhält RASTAREWIND Stücke mit
+  dem Namen `HH-MM` und muss sie nahtlos aneinanderfügen; die Seite
+  zeigt einen Hinweis.  **Stimmen Sie eine Länge unter 60 Minuten vor
+  dem Umstellen mit der RASTAREWIND-Seite ab** (Schnittstelle
+  Revision g, siehe §6.6).
+
 ---
 
 ## 4. Wo die Aufnahmen liegen
 
 ```
-   <Ordner>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.<ext>
-   <Ordner>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.cues.json
+   <Ordner>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.<ext>
+   <Ordner>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.cues.json
 ```
 
-Beispiel (Ordner `C:\rastatime\recordings-247`, MP3):
+Beispiel (Ordner `C:\rastatime\recordings-247`, MP3, **Split every**
+60 Minuten):
 
 ```
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.mp3
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.cues.json
 ```
 
+Bei 15 Minuten sind es für die Stunde ab 14:00 vier Dateien,
+`2026-06-05 14-00`, `14-15`, `14-30` und `14-45`.
+
 Die Zeiten sind die **lokale Wanduhrzeit des Studio-Rechners**,
-damit der Dateiname dem entspricht, was auf Sendung war.
-Dateien rotieren zur vollen Stunde; der Übergang ist nahtlos
-(keine hörbare Lücke zwischen den Stunden).
+damit der Dateiname dem entspricht, was auf Sendung war; ein Name
+ist der Beginn seiner Datei.  Dateien rotieren an jeder Grenze; der
+Übergang ist nahtlos (keine hörbare Lücke zwischen den Dateien).
 
 ### 4.1 Cue-Sidecars
 
@@ -142,13 +192,16 @@ Track springen kann:
 }
 ```
 
-`t` ist der Offset **in Sekunden ab Stundenbeginn**. `kind` ist
-`track` / `show` / `webstream` / `linein`; `event` ist `start`
-/ `end`. Sendungsgrenzen werden aus einem Wechsel der Sendung
-abgeleitet und decken daher jede Sendung mit Inhalt ab. Ein
-Track, der über die volle Stunde hinausreicht, hat seinen
-`start` im Sidecar der vorherigen Stunde und sein `end` in der
-neuen.
+`t` ist der Offset **in Sekunden ab Stundenbeginn** - genauer
+ab dem Beginn der Datei: Bei **Split every** unter 60 Minuten ist
+`hour_start` der Beginn des Stücks (14:15:00, der Schlüssel behält
+seinen Namen), und das Sidecar führt zusätzlich `segment_minutes`
+(15).  `kind` ist `track` / `show` / `webstream` / `linein`;
+`event` ist `start` / `end`. Sendungsgrenzen werden aus einem
+Wechsel der Sendung abgeleitet und decken daher jede Sendung mit
+Inhalt ab. Ein Track, der über eine Grenze hinausreicht, hat
+seinen `start` im Sidecar der vorherigen Datei und sein `end` in
+der neuen.
 
 Seit dem 16.09.2026 hält das Sidecar auch fest, wann die
 Audiodatei der Stunde angelegt wurde: `audio_start` (Ortszeit) und
@@ -196,7 +249,8 @@ Sie den Playout-Dienst neu**, damit er das Skript neu rendert:
 
 Ausnahme ist der Wert **Delete after (days)**: der Aufräum-
 Daemon liest ihn in jedem Zyklus neu, eine reine Retention-
-Änderung wirkt also innerhalb einer Stunde ohne Neustart.
+Änderung wirkt also innerhalb einer Stunde ohne Neustart.  Auch
+**Split every** braucht keinen Neustart (§3.1).
 
 > **Rollback.** Enable abwählen, speichern, neu starten — der
 > Recorder-Block wird nicht mehr gerendert und der Stream
@@ -222,7 +276,8 @@ Aufräumen (ewig behalten).
 
 **Copy finished hours to** nennt einen zweiten Ordner - üblicherweise
 einen auf einem Netzlaufwerk.  Etwa zwei Minuten nach dem Ende einer
-Stunde liegen dort ihre Audiodatei (plus ein zweiter Teil
+Stunde - oder eines kürzeren Stücks, siehe **Split every** (§3.1) -
+liegen dort ihre Audiodatei (plus ein zweiter Teil
 `… .2.<ext>`, falls der Recorder einen begonnen hat) und ihr
 Cue-Sidecar:
 
@@ -278,14 +333,16 @@ gelöschten Originale.
 
 RASTAREWIND ist ein Nachhör-Player („Catch-up") auf einem eigenen
 Server.  Einstellungen → Lokale Maschine → **Catch-up Export (RASTAREWIND)**
-sendet ihm jede fertige Stunde der 24/7-Aufnahme per SFTP.  Das Senden
-beginnt etwa zwei Minuten nach dem Ende der Stunde; mit der Übertragung
-ist die Stunde meist etwa fünf Minuten nach ihrem Ende vollständig auf
-dem Server.  Was hinausgeht:
+sendet ihm jede fertige Stunde der 24/7-Aufnahme per SFTP - jedes
+fertige Stück, wenn **Split every** (§3.1) kürzer als 60 Minuten ist.
+Das Senden beginnt etwa zwei Minuten nach dem Ende der Datei; mit der
+Übertragung ist sie meist etwa fünf Minuten nach ihrem Ende vollständig
+auf dem Server.  Was hinausgeht:
 
-- die Audiodatei(en) der Stunde, unverändert;
+- die Audiodatei(en) der Stunde oder des Stücks, unverändert;
 - eine Meta-Datei je Audiodatei (`<name>.meta.json`: Größe,
-  SHA-256-Prüfsumme, Start- und Endzeit);
+  SHA-256-Prüfsumme, Start- und Endzeit; *seit 2026-12-17* auch Beginn
+  und Länge ihres Stücks, `segment_start` und `segment_minutes`);
 - das Cue-Sidecar, reduziert: keine Stream-Adressen, keine
   Line-In-Bezeichnungen;
 - einen Datenauszug `rastatime-export.json` mit dem Sendernamen, den
@@ -415,6 +472,11 @@ Stunde -, und **Analytics → Listen Again** (Nachhören) zeigt die Zahlen
   Datenbank festgehalten.  Ein geänderter Server, Port, Benutzername
   oder Eingangsordner gilt als neues Ziel: Das ganze Zeitfenster wird
   erneut gesendet.
+- **Split every** unter 60 Minuten ändert, was RASTAREWIND erhält:
+  Stücke mit dem Namen `<YYYY-MM-DD HH-MM>` statt Stunden
+  (Schnittstelle Revision g).  Zuerst mit der RASTAREWIND-Seite
+  abstimmen; die Änderung selbst gilt ab einer vollen Stunde, kein
+  Stück wird gekürzt.
 - Eine Stunde, in der nichts begonnen oder geendet hat (eine Sendung
   oder ein Stream läuft durch), hat keine Cue-Datei - das ist normal;
   der Datenauszug deckt sie trotzdem ab.  *Seit 2026-12-11* nennt der
@@ -469,7 +531,21 @@ sind winzig (wenige KB pro Stunde).
 
 Der Recorder startet, wenn Sie aktivieren + neu starten, meist
 mitten in der Stunde — die erste Datei deckt also nur den Rest
-dieser Stunde ab. Jede weitere Datei ist eine volle Uhr-Stunde.
+dieser Stunde (oder dieses Stücks) ab. Jede weitere Datei ist eine
+volle Uhr-Stunde (oder ein volles Stück der unter **Split every**
+eingestellten Länge).
+
+### „Nach einem Neustart läuft eine Datei ein, zwei Minuten über ihr Ende"
+
+Nachdem der Recorder eine Datei geöffnet hat, beginnt er zwei
+Minuten lang keine neue.  Startet das Playout Liquidsoap weniger als
+zwei Minuten vor einer Grenze neu, läuft die Datei vor der Grenze
+deshalb bis zu zwei Minuten weiter, und die nächste Datei beginnt
+entsprechend später (ihr Cue-Sidecar sagt, um wie viel:
+`audio_start_offset`).  Es geht kein Ton verloren, und die Namen
+stimmen.  Bei kürzeren Stücken kommt das öfter vor (ein Neustart in
+den letzten zwei Minuten eines 15-Minuten-Stücks statt einer
+Stunde).
 
 ### „Eine Stunde kam ein paar Minuten zu kurz — ein Fehler?"
 
@@ -497,7 +573,8 @@ evtl. keine eigene Cue-Marke.)
 
 Ja — in den Einstellungen ändern und den Playout-Dienst neu
 starten. Vorhandene Dateien behalten ihr ursprüngliches Format;
-neue Stunden nutzen die neue Einstellung.
+neue Stunden nutzen die neue Einstellung.  **Split every** wirkt
+ohne Neustart und ab einer vollen Stunde (§3.1).
 
 ---
 

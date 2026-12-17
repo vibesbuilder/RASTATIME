@@ -10138,6 +10138,11 @@ zwei Minuten einer Stunde; es fehlt kein Ton.  Mögliche Abhilfe (erst
 evaluieren): die Sperre kürzer als die Restzeit bis zur vollen Stunde
 halten, oder der Cue-Sidecar führt den tatsächlichen Dateibeginn.
 Vorbedingung: Go.
+**Nachtrag 2026-12-17 (§23.170):** mit *Split every* trifft es einen Neustart in den letzten zwei Minuten
+jedes Stücks - bei 15 Minuten also 2 von 15 statt 2 von 60 Minuten.  Probe an einer Wegwerf-Instanz: Liquidsoap
+prüft die Sperre vor dem Prädikat, der Wechsel geht nicht verloren, kommt aber bis zu 120 s spät; der Name
+stimmt (Beginn des Stücks).  Kandidat: `reopen_delay` z. B. auf 5 s senken (das Prädikat liefert nur einmal je
+Grenze `true`).  Erst evaluieren; Vorbedingung: Go.
 
 ### ✅ Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ (Befund 2026-11-19, aus dem Code gelesen) - GEBAUT 2026-11-30 als Teil B (§23.141)
 Beim Bau von "Sendeplan läuft unter dem DJ weiter" gesehen, nicht
@@ -10352,7 +10357,14 @@ gleichem Namen direkt hintereinander hätten die offene Datei der ersten wieder 
 `$(` im Namen wird zu `_(` (Liquidsoap-Metadaten-Platzhalter).  **Offen:** Neustart API, Apache und
 PLAYOUT (ruhiges Sendefenster), dann Abnahme A2.40.
 
-## 💡 24/7-Aufnahme: Teilungsintervall 60 / 30 / 15 / 10 Minuten, Export an RASTAREWIND folgt (Evaluierung 2026-12-17) - wartet auf Go
+## 🟢 24/7-Aufnahme: Teilungsintervall 60 / 30 / 15 / 10 Minuten, Export an RASTAREWIND folgt (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (Go „Takt mit 15 Minuten als Zielwert“, §23.170)
+
+**Gebaut 2026-12-17** (§23.170, ARCHITECTURE 0.201): Auswahl *Split every*, Plan der Wechsel in cc_pref
+`local_247_recording_interval_plan` (Wechsel ab der ersten vollen Stunde ≥ 10 min nach dem Speichern), Push an
+Liquidsoap per `var.set` ohne Neustart, Cue-Writer/Kopie/Export je Stück, Meta `segment_start`/`segment_minutes`,
+Vertrag Revision g als Vorschlag.  Probe an einer Wegwerf-Instanz bestanden.  **Offen:** Neustart PLAYOUT
+(ruhiges Sendefenster), WORKER, Apache; Bestätigung Revision g durch RASTAREWIND; dann 15 Minuten einstellen und
+Abnahme TEST_PLAN A2.41.
 
 **Wunsch Operator 2026-12-17:** Das Intervall der 24/7-Aufnahme (heute jede volle Stunde eine Datei) in den
 Einstellungen wählen - 60, 30, 15 oder 10 Minuten; der Catch-up-Export an RASTAREWIND soll automatisch

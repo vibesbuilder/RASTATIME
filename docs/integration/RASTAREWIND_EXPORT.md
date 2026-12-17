@@ -1,7 +1,15 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Revision 2026-12-11 f (requested by the
+confirmed it (section 12).**  Revision 2026-12-17 g (proposed by
+RASTATIME, **to be confirmed by the RASTAREWIND side before the studio
+uses it**): the 24/7 recording can be split into pieces of 30, 15 or 10
+minutes instead of hours, named after their start `<YYYY-MM-DD HH-MM>`;
+the export delivers each piece about two minutes after it ends, the meta
+file names the piece (`segment_start`, `segment_minutes`) and
+`delivered_until` follows the pieces (sections 4-8, 10-12).  With the
+default of 60 minutes nothing changes: the names stay `<HH>-00`, the new
+keys say 60.  Revision 2026-12-11 f (requested by the
 RASTAREWIND side, taken over by RASTATIME): the extract carries
 `delivered_until`, the instant before which every recording is on the
 server in full, so an hour without a cue file need not wait for the next
@@ -63,6 +71,8 @@ window end   = now (only finished hours are uploaded, section 5)
 Example, N = 7, station time zone Europe/Berlin, now = Sunday 2026-12-06
 18:20: the window starts on Sunday 2026-11-29 00:00 +01:00.  The hour
 `2026-12-06 17-00` is uploaded after 18:01:30, `18-00` after 19:01:30.
+With pieces of 15 minutes (revision g) `17-45` is uploaded after
+18:01:30, `18-00` after 18:16:30.
 With N = 30 the same window starts on Friday 2026-11-06 00:00 +01:00.
 
 RASTATIME uploads nothing older than the window start.  The receiver
@@ -134,9 +144,9 @@ calendar day, plus the extract at the top:
 
 | File | Name | Content |
 |---|---|---|
-| Audio part | `<YYYY-MM-DD HH>-00.<ext>`, further parts `<YYYY-MM-DD HH>-00.2.<ext>`, `.3` ... | the recording, unchanged byte for byte |
-| Meta file | `<audio file name>.meta.json` | times, size and checksum of that audio part (section 6) |
-| Cue file | `<YYYY-MM-DD HH>-00.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH>-00.2.cues.json` | what played when (section 8); only for an hour in which something started or ended |
+| Audio part | `<YYYY-MM-DD HH-MM>.<ext>`, further parts `<YYYY-MM-DD HH-MM>.2.<ext>`, `.3` ... | the recording, unchanged byte for byte |
+| Meta file | `<audio file name>.meta.json` | times, size and checksum of that audio part, and its piece (section 6) |
+| Cue file | `<YYYY-MM-DD HH-MM>.cues.json`, in the repeated autumn hour also `<YYYY-MM-DD HH-MM>.2.cues.json` | what played when (section 8); only for a piece in which something started or ended |
 | Data extract | `rastatime-export.json` | station, shows, episodes, history (section 7) |
 | Picture | `images/<sha256>.<jpg\|png\|webp>` | a picture of a show, the station logo or the cover of a track (section 13) |
 | Listening figures | `outbox/stats.json` | written by RASTAREWIND, fetched by RASTATIME (section 14) |
@@ -144,6 +154,18 @@ calendar day, plus the extract at the top:
 - The date and hour in folder and file names are the **station's local
   wall clock** (the studio machine runs in the station time zone).  File
   names contain a space.
+- **Pieces (revision g).**  The studio sets the length of a piece: 60
+  minutes (default - one piece per clock hour, names `<HH>-00` as
+  before), 30, 15 or 10 minutes.  A piece starts on the clock (with 15
+  minutes at `14-00`, `14-15`, `14-30`, `14-45`) and is named after its
+  start; `HH-MM` is the start, not a duration.  A change of the length
+  takes effect at a full hour (all four lengths divide the hour), so
+  every piece has its full length - pieces before the change keep the
+  old one.  The meta file of every audio part says the start and the
+  length of its piece (section 6); the receiver SHOULD take the length
+  from there, not assume 60 minutes.  Consecutive pieces join without a
+  gap, like consecutive hours before.  Below, "hour" means such a
+  piece wherever it is about files.
 - `<ext>` is the 24/7 recording format set in the studio: `mp3`
   (current setting, 192 kbps since 2026-12-06; 128 kbps before),
   `aac` (raw ADTS stream), `ogg` (Vorbis) or `opus`.  The format may
@@ -167,7 +189,9 @@ calendar day, plus the extract at the top:
 ## 5. When and how a file arrives
 
 **An hour is uploaded only after it is finished**: at the earliest 90 s
-after the end of the hour (local wall clock, from the file name), and
+after the end of the hour (local wall clock, from the file name and the
+length of the piece - revision g: the end of a 15-minute piece
+`14-15` is 14:30), and
 only when the recorder has closed the file and its last write is at
 least 15 s old.  The export runs every minute, so an hour usually
 arrives within about 2-3 minutes after its end, plus the transfer time.
@@ -231,7 +255,9 @@ when its hour is over).
   "size": 57600670,
   "sha256": "3f5a...e9c1",
   "created": "2026-12-06T14:00:00.142+01:00",
-  "modified": "2026-12-06T15:00:00.020+01:00"
+  "modified": "2026-12-06T15:00:00.020+01:00",
+  "segment_start": "2026-12-06T14:00:00.000+01:00",
+  "segment_minutes": 60
 }
 ```
 
@@ -243,6 +269,8 @@ when its hour is over).
 | `sha256` | string | SHA-256 of the audio part, 64 lowercase hex characters |
 | `created` | string | creation time of the file on the studio machine = the moment the recorder opened it (start of the audio) |
 | `modified` | string | last write = the moment the recorder closed it (end of the audio) |
+| `segment_start` | string | revision g: start of the piece the part belongs to (from the file name; the repeated autumn hour is read from its earlier instant, like `delivered_until`) |
+| `segment_minutes` | integer | revision g: length of that piece, 60, 30, 15 or 10; the piece ends at `segment_start` + this |
 
 Times are RFC 3339 with milliseconds and the station's UTC offset at
 that instant (`+01:00` in winter, `+02:00` in summer for central
@@ -322,7 +350,9 @@ start of the earliest hour of the window that is not completely
 delivered - the hour still running, an hour held back because a file is
 not settled yet, or an hour not sent yet - and otherwise the end of the
 latest delivered hour.  An hour without any file (recorder off) is no
-gap.  Hour boundaries come from the file names in the station's zone;
+gap.  Hour boundaries come from the file names in the station's zone
+and, since revision g, the length of each piece (a piece ends at
+`segment_start` + `segment_minutes`, section 6);
 the repeated autumn hour, whose two passes share one stamp, is read
 from its earlier instant, so the value is never too late.  The extract
 is uploaded after the files of the hours it speaks for, in the same
@@ -410,7 +440,8 @@ label) are removed.
 |---|---|
 | `version` | cue format version (1) |
 | `recording` | first audio part of the hour |
-| `hour_start` | top of the hour, local wall clock without offset |
+| `hour_start` | top of the hour, local wall clock without offset - with pieces shorter than 60 minutes the start of the piece (the key keeps its name) |
+| `segment_minutes` | revision g: length of the piece in minutes (60, 30, 15, 10); missing in cue files written before 2026-12-17 (= 60) |
 | `hour_start_utc`, `utc_offset` | the same instant in UTC and the offset - tells the two passes of the repeated autumn hour apart |
 | `audio_start`, `audio_start_offset` | when the first part really begins (local), and seconds after `hour_start` |
 | `parts[]` | every audio part of this hour: `file`, `start` (local), `offset` (s after `hour_start`) |
@@ -423,9 +454,10 @@ label) are removed.
 | `marks[].title`, `artist` | credit information of a track |
 
 To play a mark at `t`: take the last part whose `offset <= t` and seek
-to `t - offset` in it.  A track spanning the top of the hour has its
-`start` in the previous hour's cue file and its `end` in this one; an
-`end` without a `start` means "continued from the previous hour".
+to `t - offset` in it.  A track spanning the top of the hour - or the
+boundary of a piece - has its `start` in the previous piece's cue file
+and its `end` in this one; an `end` without a `start` means "continued
+from the previous piece".
 
 ---
 
@@ -438,6 +470,10 @@ to `t - offset` in it.  A track spanning the top of the hour has its
 - An **incompatible change** (a key removed or its meaning changed, a
   new layout) raises the version and is agreed in a new version of this
   document before it is deployed.
+- Revision g keeps the version: its keys are additive and the length of
+  60 minutes keeps the layout.  Shorter pieces change the names a
+  receiver sees, so the studio switches to them only after the
+  RASTAREWIND side has confirmed revision g (section 12).
 - Planned additive extension: `segments` in the extract (chapters of an
   episode: start / end, music or spoken word, title, artist - the same
   sections that go to cba.media), once RASTATIME keeps them in sync with
@@ -448,7 +484,10 @@ to `t - offset` in it.  A track spanning the top of the hour has its
 ## 10. Volume
 
 At the current setting (MP3 192 kbps): about 86 MB per hour, 2.1 GB per
-day, plus a few KB per hour for meta and cue files.  The extract is
+day, plus a few KB per hour for meta and cue files.  Shorter pieces
+(revision g) change the number of files, not the volume: per day 24
+pieces at 60 minutes, 48 at 30, 96 at 15, 144 at 10 (each with its meta
+file, and a cue file when something started or ended in it).  The extract is
 replaced every hour, so only one copy is stored; it grows with N -
 about 1 MB for a full 7-day window (measured 2026-12-09: 207 episodes,
 2,824 history rows), so roughly 4 MB at 30 days and 8 MB at 60 days.
@@ -490,6 +529,11 @@ after an outage.
   Export in the RASTATIME web interface (on/off, host, port, user, inbox,
   host key fingerprint, window N, upload limit); its status line shows the
   last delivery, the hours still waiting and the last error.
+- The length of a piece is the setting "Split every" of the 24/7
+  recording (revision g; 60 / 30 / 15 / 10 minutes, default 60).  A
+  change takes effect at the first full hour at least ten minutes after
+  it was saved; the studio keeps every change with its instant, so the
+  copy, the export and the meta files know the length of each piece.
 - A change of host, port, user or inbox counts as a new target: the
   studio starts its ledger afresh and sends the whole window again.
 - If the studio deletes its own 24/7 originals after copying them to a
@@ -552,6 +596,10 @@ Points both sides confirm:
       replace rule (section 14).
 - [ ] `delivered_until` in the extract and its rule for hours without a
       cue file (sections 5, 7; revision f).
+- [ ] Revision g: pieces of 30 / 15 / 10 minutes named
+      `<YYYY-MM-DD HH-MM>`, their length from `segment_minutes`, joined
+      without a gap; `delivered_until` per piece (sections 4-8).  Until
+      this is confirmed the studio keeps 60 minutes.
 
 | | Name / date |
 |---|---|

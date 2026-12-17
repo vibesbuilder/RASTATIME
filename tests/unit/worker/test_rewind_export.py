@@ -12,6 +12,7 @@ transport and an in-memory ledger - and end to end with the real
 from __future__ import annotations
 
 import base64
+import dataclasses
 import hashlib
 import json
 import os
@@ -24,6 +25,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+from rastatime_shared import recording_segments as rs
 
 from backend.rastatime_worker import rewind_export as rx
 
@@ -1425,3 +1427,81 @@ def test_end_to_end_stats_get_with_sftp_exe(tmp_path):
     ops = server_log(log)
     assert not [o for o in ops if o["op"] in ("violation", "unsupported")]
     assert sorted(p.name for p in (remote / "inbox" / "outbox").iterdir()) == ["stats.json"]
+
+
+# --- pieces of 60 / 30 / 15 / 10 minutes (§23.170, contract revision g) -----------------
+
+#: 15-minute pieces from 2026-12-06 10:00 Berlin on (09:00 UTC)
+PLAN_15 = (rs.Change(int(utc(2026, 12, 6, 9).timestamp()), 15),)
+
+
+def test_piece_names_are_found_and_grouped(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 11-30")
+    make_hour(folder, "2026-12-06 11-45", parts=2)
+    make_hour(folder, "2026-12-06 12-00")  # running at 12:05
+    held: set[str] = set()
+    groups = rx.find_hours(
+        folder,
+        date(2026, 11, 29),
+        LOCAL_NOW,
+        1e12,
+        lambda p: False,
+        15,
+        lambda name, wall: rx._hour_finished_default(name, wall, PLAN_15),
+        held=held,
+    )
+    assert [g.stamp for g in groups] == ["2026-12-06 11-30", "2026-12-06 11-45"]
+    assert [p.name for p in groups[1].audio] == ["2026-12-06 11-45.mp3", "2026-12-06 11-45.2.mp3"]
+    assert held == {"2026-12-06 12-00"}
+
+
+def test_piece_bounds_follow_the_plan():
+    assert rx.hour_bounds("2026-12-06 10-15", TZ, PLAN_15) == (
+        utc(2026, 12, 6, 9, 15),
+        utc(2026, 12, 6, 9, 30),
+    )
+    # before the change: an hour
+    assert rx.hour_bounds("2026-12-06 09-00", TZ, PLAN_15)[1] == utc(2026, 12, 6, 9)
+    done = ["2026-12-06 11-30", "2026-12-06 11-45"]
+    generated = utc(2026, 12, 6, 11, 5)
+    assert rx.delivered_until(done, [], TZ, generated, PLAN_15) == utc(2026, 12, 6, 11)
+    assert rx.delivered_until(done, ["2026-12-06 12-00"], TZ, generated, PLAN_15) == utc(
+        2026, 12, 6, 11
+    )
+
+
+def test_meta_names_its_piece(tmp_path):
+    piece = tmp_path / "2026-12-06 10-15.2.mp3"
+    piece.write_bytes(b"x")
+    meta = rx.build_meta(piece, TZ, PLAN_15)
+    assert meta["segment_start"] == "2026-12-06T10:15:00.000+01:00"
+    assert meta["segment_minutes"] == 15
+    hour = tmp_path / "2026-12-06 08-00.mp3"
+    hour.write_bytes(b"x")
+    meta = rx.build_meta(hour, TZ)
+    assert (meta["segment_start"], meta["segment_minutes"]) == ("2026-12-06T08:00:00.000+01:00", 60)
+    other = tmp_path / "notes.mp3"
+    other.write_bytes(b"x")
+    assert "segment_start" not in rx.build_meta(other, TZ)
+
+
+def test_filter_cues_keeps_the_piece_length():
+    out = rx.filter_cues({"version": 1, "segment_minutes": 15, "marks": []})
+    assert out["segment_minutes"] == 15
+
+
+def test_run_delivers_pieces_and_says_until_their_end(tmp_path):
+    folder = tmp_path / "247"
+    make_hour(folder, "2026-12-06 11-30")
+    make_hour(folder, "2026-12-06 11-45", cues=False)
+    make_hour(folder, "2026-12-06 12-00")  # running at 12:05
+    ctx = context(tmp_path, folder, transport=ExtractTransport())
+    ctx = dataclasses.replace(ctx, hour_finished=None, plan=PLAN_15)
+    state = run(ctx)
+    assert state["ok"] is True and state["delivered_total"] == 2
+    assert state["last_hour"] == "2026-12-06 11-45"
+    (extract,) = ctx.transport.extracts
+    assert extract["delivered_until"] == "2026-12-06T12:00:00.000+01:00"
+    meta_puts = [b for b in ctx.transport.batches if "11-45.mp3.meta.json.part" in b]
+    assert len(meta_puts) == 1

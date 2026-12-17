@@ -788,6 +788,17 @@ Halten Sie ihn **getrennt** vom Show Recording Folder, damit das
 Retention-Aufräumen nie Per-Sendung-Dateien anfasst. Der Ordner
 wird beim Speichern angelegt, falls noch nicht vorhanden.
 
+**Split every** *(seit 2026-12-17)*: 60 (Standard), 30, 15 oder 10
+Minuten - wie lang eine Datei ist.  Die Dateien beginnen nach der
+Uhr (14:00, 14:15, ...) und heißen nach ihrem Beginn,
+`<YYYY-MM-DD HH-MM>`.  Eine Änderung gilt ab der ersten vollen
+Stunde mindestens zehn Minuten nach dem Speichern (die Zeile unter
+dem Feld sagt, ab wann) und braucht keinen Neustart.  Kürzere Stücke
+kommen nach dem Ende einer Sendung früher im Kopierordner und beim
+Nachhör-Export an; mit eingeschaltetem Export eine Länge unter 60
+Minuten zuerst mit der RASTAREWIND-Seite abstimmen.  Details in
+[24/7-Aufnahme, Abschnitt 3.1](./RECORD_PER_HOUR.md#31-split-every-seit-2026-12-17).
+
 **Fertige Stunden kopieren nach** *(seit 2026-12-06)*: ein zweiter
 Ordner, üblicherweise auf einem Netzlaufwerk, in den jede fertige
 Stunde (Audio und Cue-Sidecar) einmal kopiert wird, etwa zwei Minuten
@@ -830,7 +841,8 @@ Import-Ordner.
 > Recorder-Einstellungen werden beim Start in das Liquidsoap-
 > Skript eingebacken; starten Sie nach einer Änderung also
 > **RASTATIME-PLAYOUT** neu (der Save-Dialog erinnert daran). Nur
-> der 24/7-Wert **Delete after (days)** wirkt ohne Neustart.
+> die 24/7-Werte **Delete after (days)** und **Split every** wirken
+> ohne Neustart.
 
 ---
 

@@ -1031,6 +1031,7 @@ def _render_rastatime_liq_outcome(stream_outputs: list[dict]) -> RenderOutcome:
     from rastatime_playout.liquidsoap_config import (  # noqa: PLC0415
         DEFAULT_LINEIN_HTTP_MAX_BUFFER_SECONDS,
         icecast_mounts_without_fallback,
+        read_247_interval_plan_from_db,
         read_hourly_recording_config_from_db,
         read_show_recording_config_from_db,
         schedule_under_dj_enabled,
@@ -1286,6 +1287,8 @@ def _render_rastatime_liq_outcome(stream_outputs: list[dict]) -> RenderOutcome:
             hourly_recording_folder=hourly["folder"],
             hourly_recording_format=hourly["format"],
             hourly_recording_bitrate=hourly["bitrate"],
+            # RASTATIME 2026-12-17 (§23.170) - piece length of the 24/7 recorder
+            hourly_recording_plan=read_247_interval_plan_from_db(),
             show_recording_format=show_rec["format"],
             show_recording_bitrate=show_rec["bitrate"],
             # RASTATIME 2026-11-03 - dead-air alert (blank.detect -> /audio-event)
@@ -1861,10 +1864,15 @@ def main() -> None:
     # mark from the start.  No-op while the 24/7 recorder is disabled.
     from rastatime_playout.cue_writer import CueWriter  # noqa: PLC0415
     from rastatime_playout.liquidsoap_config import (  # noqa: PLC0415
+        read_247_interval_plan_from_db as _read_247_plan,
+    )
+    from rastatime_playout.liquidsoap_config import (  # noqa: PLC0415
         read_hourly_recording_config_from_db as _read_247_cfg,
     )
 
-    scheduler.set_cue_writer(CueWriter(_read_247_cfg))
+    # RASTATIME 2026-12-17 (§23.170) - the piece length (60/30/15/10 min)
+    scheduler.set_cue_writer(CueWriter(_read_247_cfg, get_plan=_read_247_plan))
+    scheduler.set_247_interval_reader(_read_247_plan)
     scheduler.set_alerts(alerts)  # planned restarts suppress dead-air raises
 
     # 9. Initial schedule fetch

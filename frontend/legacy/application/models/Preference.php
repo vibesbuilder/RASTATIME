@@ -3454,6 +3454,160 @@ class Application_Model_Preference
         self::setValue('local_247_recording_retention_days', (string) ($d < 0 ? 0 : $d));
     }
 
+    // RASTATIME 2026-12-17 (§23.170) - 24/7 Recording -> "Split every":
+    // the length of a piece of the 24/7 recording, 60 / 30 / 15 / 10
+    // minutes.  Stored as a plan of changes under
+    // local_247_recording_interval_plan, a JSON list
+    // [{"from": "<full hour, UTC>Z", "minutes": n}, ...]: a change takes
+    // effect at the first full hour at least ten minutes ahead (no piece is
+    // cut short), and the playout, the cue writer, the copy task and the
+    // catch-up export read the length of every piece from it.  The Python
+    // twin is rastatime_shared.recording_segments - keep the two in step.
+    public const LOCAL_247_INTERVALS = [60, 30, 15, 10];
+    public const LOCAL_247_INTERVAL_LEAD = 600;
+    private const LOCAL_247_INTERVAL_KEEP = 7776000; // 90 days
+    private const LOCAL_247_INTERVAL_KEEP_ENTRIES = 50;
+
+    /**
+     * The stored plan: epoch of the change (a full hour) => minutes, sorted;
+     * unreadable entries are left out.  Empty = 60 minutes.
+     *
+     * @return array<int,int>
+     */
+    public static function getLocal247RecordingIntervalPlan()
+    {
+        $list = json_decode((string) self::getValue('local_247_recording_interval_plan'), true);
+        $plan = [];
+        if (!is_array($list)) {
+            return $plan;
+        }
+        foreach ($list as $entry) {
+            if (!is_array($entry) || !isset($entry['from'], $entry['minutes']) || !is_numeric($entry['minutes'])) {
+                continue;
+            }
+            $minutes = (int) $entry['minutes'];
+            try {
+                $at = (new DateTimeImmutable((string) $entry['from'], new DateTimeZone('UTC')))->getTimestamp();
+            } catch (Exception $e) {
+                continue;
+            }
+            if ($at % 3600 !== 0 || !in_array($minutes, self::LOCAL_247_INTERVALS, true)) {
+                continue;
+            }
+            $plan[$at] = $minutes;
+        }
+        ksort($plan);
+
+        return $plan;
+    }
+
+    /** Length in minutes of the piece that contains the instant $epoch. */
+    public static function local247IntervalAt(array $plan, $epoch)
+    {
+        $minutes = 60;
+        foreach ($plan as $at => $m) {
+            if ($at > $epoch) {
+                break;
+            }
+            $minutes = $m;
+        }
+
+        return $minutes;
+    }
+
+    /** The interval the operator chose last (in force or still pending). */
+    public static function getLocal247RecordingInterval()
+    {
+        $plan = self::getLocal247RecordingIntervalPlan();
+
+        return $plan === [] ? 60 : (int) end($plan);
+    }
+
+    /**
+     * The change that has not taken effect yet: [minutes, epoch], or null.
+     *
+     * @param null|int $now
+     */
+    public static function getLocal247RecordingIntervalPending($now = null)
+    {
+        $now = $now ?? time();
+        foreach (self::getLocal247RecordingIntervalPlan() as $at => $m) {
+            if ($at > $now) {
+                return [$m, $at];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Store the operator's choice: from the first full hour at least ten
+     * minutes ahead (a pending change is replaced; the interval in force
+     * only drops it).  Throws InvalidArgumentException for other values.
+     *
+     * @param int      $minutes
+     * @param null|int $now
+     */
+    public static function setLocal247RecordingInterval($minutes, $now = null)
+    {
+        $minutes = (int) $minutes;
+        if (!in_array($minutes, self::LOCAL_247_INTERVALS, true)) {
+            throw new InvalidArgumentException('Split every: 60, 30, 15 or 10 minutes.');
+        }
+        $now = $now ?? time();
+        $kept = [];
+        foreach (self::getLocal247RecordingIntervalPlan() as $at => $m) {
+            if ($at <= $now) {
+                $kept[$at] = $m;
+            }
+        }
+        if (self::local247IntervalAt($kept, $now) !== $minutes) {
+            $at = intdiv($now + self::LOCAL_247_INTERVAL_LEAD + 3599, 3600) * 3600;
+            $kept[$at] = $minutes;
+        }
+        while (count($kept) > 1) {
+            $keys = array_keys($kept);
+            if ($keys[1] > $now - self::LOCAL_247_INTERVAL_KEEP && count($kept) <= self::LOCAL_247_INTERVAL_KEEP_ENTRIES) {
+                break;
+            }
+            unset($kept[$keys[0]]);
+        }
+        $out = [];
+        foreach ($kept as $at => $m) {
+            $out[] = ['from' => gmdate('Y-m-d\TH:i:s\Z', $at), 'minutes' => $m];
+        }
+        self::setValue('local_247_recording_interval_plan', json_encode($out));
+    }
+
+    /**
+     * The status line under "Split every": empty without a pending change,
+     * otherwise which length applies until when (station time).
+     *
+     * @param null|int $now
+     */
+    public static function getLocal247RecordingIntervalNote($now = null)
+    {
+        $now = $now ?? time();
+        $pending = self::getLocal247RecordingIntervalPending($now);
+        if ($pending === null) {
+            return '';
+        }
+        try {
+            $at = new DateTime('@' . $pending[1]);
+            $at->setTimezone(new DateTimeZone(self::GetDefaultTimezone() ?: 'UTC'));
+            $when = $at->format('H:i');
+        } catch (Exception $e) {
+            $when = gmdate('H:i', $pending[1]) . ' UTC';
+        }
+
+        return sprintf(
+            _('Until %1$s the recording is split every %2$d minutes, from %1$s on every %3$d minutes (the first full hour at least ten minutes after saving, so no file is cut short).'),
+            $when,
+            self::local247IntervalAt(self::getLocal247RecordingIntervalPlan(), $now),
+            $pending[0]
+        );
+    }
+
     // RASTATIME 2026-06-07 - Song Requests: the "Requestable Pool".
     // Stores the cc_block ids of the smart block(s) whose members define
     // which tracks listeners may request, as a comma-separated string

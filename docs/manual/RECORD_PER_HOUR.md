@@ -8,7 +8,9 @@
 
 **24/7 Recording** continuously records everything that goes
 on air — around the clock, independent of shows — and splits
-it into one file per clock hour. It captures the gaps that
+it into one file per clock hour - or, since 2026-12-17, into
+pieces of 30, 15 or 10 minutes (**Split every**, §3.1). It
+captures the gaps that
 per-show recording misses (AutoDJ filler, silence between
 shows, unscheduled content, emergencies), which makes it the
 right tool for **compliance archives, listen-again / catch-up,
@@ -28,12 +30,12 @@ time, into **separate folders**.
 
 | | Record-per-Show | 24/7 Recording |
 |---|---|---|
-| **Scope** | One file per show flagged "Record this show" | One file per clock hour, always on |
+| **Scope** | One file per show flagged "Record this show" | One file per clock hour (or per 30 / 15 / 10 minutes), always on |
 | **Covers** | Only while a recorded show is on air | Everything aired, 24/7 (incl. gaps, filler, emergencies) |
 | **Configured** | Per show (Calendar) | Once (Settings → Local Machine) |
-| **Filename** | `<YYYY-MM-DD HH-MM-SS> - <show>.<ext>` by default, adjustable (since 2026-12-17) | `<YYYY-MM-DD HH>-00.<ext>` |
+| **Filename** | `<YYYY-MM-DD HH-MM-SS> - <show>.<ext>` by default, adjustable (since 2026-12-17) | `<YYYY-MM-DD HH-MM>.<ext>` (start of the piece; `HH-00` with full hours) |
 | **Quality** | Fixed 320 kbps MP3 | Operator-chosen format + bitrate (default 192 kbps MP3) |
-| **Cue sidecars** | No | Yes (`.cues.json` per hour) |
+| **Cue sidecars** | No | Yes (`.cues.json` per file) |
 
 > **Why two recorders?** Per-show gives you a clean,
 > show-titled file for the shows you care about. 24/7 gives
@@ -46,15 +48,16 @@ time, into **separate folders**.
 
 A second Liquidsoap `output.file` block taps the same internal
 audio bus that feeds the public Icecast outputs, and rotates to
-a new file at each clock-hour boundary:
+a new file at each boundary of the chosen length (every full hour,
+or every 30 / 15 / 10 minutes on the clock):
 
 ```liquidsoap
 output.file(
   id="recording_hourly",
-  reopen_when=rec247_reopen,   # true when the wall-clock hour changes
+  reopen_when=rec247_reopen,   # true when a new piece begins
   fallible=true,
   %ffmpeg(format="mp3", %audio(codec="libmp3lame", b="192k")),
-  {rec247_path()},             # <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH>-00.mp3
+  {rec247_path()},             # <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.mp3
   bus,
 )
 ```
@@ -81,6 +84,7 @@ section directly above "Show Recording Folder"):
 | **Folder path** | Absolute path on this machine — created automatically on save if it does not exist. Inside or outside the project tree (e.g. `C:\rastatime\recordings-247` or `D:\rec247`). Keep it **separate** from the Show Recording Folder. |
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Default **MP3**. |
 | **Bitrate** | 96–320 kbps. Default **192** (archive-grade-enough, ~half the disk of 320). |
+| **Split every** | *(since 2026-12-17)* 60 / 30 / 15 / 10 minutes - how often a new file begins. Default **60**. Takes effect without a restart, see [§3.1](#31-split-every-since-2026-12-17). |
 | **Delete after (days)** | Automatic cleanup window. `0` = keep forever. |
 | **Copy finished hours to** | *(since 2026-12-06)* Second folder that receives a copy of every finished hour, see [§6.5](#65-copying-finished-hours-to-a-second-folder-since-2026-12-06). Empty = off. No playout restart needed. |
 | **Delete the original after the copy** | *(since 2026-12-06)* Off by default; removes an hour from the 24/7 folder once its copy is verified, see [§6.5](#65-copying-finished-hours-to-a-second-folder-since-2026-12-06). |
@@ -94,25 +98,69 @@ Click **Save**, then **restart the playout service** to apply
 > `rastatime.liq`; the cleanup daemon and the cue writer read
 > them too.
 
+### 3.1 Split every *(since 2026-12-17)*
+
+**Split every** sets how long one file of the 24/7 recording is:
+**60 minutes** (the default, one file per clock hour as before),
+**30**, **15** or **10 minutes**.  The files always begin on the
+clock - with 15 minutes at 14:00, 14:15, 14:30 and 14:45 - and are
+named after their start: `2026-12-17 14-15.mp3`.  With 60 minutes
+the names stay `HH-00` as before.
+
+Why shorter pieces: the [copy folder](#65-copying-finished-hours-to-a-second-folder-since-2026-12-06)
+and the [catch-up export](#66-catch-up-export-to-rastarewind-since-2026-12-06)
+take a file only once it is finished.  With 60 minutes a show that
+ends at 14:07 waits for the end of the 14:00 file at 15:00; with 15
+minutes it waits until 14:15.  Measured over the shows of a month,
+the wait from the end of a show to the end of its file is on
+average 26 minutes with 60, 10 with 30, under 3 with 15 and 2 with
+10 minutes (at most 59 / 29 / 14 / 9), plus the few minutes the copy
+or the export itself needs.
+
+A change **never cuts a file short**: it takes effect at the first
+full hour that is at least ten minutes after you click **Save**
+(saved at 14:52: from 16:00; saved at 14:49: from 15:00).  Until
+then the line under the field says, in orange, which length applies
+until when.  **No restart is needed** - the playout hands the new
+length to the recorder at its next refresh, and the recorder
+switches at that full hour by itself.  Saving the length that is in
+force again cancels a change that has not begun yet.
+
+Good to know:
+
+- Shorter pieces mean more files: 24 a day with 60 minutes, 48 with
+  30, 96 with 15 and 144 with 10 (each with its cue sidecar when
+  something started or ended in it).  The disk space stays the same.
+- The cleanup (§6) removes whole day folders and is not affected.
+- With the catch-up export switched on, RASTAREWIND receives pieces
+  named `HH-MM` and must join them seamlessly; the page shows a hint.
+  **Agree a length below 60 minutes with the RASTAREWIND side before
+  you switch** (interface revision g, see §6.6).
+
 ---
 
 ## 4. Where the recordings live
 
 ```
-   <folder>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.<ext>
-   <folder>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.cues.json
+   <folder>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.<ext>
+   <folder>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.cues.json
 ```
 
-Example (folder `C:\rastatime\recordings-247`, MP3):
+Example (folder `C:\rastatime\recordings-247`, MP3, **Split every**
+60 minutes):
 
 ```
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.mp3
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.cues.json
 ```
 
+With 15 minutes the hour from 14:00 is four files, `2026-06-05 14-00`,
+`14-15`, `14-30` and `14-45`.
+
 Times are the **studio computer's local wall-clock**, so the
-filename matches what was on air. Files rotate on the hour;
-the transition is seamless (no audible gap between hours).
+filename matches what was on air; a name is the start of its file.
+Files rotate at every boundary; the transition is seamless (no
+audible gap between files).
 
 ### 4.1 Cue sidecars
 
@@ -137,12 +185,15 @@ player can seek straight to a show or track:
 }
 ```
 
-`t` is the offset **in seconds from the top of the hour**.
-`kind` is `track` / `show` / `webstream` / `linein`; `event` is
-`start` / `end`. Show boundaries are derived from a change of
+`t` is the offset **in seconds from the top of the hour** -
+more exactly from the start of the file: with **Split every** below
+60 minutes `hour_start` is the start of the piece (14:15:00, the key
+keeps its name) and the sidecar also carries `segment_minutes`
+(15).  `kind` is `track` / `show` / `webstream` / `linein`; `event`
+is `start` / `end`. Show boundaries are derived from a change of
 show, so they cover every show with content. A track that
-spans the top of the hour has its `start` in the previous
-hour's sidecar and its `end` in the new one.
+spans a boundary has its `start` in the previous file's sidecar
+and its `end` in the new one.
 
 Since 2026-09-16 the sidecar also records when the hour's audio
 file was created: `audio_start` (local time) and
@@ -188,7 +239,8 @@ it re-renders the script:
 
 The **Delete after (days)** value is the exception: the cleanup
 daemon re-reads it every cycle, so changing only the retention
-window takes effect within the hour without a restart.
+window takes effect within the hour without a restart.  **Split
+every** needs no restart either (§3.1).
 
 > **Rollback.** Untick **Enable**, Save, and restart — the
 > recorder block is no longer rendered and the stream behaves
@@ -211,9 +263,10 @@ are never affected. `0` disables cleanup (keep forever).
 ## 6.5 Copying finished hours to a second folder *(since 2026-12-06)*
 
 **Copy finished hours to** names a second folder - typically one
-on a network drive.  About two minutes after an hour has ended,
-its audio file (plus a second part `… .2.<ext>` if the recorder
-started one) and its cue sidecar appear there:
+on a network drive.  About two minutes after an hour - or a
+shorter piece, see **Split every** (§3.1) - has ended, its audio
+file (plus a second part `… .2.<ext>` if the recorder started one)
+and its cue sidecar appear there:
 
 - in the same day folder as in the 24/7 folder
   (`<folder>\<YYYY-MM-DD>\…`), file names unchanged; the cue
@@ -260,14 +313,16 @@ originals.
 
 RASTAREWIND is a catch-up player ("listen again") on a server of its
 own.  Settings → Local Machine → **Catch-up Export (RASTAREWIND)**
-sends it every finished hour of the 24/7 recording by SFTP.  Sending
-starts about two minutes after the hour ended; with the transfer, the
-hour is usually complete on the server about five minutes after its
-end.  What goes out:
+sends it every finished hour of the 24/7 recording by SFTP - every
+finished piece when **Split every** (§3.1) is shorter than 60
+minutes.  Sending starts about two minutes after the file ended;
+with the transfer, it is usually complete on the server about five
+minutes after its end.  What goes out:
 
-- the audio file(s) of the hour, unchanged;
+- the audio file(s) of the hour or piece, unchanged;
 - a meta file per audio file (`<name>.meta.json`: size, SHA-256
-  checksum, start and end time);
+  checksum, start and end time; *since 2026-12-17* also the start and
+  length of its piece, `segment_start` and `segment_minutes`);
 - the cue sidecar, reduced: no stream addresses, no line-in labels;
 - a data extract `rastatime-export.json` with the station name, the
   shows, the episodes and the broadcast log of the window - public
@@ -384,6 +439,10 @@ most every 15 minutes - in practice once an hour - and
 - Each hour is delivered once; the deliveries are recorded in the
   database.  A changed server, port, user name or inbox counts as a
   new target: the whole window is sent again.
+- **Split every** below 60 minutes changes what RASTAREWIND receives:
+  pieces named `<YYYY-MM-DD HH-MM>` instead of hours (interface
+  revision g).  Agree it with the RASTAREWIND side first; the change
+  itself takes effect at a full hour, so no piece is cut short.
 - An hour in which nothing started or ended (one show or stream running
   through) has no cue file - that is normal; the data extract still
   covers it.  *Since 2026-12-11* the data extract also says up to when
@@ -435,7 +494,19 @@ tiny (a few KB per hour).
 
 The recorder starts when you enable it + restart, which is
 usually mid-hour, so the first file covers only the rest of
-that hour. Every subsequent file is a full clock hour.
+that hour (or piece). Every subsequent file is a full clock hour
+(or a full piece of the length set under **Split every**).
+
+### "After a restart, a file runs a minute or two past its end"
+
+After the recorder opens a file it does not start another one for
+two minutes.  If the playout restarts Liquidsoap less than two
+minutes before a boundary, the file before the boundary therefore
+runs on for up to two minutes, and the next file starts that much
+later (its cue sidecar says by how much: `audio_start_offset`).  No
+audio is lost and the names stay right.  With shorter pieces this
+happens more often (a restart in the last two minutes of a
+15-minute piece instead of an hour).
 
 ### "One hour came out a few minutes short — bug?"
 
@@ -462,7 +533,8 @@ recorded, the live segment just may not get its own cue mark.)
 
 Yes — change it in Settings and restart the playout service.
 Existing files keep their original format; new hours use the
-new setting.
+new setting.  **Split every** works without a restart and from a
+full hour on (§3.1).
 
 ---
 

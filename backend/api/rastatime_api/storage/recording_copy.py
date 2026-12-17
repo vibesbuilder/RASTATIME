@@ -53,6 +53,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
+from rastatime_shared import recording_segments
+
 SOURCE_KEY = "local_recording_folder"
 TARGET_KEY = "local_recording_copy_folder"
 SINCE_KEY = "local_recording_copy_since"
@@ -71,8 +73,8 @@ CUES_SUFFIX = ".cues.json"
 MIN_BYTES = 64 * 1024
 #: A file whose last write is younger than this may still be flushed.
 SETTLE_SECONDS = 15.0
-#: A 24/7 hour counts as finished this long after its end (the recorder
-#: rotates on the hour, the cue writer writes the hour's last marks).
+#: A 24/7 piece counts as finished this long after its end (the recorder
+#: rotates at the boundary, the cue writer writes the piece's last marks).
 HOUR_MARGIN_SECONDS = 90.0
 #: An original is deleted at the earliest this long after its last write.
 DELETE_GRACE_SECONDS = 600.0
@@ -80,9 +82,11 @@ PART_SUFFIX = ".part"
 COPY_CHUNK = 1024 * 1024
 MAX_MESSAGE = 300
 
-#: "<YYYY-MM-DD HH>-00[.N].<ext>" / "...cues.json" of the 24/7 recorder
+#: "<YYYY-MM-DD HH-MM>[.N].<ext>" / "...cues.json" of the 24/7 recorder -
+#: a piece of 60, 30, 15 or 10 minutes named after its start (§23.170;
+#: full hours = "<HH>-00" as before)
 HOUR_NAME = re.compile(
-    r"^(\d{4})-(\d{2})-(\d{2}) (\d{2})-00(?:\.\d+)?\.(?:cues\.json|mp3|m4a|aac|ogg|opus)$",
+    r"^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})(?:\.\d+)?\.(?:cues\.json|mp3|m4a|aac|ogg|opus)$",
     re.IGNORECASE,
 )
 DAY_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -177,21 +181,35 @@ def is_cues(path: Path) -> bool:
     return path.name.lower().endswith(CUES_SUFFIX)
 
 
-def hour_end(name: str) -> Optional[datetime]:
-    """Local wall-clock end of the 24/7 hour a file belongs to (naive), None for other names."""
+def hour_end(name: str, plan: tuple = ()) -> Optional[datetime]:
+    """
+    Local wall-clock end of the 24/7 piece a file belongs to (naive), None
+    for other names.  The length is the one the plan gives for the start of
+    the piece (§23.170, ``rastatime_shared.recording_segments``; no plan =
+    a full hour).
+    """
     match = HOUR_NAME.match(name)
     if not match:
         return None
-    year, month, day, hour = (int(x) for x in match.groups())
+    year, month, day, hour, minute = (int(x) for x in match.groups())
     try:
-        return datetime(year, month, day, hour) + timedelta(hours=1)
-    except ValueError:
+        return recording_segments.wall_end(datetime(year, month, day, hour, minute), plan)
+    except (ValueError, OverflowError, OSError):
         return None
 
 
-def hour_finished(name: str, local_now: datetime) -> bool:
-    end = hour_end(name)
+def hour_finished(name: str, local_now: datetime, plan: tuple = ()) -> bool:
+    end = hour_end(name, plan)
     return end is not None and local_now >= end + timedelta(seconds=HOUR_MARGIN_SECONDS)
+
+
+def read_plan() -> tuple:
+    """The stored plan of the 24/7 piece length (§23.170); () = full hours."""
+    from . import root as storage_root  # noqa: PLC0415
+
+    return recording_segments.parse_plan(
+        storage_root.read_setting(recording_segments.PLAN_KEY) or ""
+    )
 
 
 def local_now_of(now: float) -> datetime:
@@ -208,6 +226,7 @@ def find_candidates(
     hourly: bool = False,
     lookback: Optional[float] = None,
     local_now: Optional[datetime] = None,
+    plan: tuple = (),
 ) -> list[Path]:
     """The finished recordings that have not been copied yet, oldest first."""
     local_now = local_now or local_now_of(now)
@@ -219,7 +238,7 @@ def find_candidates(
             cues = hourly and is_cues(path)
             if path.suffix.lower() not in AUDIO_EXTENSIONS and not cues:
                 continue
-            if hourly and not hour_finished(name, local_now):
+            if hourly and not hour_finished(name, local_now, plan):
                 continue
             try:
                 stat = path.stat()
@@ -239,7 +258,7 @@ def find_candidates(
         # the hour, so it is older): a receiver sees the sidecar last
         def hour_order(item):
             path = item[1]
-            return (hour_end(path.name) or datetime.min, is_cues(path), str(path))
+            return (hour_end(path.name, plan) or datetime.min, is_cues(path), str(path))
 
         return [path for _mtime, path in sorted(found, key=hour_order)]
     return [path for _mtime, path in sorted(found, key=lambda f: (f[0], str(f[1])))]
@@ -391,6 +410,7 @@ def delete_originals(
     hourly: bool,
     may_delete: Optional[Callable[[Path], bool]],
     local_now: datetime,
+    plan: tuple = (),
 ) -> list[str]:
     """
     Delete the originals whose copy was verified (see the module doc);
@@ -418,7 +438,7 @@ def delete_originals(
         ):
             continue  # changed since the copy: never delete
         if now - stat.st_mtime < DELETE_GRACE_SECONDS or (
-            hourly and not hour_finished(path.name, local_now)
+            hourly and not hour_finished(path.name, local_now, plan)
         ):
             waiting += 1
             continue
@@ -455,8 +475,12 @@ def run(
     may_delete: Optional[Callable[[Path], bool]] = None,
     lookback: Optional[float] = None,
     local_now: Optional[datetime] = None,
+    plan: tuple = (),
 ) -> dict:
-    """One pass; returns the new state (the old one is not modified)."""
+    """
+    One pass; returns the new state (the old one is not modified).
+    ``plan``: the 24/7 piece length (§23.170), () = full hours.
+    """
     now = time.time() if now is None else now
     local_now = local_now or local_now_of(now)
     new = load_state(json.dumps(state))
@@ -488,7 +512,7 @@ def run(
             del new["ledger"][key]
 
     todo = find_candidates(
-        source_path, since, new["ledger"], now, locked, hourly, lookback, local_now
+        source_path, since, new["ledger"], now, locked, hourly, lookback, local_now, plan
     )
     errors: list[str] = []
     for index, path in enumerate(todo):
@@ -521,7 +545,7 @@ def run(
         )
     if delete:
         errors += delete_originals(
-            source_path, new, now, log, locked, hourly, may_delete, local_now
+            source_path, new, now, log, locked, hourly, may_delete, local_now, plan
         )
     else:
         new["waiting"] = 0
@@ -678,6 +702,7 @@ def run_from_settings(
         delete=_truthy(storage_root.read_setting(job.delete_key)),
         may_delete=rewind_delivered if job.hourly else library_import_done,
         lookback=job.lookback_days * 86400.0 if job.lookback_days else None,
+        plan=read_plan() if job.hourly else (),
     )
     storage_root.write_setting(job.state_key, json.dumps(new))
     return new

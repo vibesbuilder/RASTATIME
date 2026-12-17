@@ -9,8 +9,10 @@
 
 L'**Enregistrement 24/7** enregistre en continu tout ce qui
 passe à l'antenne — 24 heures sur 24, indépendamment des
-émissions — et le découpe en **un fichier par heure d'horloge**.
-Il capture les trous que l'enregistrement par émission manque
+émissions — et le découpe en **un fichier par heure d'horloge** -
+ou, depuis le 2026-12-17, en tranches de 30, 15 ou 10 minutes
+(**Split every**, §3.1).  Il capture les trous que l'enregistrement
+par émission manque
 (remplissage Auto-DJ, silences entre émissions, contenu non
 planifié, urgences), ce qui en fait l'outil adapté aux
 **archives de conformité, à la réécoute / rattrapage et à la
@@ -30,12 +32,12 @@ même temps, dans des **dossiers séparés**.
 
 | | Par émission | 24/7 |
 |---|---|---|
-| **Portée** | Un fichier par émission marquée « enregistrer » | Un fichier par heure d'horloge, toujours actif |
+| **Portée** | Un fichier par émission marquée « enregistrer » | Un fichier par heure d'horloge (ou toutes les 30 / 15 / 10 minutes), toujours actif |
 | **Capture** | Seulement pendant une émission enregistrée | Tout, 24/7 (y compris trous, remplissage, urgences) |
 | **Configuré** | Par émission (Calendrier) | Une fois (Paramètres → Machine locale) |
-| **Nom de fichier** | `<YYYY-MM-DD HH-MM-SS> - <émission>.<ext>` par défaut, réglable (depuis le 2026-12-17) | `<YYYY-MM-DD HH>-00.<ext>` |
+| **Nom de fichier** | `<YYYY-MM-DD HH-MM-SS> - <émission>.<ext>` par défaut, réglable (depuis le 2026-12-17) | `<YYYY-MM-DD HH-MM>.<ext>` (début de la tranche ; `HH-00` en heures pleines) |
 | **Qualité** | MP3 320 kbps fixe | Format + débit au choix (défaut 192 kbps MP3) |
-| **Fichiers de repères** | Non | Oui (`.cues.json` par heure) |
+| **Fichiers de repères** | Non | Oui (`.cues.json` par fichier) |
 
 > **Pourquoi deux enregistreurs ?** Le mode par émission donne
 > un fichier propre, titré par émission, pour les émissions qui
@@ -49,15 +51,16 @@ même temps, dans des **dossiers séparés**.
 
 Un second bloc Liquidsoap `output.file` prend le même bus audio
 interne qui alimente les sorties Icecast publiques, et bascule
-vers un nouveau fichier à chaque passage d'heure :
+vers un nouveau fichier à chaque limite de la durée choisie (chaque
+heure pleine, ou toutes les 30 / 15 / 10 minutes selon l'horloge) :
 
 ```liquidsoap
 output.file(
   id="recording_hourly",
-  reopen_when=rec247_reopen,   # vrai quand l'heure d'horloge change
+  reopen_when=rec247_reopen,   # vrai quand une nouvelle tranche commence
   fallible=true,
   %ffmpeg(format="mp3", %audio(codec="libmp3lame", b="192k")),
-  {rec247_path()},             # <dossier>/<YYYY-MM-DD>/<YYYY-MM-DD HH>-00.mp3
+  {rec247_path()},             # <dossier>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.mp3
   bus,
 )
 ```
@@ -85,6 +88,7 @@ section juste au-dessus de « Show Recording Folder ») :
 | **Folder path** | Chemin absolu sur cette machine — créé à l'enregistrement s'il n'existe pas. Dans ou hors de l'arborescence du projet (p. ex. `C:\rastatime\recordings-247` ou `D:\rec247`). Gardez-le **séparé** du Show Recording Folder. |
 | **Format** | MP3 / AAC / OGG (Vorbis) / Opus. Défaut **MP3**. |
 | **Bitrate** | 96–320 kbps. Défaut **192** (qualité archive, ~moitié du disque de 320). |
+| **Split every** | *(depuis le 2026-12-17)* 60 / 30 / 15 / 10 minutes - la fréquence à laquelle un nouveau fichier commence. Défaut **60**. Prend effet sans redémarrage, voir [§3.1](#31-split-every-depuis-le-2026-12-17). |
 | **Delete after (days)** | Fenêtre de nettoyage automatique. `0` = conserver indéfiniment. |
 | **Copy finished hours to** | *(depuis le 2026-12-06)* Second dossier qui reçoit une copie de chaque heure terminée, voir [§6.5](#65-copier-les-heures-terminées-vers-un-second-dossier-depuis-le-2026-12-06). Vide = désactivé. Aucun redémarrage du playout nécessaire. |
 | **Delete the original after the copy** | *(depuis le 2026-12-06)* Désactivé par défaut ; supprime une heure du dossier 24/7 dès que sa copie est vérifiée, voir [§6.5](#65-copier-les-heures-terminées-vers-un-second-dossier-depuis-le-2026-12-06). |
@@ -99,27 +103,75 @@ ligne de statut vous le rappelle.
 > `rastatime.liq` ; le démon de nettoyage et l'écrivain de
 > repères les lisent aussi.
 
+### 3.1 Split every *(depuis le 2026-12-17)*
+
+**Split every** fixe la durée d'un fichier de l'enregistrement 24/7 :
+**60 minutes** (par défaut, un fichier par heure d'horloge comme
+avant), **30**, **15** ou **10 minutes**.  Les fichiers commencent
+toujours selon l'horloge - avec 15 minutes à 14:00, 14:15, 14:30 et
+14:45 - et portent le nom de leur début : `2026-12-17 14-15.mp3`.
+Avec 60 minutes, les noms restent `HH-00` comme avant.
+
+Pourquoi des tranches plus courtes : le
+[dossier de copie](#65-copier-les-heures-terminées-vers-un-second-dossier-depuis-le-2026-12-06)
+et l'[export de réécoute](#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06)
+ne prennent un fichier qu'une fois terminé.  Avec 60 minutes, une
+émission qui se termine à 14:07 attend la fin du fichier de 14:00 à
+15:00 ; avec 15 minutes, seulement jusqu'à 14:15.  Mesurée sur les
+émissions d'un mois, l'attente entre la fin d'une émission et la fin
+de son fichier est en moyenne de 26 minutes avec 60, 10 avec 30,
+moins de 3 avec 15 et 2 avec 10 minutes (au plus 59 / 29 / 14 / 9),
+plus les quelques minutes dont la copie ou l'export ont besoin.
+
+Une modification **n'écourte jamais un fichier** : elle prend effet à
+la première heure pleine située au moins dix minutes après le clic
+sur **Save** (enregistré à 14:52 : à partir de 16:00 ; à 14:49 : à
+partir de 15:00).  D'ici là, la ligne sous le champ indique en orange
+quelle durée s'applique jusqu'à quand.  **Aucun redémarrage n'est
+nécessaire** - le playout transmet la nouvelle durée à l'enregistreur
+lors de sa prochaine actualisation, et l'enregistreur change de
+lui-même à cette heure pleine.  Enregistrer à nouveau la durée en
+vigueur annule une modification qui n'a pas encore commencé.
+
+Bon à savoir :
+
+- Des tranches plus courtes donnent plus de fichiers : 24 par jour
+  avec 60 minutes, 48 avec 30, 96 avec 15 et 144 avec 10 (chacun avec
+  son fichier de repères si quelque chose y a commencé ou fini).
+  L'espace disque reste le même.
+- Le nettoyage (§6) supprime des dossiers de jour entiers et n'est
+  pas concerné.
+- Avec l'export de réécoute activé, RASTAREWIND reçoit des tranches
+  nommées `HH-MM` et doit les enchaîner sans couture ; la page affiche
+  un avertissement.  **Convenez d'une durée inférieure à 60 minutes
+  avec l'équipe RASTAREWIND avant de changer** (interface révision g,
+  voir §6.6).
+
 ---
 
 ## 4. Où vivent les enregistrements
 
 ```
-   <dossier>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.<ext>
-   <dossier>\<YYYY-MM-DD>\<YYYY-MM-DD HH>-00.cues.json
+   <dossier>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.<ext>
+   <dossier>\<YYYY-MM-DD>\<YYYY-MM-DD HH-MM>.cues.json
 ```
 
-Exemple (dossier `C:\rastatime\recordings-247`, MP3) :
+Exemple (dossier `C:\rastatime\recordings-247`, MP3, **Split every**
+60 minutes) :
 
 ```
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.mp3
    C:\rastatime\recordings-247\2026-06-05\2026-06-05 14-00.cues.json
 ```
 
+Avec 15 minutes, l'heure à partir de 14:00 donne quatre fichiers,
+`2026-06-05 14-00`, `14-15`, `14-30` et `14-45`.
+
 Les heures sont l'**horloge locale de l'ordinateur du studio**,
 pour que le nom de fichier corresponde à ce qui était à
-l'antenne. Les fichiers basculent à l'heure pile ; la
-transition est sans couture (aucun trou audible entre les
-heures).
+l'antenne ; un nom est le début de son fichier.  Les fichiers
+basculent à chaque limite ; la transition est sans couture (aucun
+trou audible entre les fichiers).
 
 ### 4.1 Fichiers de repères (cue sidecars)
 
@@ -145,13 +197,16 @@ heure, pour qu'un futur lecteur de rattrapage saute directement
 }
 ```
 
-`t` est le décalage **en secondes depuis le début de l'heure**.
-`kind` vaut `track` / `show` / `webstream` / `linein` ; `event`
+`t` est le décalage **en secondes depuis le début de l'heure** -
+plus exactement depuis le début du fichier : avec **Split every**
+inférieur à 60 minutes, `hour_start` est le début de la tranche
+(14:15:00, la clé garde son nom) et le fichier de repères porte en
+plus `segment_minutes` (15).  `kind` vaut `track` / `show` / `webstream` / `linein` ; `event`
 vaut `start` / `end`. Les limites d'émission sont déduites d'un
 changement d'émission, donc elles couvrent toute émission ayant
-du contenu. Une piste qui chevauche le passage d'heure a son
-`start` dans le fichier de repères de l'heure précédente et son
-`end` dans le nouveau.
+du contenu. Une piste qui chevauche une limite a son `start`
+dans le fichier de repères du fichier précédent et son `end` dans
+le nouveau.
 
 Depuis le 16/09/2026, le fichier de repères note aussi quand le
 fichier audio de l'heure a été créé : `audio_start` (heure locale)
@@ -201,6 +256,7 @@ diffusion** pour qu'il re-génère le script :
 L'exception est la valeur **Delete after (days)** : le démon de
 nettoyage la relit à chaque cycle, une modification de la seule
 rétention prend donc effet dans l'heure sans redémarrage.
+**Split every** ne demande pas non plus de redémarrage (§3.1).
 
 > **Retour arrière.** Décochez Enable, enregistrez, et
 > redémarrez — le bloc enregistreur n'est plus rendu et le flux
@@ -227,7 +283,8 @@ affectés. `0` désactive le nettoyage (conserver indéfiniment).
 
 **Copy finished hours to** désigne un second dossier - en général
 sur un lecteur réseau.  Environ deux minutes après la fin d'une
-heure, son fichier audio (plus une seconde partie `… .2.<ext>` si
+heure - ou d'une tranche plus courte, voir **Split every** (§3.1) -,
+son fichier audio (plus une seconde partie `… .2.<ext>` si
 l'enregistreur en a commencé une) et son fichier de repères s'y
 trouvent :
 
@@ -282,13 +339,17 @@ compte aussi les originaux supprimés.
 RASTAREWIND est un lecteur de réécoute (« écouter à nouveau ») sur
 son propre serveur.  Paramètres → Machine locale → **Catch-up Export
 (RASTAREWIND)** lui envoie par SFTP chaque heure terminée de
-l'enregistrement 24/7.  L'envoi commence environ deux minutes après la
-fin de l'heure ; avec le transfert, l'heure est en général complète sur
-le serveur environ cinq minutes après sa fin.  Ce qui part :
+l'enregistrement 24/7 - chaque tranche terminée si **Split every**
+(§3.1) est inférieur à 60 minutes.  L'envoi commence environ deux
+minutes après la fin du fichier ; avec le transfert, il est en général
+complet sur le serveur environ cinq minutes après sa fin.  Ce qui
+part :
 
-- le ou les fichiers audio de l'heure, inchangés ;
+- le ou les fichiers audio de l'heure ou de la tranche, inchangés ;
 - un fichier méta par fichier audio (`<nom>.meta.json` : taille,
-  somme de contrôle SHA-256, heure de début et de fin) ;
+  somme de contrôle SHA-256, heure de début et de fin ; *depuis le
+  2026-12-17* aussi le début et la durée de sa tranche,
+  `segment_start` et `segment_minutes`) ;
 - le fichier de repères, réduit : sans adresses de flux, sans noms
   d'entrée ligne ;
 - un extrait de données `rastatime-export.json` avec le nom de la
@@ -419,6 +480,11 @@ les chiffres (voir [Analytics](./ANALYTICS.md) § 8).
   consignées dans la base de données.  Un changement de serveur, de
   port, de nom d'utilisateur ou de dossier de réception compte comme
   une nouvelle cible : toute la fenêtre est renvoyée.
+- **Split every** inférieur à 60 minutes change ce que reçoit
+  RASTAREWIND : des tranches nommées `<YYYY-MM-DD HH-MM>` au lieu
+  d'heures (interface révision g).  Convenez-en d'abord avec l'équipe
+  RASTAREWIND ; la modification elle-même prend effet à une heure
+  pleine, aucune tranche n'est écourtée.
 - Une heure pendant laquelle rien n'a commencé ni fini (une émission
   ou un flux qui la traverse) n'a pas de fichier de repères - c'est
   normal ; l'extrait de données la couvre quand même.  *Depuis le
@@ -473,8 +539,21 @@ de repères sont minuscules (quelques Ko par heure).
 
 L'enregistreur démarre quand vous activez + redémarrez, en
 général en milieu d'heure — le premier fichier ne couvre donc
-que le reste de cette heure. Chaque fichier suivant est une
-heure d'horloge complète.
+que le reste de cette heure (ou de cette tranche). Chaque fichier
+suivant est une heure d'horloge complète (ou une tranche complète
+de la durée réglée sous **Split every**).
+
+### « Après un redémarrage, un fichier dépasse sa fin d'une ou deux minutes »
+
+Après avoir ouvert un fichier, l'enregistreur n'en commence pas
+d'autre pendant deux minutes.  Si le playout redémarre Liquidsoap
+moins de deux minutes avant une limite, le fichier d'avant la limite
+continue donc jusqu'à deux minutes de plus, et le fichier suivant
+commence d'autant plus tard (son fichier de repères indique de
+combien : `audio_start_offset`).  Aucun son n'est perdu et les noms
+restent justes.  Avec des tranches plus courtes, cela arrive plus
+souvent (un redémarrage dans les deux dernières minutes d'une
+tranche de 15 minutes au lieu d'une heure).
 
 ### « Une heure est ressortie de quelques minutes trop courte — un bug ? »
 
@@ -503,6 +582,8 @@ segment en direct peut juste ne pas avoir son propre repère.)
 Oui — changez-le dans les Paramètres et redémarrez le service
 de diffusion. Les fichiers existants gardent leur format
 d'origine ; les nouvelles heures utilisent le nouveau réglage.
+**Split every** fonctionne sans redémarrage et à partir d'une heure
+pleine (§3.1).
 
 ---
 

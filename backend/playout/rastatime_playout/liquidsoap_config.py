@@ -58,6 +58,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import NamedTuple, Optional
 
+from rastatime_shared import recording_segments
+
 logger = logging.getLogger(__name__)
 
 from .icy_metadata import (  # noqa: E402
@@ -2099,9 +2101,22 @@ def _render_hourly_recording_block(
     fmt: str = DEFAULT_HOURLY_RECORDING_FORMAT,
     bitrate: int = DEFAULT_HOURLY_RECORDING_BITRATE,
     samplerate: int = DEFAULT_SAMPLERATE,
+    plan: str = "",
 ) -> str:
     """
     Render the 24/7 hourly archive recorder block (RASTATIME 2026-06-05).
+
+    RASTATIME 2026-12-17 (§23.170) - the piece length is a setting (60 / 30
+    / 15 / 10 minutes, ``rastatime_shared.recording_segments``).  Three
+    interactive floats carry it - ``rec247.minutes`` (before the last
+    change), ``rec247.change_minutes`` / ``rec247.change_at`` (the last
+    change and the full hour it takes effect at) - seeded here from
+    ``plan`` and kept current by the scheduler with ``var.set``, so a
+    change needs no restart and the script switches at ``change_at`` by
+    itself.  A piece starts at a
+    multiple of its length (UTC clock) and is named after its start,
+    ``<YYYY-MM-DD HH-MM>``; 60 minutes gives the old ``<HH>-00`` names.
+    The variables exist also while the recorder is off (no telnet error).
 
     A second ``output.file`` on the ``bus`` that runs continuously and
     rotates to a new file at each clock-hour boundary via ``reopen_when``
@@ -2113,7 +2128,7 @@ def _render_hourly_recording_block(
     Local Machine.
 
     Filename re-evaluated at each (re)open ->
-        <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH>-00.<ext>
+        <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM>.<ext>
     in the system local timezone (operator-visible wall-clock).  The
     per-day subfolder is created on reopen via file.mkdir.
 
@@ -2126,11 +2141,22 @@ def _render_hourly_recording_block(
     """
     fmt = str(fmt or DEFAULT_HOURLY_RECORDING_FORMAT).lower()
     folder = str(folder or "").strip()
+    minutes, change_minutes, change_at = recording_segments.liquidsoap_values(
+        recording_segments.parse_plan(plan)
+    )
+    interval_vars = (
+        "# 24/7 piece length (§23.170): minutes before the last change, the\n"
+        "# change from change_at on (epoch, a full hour; 0 = none) - var.set\n"
+        "# by the scheduler.\n"
+        f'rec247_minutes = interactive.float("rec247.minutes", {minutes:.1f})\n'
+        f'rec247_change_minutes = interactive.float("rec247.change_minutes", {change_minutes:.1f})\n'
+        f'rec247_change_at = interactive.float("rec247.change_at", {change_at:.1f})\n'
+    )
 
     if not enabled or not folder:
         return (
             "# (24/7 hourly recording disabled — enable it AND set a folder\n"
-            "#  in Settings -> Local Machine to turn it on)\n"
+            "#  in Settings -> Local Machine to turn it on)\n" + interval_vars
         )
 
     if fmt not in _ENCODER_FOR_TYPE:
@@ -2167,15 +2193,28 @@ def _render_hourly_recording_block(
     folder_liq = _escape_liq_string(folder.replace("\\", "/").rstrip("/"))
 
     return (
-        "# 24/7 hourly archive recorder (continuous, rotates on the hour).\n"
-        "# rec247_seg seeded with the current hour -> no spurious reopen at\n"
+        "# 24/7 archive recorder (continuous, a new piece every rec247.minutes).\n"
+        "# rec247_seg seeded with the current piece -> no spurious reopen at\n"
         "# boot.  The filename fn creates the per-day subfolder on reopen.\n"
         "# time() not gettimeofday(): the latter is deprecated in 2.4 and\n"
         "# this predicate runs per frame - the deprecation WARNING flooded\n"
         "# the logs at ~530 MB/day (found 2026-09-18).\n"
-        "rec247_seg = ref(int(time() / 3600.))\n"
+        + interval_vars
+        + "def rec247_length(t) =\n"
+        "  m = if rec247_change_at() > 0. and t >= rec247_change_at() then\n"
+        "    rec247_change_minutes()\n"
+        "  else\n"
+        "    rec247_minutes()\n"
+        "  end\n"
+        "  if m == 60. or m == 30. or m == 15. or m == 10. then m * 60. else 3600. end\n"
+        "end\n"
+        "def rec247_start_of(t) =\n"
+        "  l = rec247_length(t)\n"
+        "  floor(t / l) * l\n"
+        "end\n"
+        "rec247_seg = ref(rec247_start_of(time()))\n"
         "def rec247_reopen() =\n"
-        "  cur = int(time() / 3600.)\n"
+        "  cur = rec247_start_of(time())\n"
         "  if cur != rec247_seg() then\n"
         "    rec247_seg := cur\n"
         "    true\n"
@@ -2184,14 +2223,18 @@ def _render_hourly_recording_block(
         "  end\n"
         "end\n"
         "def rec247_path() =\n"
-        '  day = time.string("%Y-%m-%d")\n'
-        '  hh  = time.string("%H")\n'
-        f'  base = "{folder_liq}/#{{day}}/#{{day}} #{{hh}}-00"\n'
+        "  # named after the start of the piece (also when the recorder opens\n"
+        "  # in the middle of one, after a restart)\n"
+        "  start = rec247_start_of(time())\n"
+        "  rec247_seg := start\n"
+        '  day = time.string(time=start, "%Y-%m-%d")\n'
+        '  hm  = time.string(time=start, "%H-%M")\n'
+        f'  base = "{folder_liq}/#{{day}}/#{{day}} #{{hm}}"\n'
         "  d = path.dirname(base)\n"
         "  if not file.exists(d) then ignore(file.mkdir(d)) end\n"
-        "  # RASTATIME 2026-09-16: never open an existing hour file - the ffmpeg\n"
+        "  # RASTATIME 2026-09-16: never open an existing piece - the ffmpeg\n"
         "  # muxer truncates it even in append mode (measured).  A restart\n"
-        "  # inside the hour continues in <hour>-00.2.<ext>, .3. ...; the cue\n"
+        "  # inside a piece continues in <piece>.2.<ext>, .3. ...; the cue\n"
         "  # sidecar lists the parts.\n"
         "  def candidate(n) =\n"
         f'    if n == 1 then "#{{base}}.{ext}" else "#{{base}}.#{{n}}.{ext}" end\n'
@@ -3013,6 +3056,7 @@ def render_rastatime_liq(
     hourly_recording_format: str = DEFAULT_HOURLY_RECORDING_FORMAT,
     hourly_recording_bitrate: int = DEFAULT_HOURLY_RECORDING_BITRATE,
     hourly_recording_samplerate: int = DEFAULT_SAMPLERATE,
+    hourly_recording_plan: str = "",
     show_recording_format: str = DEFAULT_SHOW_RECORDING_FORMAT,
     show_recording_bitrate: int = DEFAULT_SHOW_RECORDING_BITRATE,
     show_recording_samplerate: int = DEFAULT_SAMPLERATE,
@@ -3124,6 +3168,7 @@ def render_rastatime_liq(
         fmt=hourly_recording_format,
         bitrate=hourly_recording_bitrate,
         samplerate=hourly_recording_samplerate,
+        plan=hourly_recording_plan,
     )
     show_encoder = _render_show_recording_encoder(
         fmt=show_recording_format,
@@ -3212,6 +3257,7 @@ def write_rastatime_liq(
     hourly_recording_format: str = DEFAULT_HOURLY_RECORDING_FORMAT,
     hourly_recording_bitrate: int = DEFAULT_HOURLY_RECORDING_BITRATE,
     hourly_recording_samplerate: int = DEFAULT_SAMPLERATE,
+    hourly_recording_plan: str = "",
     show_recording_format: str = DEFAULT_SHOW_RECORDING_FORMAT,
     show_recording_bitrate: int = DEFAULT_SHOW_RECORDING_BITRATE,
     show_recording_samplerate: int = DEFAULT_SAMPLERATE,
@@ -3282,6 +3328,7 @@ def write_rastatime_liq(
         hourly_recording_format=hourly_recording_format,
         hourly_recording_bitrate=hourly_recording_bitrate,
         hourly_recording_samplerate=hourly_recording_samplerate,
+        hourly_recording_plan=hourly_recording_plan,
         show_recording_format=show_recording_format,
         show_recording_bitrate=show_recording_bitrate,
         show_recording_samplerate=show_recording_samplerate,
@@ -3552,6 +3599,29 @@ def read_hourly_recording_config_from_db() -> dict:
     }
 
 
+def read_247_interval_plan_from_db() -> str:
+    """
+    RASTATIME 2026-12-17 (§23.170) - the stored plan of the 24/7 piece
+    length (``rastatime_shared.recording_segments.PLAN_KEY``), "" when unset
+    or unreadable (= 60 minutes).  Deliberately NOT part of
+    :func:`read_hourly_recording_config_from_db`: that dict feeds the
+    settings fingerprint, and a change of the length must not restart
+    Liquidsoap - the scheduler pushes it with ``var.set``.
+    """
+    try:
+        from rastatime_api.core.models import Preference  # type: ignore[import-untyped]
+
+        value = (
+            Preference.site.filter(key=recording_segments.PLAN_KEY)
+            .values_list("value", flat=True)
+            .first()
+        )
+        return str(value or "")
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Could not read the 24/7 interval plan from DB: %s", exc)
+        return ""
+
+
 def _render_alert_blank_block(url: Optional[str], seconds: int) -> str:
     """
     RASTATIME 2026-11-03 - dead-air alert: ``blank.detect`` on the broadcast
@@ -3743,6 +3813,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             hourly_recording_folder=hourly["folder"],
             hourly_recording_format=hourly["format"],
             hourly_recording_bitrate=hourly["bitrate"],
+            hourly_recording_plan=read_247_interval_plan_from_db(),
         )
         if changed:
             logger.info(

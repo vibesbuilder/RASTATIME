@@ -723,6 +723,18 @@ automático directamente en esta sección. Manténgala
 de retención nunca toque los archivos por programa. La carpeta
 se crea al guardar si aún no existe.
 
+**Split every** *(desde 2026-12-17)*: 60 (por defecto), 30, 15 o 10
+minutos - cuánto dura un archivo.  Los archivos empiezan según el
+reloj (14:00, 14:15, ...) y llevan el nombre de su inicio,
+`<YYYY-MM-DD HH-MM>`.  Un cambio se aplica desde la primera hora en
+punto al menos diez minutos después de guardar (la línea bajo el
+campo indica desde cuándo) y no requiere reinicio.  Los tramos más
+cortos llegan antes a la carpeta de copia y a la exportación para
+escuchar más tarde tras el final de un programa; con la exportación
+activada, acuerde primero una duración inferior a 60 minutos con el
+equipo de RASTAREWIND.  Detalles en
+[Grabación 24/7, sección 3.1](./RECORD_PER_HOUR.md#31-split-every-desde-2026-12-17).
+
 **Copiar las horas terminadas a** *(desde 2026-12-06)*: una segunda
 carpeta, normalmente en una unidad de red, a la que se copia una vez
 cada hora terminada (audio y archivo de marcas), unos dos minutos
@@ -764,8 +776,8 @@ descarga / archivo.
 > **Aplique los cambios reiniciando el servicio de playout.**
 > Los ajustes del grabador se integran en el script Liquidsoap
 > al arrancar; tras un cambio, reinicie **RASTATIME-PLAYOUT**
-> (el diálogo Save lo recuerda). Solo el valor 24/7 **Delete
-> after (days)** surte efecto sin reinicio.
+> (el diálogo Save lo recuerda). Solo los valores 24/7 **Delete
+> after (days)** y **Split every** surten efecto sin reinicio.
 
 ---
 

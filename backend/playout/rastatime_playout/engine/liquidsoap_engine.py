@@ -66,6 +66,7 @@ import logging
 import os
 import re
 import threading
+import time
 from collections.abc import Callable
 from typing import Optional
 
@@ -1370,6 +1371,34 @@ class LiquidsoapPlayoutEngine(PlayoutEngine):
             logger.info("Liquidsoap Live Text: enabled=%s format=%d", enabled, int(label_format))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.warning("Liquidsoap Live Text settings telnet error: %s", exc)
+
+    def recording_247_interval(
+        self, minutes: float, change_minutes: float, change_at: float
+    ) -> bool:
+        """
+        RASTATIME 2026-12-17 (§23.170) - the piece length of the 24/7
+        recorder (``rec247.minutes`` before the last change,
+        ``rec247.change_minutes`` from ``rec247.change_at`` on).  The order
+        keeps every state in between right for the current piece: first
+        the length in force (it becomes ``minutes``), then the instant,
+        then the new length.  True when all three went out.
+        """
+        try:
+            self._telnet.var_set("rec247.minutes", f"{float(minutes):.1f}")
+            self._telnet.var_set("rec247.change_at", f"{float(change_at):.1f}")
+            self._telnet.var_set("rec247.change_minutes", f"{float(change_minutes):.1f}")
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.warning("Liquidsoap 24/7 piece length telnet error: %s", exc)
+            return False
+        logger.info(
+            "Liquidsoap 24/7 piece length: %g min, %g min from %s",
+            float(minutes),
+            float(change_minutes),
+            time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(float(change_at)))
+            if change_at
+            else "-",
+        )
+        return True
 
     def bus_show_set(self, show_name: str) -> None:
         """

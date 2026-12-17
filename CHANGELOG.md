@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **24/7-Aufnahme: Teilungsintervall wählbar (2026-12-17)** - Settings → Local Machine → 24/7 Recording →
+  *Split every*: eine neue Datei alle 60 (Standard, wie bisher), 30, 15 oder 10 Minuten, nach der Uhr
+  (14:00, 14:15, ...), benannt nach ihrem Beginn `<YYYY-MM-DD HH-MM>` (bei 60 Minuten unverändert
+  `HH-00`).  Grund: Kopierordner und Nachhör-Export an RASTAREWIND übernehmen eine Datei erst nach ihrem
+  Ende - bei 15 Minuten wartet eine Sendung im Schnitt 2,6 statt 25,8 Minuten (höchstens 14 statt 59).
+  Eine Änderung gilt ab der ersten vollen Stunde mindestens zehn Minuten nach dem Speichern, kürzt nie eine
+  Datei und braucht keinen Neustart (das Playout reicht sie per `var.set` an Liquidsoap); die Zeile unter dem
+  Feld nennt den Zeitpunkt.  Cue-Dateien, Kopie, „Delete the original“ und der Export arbeiten je Stück;
+  die Meta-Datei nennt `segment_start` / `segment_minutes`.  Schnittstelle RASTAREWIND Revision g als
+  Vorschlag - eine Länge unter 60 Minuten erst nach deren Bestätigung einstellen.  Liquidsoap-Probe an einer
+  Wegwerf-Instanz (beschleunigt), Tests in Shared, Playout, Kopie und Export (§23.170).
 - **Show Recordings: Dateiname aus Blöcken (2026-12-17)** - Unter Settings → Local Machine → Show Recording
   legt das neue Feld *File name* fest, wie die Aufnahmedateien heißen: eine Vorlage aus Blöcken -
   Sendungsname, Genre, Category, Show Type sowie Jahr, Monat, Tag, Wochentag, Stunde (0-23 oder 12-Stunden mit

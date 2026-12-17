@@ -741,6 +741,18 @@ nettoyage de rétention ne touche jamais les fichiers par
 émission. Le dossier est créé à l'enregistrement s'il n'existe
 pas encore.
 
+**Split every** *(depuis le 2026-12-17)* : 60 (par défaut), 30, 15 ou
+10 minutes - la durée d'un fichier.  Les fichiers commencent selon
+l'horloge (14:00, 14:15, ...) et portent le nom de leur début,
+`<YYYY-MM-DD HH-MM>`.  Une modification prend effet à la première
+heure pleine située au moins dix minutes après l'enregistrement (la
+ligne sous le champ indique à partir de quand) et ne demande aucun
+redémarrage.  Des tranches plus courtes arrivent plus tôt dans le
+dossier de copie et dans l'export de réécoute après la fin d'une
+émission ; avec l'export activé, convenez d'abord d'une durée
+inférieure à 60 minutes avec l'équipe RASTAREWIND.  Détails dans
+[Enregistrement 24/7, section 3.1](./RECORD_PER_HOUR.md#31-split-every-depuis-le-2026-12-17).
+
 **Copier les heures terminées vers** *(depuis le 2026-12-06)* : un
 second dossier, en général sur un lecteur réseau, dans lequel chaque
 heure terminée (audio et fichier de repères) est copiée une fois,
@@ -784,8 +796,8 @@ téléchargement / archive, non auto-importés.
 > diffusion.** Les réglages d'enregistreur sont intégrés au
 > script Liquidsoap au démarrage ; après une modification,
 > redémarrez donc **RASTATIME-PLAYOUT** (le dialogue Save le
-> rappelle). Seule la valeur 24/7 **Delete after (days)** prend
-> effet sans redémarrage.
+> rappelle). Seules les valeurs 24/7 **Delete after (days)** et
+> **Split every** prennent effet sans redémarrage.
 
 ---
 

@@ -207,3 +207,84 @@ def test_audio_start_respects_the_format_extension(tmp_path):
         "track", show="A", title="t"
     )
     assert "audio_start" in _read(tmp_path)
+
+
+# ---- §23.170: pieces of 60 / 30 / 15 / 10 minutes ------------------------
+
+
+def _plan_from(local_wall: datetime, minutes: int) -> str:
+    """A plan with one change at ``local_wall`` (a full hour on this machine's clock)."""
+    from datetime import UTC  # noqa: PLC0415
+
+    at = datetime.fromtimestamp(local_wall.timestamp(), tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return json.dumps([{"from": at, "minutes": minutes}])
+
+
+def _cw_plan(tmp_path, now_box, plan):
+    cfg = {"enabled": True, "folder": str(tmp_path), "format": "mp3"}
+    return CueWriter(lambda: cfg, now_fn=lambda: now_box[0], get_plan=lambda: plan)
+
+
+def test_without_plan_reader_pieces_are_full_hours(tmp_path):
+    _cw(tmp_path, datetime(2026, 6, 5, 14, 37, 0)).item_start("track", show="S", title="t")
+    data = _read(tmp_path)
+    assert data["segment_minutes"] == 60
+    assert data["hour_start"] == "2026-06-05T14:00:00"
+
+
+def test_quarter_hour_pieces_get_their_own_sidecar(tmp_path):
+    now = [datetime(2026, 6, 5, 14, 37, 30)]
+    cw = _cw_plan(tmp_path, now, _plan_from(datetime(2026, 6, 5, 14, 0), 15))
+    cw.item_start("track", show="S", title="t")
+    data = _read(tmp_path, base="2026-06-05 14-30")
+    assert data["recording"] == "2026-06-05 14-30.mp3"
+    assert data["hour_start"] == "2026-06-05T14:30:00"
+    assert data["segment_minutes"] == 15
+    track = [m for m in data["marks"] if m["kind"] == "track"][0]
+    assert track["t"] == 450.0
+    # the next mark after 14:45 goes to the next piece, t from its start
+    now[0] = datetime(2026, 6, 5, 14, 45, 2)
+    cw.item_end("track", item=7)
+    nxt = _read(tmp_path, base="2026-06-05 14-45")
+    assert nxt["marks"] == [{"t": 2.0, "kind": "track", "event": "end", "item": 7}]
+    assert not (tmp_path / "2026-06-05" / "2026-06-05 14-00.cues.json").exists()
+
+
+def test_a_change_applies_from_its_full_hour(tmp_path):
+    now = [datetime(2026, 6, 5, 14, 59, 0)]
+    cw = _cw_plan(tmp_path, now, _plan_from(datetime(2026, 6, 5, 15, 0), 10))
+    cw.item_start("track", show="S", title="before")
+    before = _read(tmp_path, base="2026-06-05 14-00")
+    assert before["segment_minutes"] == 60
+    assert before["marks"][-1]["t"] == 3540.0
+    now[0] = datetime(2026, 6, 5, 15, 12, 0)
+    cw.item_start("track", show="S", title="after")
+    after = _read(tmp_path, base="2026-06-05 15-10")
+    assert after["segment_minutes"] == 10
+    assert after["marks"][-1]["t"] == 120.0
+
+
+def test_unreadable_plan_falls_back_to_full_hours(tmp_path):
+    cfg = {"enabled": True, "folder": str(tmp_path), "format": "mp3"}
+
+    def broken():
+        raise RuntimeError("db down")
+
+    CueWriter(lambda: cfg, now_fn=lambda: datetime(2026, 6, 5, 14, 37), get_plan=broken).item_start(
+        "track", show="S", title="t"
+    )
+    assert _read(tmp_path)["segment_minutes"] == 60
+
+
+def test_parts_of_a_piece_are_listed(tmp_path):
+    day = tmp_path / "2026-06-05"
+    day.mkdir()
+    (day / "2026-06-05 14-30.mp3").write_bytes(b"x")
+    (day / "2026-06-05 14-30.2.mp3").write_bytes(b"y")
+    (day / "2026-06-05 14-15.mp3").write_bytes(b"z")  # the piece before: not listed
+    now = [datetime(2026, 6, 5, 14, 40, 0)]
+    _cw_plan(tmp_path, now, _plan_from(datetime(2026, 6, 5, 14, 0), 15)).item_start(
+        "track", show="S", title="t"
+    )
+    files = [p["file"] for p in _read(tmp_path, base="2026-06-05 14-30")["parts"]]
+    assert sorted(files) == ["2026-06-05 14-30.2.mp3", "2026-06-05 14-30.mp3"]

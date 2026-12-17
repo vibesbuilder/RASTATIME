@@ -72,6 +72,8 @@ from datetime import UTC, date, datetime, timedelta, tzinfo
 from pathlib import Path
 from typing import Any, Optional
 
+from rastatime_shared import recording_segments
+
 logger = logging.getLogger("rastatime_worker.rewind")
 
 PREFIX = "rewind_export_"
@@ -92,9 +94,11 @@ OPENSSH_DIR = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "
 SFTP_EXE = str(OPENSSH_DIR / "sftp.exe")
 KEYSCAN_EXE = str(OPENSSH_DIR / "ssh-keyscan.exe")
 
-#: "<YYYY-MM-DD HH>-00[.N].<ext>" of the 24/7 recorder
+#: "<YYYY-MM-DD HH-MM>[.N].<ext>" of the 24/7 recorder - a piece of 60, 30,
+#: 15 or 10 minutes named after its start (§23.170, contract revision g;
+#: full hours = "<HH>-00").  "hour" in this module means such a piece.
 HOUR_FILE = re.compile(
-    r"^(?P<stamp>(?P<day>\d{4}-\d{2}-\d{2}) \d{2}-00)(?:\.(?P<part>\d+))?"
+    r"^(?P<stamp>(?P<day>\d{4}-\d{2}-\d{2}) \d{2}-\d{2})(?:\.(?P<part>\d+))?"
     r"\.(?P<ext>cues\.json|mp3|aac|ogg|opus|m4a)$",
     re.IGNORECASE,
 )
@@ -112,6 +116,7 @@ CUE_TOP_KEYS = (
     "hour_start",
     "hour_start_utc",
     "utc_offset",
+    "segment_minutes",
     "audio_start",
     "audio_start_offset",
     "parts",
@@ -305,23 +310,30 @@ def find_hours(
     return out
 
 
-def hour_bounds(stamp: str, tz: tzinfo) -> tuple[datetime, datetime]:
+def hour_bounds(stamp: str, tz: tzinfo, plan: tuple = ()) -> tuple[datetime, datetime]:
     """
-    Start and end instant of the hour ``"YYYY-MM-DD HH-00"`` (local wall
-    clock of the file name).  An ambiguous wall time - the repeated autumn
-    hour, whose two passes share one stamp - is read as its earlier
-    instant; the end of the hour before the spring gap is the instant the
-    clock jumped.  So a start is never late.  Returned in UTC (an aware
-    local time in the fold never compares equal across zones, PEP 495).
+    Start and end instant of the piece ``"YYYY-MM-DD HH-MM"`` (local wall
+    clock of the file name); its length is the one ``plan`` gives for its
+    start (§23.170; no plan = an hour).  An ambiguous wall time - the
+    repeated autumn hour, whose two passes share one stamp - is read as its
+    earlier instant; the end of the hour before the spring gap is the
+    instant the clock jumped.  So a start is never late.  Returned in UTC
+    (an aware local time in the fold never compares equal across zones,
+    PEP 495).
     """
     wall = datetime.strptime(stamp, "%Y-%m-%d %H-%M")
     start = wall.replace(tzinfo=tz, fold=0).astimezone(UTC)
-    end = (wall + timedelta(hours=1)).replace(tzinfo=tz, fold=0).astimezone(UTC)
+    minutes = recording_segments.minutes_at(plan, start.timestamp())
+    end = (wall + timedelta(minutes=minutes)).replace(tzinfo=tz, fold=0).astimezone(UTC)
     return start, end
 
 
 def delivered_until(
-    complete: Iterable[str], open_hours: Iterable[str], tz: tzinfo, generated: datetime
+    complete: Iterable[str],
+    open_hours: Iterable[str],
+    tz: tzinfo,
+    generated: datetime,
+    plan: tuple = (),
 ) -> Optional[datetime]:
     """
     ``delivered_until`` of the extract (contract revision f, sections 5 and
@@ -332,11 +344,11 @@ def delivered_until(
     the earliest one, otherwise the end of the latest complete hour; never
     later than ``generated``; None without any hour (the key is left out).
     """
-    starts = [hour_bounds(stamp, tz)[0] for stamp in open_hours]
+    starts = [hour_bounds(stamp, tz, plan)[0] for stamp in open_hours]
     if starts:
         until = min(starts)
     else:
-        ends = [hour_bounds(stamp, tz)[1] for stamp in complete]
+        ends = [hour_bounds(stamp, tz, plan)[1] for stamp in complete]
         if not ends:
             return None
         until = max(ends)
@@ -363,11 +375,15 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def build_meta(path: Path, tz: tzinfo) -> dict:
-    """The mandatory meta file of an audio part (contract section 6)."""
+def build_meta(path: Path, tz: tzinfo, plan: tuple = ()) -> dict:
+    """
+    The mandatory meta file of an audio part (contract section 6).
+    Revision g (§23.170): ``segment_start`` / ``segment_minutes`` - the
+    piece the part belongs to, also when the piece has no cue file.
+    """
     stat = path.stat()
     created = getattr(stat, "st_birthtime", None) or stat.st_ctime
-    return {
+    meta = {
         "schema_version": SCHEMA_VERSION,
         "file": path.name,
         "size": stat.st_size,
@@ -375,6 +391,15 @@ def build_meta(path: Path, tz: tzinfo) -> dict:
         "created": rfc3339(datetime.fromtimestamp(created, tz=UTC), tz),
         "modified": rfc3339(datetime.fromtimestamp(stat.st_mtime, tz=UTC), tz),
     }
+    match = HOUR_FILE.match(path.name)
+    if match:
+        try:
+            start, end = hour_bounds(match.group("stamp"), tz, plan)
+        except ValueError:
+            return meta
+        meta["segment_start"] = rfc3339(start, tz)
+        meta["segment_minutes"] = round((end - start).total_seconds() / 60)
+    return meta
 
 
 def filter_cues(raw: Any) -> dict:
@@ -1098,6 +1123,8 @@ class Context:
     locked: Callable[[Path], bool] = lambda _p: False
     settle: float = 15.0
     hour_finished: Optional[Callable[[str, datetime], bool]] = None
+    #: the 24/7 piece length (§23.170, ``recording_segments.parse_plan``); () = hours
+    plan: tuple = ()
     stop: Optional[threading.Event] = None
     log: Callable[[str], None] = logger.info
     pictures: PictureIndex = field(default_factory=PictureIndex)
@@ -1108,10 +1135,10 @@ class Context:
     clock: Callable[[], float] = time.monotonic
 
 
-def _hour_finished_default(name: str, local_now: datetime) -> bool:
+def _hour_finished_default(name: str, local_now: datetime, plan: tuple = ()) -> bool:
     from rastatime_api.storage.recording_copy import hour_finished  # noqa: PLC0415
 
-    return hour_finished(name, local_now)
+    return hour_finished(name, local_now, plan)
 
 
 def plan_hour(group: HourGroup, done: set[str]) -> list[tuple[str, str, Path]]:
@@ -1146,7 +1173,7 @@ def deliver_hour(ctx: Context, group: HourGroup, todo: list[tuple[str, str, Path
                 total += size
                 continue
             if kind == "meta":
-                meta = build_meta(source, ctx.tz)
+                meta = build_meta(source, ctx.tz, ctx.plan)
                 data = json.dumps(meta, ensure_ascii=False, indent=1).encode("utf-8")
                 for entry in entries:  # the audio entry gets the checksum of its meta
                     if entry["path"] == group.rel(source):
@@ -1359,7 +1386,7 @@ def run(
             now,
             ctx.locked,
             ctx.settle,
-            ctx.hour_finished or _hour_finished_default,
+            ctx.hour_finished or (lambda name, wall: _hour_finished_default(name, wall, ctx.plan)),
             held=held,
         )
     except ExportError as exc:
@@ -1423,7 +1450,7 @@ def run(
         # back or left by a stop are not
         open_hours = held | {g.stamp for g, _todo in due[delivered:]}
         complete = [g.stamp for g in groups if g.stamp not in open_hours]
-        until = delivered_until(complete, open_hours, ctx.tz, generated)
+        until = delivered_until(complete, open_hours, ctx.tz, generated, ctx.plan)
         try:
             rows = ctx.load_extract(window_start, generated)
             images, pictures = name_pictures(rows, ctx.settings, ctx.pictures, ctx.resolve)
@@ -1486,8 +1513,8 @@ def _prefs() -> dict:
     with connection.cursor() as cur:
         cur.execute(
             "SELECT keystr, valstr FROM cc_pref WHERE subjid IS NULL AND (keystr LIKE %s"
-            " OR keystr IN ('station_name', 'local_247_recording_folder'))",
-            [PREFIX + "%"],
+            " OR keystr IN ('station_name', 'local_247_recording_folder', %s))",
+            [PREFIX + "%", recording_segments.PLAN_KEY],
         )
         return {k: v for k, v in cur.fetchall()}
 
@@ -1690,6 +1717,7 @@ def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]
         pictures=_PICTURE_INDEX,
         resolve=lambda value: storage_path(value, root),
         save_stats=save_stats_to_db,
+        plan=recording_segments.parse_plan(prefs.get(recording_segments.PLAN_KEY) or ""),
     )
 
 
