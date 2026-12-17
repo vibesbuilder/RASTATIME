@@ -10415,3 +10415,33 @@ PLAYOUT (ruhiges Sendefenster), WORKER, Apache.  Verworfen: zusätzlich an Sendu
 **Risiko:** mittel - die 24/7-Aufnahme ist das lückenlose Archiv; 60 bleibt bitgleich, Probe vorher.
 RASTAREWIND muss `HH-MM`-Stücke lesen und nahtlos aneinanderfügen (bei 15 min 96 statt 24 Nahtstellen am
 Tag).  Mehr Dateien im Kopierordner (96 statt 24 am Tag).
+
+## 💡 CBA-Upload: Größengrenze vor dem Hochladen prüfen (Operator-Frage 2026-12-17) - Idee, wartet auf die Grenze von CBA
+Angeblich nimmt cba.media keine Dateien über 500 MB an.  Öffentlich dokumentiert ist keine Grenze (Suche
+2026-12-17 ohne Treffer); RASTATIME selbst hat keine (ZIP64, 15 min Wartezeit nach dem letzten Byte).  cba.media
+läuft auf nginx; eine Grenze läge dort (`client_max_body_size`) oder in PHP/im CBA-Plugin.  Der Upload ist EIN
+Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp darunter.
+- Betroffen: Sendungsaufnahmen in MP3 320 kbps = 2,4 MB/min → 500 MB ≈ 3 h 28 min.  Stand 2026-12-17: 114
+  aufgenommene Episoden, 2 über 500 MB (größte 703 MB), 10 über 400 MB.  Bisherige CBA-Uploads: 5, höchstens 55 MB.
+- Reaktion heute: lehnt nginx früh ab (413), bricht die Verbindung beim Senden meist ab → Status „Unclear whether
+  the post was created“ (kein automatischer neuer Versuch, irreführend: es gibt keinen Beitrag); kommt die 413
+  an → „The upload failed“.  Lehnt PHP/das Plugin erst nach dem Empfang ab, wird zuerst die ganze Datei
+  hochgeladen (gedrosselt), dann „failed“ mit der CBA-Meldung.  Kein Alarm, nur Archivstatus + Episoden-Dialog;
+  kein Einfluss auf den Sendebetrieb.
+- Mögliche Abhilfe (erst evaluieren): Grenze als Einstellung je CBA-Konto, vor dem Upload prüfen und mit klarer
+  Meldung ablehnen; optional eine verkleinerte Kopie (z. B. 192 kbps: 703 MB → ~420 MB) hochladen.
+- Vorbedingung: die tatsächliche Grenze von CBA erfragen; dann Evaluierung + Go.
+
+## 🟡 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - Empfehlung Go, wartet auf Go
+Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im Kalender ändern können.
+- Machbar ohne Eingriff in FullCalendar: FC6 setzt Zeit und Titel aller Slots (Tag/Woche und Monat) über die
+  CSS-Variable `--fc-small-font-size` (Standard `.85em` = 85 % der Kalenderschrift).  Ein Wert aus cc_pref,
+  über `calendarPref` an `schedule-fc6.js` gegeben, setzt sie am Element `#schedule_calendar`.
+- Umfang: Auswahlfeld (z. B. 85 % Standard / 100 / 115 / 130 %) neben den UI-Farben, Preference get/set mit
+  Whitelist, ScheduleController, schedule-fc6.js, Texte de/fr/es, Handbuch ×4.  Keine Migration, kein Neustart
+  außer Apache (.mo).  ~2-3 h.
+- Offen zur Wahl: stationsweit (Settings → General, wie gewünscht) oder je Benutzer (wie das Slot-Intervall
+  oben links im Kalender).  Nicht betroffen: PDF-Export und öffentliche Widgets (eigene Styles).
+- Risiko gering: Standard unverändert; größere Schrift wird in sehr kurzen Slots stärker abgeschnitten (die
+  Zeilenhöhe folgt dem Slot-Intervall, nicht der Schrift).
+- Vorbedingung: Go.
