@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Zeilen, dunkle Schrift, in 16, 32 und 48 Pixeln.  Wunsch des Operators 2026-12-17.  Ein unter Settings →
   General hochgeladenes Stations-Favicon geht weiterhin vor; auf dieser Station wurde das hochgeladene
   (42 × 30 Pixel, nicht quadratisch) entfernt, damit das neue erscheint.  Wirkt sofort; Browser halten
-  Favicons lange im Cache.
+  Favicons lange im Cache (9580f212).
 
 - **Anmeldung: Sprachfeld „Account language“, Sprach-Cookie ein Jahr (2026-12-16)** - Das Sprachfeld der
   Anmeldeseite steht jetzt auf dem neuen ersten Eintrag *Account language*: Die Anmeldung behält die Sprache
