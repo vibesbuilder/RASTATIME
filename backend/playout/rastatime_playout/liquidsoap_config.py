@@ -2136,6 +2136,14 @@ def _render_hourly_recording_block(
     reopen at boot — a -1 sentinel would split the first hour into two
     files (Phase-1 reality-test 2026-06-05 confirmed the quirk + fix).
 
+    RASTATIME 2026-12-17 (§23.171) - ``reopen_delay`` 5 s instead of
+    Liquidsoap's default 120 s.  The delay is checked before the predicate,
+    so a boundary within it after an open (a restart shortly before a
+    boundary) came up to 120 s late; now at most 5 s.  The default suits
+    level predicates such as ``{0m}``; ``rec247_reopen`` is edge-triggered
+    (true once per boundary, it moves ``rec247_seg`` itself), so the delay
+    only bounds a misbehaving predicate to one file per 5 s.
+
     Raises ValueError for an unsupported ``fmt`` so a misconfiguration is
     loud at render time rather than a silently missing recorder.
     """
@@ -2246,7 +2254,9 @@ def _render_hourly_recording_block(
         "output.file(\n"
         '  id="recording_hourly",\n'
         "  reopen_when=rec247_reopen,\n"
-        "  reopen_delay={120.},\n"
+        "  # 5 s, not the default 120 s: a restart shortly before a\n"
+        "  # boundary must not delay the next piece (2026-12-17)\n"
+        "  reopen_delay={5.},\n"
         "  fallible=true,\n"
         f"  {encoder},\n"
         "  {rec247_path()},\n"

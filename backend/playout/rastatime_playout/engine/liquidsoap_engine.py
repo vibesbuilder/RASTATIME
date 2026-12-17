@@ -86,6 +86,22 @@ logger = logging.getLogger(__name__)
 _WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:[\\/]")
 
 
+def _first_line(answer: object) -> str:
+    """The first line of a telnet answer, short enough for a log line."""
+    text = answer if isinstance(answer, str) else ""
+    return (text.strip().splitlines() or [""])[0][:120]
+
+
+def _var_set_confirmed(answer: object, name: str) -> bool:
+    """
+    RASTATIME 2026-12-17 (§23.171) - Liquidsoap 2.4.6 answers ``var.set``
+    with ``Variable <name> set.``; an unknown variable or a bad value gets
+    ``Syntax error or variable not found.`` (measured on a throw-away
+    instance).
+    """
+    return _first_line(answer) == f"Variable {name} set."
+
+
 # How long Engine.stop() waits before it actually skips on Liquidsoap.
 # If play() comes within this window with the SAME URI, both calls
 # collapse to a no-op (Pypo's catch-up pattern can fire stop+play for
@@ -1381,12 +1397,25 @@ class LiquidsoapPlayoutEngine(PlayoutEngine):
         ``rec247.change_minutes`` from ``rec247.change_at`` on).  The order
         keeps every state in between right for the current piece: first
         the length in force (it becomes ``minutes``), then the instant,
-        then the new length.  True when all three went out.
+        then the new length.  True when Liquidsoap confirmed all three
+        (``Variable <name> set.``); an older script without the variables
+        answers otherwise and the scheduler pushes again (§23.171).
         """
+        values = (
+            ("rec247.minutes", minutes),
+            ("rec247.change_at", change_at),
+            ("rec247.change_minutes", change_minutes),
+        )
         try:
-            self._telnet.var_set("rec247.minutes", f"{float(minutes):.1f}")
-            self._telnet.var_set("rec247.change_at", f"{float(change_at):.1f}")
-            self._telnet.var_set("rec247.change_minutes", f"{float(change_minutes):.1f}")
+            for name, value in values:
+                answer = self._telnet.var_set(name, f"{float(value):.1f}")
+                if not _var_set_confirmed(answer, name):
+                    logger.warning(
+                        "Liquidsoap 24/7 piece length: %s not set - Liquidsoap answered %r",
+                        name,
+                        _first_line(answer),
+                    )
+                    return False
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.warning("Liquidsoap 24/7 piece length telnet error: %s", exc)
             return False

@@ -543,17 +543,16 @@ que le reste de cette heure (ou de cette tranche). Chaque fichier
 suivant est une heure d'horloge complète (ou une tranche complète
 de la durée réglée sous **Split every**).
 
-### « Après un redémarrage, un fichier dépasse sa fin d'une ou deux minutes »
+### « Après un redémarrage, un fichier dépasse sa fin de quelques secondes »
 
 Après avoir ouvert un fichier, l'enregistreur n'en commence pas
-d'autre pendant deux minutes.  Si le playout redémarre Liquidsoap
-moins de deux minutes avant une limite, le fichier d'avant la limite
-continue donc jusqu'à deux minutes de plus, et le fichier suivant
-commence d'autant plus tard (son fichier de repères indique de
-combien : `audio_start_offset`).  Aucun son n'est perdu et les noms
-restent justes.  Avec des tranches plus courtes, cela arrive plus
-souvent (un redémarrage dans les deux dernières minutes d'une
-tranche de 15 minutes au lieu d'une heure).
+d'autre pendant cinq secondes.  Si le playout redémarre Liquidsoap
+moins de cinq secondes avant une limite, le fichier d'avant la limite
+continue donc ces quelques secondes, et le fichier suivant commence
+d'autant plus tard (son fichier de repères indique de combien :
+`audio_start_offset`).  Aucun son n'est perdu et les noms restent
+justes.  Jusqu'au 2026-12-17, cette pause était de deux minutes ; un
+fichier d'avant peut donc dépasser sa fin de deux minutes au plus.
 
 ### « Une heure est ressortie de quelques minutes trop courte — un bug ? »
 

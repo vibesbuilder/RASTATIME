@@ -422,6 +422,10 @@ def test_hourly_enabled_basic_shape():
     )
     assert 'id="recording_hourly"' in out
     assert "reopen_when=rec247_reopen" in out
+    # §23.171: 5 s, not the Liquidsoap default 120 s (a restart shortly
+    # before a boundary must not delay the next piece)
+    assert "reopen_delay={5.}" in out
+    assert "reopen_delay={120.}" not in out
     # seg seeded with the CURRENT piece (not -1) so there is no spurious
     # reopen at boot that would split the first piece into two files.
     assert "rec247_seg = ref(rec247_start_of(time()))" in out

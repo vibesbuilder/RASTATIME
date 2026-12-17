@@ -497,16 +497,16 @@ usually mid-hour, so the first file covers only the rest of
 that hour (or piece). Every subsequent file is a full clock hour
 (or a full piece of the length set under **Split every**).
 
-### "After a restart, a file runs a minute or two past its end"
+### "After a restart, a file runs a few seconds past its end"
 
 After the recorder opens a file it does not start another one for
-two minutes.  If the playout restarts Liquidsoap less than two
-minutes before a boundary, the file before the boundary therefore
-runs on for up to two minutes, and the next file starts that much
+five seconds.  If the playout restarts Liquidsoap less than five
+seconds before a boundary, the file before the boundary therefore
+runs on for those few seconds, and the next file starts that much
 later (its cue sidecar says by how much: `audio_start_offset`).  No
-audio is lost and the names stay right.  With shorter pieces this
-happens more often (a restart in the last two minutes of a
-15-minute piece instead of an hour).
+audio is lost and the names stay right.  Until 2026-12-17 this pause
+was two minutes, so a file from before then can run up to two
+minutes past its end.
 
 ### "One hour came out a few minutes short — bug?"
 

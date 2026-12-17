@@ -538,16 +538,16 @@ de esa hora (o de ese tramo). Cada archivo siguiente es una hora de
 reloj completa (o un tramo completo de la duración fijada en
 **Split every**).
 
-### «Tras un reinicio, un archivo se pasa uno o dos minutos de su final»
+### «Tras un reinicio, un archivo se pasa unos segundos de su final»
 
-Después de abrir un archivo, el grabador no empieza otro durante dos
-minutos.  Si el playout reinicia Liquidsoap menos de dos minutos
-antes de un límite, el archivo anterior al límite sigue por eso hasta
-dos minutos más, y el siguiente empieza otro tanto más tarde (su
+Después de abrir un archivo, el grabador no empieza otro durante cinco
+segundos.  Si el playout reinicia Liquidsoap menos de cinco segundos
+antes de un límite, el archivo anterior al límite sigue por eso esos
+pocos segundos, y el siguiente empieza otro tanto más tarde (su
 archivo de marcas indica cuánto: `audio_start_offset`).  No se pierde
-audio y los nombres son correctos.  Con tramos más cortos ocurre más a
-menudo (un reinicio en los dos últimos minutos de un tramo de 15
-minutos en lugar de una hora).
+audio y los nombres son correctos.  Hasta el 2026-12-17 esta pausa era
+de dos minutos; un archivo de antes puede pasarse hasta dos minutos de
+su final.
 
 ### «Una hora salió unos minutos corta, ¿es un fallo?»
 

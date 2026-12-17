@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.201
+Draft version: 0.202
 Date: 2026-12-17
 
 > **Revision history**
+> - **0.202 (2026-12-17)** - 24/7 recorder: `reopen_delay` 5 s instead of Liquidsoap's default 120 s
+>   (a restart shortly before a boundary no longer delays the next piece by up to two minutes); the
+>   piece-length push counts only `Variable <name> set.` answers (§23.171).
 > - **0.201 (2026-12-17)** - 24/7 recording: *Split every* 60 / 30 / 15 / 10 minutes; pieces
 >   named `<YYYY-MM-DD HH-MM>` after their start, a change takes effect at the first full hour at
 >   least ten minutes ahead (plan in cc_pref `local_247_recording_interval_plan`,
@@ -15058,3 +15061,49 @@ test_rewind_export.py` (81: piece names, bounds, meta, run with
 `php C:/Temp/optd/interval_probe.php` (rolled back: page, the PHP plan
 gives the Python twin's text, save, refusal);
 `python -I C:/Temp/optd/rec247_interval_probe.py main|delay`.
+
+### 23.171 24/7 Recorder: 5-s Reopen Delay, Checked var.set Answers (2026-12-17)
+
+**Why.**  Finding 2026-11-19 (BACKLOG): after a Liquidsoap restart shortly
+before the full hour, the next hourly file started up to 120 s late - the
+first seconds of the hour sat at the end of the previous file.  With
+*Split every* (§23.170) a boundary comes every 15 minutes, so the case
+gets more frequent.  Evaluation 2026-12-17 (operator Go): of 80 Liquidsoap
+starts since 2026-10-01, 8 opened a file within 120 s before a 15-minute
+boundary (late by ~68 s on average); with 5 s, one (≤ 5 s).
+
+**Design.**
+- `reopen_delay={5.}` on `recording_hourly` instead of `{120.}`.  The 120 s
+  was Liquidsoap's default, taken over on 2026-06-05; it suits level
+  predicates such as `{0m}`, which are true for a whole minute.
+  `rec247_reopen` is edge-triggered (true once per boundary, it moves
+  `rec247_seg` itself), so the delay only bounds a misbehaving predicate to
+  one file per 5 s.  Liquidsoap checks the delay before calling the
+  predicate (probe §23.170), so a boundary within 5 s after an open comes
+  late by the rest of the 5 s, never lost.  Windows clock steps (System log,
+  Kernel-General event 1) were 6 in 60 days, all ≤ 1.03 s: a backward step
+  across a boundary falls within the delay after its open.
+- `LiquidsoapPlayoutEngine.recording_247_interval` counts a variable as set
+  only when Liquidsoap answers `Variable <name> set.` (Liquidsoap 2.4.6;
+  an unknown variable or a bad value answers `Syntax error or variable not
+  found.`).  Otherwise it logs the answer and returns False, and the
+  scheduler pushes again at its next refresh - before, the push counted as
+  done even when an older running script did not know the variables.
+
+**Rollout.**  Needs a RASTATIME-PLAYOUT restart (quiet window); the
+re-rendered `rastatime.liq` then restarts Liquidsoap at a track boundary
+(~5 s gap), best together with a restart that is due anyway.  No change to
+names, cue files, copy task or export.
+
+**Risk.**  Low.  The predicate cannot fire twice for one boundary; the copy
+task and the export still wait for a settled, unlocked file.  Fallback: tag
+`live-2026-12-17e`.
+
+**Checks.**  `backend/playout/tests/test_liquidsoap_config.py` (the block
+renders `reopen_delay={5.}`), `test_recording_247_interval.py` (10:
+confirmed answers, unknown variable, an answer naming another variable,
+push again after an unconfirmed answer); whole playout suite 1234 passed.
+`python -I C:/Temp/optd/rec247_interval_probe.py delay` (real block, 10-s
+pieces, real 5-s delay): opened 4.25 s before a boundary, the next piece
+came 0.75 s late, the following ones on time; answers measured as above.
+`... main`: 60 -> 15 -> 10 at the change instants as before.

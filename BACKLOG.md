@@ -10127,7 +10127,11 @@ Offen:
   unter dem DJ verbunden halten): Defer (bestätigt vom Operator 2026-11-21), je eigene Evaluierung.
   Vorbedingung: Stufe 1 abgenommen.
 
-### 💡 24/7-Mitschnitt: Stundendatei beginnt nach einem Neustart kurz vor der vollen Stunde verspätet (Befund 2026-11-19)
+### 🟢 24/7-Mitschnitt: Stundendatei beginnt nach einem Neustart kurz vor der vollen Stunde verspätet (Befund 2026-11-19) - GEBAUT 2026-12-17 (§23.171)
+**Gebaut 2026-12-17** (Go des Operators „Go für 5 s und die Prüfung der Antwort“, §23.171, ARCHITECTURE
+0.202): `reopen_delay={5.}`, Push der Stücklänge zählt nur `Variable … set.`.  Probe bestanden.  **Offen:**
+PLAYOUT-Neustart (ruhiges Fenster, am besten mit einem ohnehin nötigen), dann TEST_PLAN A2.42.
+
 Am 2026-11-19 startete Liquidsoap um 11:58:46 neu.  Die Stundendatei
 `12-00` beginnt erst um 12:00:49; die ersten 49 s der Stunde liegen in
 `11-00.2`, und die Cue-Marken der Stunde 12 (sie zählen ab der vollen

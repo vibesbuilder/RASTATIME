@@ -535,17 +535,16 @@ dieser Stunde (oder dieses Stücks) ab. Jede weitere Datei ist eine
 volle Uhr-Stunde (oder ein volles Stück der unter **Split every**
 eingestellten Länge).
 
-### „Nach einem Neustart läuft eine Datei ein, zwei Minuten über ihr Ende"
+### „Nach einem Neustart läuft eine Datei ein paar Sekunden über ihr Ende"
 
-Nachdem der Recorder eine Datei geöffnet hat, beginnt er zwei
-Minuten lang keine neue.  Startet das Playout Liquidsoap weniger als
-zwei Minuten vor einer Grenze neu, läuft die Datei vor der Grenze
-deshalb bis zu zwei Minuten weiter, und die nächste Datei beginnt
+Nachdem der Recorder eine Datei geöffnet hat, beginnt er fünf
+Sekunden lang keine neue.  Startet das Playout Liquidsoap weniger als
+fünf Sekunden vor einer Grenze neu, läuft die Datei vor der Grenze
+deshalb diese paar Sekunden weiter, und die nächste Datei beginnt
 entsprechend später (ihr Cue-Sidecar sagt, um wie viel:
 `audio_start_offset`).  Es geht kein Ton verloren, und die Namen
-stimmen.  Bei kürzeren Stücken kommt das öfter vor (ein Neustart in
-den letzten zwei Minuten eines 15-Minuten-Stücks statt einer
-Stunde).
+stimmen.  Bis 2026-12-17 betrug diese Pause zwei Minuten; eine Datei
+von davor kann also bis zu zwei Minuten über ihr Ende laufen.
 
 ### „Eine Stunde kam ein paar Minuten zu kurz — ein Fehler?"
 

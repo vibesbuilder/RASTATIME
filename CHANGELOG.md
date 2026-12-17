@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   die Meta-Datei nennt `segment_start` / `segment_minutes`.  Schnittstelle RASTAREWIND Revision g als
   Vorschlag - eine Länge unter 60 Minuten erst nach deren Bestätigung einstellen.  Liquidsoap-Probe an einer
   Wegwerf-Instanz (beschleunigt), Tests in Shared, Playout, Kopie und Export (§23.170, 287ed27c).
+
 - **Show Recordings: Dateiname aus Blöcken (2026-12-17)** - Unter Settings → Local Machine → Show Recording
   legt das neue Feld *File name* fest, wie die Aufnahmedateien heißen: eine Vorlage aus Blöcken -
   Sendungsname, Genre, Category, Show Type sowie Jahr, Monat, Tag, Wochentag, Stunde (0-23 oder 12-Stunden mit
@@ -77,6 +78,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   die Übersetzung des neuen Eintrags nach einem Neustart von Apache (§23.167, 7d3eacea).
 
 ### Fixed
+
+- **24/7-Aufnahme: kein verspätetes Stück mehr nach einem Neustart kurz vor einer Grenze (2026-12-17)** -
+  Nach dem Öffnen einer Datei wartete der Recorder 120 s (Liquidsoap-Standard), bevor er wechseln durfte;
+  startete Liquidsoap kurz vor einer Grenze neu, begann das nächste Stück bis zu zwei Minuten zu spät, und
+  sein Anfang (oft der Sendungsbeginn) lag am Ende der vorigen Datei.  Jetzt 5 s.  Mit 15-Minuten-Stücken
+  hätte es seit Oktober 8 von 80 Neustarts getroffen, mit 5 s einen um höchstens 5 s.  Dazu zählt das
+  Weitergeben der Stücklänge an Liquidsoap nur noch bestätigte Antworten (`Variable … set.`) und versucht es
+  sonst beim nächsten Abgleich erneut.  Wirkt nach dem nächsten PLAYOUT-Neustart (§23.171).
 
 - **Show Recordings: „csrf“ unter den Dateiname-Knöpfen (2026-12-17)** - Die erste Vorschau beim Laden der
   Seite ging los, bevor das Sicherheitsfeld weiter unten auf der Seite existierte; die Anfrage kam ohne
