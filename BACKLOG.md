@@ -10345,7 +10345,7 @@ Schreibweisen (auch `DDMMYYYY`, `MMDDYYYY`, `MM-DD-YYYY`, `MMMM DD, YYYY`, `DD. 
 `dddd, DD. MMMM YYYY`); eigene Sprachwahl der Monats-/Wochentagsnamen neben der Vorlage (b); 12-Stunden-Format;
 leerer Wert fällt samt Text davor weg; Tagesordner bleibt.
 
-**Umsetzung (§23.169):** wie vorgeschlagen, aber **ohne Migration**: „Original löschen“ findet die
+**Umsetzung (§23.169, 05454682):** wie vorgeschlagen, aber **ohne Migration**: „Original löschen“ findet die
 Library-Kopie über die MD5 des Originals (`cc_files.md5`/`source_md5`, im Protokoll der Kopieraufgabe
 gemerkt), ältere Dateien weiter über die Uhrzeit im Namen.  Gefunden beim Testen: zwei Episoden mit
 gleichem Namen direkt hintereinander hätten die offene Datei der ersten wieder geöffnet - jetzt „ (2)“.

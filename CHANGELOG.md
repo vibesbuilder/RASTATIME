@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `$(` in Sendungsnamen wird zu `_(`: Liquidsoap las es im Dateinamen als Metadaten-Platzhalter (Probe
   2026-12-17).  Tagesordner und 24/7-Aufnahmen bleiben unverändert.  Wunsch und Entscheidungen des Operators
   2026-12-17 (Einzelblöcke mit Kurzwahl-Knöpfen, eigene Sprachwahl, 12-Stunden-Format).  Wirksam nach einem
-  Neustart von RASTATIME-API, RASTATIME-APACHE und (im ruhigen Sendefenster) RASTATIME-PLAYOUT (§23.169).
+  Neustart von RASTATIME-API, RASTATIME-APACHE und (im ruhigen Sendefenster) RASTATIME-PLAYOUT (§23.169, 05454682).
 
 - **Add/Edit Show: Pflichtfelder, kein „Untitled Show“, „Own production“ / „Record“ je Show-Typ
   (2026-12-16)** - Unter Settings → General gibt es den neuen Abschnitt *Add/Edit Show*: Dort legt die
