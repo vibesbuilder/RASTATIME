@@ -10431,8 +10431,19 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
 - Mögliche Abhilfe (erst evaluieren): Grenze als Einstellung je CBA-Konto, vor dem Upload prüfen und mit klarer
   Meldung ablehnen; optional eine verkleinerte Kopie (z. B. 192 kbps: 703 MB → ~420 MB) hochladen.
 - Vorbedingung: die tatsächliche Grenze von CBA erfragen; dann Evaluierung + Go.
+- **Operator-Wahl 2026-12-17:** erneuter Upload mit einer um zwei Stufen geringeren Bitrate (320 → 192,
+  192 → 128, 128 → 64 kbps).  Der Operator fragt die Grenze bei CBA nach.
+- Eigener Test (vorgeschlagen: 500, 600 … 1000 MB) nur mit ausdrücklicher Freigabe: jeder angenommene Upload
+  legt einen Beitrag auf cba.media an, den die API weder ändern noch löschen kann (von Hand löschen), und
+  schickt zusammen ~4,5 GB über die Sendeleitung.  Schonender: eine Kopfzeilen-Probe ohne Anmeldung (nur
+  `Content-Length`, kein Inhalt, Abbruch nach wenigen Sekunden) zeigt eine nginx-Grenze sofort (413) und
+  legt nichts an; eine Grenze in PHP/im Plugin zeigt sie nicht.
 
-## 🟡 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - Empfehlung Go, wartet auf Go
+## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172)
+**Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, ARCHITECTURE 0.203):
+Settings → General → Styling, 85/100/115/130 %, eigene CSS-Variable `--rt-slot-font-size`.  Probe bestanden.
+**Offen:** Apache-Neustart (.mo), Abnahme TEST_PLAN A2.43.
+
 Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im Kalender ändern können.
 - Machbar ohne Eingriff in FullCalendar: FC6 setzt Zeit und Titel aller Slots (Tag/Woche und Monat) über die
   CSS-Variable `--fc-small-font-size` (Standard `.85em` = 85 % der Kalenderschrift).  Ein Wert aus cc_pref,

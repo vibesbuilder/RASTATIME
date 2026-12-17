@@ -292,6 +292,16 @@ function buildScheduleFc6(data) {
     scheduleFc6.destroy();
   }
 
+  // RASTATIME 2026-12-17 (§23.172) - font size of the show slots
+  // (Settings -> General), percent of the calendar text.  schedule-fc6.css
+  // reads --rt-slot-font-size; unset = FullCalendar's own .85em.
+  var slotFont = parseInt(data.calendarInit.slotFontSize, 10);
+  if (slotFont > 0 && slotFont !== 85) {
+    el.style.setProperty("--rt-slot-font-size", slotFont / 100 + "em");
+  } else {
+    el.style.removeProperty("--rt-slot-font-size");
+  }
+
   scheduleFc6 = new FullCalendar.Calendar(el, {
     initialView: FC6_VIEW_FROM_LEGACY[legacyView] || "timeGridDay",
     locale: fc6Locale(),

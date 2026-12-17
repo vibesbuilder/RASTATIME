@@ -120,6 +120,11 @@ class PreferenceController extends Zend_Controller_Action
                 Application_Model_Preference::SetUiAccentColor($values['uiAccentColor'] ?? '');
                 // RASTATIME 2026-10-26 - UI secondary colour ('' = default).
                 Application_Model_Preference::SetUiSecondaryColor($values['uiSecondaryColor'] ?? '');
+                // RASTATIME 2026-12-17 (§23.172) - calendar show slot font size
+                // (absent = keep; the select's InArray validator refused others)
+                if (isset($values['calendarSlotFontSize'])) {
+                    Application_Model_Preference::setCalendarSlotFontSize($values['calendarSlotFontSize']);
+                }
                 // RASTATIME 2026-05-15 - SetFeaturePreviewMode removed (phantom setting).
 
                 $logoUploadElement = $form->getSubForm('preferences_general')->getElement('stationLogo');

@@ -34,6 +34,11 @@ vistas de día y de semana, una en cada día. Ambas partes muestran
 el horario completo del programa (p. ej. *23:08 - 0:08*), no la
 porción que cae en ese día.
 
+El tamaño de la hora y del nombre en las franjas de programa se fija
+para toda la emisora en **Settings → General → Styling → Tamaño de
+letra de las franjas de programa en el calendario** (desde el
+17/12/2026; 85 % por defecto).
+
 ### Exportar la vista como PDF (desde el 21/11/2026)
 
 El botón de exportar a la izquierda de *Día / Semana / Mes* (una hoja

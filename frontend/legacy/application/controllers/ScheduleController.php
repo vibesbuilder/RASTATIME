@@ -67,6 +67,8 @@ class ScheduleController extends Zend_Controller_Action
                 "calendarPref.timeScale = '" . Application_Model_Preference::GetCalendarTimeScale() . "';\n" .
                 'calendarPref.timeInterval = ' . Application_Model_Preference::GetCalendarTimeInterval() . ";\n" .
                 'calendarPref.weekStartDay = ' . Application_Model_Preference::GetWeekStartDay() . ";\n" .
+                // RASTATIME 2026-12-17 (§23.172) - show slot font size, percent
+                'calendarPref.slotFontSize = ' . Application_Model_Preference::getCalendarSlotFontSize() . ";\n" .
                 "var calendarEvents = {$events};"
         );
 

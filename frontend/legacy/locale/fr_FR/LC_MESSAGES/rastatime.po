@@ -12536,3 +12536,16 @@ msgstr "Jusqu'à %1$s, l'enregistrement est découpé toutes les %2$d minutes, �
 #: application/controllers/PreferenceController.php
 msgid "Split every: choose 60, 30, 15 or 10 minutes."
 msgstr "Nouveau fichier toutes les : choisissez 60, 30, 15 ou 10 minutes."
+
+#: application/forms/GeneralPreferences.php (RASTATIME calendar slot font size)
+msgid "Calendar Show Slot Font Size:"
+msgstr "Taille du texte des créneaux d'émission dans le calendrier :"
+
+#: application/forms/GeneralPreferences.php
+#, php-format
+msgid "%d %% (default)"
+msgstr "%d %% (par défaut)"
+
+#: application/forms/GeneralPreferences.php
+msgid "Size of the time and the name in the show slots of the calendar (day, week and month view), as a share of the calendar text. Applies to everybody who uses the calendar; the calendar picks it up when it is opened again."
+msgstr "Taille de l'heure et du nom dans les créneaux d'émission du calendrier (vues jour, semaine et mois), en proportion du texte du calendrier. S'applique à tous les utilisateurs du calendrier ; le calendrier la reprend à sa prochaine ouverture."

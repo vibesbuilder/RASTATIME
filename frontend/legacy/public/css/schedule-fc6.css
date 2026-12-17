@@ -244,6 +244,17 @@
   inset-inline-end: 0 !important;
 }
 
+/* RASTATIME 2026-12-17 (§23.172) - font size of the show slots from
+   Settings -> General (schedule-fc6.js sets --rt-slot-font-size on the mount
+   element).  The event's own font-size, not FC6's --fc-small-font-size: FC6
+   sizes the time INSIDE the event with that variable again, so changing it
+   would grow the time faster than the name.  Unset = FC6's .85em, as before. */
+#schedule_calendar .fc-timegrid-event,
+#schedule_calendar .fc-timegrid-more-link,
+#schedule_calendar .fc-daygrid-event {
+  font-size: var(--rt-slot-font-size, var(--fc-small-font-size));
+}
+
 /* No white frame around show-slots: FC6 gives events a 1px border in the light
    default --fc-event-border-color (the feed already colours the fill).  Use a
    subtle dark edge like the old calendar instead.  (.fc-v-event is FC6's

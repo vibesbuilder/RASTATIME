@@ -124,6 +124,21 @@ class Application_Form_GeneralPreferences extends Zend_Form_SubForm
             'value' => Application_Model_AccentColor::currentSecondary(),
         ]);
 
+        // RASTATIME 2026-12-17 (§23.172) - font size of the show slots in the
+        // calendar, for the whole station (85 % = FullCalendar's own size).
+        $slotFontSize = new Zend_Form_Element_Select('calendarSlotFontSize');
+        $slotFontSize->setLabel(_('Calendar Show Slot Font Size:'));
+        $slotFontOptions = [];
+        foreach (Application_Model_Preference::CALENDAR_SLOT_FONT_SIZES as $percent) {
+            $slotFontOptions[$percent] = $percent === Application_Model_Preference::CALENDAR_SLOT_FONT_SIZE_DEFAULT
+                ? sprintf(_('%d %% (default)'), $percent)
+                : sprintf('%d %%', $percent);
+        }
+        $slotFontSize->setMultiOptions($slotFontOptions);
+        $slotFontSize->setDescription(_('Size of the time and the name in the show slots of the calendar (day, week and month view), as a share of the calendar text. Applies to everybody who uses the calendar; the calendar picks it up when it is opened again.'));
+        $slotFontSize->setValue(Application_Model_Preference::getCalendarSlotFontSize());
+        $this->addElement($slotFontSize);
+
         // Default track crossfade duration (between two tracks of one show).
         // RASTATIME 2026-09-27 - renamed from "Default Crossfade Duration";
         // a real crossfade since then (old fades out while new fades in).

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.202
+Draft version: 0.203
 Date: 2026-12-17
 
 > **Revision history**
+> - **0.203 (2026-12-17)** - Calendar: font size of the show slots for the whole station, Settings ->
+>   General -> Styling (85 / 100 / 115 / 130 %, cc_pref `calendar_slot_font_size`), applied through the
+>   CSS variable `--rt-slot-font-size` on the calendar (§23.172).
 > - **0.202 (2026-12-17)** - 24/7 recorder: `reopen_delay` 5 s instead of Liquidsoap's default 120 s
 >   (a restart shortly before a boundary no longer delays the next piece by up to two minutes); the
 >   piece-length push counts only `Variable <name> set.` answers (§23.171).
@@ -15107,3 +15110,48 @@ push again after an unconfirmed answer); whole playout suite 1234 passed.
 pieces, real 5-s delay): opened 4.25 s before a boundary, the next piece
 came 0.75 s late, the following ones on time; answers measured as above.
 `... main`: 60 -> 15 -> 10 at the change instants as before.
+
+### 23.172 Calendar Show Slot Font Size (2026-12-17)
+
+**Why.**  Operator wish 2026-12-17: the time and the name in the show slots
+of the calendar are small (FullCalendar's `--fc-small-font-size`, .85em of
+the calendar text); make the size a setting for the whole station under
+Settings -> General.
+
+**Design.**
+- cc_pref `calendar_slot_font_size` (station-wide): 85 (default, today's
+  size), 100, 115 or 130 - percent of the calendar text.
+  `Application_Model_Preference::getCalendarSlotFontSize()` answers 85 for
+  anything else; the setter refuses unknown values
+  (`InvalidArgumentException`).  No migration (key-value table).
+- Settings -> General -> *Styling*: select `calendarSlotFontSize` after the
+  secondary colour, with a tooltip (`p.description` -> help icon); saved
+  with the General page (absent = keep; the select's InArray validator
+  refuses other values).  3 texts in German, French and Spanish.
+- `ScheduleController::indexAction` adds `calendarPref.slotFontSize`;
+  `schedule-fc6.js` sets `--rt-slot-font-size` (e.g. `1.15em`) on
+  `#schedule_calendar` unless it is 85.  `schedule-fc6.css` gives
+  `.fc-timegrid-event`, `.fc-timegrid-more-link` and `.fc-daygrid-event`
+  `font-size: var(--rt-slot-font-size, var(--fc-small-font-size))`.  Not
+  FC6's own variable: FC6 sizes the time inside the event with it again
+  (`.fc-timegrid-event .fc-event-time`), so changing it would grow the time
+  faster than the name; this way the inner sizes keep their ratio.  The
+  month view's "+n more" link keeps its size.
+- Not affected: the PDF export and the public widgets (own styles).
+
+**Rollout.**  PHP, JS and CSS are live at once; the texts need the Apache
+restart.  The default renders exactly as before (no inline variable, the
+rule falls back to FC6's value).
+
+**Risk.**  Low.  Larger text is cut off sooner in very short shows (the row
+height follows the slot interval, not the font); the manual points to a
+finer slot interval.
+
+**Checks.**  `php C:/Temp/optd/slotfont_probe.php` (rolled back, all OK):
+options 85/100/115/130 with 85 preselected, label and tooltip text, placed
+after the secondary colour in *Styling*, the select refuses 20 and `abc`,
+German label and default option, set 115/130, 20 refused, a stored 999
+reads as 85, cc_pref unchanged afterwards, the calendar page script carries
+`calendarPref.slotFontSize`.  `i18n_check.py` de/fr/es: 0 missing;
+`tests/unit/test_legacy_i18n_complete.py` passed.  curl: `/schedule` and
+`/preference` 302 to the login, the served CSS and JS carry the variable.

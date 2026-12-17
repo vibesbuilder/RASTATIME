@@ -63,6 +63,10 @@ Wochenansicht in zwei Teilen, einer an jedem Tag. Beide Teile
 zeigen die ganze Sendezeit (z. B. *23:08 - 0:08*), nicht den Anteil
 des jeweiligen Tages.
 
+Die Größe von Uhrzeit und Name in den Show-Slots legen Sie für die
+ganze Station unter **Settings → General → Styling → Schriftgröße der
+Show-Slots im Kalender** fest (seit 17.12.2026; Standard 85 %).
+
 ### Ansicht als PDF exportieren (seit 21.11.2026)
 
 Die Export-Schaltfläche links von *Tag / Woche / Monat* (ein Blatt mit

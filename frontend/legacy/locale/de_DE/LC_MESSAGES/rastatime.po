@@ -12411,3 +12411,16 @@ msgstr "Bis %1$s wird die Aufnahme alle %2$d Minuten geteilt, ab %1$s alle %3$d 
 #: application/controllers/PreferenceController.php
 msgid "Split every: choose 60, 30, 15 or 10 minutes."
 msgstr "Neue Datei alle: wählen Sie 60, 30, 15 oder 10 Minuten."
+
+#: application/forms/GeneralPreferences.php (RASTATIME calendar slot font size)
+msgid "Calendar Show Slot Font Size:"
+msgstr "Schriftgröße der Show-Slots im Kalender:"
+
+#: application/forms/GeneralPreferences.php
+#, php-format
+msgid "%d %% (default)"
+msgstr "%d %% (Standard)"
+
+#: application/forms/GeneralPreferences.php
+msgid "Size of the time and the name in the show slots of the calendar (day, week and month view), as a share of the calendar text. Applies to everybody who uses the calendar; the calendar picks it up when it is opened again."
+msgstr "Größe von Uhrzeit und Name in den Show-Slots des Kalenders (Tages-, Wochen- und Monatsansicht), als Anteil der Kalenderschrift. Gilt für alle, die den Kalender nutzen; der Kalender übernimmt sie beim nächsten Öffnen."

@@ -57,6 +57,10 @@ A show that runs past midnight appears in two pieces in the day
 and week views, one on each day. Both pieces show the show's full
 time (e.g. *23:08 - 0:08*), not the part that falls on that day.
 
+The size of the time and the name in the show slots is set for the
+whole station under **Settings → General → Styling → Calendar Show
+Slot Font Size** (since 2026-12-17; 85 % by default).
+
 ### Exporting the view as PDF (since 2026-11-21)
 
 The export button left of *Day / Week / Month* (a page with an arrow,

@@ -2600,6 +2600,32 @@ class Application_Model_Preference
         self::setValue('ui_secondary_color', Application_Model_AccentColor::normalize($hex) ?? '');
     }
 
+    // RASTATIME 2026-12-17 (§23.172) - font size of the show slots in the
+    // calendar (time and name), percent of the calendar text, for the whole
+    // station.  85 = FullCalendar's own size (--fc-small-font-size .85em).
+    public const CALENDAR_SLOT_FONT_SIZES = [85, 100, 115, 130];
+
+    public const CALENDAR_SLOT_FONT_SIZE_DEFAULT = 85;
+
+    public static function getCalendarSlotFontSize()
+    {
+        $value = (int) self::getValue('calendar_slot_font_size');
+
+        return in_array($value, self::CALENDAR_SLOT_FONT_SIZES, true)
+            ? $value
+            : self::CALENDAR_SLOT_FONT_SIZE_DEFAULT;
+    }
+
+    /** Unknown sizes are refused (InvalidArgumentException), nothing stored. */
+    public static function setCalendarSlotFontSize($percent)
+    {
+        $value = (int) $percent;
+        if (!in_array($value, self::CALENDAR_SLOT_FONT_SIZES, true)) {
+            throw new InvalidArgumentException('unknown calendar slot font size: ' . $percent);
+        }
+        self::setValue('calendar_slot_font_size', (string) $value);
+    }
+
     public static function getLangTimezoneSetupComplete()
     {
         return self::getValue('lang_tz_setup_complete');

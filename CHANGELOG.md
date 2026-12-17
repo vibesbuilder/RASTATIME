@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Kalender: Schriftgröße der Show-Slots einstellbar (2026-12-17)** - Settings → General → Styling →
+  *Calendar Show Slot Font Size*: Uhrzeit und Name in den Show-Slots (Tag, Woche, Monat) in 85 % (Standard,
+  wie bisher), 100 %, 115 % oder 130 % der Kalenderschrift, für die ganze Station.  Grund: Operator-Wunsch,
+  die Slots waren auf dem Studio-Bildschirm klein.  Gesetzt über eine eigene CSS-Variable, damit die
+  Uhrzeit im Verhältnis zum Namen bleibt; ohne Migration, Texte in de/fr/es, Handbuch ×4 (§23.172).
+
 - **24/7-Aufnahme: Teilungsintervall wählbar (2026-12-17)** - Settings → Local Machine → 24/7 Recording →
   *Split every*: eine neue Datei alle 60 (Standard, wie bisher), 30, 15 oder 10 Minuten, nach der Uhr
   (14:00, 14:15, ...), benannt nach ihrem Beginn `<YYYY-MM-DD HH-MM>` (bei 60 Minuten unverändert

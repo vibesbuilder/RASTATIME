@@ -62,6 +62,11 @@ vues jour et semaine, une sur chaque jour. Les deux parties
 affichent l'horaire complet de l'émission (p. ex. *23:08 - 0:08*),
 et non la portion qui tombe sur ce jour.
 
+La taille de l'heure et du nom dans les créneaux d'émission se règle
+pour toute la station sous **Settings → General → Styling → Taille du
+texte des créneaux d'émission dans le calendrier** (depuis le
+17/12/2026 ; 85 % par défaut).
+
 ### Exporter la vue en PDF (depuis le 21/11/2026)
 
 Le bouton d'export à gauche de *Jour / Semaine / Mois* (une page avec
