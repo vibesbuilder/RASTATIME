@@ -10319,3 +10319,23 @@ Warnung wird zur ErrorException (Legacy-Error-Handler) und die Seite endet mit 5
 2026-12-16 08:53/08:54).  Die Alarme verschicken schon per SMTP mit Anmeldung/TLS (Alarme Stufe 1).
 **Möglichkeiten:** A über dieselben SMTP-Einstellungen senden (Zend_Mail_Transport_Smtp oder über den
 WORKER); B mindestens den Fehler abfangen und eine verständliche Meldung zeigen.  Eigene Evaluierung.
+
+## 💡 Show Recordings: Dateiname frei aus Blöcken zusammenstellen (Evaluierung 2026-12-17) - wartet auf Go
+
+**Wunsch Operator 2026-12-17:** Statt des festen Namens `<YYYY-MM-DD HH-MM-SS> - <Sendung>` in den
+Einstellungen wählen, wie die Datei heißt: Blöcke Sendungsname, Genre, Category, Show Type, dazu Datum und
+Uhrzeit in verschiedenen Schreibweisen hinzufügen/entfernen.
+
+**Befund:** Der Name entsteht im PLAYOUT (`recording_path.build_output_path`) aus Startzeit und
+Sendungsname; Genre, Category und Show Type kennt das Record-Ereignis nicht.  Den Namen liest
+`recording_copy.library_import_done` (Original erst löschen, wenn die Library-Kopie da ist: Zeitstempel aus
+dem Namen -> Episode); ohne Stempel bliebe das Original für immer liegen.  `ShowRecordingService::labels`
+nutzt den Namen nur als Rückfall, der Nachhör-Export nur die 24/7-Stunden (nicht betroffen).
+
+**Vorschlag (Variante A):** Vorlage mit Platzhaltern unter Settings → Local Machine → Show Recording, Knöpfe
+fügen Blöcke ein, Vorschau; Standard = heutiger Name.  Die API rendert den Namen beim Aufnahmestart
+(`/api/v2/recording-folder?instance_id=`), das PLAYOUT fällt bei jedem Fehler auf den heutigen Namen zurück
+und hängt bei einer schon vorhandenen Datei „ (2)“ an.  Migration: Pfad der Aufnahme je Episode, damit
+„Original löschen“ ohne Zeitstempel im Namen funktioniert.  Tagesordner und 24/7-Aufnahmen bleiben, wie sie
+sind.  Variante B (Bausteinliste mit Ziehen und Ablegen) mehr Oberfläche, weniger frei.  Neustarts: API,
+PLAYOUT (ruhiges Sendefenster), Apache.
