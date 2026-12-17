@@ -10351,3 +10351,33 @@ gemerkt), ältere Dateien weiter über die Uhrzeit im Namen.  Gefunden beim Test
 gleichem Namen direkt hintereinander hätten die offene Datei der ersten wieder geöffnet - jetzt „ (2)“.
 `$(` im Namen wird zu `_(` (Liquidsoap-Metadaten-Platzhalter).  **Offen:** Neustart API, Apache und
 PLAYOUT (ruhiges Sendefenster), dann Abnahme A2.40.
+
+## 💡 24/7-Aufnahme: Teilungsintervall 60 / 30 / 15 / 10 Minuten, Export an RASTAREWIND folgt (Evaluierung 2026-12-17) - wartet auf Go
+
+**Wunsch Operator 2026-12-17:** Das Intervall der 24/7-Aufnahme (heute jede volle Stunde eine Datei) in den
+Einstellungen wählen - 60, 30, 15 oder 10 Minuten; der Catch-up-Export an RASTAREWIND soll automatisch
+mitziehen, damit eine Sendung nicht erst bis zu ~65 Minuten nach ihrem Ende im Nachhören steht.
+
+**Befund:** „Stunde“ steckt an fünf Stellen: Rekorder (`liquidsoap_config._render_hourly_recording_block`,
+`int(time()/3600)`, Name `<YYYY-MM-DD HH>-00`), Cue-Dateien (`cue_writer`, `hour_start`, Marken relativ zur
+Stunde, Herbst-Wiederholungsstunde), Kopie + Original löschen (`recording_copy.HOUR_NAME`/`hour_end`/
+`hour_finished`), Export (`rewind_export.HOUR_FILE`/`hour_bounds`/`delivered_until`/`find_hours`) und der
+Vertrag `docs/integration/RASTAREWIND_EXPORT.md` (Stunden überall).  Aufräumen löscht ganze Tagesordner
+(unberührt).  Gemessen (1.215 Episoden, 30 Tage zurück + 14 voraus): Ende zur vollen Stunde 518, :07 392,
+:15 164, :45 69, :30 65.  Wartezeit vom Sendungsende bis zum Ende des Stücks im Schnitt / höchstens:
+60 min 25,8 / 59, 30 min 10,4 / 29, 15 min 2,6 / 14, 10 min 1,9 / 9 - dazu je ~3-4 min für Abstand
+(90 s), Exportlauf und Übertragung.
+
+**Vorschlag:** Auswahl „Split every“ im Abschnitt 24/7 Recording (Standard 60 = heute, Dateinamen
+unverändert); kürzere Stücke heißen `<YYYY-MM-DD HH-MM>` (`14-15`, `14-30` ...).  Ein Wechsel gilt ab der
+nächsten vollen Stunde (alle vier Werte teilen die Stunde) - nie ein krummes Stück; Wechselzeitpunkte
+gespeichert, damit Kopie und Export die Länge jeder Datei kennen.  Cue-Dateien, Kopie, Löschen und Export
+je Stück statt je Stunde; Vertrag Revision g (Stücke, Länge im Meta, `delivered_until` je Stück) - erst
+umstellen, wenn RASTAREWIND die Revision bestätigt.  Keine Migration, keine neue Abhängigkeit.  Aufwand
+~10 Dateien, 400-600 Zeilen mit Tests, Liquidsoap-Probe an einer Wegwerf-Instanz; ~1,5-2 Tage.  Neustarts:
+PLAYOUT (ruhiges Sendefenster), WORKER, Apache.  Verworfen: zusätzlich an Sendungsgrenzen teilen - bei
+15 Minuten liegt die Wartezeit schon bei 2,6 min im Schnitt.
+
+**Risiko:** mittel - die 24/7-Aufnahme ist das lückenlose Archiv; 60 bleibt bitgleich, Probe vorher.
+RASTAREWIND muss `HH-MM`-Stücke lesen und nahtlos aneinanderfügen (bei 15 min 96 statt 24 Nahtstellen am
+Tag).  Mehr Dateien im Kopierordner (96 statt 24 am Tag).
