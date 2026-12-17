@@ -10440,7 +10440,7 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
   legt nichts an; eine Grenze in PHP/im Plugin zeigt sie nicht.
 
 ## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172)
-**Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, ARCHITECTURE 0.203):
+**Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, 1b45d5d2, ARCHITECTURE 0.203):
 Settings → General → Styling, 85/100/115/130 %, eigene CSS-Variable `--rt-slot-font-size`.  Probe bestanden.
 **Offen:** Apache-Neustart (.mo), Abnahme TEST_PLAN A2.43.
 
