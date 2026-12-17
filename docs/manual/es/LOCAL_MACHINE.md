@@ -655,6 +655,17 @@ El playout aplica un cambio en su próximo momento tranquilo (o en el
 siguiente límite de pista); los archivos ya escritos conservan su
 formato, los nuevos reciben la extensión correspondiente.
 
+**Nombre de archivo** y **Nombres de meses y días** *(desde
+2026-12-17)*: cómo se llaman los archivos de grabación - una
+plantilla de bloques como `{YYYY}`, `{MMMM}`, `{hh12}` o `{show}` con
+texto libre entre ellos, insertados con los botones bajo el campo,
+más el idioma de los nombres de meses y días.  Una vista previa
+muestra el resultado para un ejemplo y para el próximo episodio
+grabado.  Por defecto: `{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`.
+Un nombre ya existente recibe ` (2)`: nada se sobrescribe.  Detalles
+en [Record-per-Show, sección 3.1](./RECORD_PER_SHOW.md).  La API y el
+playout necesitan un reinicio tras la actualización.
+
 **Copiar las grabaciones terminadas a** *(desde 2026-11-14)*: una
 segunda carpeta, normalmente en una unidad de red, a la que se copia
 una vez cada grabación de programa terminada, unos dos minutos después

@@ -667,6 +667,17 @@ The playout applies a change in its next quiet moment (or at the
 next track boundary); files already written keep their format,
 new files get the matching extension.
 
+**File name** and **Month and weekday names** *(since 2026-12-17)*:
+how the recording files are named - a template of blocks such as
+`{YYYY}`, `{MMMM}`, `{hh12}` or `{show}` with free text between them,
+inserted with the buttons under the field, plus the language of the
+month and weekday names.  A preview shows the result for an example
+and for the next recorded episode.  Default: `{YYYY}-{MM}-{DD}
+{hh}-{mm}-{ss} - {show}`.  An existing name gets ` (2)` - nothing is
+overwritten.  Details in
+[Record-per-Show, section 3.1](./RECORD_PER_SHOW.md).  The API and the
+playout need one restart after the update.
+
 **Copy finished recordings to** *(since 2026-11-14)*: a second folder,
 typically on a network drive, into which every finished show recording
 is copied once, about two minutes after the show - all in one folder,

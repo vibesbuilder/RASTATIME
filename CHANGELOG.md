@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Show Recordings: Dateiname aus Blöcken (2026-12-17)** - Unter Settings → Local Machine → Show Recording
+  legt das neue Feld *File name* fest, wie die Aufnahmedateien heißen: eine Vorlage aus Blöcken -
+  Sendungsname, Genre, Category, Show Type sowie Jahr, Monat, Tag, Wochentag, Stunde (0-23 oder 12-Stunden mit
+  AM/PM), Minute und Sekunde in mehreren Schreibweisen - mit freiem Text dazwischen.  Knöpfe fügen einzelne
+  Blöcke oder ganze Schreibweisen (z. B. `DD. MMMM YYYY`, `MM-DD-YYYY`, `hh12-mm AM`) an der Cursorposition
+  ein; eine Vorschau zeigt das Ergebnis für ein Beispiel und für die nächste aufgenommene Episode.  *Month and
+  weekday names* wählt die Sprache der Monats- und Wochentagsnamen (Englisch, Deutsch, Französisch, Spanisch;
+  anfangs die Standardsprache der Station).  Vorgabe ist der bisherige Name
+  `{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`.  Ein leerer Sendungswert fällt samt dem Text davor weg; ein
+  schon vorhandener Name bekommt „ (2)“, statt überschrieben zu werden (auch bei zwei Episoden direkt
+  hintereinander); bei jedem Fehler schreibt das PLAYOUT den bisherigen Namen.  Die API setzt den Namen beim
+  Aufnahmestart zusammen (`/api/v2/recording-folder?instance_id=&starts=`, Vorschau über die neue Route
+  `/api/v2/recording-name-preview`).  „Delete the original after the copy“ findet die Library-Kopie jetzt
+  über die Prüfsumme des Originals (MD5, im Protokoll der Kopieraufgabe gemerkt) und nur bei älteren Dateien
+  über die Uhrzeit im Namen - damit braucht es keine Migration (die Evaluierung hatte eine vorgesehen).
+  `$(` in Sendungsnamen wird zu `_(`: Liquidsoap las es im Dateinamen als Metadaten-Platzhalter (Probe
+  2026-12-17).  Tagesordner und 24/7-Aufnahmen bleiben unverändert.  Wunsch und Entscheidungen des Operators
+  2026-12-17 (Einzelblöcke mit Kurzwahl-Knöpfen, eigene Sprachwahl, 12-Stunden-Format).  Wirksam nach einem
+  Neustart von RASTATIME-API, RASTATIME-APACHE und (im ruhigen Sendefenster) RASTATIME-PLAYOUT (§23.169).
+
 - **Add/Edit Show: Pflichtfelder, kein „Untitled Show“, „Own production“ / „Record“ je Show-Typ
   (2026-12-16)** - Unter Settings → General gibt es den neuen Abschnitt *Add/Edit Show*: Dort legt die
   Station fest, welche Felder einer Sendung neben dem Namen ausgefüllt sein müssen - URL, Genre, Show Type,

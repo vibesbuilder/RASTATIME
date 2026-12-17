@@ -3293,6 +3293,90 @@ class Application_Model_Preference
         self::setValue('local_recording_start_offset', number_format($parsed === null ? 0.0 : $parsed, 1, '.', ''));
     }
 
+    // RASTATIME 2026-12-17 (§23.169) - "File name" of a show recording, put
+    // together from blocks such as {YYYY} or {show}.  The API renders it
+    // when a recording starts (backend/api/rastatime_api/recording_name.py,
+    // GET /api/v2/recording-folder?instance_id=); the block list here must
+    // stay the same as there (test_recording_name.py compares them).
+    public const RECORDING_NAME_BLOCKS = [
+        'YYYY', 'YY', 'MM', 'M', 'MMMM', 'MMM', 'DD', 'D', 'dddd', 'ddd',
+        'hh', 'h', 'hh12', 'h12', 'AM', 'am', 'mm', 'ss',
+        'show', 'genre', 'category', 'type',
+    ];
+    public const RECORDING_NAME_DEFAULT = '{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}';
+    public const RECORDING_NAME_MAX = 200;
+    public const RECORDING_NAME_LANGUAGES = ['en', 'de', 'fr', 'es'];
+
+    /** The template of the recording file name (the default when unset). */
+    public static function getLocalRecordingNameTemplate(): string
+    {
+        $value = trim((string) self::getValue('local_recording_name_template'));
+
+        return $value === '' ? self::RECORDING_NAME_DEFAULT : $value;
+    }
+
+    /** Stores the template; the default (or nothing) is stored as empty. */
+    public static function setLocalRecordingNameTemplate($value): void
+    {
+        $value = trim((string) $value);
+        self::setValue('local_recording_name_template', $value === self::RECORDING_NAME_DEFAULT ? '' : $value);
+    }
+
+    /**
+     * Language of the month and weekday names in the file name: en, de, fr
+     * or es; the station's default language until one is chosen.
+     */
+    public static function getLocalRecordingNameLanguage(): string
+    {
+        $value = strtolower(trim((string) self::getValue('local_recording_name_language')));
+        if (in_array($value, self::RECORDING_NAME_LANGUAGES, true)) {
+            return $value;
+        }
+        $station = strtolower(substr((string) self::GetDefaultLocale(), 0, 2));
+
+        return in_array($station, self::RECORDING_NAME_LANGUAGES, true) ? $station : 'en';
+    }
+
+    public static function setLocalRecordingNameLanguage($value): void
+    {
+        $value = strtolower(trim((string) $value));
+        if (in_array($value, self::RECORDING_NAME_LANGUAGES, true)) {
+            self::setValue('local_recording_name_language', $value);
+        }
+    }
+
+    /**
+     * null when the template can be used (empty = the default), else the
+     * reason for the operator.
+     *
+     * @param mixed $template
+     */
+    public static function recordingNameTemplateError($template): ?string
+    {
+        $text = trim((string) $template);
+        if ($text === '') {
+            return null;
+        }
+        if (mb_strlen($text) > self::RECORDING_NAME_MAX) {
+            return sprintf(_('The file name may have at most %d characters.'), self::RECORDING_NAME_MAX);
+        }
+        preg_match_all('/\{([^{}]*)\}/', $text, $matches);
+        foreach ($matches[1] as $block) {
+            if (!in_array(trim($block), self::RECORDING_NAME_BLOCKS, true)) {
+                return sprintf(_('Unknown block: %s'), '{' . trim($block) . '}');
+            }
+        }
+        $rest = preg_replace('/\{[^{}]*\}/', '', $text);
+        if (strpos($rest, '{') !== false || strpos($rest, '}') !== false) {
+            return _('A brace stands alone. A block looks like {show}.');
+        }
+        if (count($matches[1]) === 0) {
+            return _('The file name needs at least one block, for example {show} or {YYYY}.');
+        }
+
+        return null;
+    }
+
     // RASTATIME 2026-10-19 - "Copy Show Recordings into Library": a closed
     // per-show recording is imported (as a tagged copy, track type
     // "Recordings", linked to the show instance) when this is on.  Read by

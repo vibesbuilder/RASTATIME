@@ -20,6 +20,7 @@ from .now_playing import now_playing
 from .password_reset_mail import password_reset_mail
 from .podcasts.router import urls as podcasts_urls
 from .preflight_api import preflight_warnings_list, preflight_warnings_replace
+from .recording_name import recording_name_preview
 from .schedule.router import urls as schedule_urls
 from .song_request_api import song_request_search, song_request_submit
 from .soundcard_settings_api import soundcard_settings
@@ -78,6 +79,12 @@ urlpatterns = [
         "api/v2/auth/password-reset-mail",
         password_reset_mail,
         name="auth-password-reset-mail",
+    ),
+    # RASTATIME 2026-12-17 - preview of the show recording file name (§23.169)
+    path(
+        "api/v2/recording-name-preview",
+        recording_name_preview,
+        name="recording-name-preview",
     ),
     # RASTATIME 2026-11-13 - Auto DJ buffer status for the preflight scan (§23.107)
     path("api/v2/auto-dj/buffer", auto_dj_buffer_status, name="auto-dj-buffer"),

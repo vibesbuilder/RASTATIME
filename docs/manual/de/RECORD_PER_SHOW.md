@@ -156,36 +156,67 @@ die Sendung beginnt).
 
 ## 3. Wo die Aufnahme lebt
 
-Standardmäßig werden Aufnahmen geschrieben nach:
+Standardmäßig wird eine Aufnahme in den Tagesordner ihres Beginns
+im Aufnahmeordner geschrieben (Settings -> Local Machine -> Show
+Recording -> **Ordnerpfad**):
 
 ```
-   C:\rastatime\recordings\<show-id>-<starts-at>.mp3
+   C:\rastatime\recordings\2026-12-17\2026-12-17 19-30-00 - Sendungsname.mp3
 ```
 
-Beispiel:
+### 3.1 Der Dateiname *(seit 2026-12-17)*
 
-```
-   C:\rastatime\recordings\1234-2026-05-21_14-00-00.mp3
-```
+**Settings -> Local Machine -> Show Recording -> Dateiname** legt fest,
+wie die Datei heißt.  Das Feld enthält eine Vorlage: Text in
+geschweiften Klammern ist ein **Block**, der beim Start der Aufnahme
+ersetzt wird; jeder andere Text (Leerzeichen, Bindestriche, Wörter)
+bleibt so, wie Sie ihn eingeben.  Die Knöpfe unter dem Feld fügen einen
+Block an der Cursorposition ein:
 
-Das Verzeichnis und das Dateinamen-Muster sind in
-`config\rastatime.conf` unter dem `[recording]`-Abschnitt
-konfiguriert:
+| Block | Beispiel | Bedeutung |
+|---|---|---|
+| `{show}` `{genre}` `{category}` `{type}` | Sendungsname, Jazz, ... | Name, Genre, Kategorie und Show-Typ der Sendung |
+| `{YYYY}` `{YY}` | 2027, 27 | Jahr |
+| `{MM}` `{M}` | 03, 3 | Monat mit oder ohne führende Null |
+| `{MMMM}` `{MMM}` | März, Mär | Monatsname, lang und kurz |
+| `{DD}` `{D}` | 07, 7 | Tag |
+| `{dddd}` `{ddd}` | Sonntag, So | Wochentag, lang und kurz |
+| `{hh}` `{h}` | 19, 19 | Stunde 0-23 |
+| `{hh12}` `{h12}` `{AM}` `{am}` | 07, 7, PM, pm | 12-Stunden-Uhr |
+| `{mm}` `{ss}` | 05, 00 | Minute, Sekunde |
 
-```ini
-[recording]
-output_dir = C:\rastatime\recordings
-filename_template = {show_id}-{starts_at:%Y-%m-%d_%H-%M-%S}.mp3
-```
+(Beispiele für eine Sendung, die am Sonntag, 7. März 2027 um 19:05
+beginnt.)  Datum und Uhrzeit sind immer der Beginn der Sendung.  Die
+Zeilen **Datum komplett** und **Uhrzeit komplett** fügen gängige
+Schreibweisen mit einem Klick ein, z. B. `DD. MMMM YYYY`, `MM-DD-YYYY`
+oder `hh12-mm AM`; danach lässt sich jeder Teil einzeln ändern.
+**Standardname** stellt die Vorgabe
+`{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}` wieder her - den Namen, den
+jede Aufnahme bisher hatte.
 
-Verfügbare Platzhalter: `{show_id}`, `{show_name}`,
-`{starts_at}` (datetime), `{ends_at}` (datetime).
+**Monats- und Wochentagsnamen** wählt die Sprache von `{MMMM}`,
+`{MMM}`, `{dddd}` und `{ddd}` (English, Deutsch, Français, Español);
+solange keine gewählt ist, gilt die Standardsprache der Station.
 
-> **Operator-Tipp.** Halten Sie die show_id am Anfang des
-> Dateinamens. Das OS sortiert nach Dateinamen, also
-> bedeutet show_id-zuerst, dass die Aufnahmen in
-> chronologischer Reihenfolge bleiben, auch wenn sie
-> alphabetisch sortiert werden.
+Unter den Knöpfen zeigt eine **Vorschau** den Namen für eine
+Beispielsendung und für die nächste aufgenommene Episode (oder die
+letzte, wenn keine mehr ansteht).
+
+Regeln:
+
+- Ein Sendungs-Block ohne Wert - etwa bei einer Sendung ohne Genre -
+  fällt samt dem Text davor weg: `{YYYY}-{MM}-{DD} - {genre} - {show}`
+  ergibt für eine solche Sendung `2027-03-07 - Sendungsname`.
+- Zeichen, die Windows in Dateinamen nicht erlaubt (`< > : " / \ | ? *`),
+  werden zu `_`; der Name wird nach 150 Zeichen abgeschnitten.
+- Gibt es einen Namen im Tagesordner schon, wird ` (2)`, ` (3)`, ...
+  angehängt - keine Aufnahme wird je überschrieben.  Lassen Sie die
+  Uhrzeit im Namen, wenn eine Sendung zweimal am Tag laufen kann.
+- Eine unbrauchbare Vorlage oder ein Fehler beim Zusammensetzen führt
+  zum Standardnamen: Die Aufnahme selbst scheitert nie an ihrem Namen.
+- Eine Änderung gilt ab der nächsten Aufnahme; bereits geschriebene
+  Dateien behalten ihren Namen.  Der Tagesordner und die
+  [24/7-Aufnahmen](./RECORD_PER_HOUR.md) bleiben unverändert.
 
 ## 3.5 Antivirus-Ausnahme ist PFLICHT
 
@@ -338,9 +369,11 @@ sobald
   Zeit),
 - die Sendung vor mindestens zehn Minuten geendet hat und
 - bei eingeschaltetem **Sendungsaufnahmen in die Bibliothek kopieren**
-  ihre Bibliothekskopie existiert (die Episode, die zur Uhrzeit im
-  Dateinamen beginnt, ist mit einer importierten Bibliotheksdatei
-  verknüpft).
+  ihre Bibliothekskopie existiert: eine Bibliotheksdatei mit demselben
+  Inhalt (erkannt an der Prüfsumme des Originals, seit 2026-12-17 -
+  der Dateiname ist frei wählbar) oder, bei älteren Aufnahmen, die
+  Episode, die zur Uhrzeit im Dateinamen beginnt, ist mit einer
+  importierten Bibliotheksdatei verknüpft.
 
 Eine Aufnahme, deren Bibliothekskopie fehlt - etwa eine, die ein
 Playout-Neustart verkürzt hat -, bleibt liegen; die Zeile unter dem

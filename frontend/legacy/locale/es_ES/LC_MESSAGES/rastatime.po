@@ -12317,3 +12317,87 @@ msgstr "Todavía no hay ningún servidor de correo configurado para esta emisora
 #: application/controllers/LoginController.php
 msgid "The e-mail could not be sent. Please try again later or ask an administrator."
 msgstr "No se pudo enviar el correo electrónico. Vuelva a intentarlo más tarde o consulte a un administrador."
+
+#: application/controllers/PreferenceController.php
+msgid "The preview is not available right now."
+msgstr "La vista previa no está disponible en este momento."
+
+#: application/controllers/PreferenceController.php
+msgid "Unknown language for the month and weekday names."
+msgstr "Idioma desconocido para los nombres de los meses y de los días de la semana."
+
+#: application/models/Preference.php
+msgid "A brace stands alone. A block looks like {show}."
+msgstr "Hay una llave suelta. Un bloque se escribe así: {show}."
+
+#: application/models/Preference.php
+msgid "The file name may have at most %d characters."
+msgstr "El nombre de archivo puede tener como máximo %d caracteres."
+
+#: application/models/Preference.php
+msgid "The file name needs at least one block, for example {show} or {YYYY}."
+msgstr "El nombre de archivo necesita al menos un bloque, por ejemplo {show} o {YYYY}."
+
+#: application/models/Preference.php
+msgid "Unknown block: %s"
+msgstr "Bloque desconocido: %s"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "A name that already exists in the day folder gets \" (2)\" - no recording is ever overwritten.  A change applies from the next recording on."
+msgstr "Un nombre que ya existe en la carpeta del día recibe « (2)» - nunca se sobrescribe una grabación.  Un cambio se aplica a partir de la siguiente grabación."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Date and time are the start of the show: YYYY / YY year, MM / M month with or without leading zero, MMMM / MMM month name, DD / D day, dddd / ddd weekday, hh / h hour 0-23, hh12 / h12 hour 1-12 with AM or am, mm minute, ss second."
+msgstr "La fecha y la hora son el inicio del programa: YYYY / YY año, MM / M mes con o sin cero inicial, MMMM / MMM nombre del mes, DD / D día, dddd / ddd día de la semana, hh / h hora 0-23, hh12 / h12 hora 1-12 con AM o am, mm minuto, ss segundo."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Date, complete"
+msgstr "Fecha completa"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Default name"
+msgstr "Nombre predeterminado"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Example:"
+msgstr "Ejemplo:"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "File name"
+msgstr "Nombre de archivo"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Folder where per-show recordings are written.  Each show flagged as \"Record this show\" produces a single file of the on-air output under a per-day subfolder, named as set under \"File name\" and in the format and bitrate chosen below.  Leave the folder empty to disable recording."
+msgstr "Carpeta donde se escriben las grabaciones por programa.  Cada programa marcado \"Grabar este programa\" produce un archivo de la señal emitida en una subcarpeta por día, con el nombre definido en \"Nombre de archivo\", en el formato y la tasa de bits elegidos abajo.  Deje la carpeta vacía para desactivar la grabación."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "How the files of the show recordings are named.  The buttons insert a block at the cursor; any other text - spaces, dashes, words - stays as you type it.  The file still goes into the day folder YYYY-MM-DD."
+msgstr "Cómo se nombran los archivos de las grabaciones de programas.  Los botones insertan un bloque en la posición del cursor; cualquier otro texto - espacios, guiones, palabras - se mantiene tal como lo escribe.  El archivo se sigue guardando en la carpeta del día YYYY-MM-DD."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Language of the month and weekday names (MMMM, MMM, dddd, ddd) in the file name.  Until you choose one, the station's default language is used."
+msgstr "Idioma de los nombres de los meses y de los días (MMMM, MMM, dddd, ddd) en el nombre de archivo.  Mientras no elija ninguno, se usa el idioma predeterminado de la emisora."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Last recording"
+msgstr "Última grabación"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Month and weekday names"
+msgstr "Nombres de meses y días"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Next recording"
+msgstr "Próxima grabación"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Show name, genre, category and show type come from the show.  A block whose value is empty drops out together with the text in front of it."
+msgstr "El nombre, el género, la categoría y el tipo de programa vienen del programa.  Un bloque sin valor desaparece junto con el texto que lo precede."
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Time"
+msgstr "Hora"
+
+#: application/views/scripts/preference/local-machine.phtml
+msgid "Time, complete"
+msgstr "Hora completa"

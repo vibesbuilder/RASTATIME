@@ -133,24 +133,70 @@ expandir **Grabación** → marcar → Guardar.
 
 ## 3. Dónde vive la grabación
 
-Por defecto, las grabaciones se escriben a:
+Por defecto, una grabación se escribe en la carpeta del día de su
+inicio, dentro de la carpeta de grabaciones (Settings -> Local Machine
+-> Show Recording -> **Ruta de la carpeta**):
 
 ```
-   C:\rastatime\recordings\<show-id>-<starts-at>.mp3
+   C:\rastatime\recordings\2026-12-17\2026-12-17 19-30-00 - Nombre del programa.mp3
 ```
 
-Ejemplo:
+### 3.1 El nombre de archivo *(desde 2026-12-17)*
 
-```
-   C:\rastatime\recordings\1234-2026-05-21_14-00-00.mp3
-```
+**Settings -> Local Machine -> Show Recording -> Nombre de archivo**
+define cómo se llama el archivo.  El campo contiene una plantilla: el
+texto entre llaves es un **bloque** que se sustituye al empezar la
+grabación; cualquier otro texto (espacios, guiones, palabras) se
+mantiene tal como lo escribe.  Los botones bajo el campo insertan un
+bloque en la posición del cursor:
 
-El directorio y la plantilla de nombre de archivo se
-configuran en `config\rastatime.conf` bajo la sección
-`[recording]`.
+| Bloque | Ejemplo | Significado |
+|---|---|---|
+| `{show}` `{genre}` `{category}` `{type}` | Nombre del programa, Jazz, ... | nombre, género, categoría y tipo del programa |
+| `{YYYY}` `{YY}` | 2027, 27 | año |
+| `{MM}` `{M}` | 03, 3 | mes con o sin cero inicial |
+| `{MMMM}` `{MMM}` | marzo, mar | nombre del mes, largo y corto |
+| `{DD}` `{D}` | 07, 7 | día |
+| `{dddd}` `{ddd}` | domingo, dom | día de la semana, largo y corto |
+| `{hh}` `{h}` | 19, 19 | hora 0-23 |
+| `{hh12}` `{h12}` `{AM}` `{am}` | 07, 7, PM, pm | reloj de 12 horas |
+| `{mm}` `{ss}` | 05, 00 | minuto, segundo |
 
-Placeholders disponibles: `{show_id}`, `{show_name}`,
-`{starts_at}` (datetime), `{ends_at}` (datetime).
+(Ejemplos para un programa que empieza el domingo 7 de marzo de 2027 a
+las 19:05.)  La fecha y la hora son siempre el inicio del programa.
+Las filas **Fecha completa** y **Hora completa** insertan formas
+habituales con un clic, por ejemplo `DD. MMMM YYYY`, `MM-DD-YYYY` o
+`hh12-mm AM`; después cada parte se puede cambiar por separado.
+**Nombre predeterminado** restablece la plantilla
+`{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`, el nombre que tenía hasta
+ahora cada grabación.
+
+**Nombres de meses y días** elige el idioma de `{MMMM}`, `{MMM}`,
+`{dddd}` y `{ddd}` (English, Deutsch, Français, Español); mientras no
+se elija ninguno, se usa el idioma predeterminado de la emisora.
+
+Bajo los botones, una **vista previa** muestra el nombre para un
+programa de ejemplo y para el próximo episodio grabado (o el último
+si no queda ninguno por emitir).
+
+Reglas:
+
+- Un bloque del programa sin valor - por ejemplo un programa sin
+  género - desaparece junto con el texto que lo precede:
+  `{YYYY}-{MM}-{DD} - {genre} - {show}` da
+  `2027-03-07 - Nombre del programa` para ese programa.
+- Los caracteres que Windows no admite en nombres de archivo
+  (`< > : " / \ | ? *`) se convierten en `_`; el nombre se corta a
+  los 150 caracteres.
+- Un nombre que ya existe en la carpeta del día recibe ` (2)`, ` (3)`,
+  ...: nunca se sobrescribe una grabación.  Mantenga la hora en el
+  nombre si un programa puede emitirse dos veces al día.
+- Una plantilla inutilizable, o cualquier error al formar el nombre,
+  vuelve al nombre predeterminado: la grabación nunca falla por su
+  nombre.
+- Un cambio se aplica a partir de la siguiente grabación; los archivos
+  ya escritos conservan su nombre.  La carpeta del día y las
+  [grabaciones 24/7](./RECORD_PER_HOUR.md) no cambian.
 
 ## 3.5 La exclusión antivirus es OBLIGATORIA
 
@@ -310,9 +356,12 @@ grabaciones en cuanto
   hora de modificación),
 - el programa terminó hace al menos diez minutos, y
 - con **Copiar las grabaciones de programas a la biblioteca**
-  activado: existe su copia en la biblioteca (el episodio que empieza a
-  la hora indicada en el nombre del archivo está vinculado a un archivo
-  importado en la biblioteca).
+  activado: existe su copia en la biblioteca: un archivo de la
+  biblioteca con el mismo contenido (reconocido por la suma de
+  comprobación del original, desde 2026-12-17: el nombre de archivo es
+  libre) o, en grabaciones más antiguas, el episodio que empieza a la
+  hora indicada en el nombre del archivo está vinculado a un archivo
+  importado en la biblioteca.
 
 Una grabación cuya copia en la biblioteca falta (por ejemplo, una
 cortada por un reinicio del playout) se queda; la línea bajo la carpeta

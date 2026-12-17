@@ -681,3 +681,113 @@ def test_end_of_an_open_recording_forgets_its_remembered_event(tmp_path):
     engine.recording_stop.assert_called()
     assert 9 not in sched._record_end_events
     assert sched._open_show_recording is None
+
+
+# ---- RASTATIME 2026-12-17 (§23.169) - file name from the operator's template
+
+
+def _named_scheduler(tmp_path, payload):
+    sched, engine, _v1 = _recording_scheduler(tmp_path)
+    api_resp = MagicMock()
+    api_resp.status_code = 200
+    api_resp.json.return_value = {"folder": str(tmp_path), **payload}
+    sched._api_client.session.get.return_value = api_resp
+    return sched, engine
+
+
+def _start(sched, instance_id=4711, starts_at=datetime(2026, 12, 17, 18, 30)):
+    event = _make_show_record_event(show_name="Show A", starts_at=starts_at)
+    event.instance_id = instance_id
+    sched._on_show_record_start(f"k-{instance_id}", event)
+    return event
+
+
+def test_record_start_writes_the_name_the_api_rendered(tmp_path):
+    sched, engine = _named_scheduler(tmp_path, {"name": "Show A - Jazz - 17. Dezember 2026"})
+    event = _start(sched)
+    local = event.show_starts_at.replace(tzinfo=UTC).astimezone()
+    called = engine.recording_start.call_args[0][0]
+    day = local.strftime("%Y-%m-%d")
+    assert called == f"{tmp_path.as_posix()}/{day}/Show A - Jazz - 17. Dezember 2026.mp3"
+    # the API was asked for the episode, with this machine's wall clock
+    kwargs = sched._api_client.session.get.call_args.kwargs
+    assert kwargs["params"] == {
+        "instance_id": 4711,
+        "starts": local.replace(tzinfo=None).isoformat(timespec="seconds"),
+    }
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", "  padded ", "a/b", "dots.", "..", "x" * 201, "$(title)", 42, None],
+)
+def test_record_start_falls_back_to_the_default_name(tmp_path, name):
+    sched, engine = _named_scheduler(tmp_path, {"name": name})
+    event = _start(sched)
+    called = engine.recording_start.call_args[0][0]
+    local = event.show_starts_at.replace(tzinfo=UTC).astimezone()
+    assert called.endswith(local.strftime("%Y-%m-%d %H-%M-%S") + " - Show A.mp3")
+
+
+def test_record_start_without_episode_asks_for_no_name(tmp_path):
+    sched, engine = _named_scheduler(tmp_path, {"name": "never used"})
+    event = _make_show_record_event(show_name="Show A")
+    sched._on_show_record_start("k", event)
+    assert sched._api_client.session.get.call_args.kwargs["params"] is None
+    assert engine.recording_start.call_args[0][0].endswith(" - Show A.mp3")
+
+
+def test_record_start_never_overwrites_an_existing_file(tmp_path):
+    sched, engine = _named_scheduler(tmp_path, {"name": "Show A"})
+    event = _start(sched)
+    first = sched._open_show_recording[1]
+    assert first.name == "Show A.mp3"
+    first.parent.mkdir(parents=True, exist_ok=True)
+    first.write_bytes(b"x")
+    # the same start again (the recording is open): the same file
+    sched._on_show_record_start("k-again", event)
+    assert sched._open_show_recording[1] == first
+    # another episode of the day with the same name: " (2)", then " (3)"
+    _start(sched, instance_id=4712, starts_at=datetime(2026, 12, 17, 20, 0))
+    second = sched._open_show_recording[1]
+    assert second.name == "Show A (2).mp3"
+    second.write_bytes(b"x")
+    _start(sched, instance_id=4713, starts_at=datetime(2026, 12, 17, 21, 0))
+    assert sched._open_show_recording[1].name == "Show A (3).mp3"
+
+
+def test_recording_path_helpers(tmp_path):
+    from rastatime_playout.recording_path import (
+        build_named_output_path,
+        free_path,
+        sanitize_show_name,
+        usable_stem,
+    )
+
+    assert sanitize_show_name("A $(title) B") == "A _(title) B"
+    assert sanitize_show_name("100% Jazz") == "100% Jazz"
+    assert usable_stem("Show A - 7. März 2027") is True
+    assert not usable_stem("") and not usable_stem("a:b") and not usable_stem("end.")
+    starts = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+    out = build_named_output_path(tmp_path, starts, "Show A", extension=".OPUS")
+    assert out.name == "Show A.opus"
+    assert out.parent.name == starts.astimezone().strftime("%Y-%m-%d")
+    with pytest.raises(ValueError):
+        build_named_output_path(tmp_path, starts, "a\\b")
+    target = tmp_path / "x.mp3"
+    assert free_path(target) == target
+    target.write_bytes(b"x")
+    assert free_path(target).name == "x (2).mp3"
+    assert free_path(target, keep=target) == target
+
+
+def test_back_to_back_episodes_with_the_same_name_get_two_files(tmp_path):
+    """The next episode starts while the previous recording is open: the
+    hand-over must not reopen (and overwrite) the previous file."""
+    sched, engine = _named_scheduler(tmp_path, {"name": "Show A"})
+    _start(sched, instance_id=1)
+    first = sched._open_show_recording[1]
+    first.parent.mkdir(parents=True, exist_ok=True)
+    first.write_bytes(b"x")
+    _start(sched, instance_id=2, starts_at=datetime(2026, 12, 17, 19, 30))
+    assert sched._open_show_recording == (2, first.with_name("Show A (2).mp3"))

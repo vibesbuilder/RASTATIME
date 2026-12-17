@@ -1,10 +1,16 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.199
-Date: 2026-12-16
+Draft version: 0.200
+Date: 2026-12-17
 
 > **Revision history**
+> - **0.200 (2026-12-17)** - Show recordings: the file name is a template of blocks under
+>   Settings -> Local Machine -> Show Recording -> File name (show, genre, category, show type,
+>   date and time parts, 12-hour clock, month and weekday names in en/de/fr/es), rendered by the API
+>   at the start of a recording (`/api/v2/recording-folder?instance_id=`), previewed through
+>   `POST /api/v2/recording-name-preview`; the playout falls back to the default name and never
+>   overwrites a file; "delete the original" finds the library copy by the original's MD5 (§23.169).
 > - **0.199 (2026-12-16)** - Login page: the language field starts on "Account language"
 >   (a login changes the account's language only when one is chosen), the language cookie is
 >   kept for a year (§23.167); "Forgot your password?" mails over the SMTP server of Settings ->
@@ -14840,3 +14846,96 @@ the address in the log).  `php C:/Temp/optd/login_lang_probe.php`: the
 API answer for a missing user (no mail either way), the texts, no token
 log line, no `mail()` call.  Live: POST `/login/password-restore` with an
 unknown address -> 200 and the German "not found" message.
+
+### 23.169 Show Recording File Name from Blocks (2026-12-17)
+
+**Why.**  Operator wish 2026-12-17: the per-show recording was always
+named `<YYYY-MM-DD HH-MM-SS> - <show>`; the station wants to choose the
+name in the settings - blocks for show name, genre, category and show
+type, date and time in several forms.  Decisions after the evaluation
+(BACKLOG): Variant A (a text template with buttons and a preview, not a
+drag-and-drop list), single blocks for every date and time part plus
+shortcut buttons for complete forms, an own language choice for month and
+weekday names next to the template, a 12-hour clock, an empty show value
+drops out with the text in front of it, the day folder stays.
+
+**Design.**
+- Template in cc_pref `local_recording_name_template` (empty = default
+  `{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`, the old name) and
+  `local_recording_name_language` (en / de / fr / es; empty = the
+  station's default language).  Blocks: `YYYY YY MM M MMMM MMM DD D dddd
+  ddd hh h hh12 h12 AM am mm ss show genre category type`; text outside
+  the braces is literal.  At most 200 characters, at least one block, no
+  lone brace, no unknown block - checked in PHP
+  (`Application_Model_Preference::recordingNameTemplateError`) and in
+  Python (`rastatime_api.recording_name.parse`); a test keeps the two
+  block lists equal.
+- Rendering in the API (`rastatime_api/recording_name.py`): date and time
+  from the wall-clock start the playout sends (`starts`, the clock that
+  names the day folder) or the episode's start in station time; show
+  values from `cc_show` (`category` and `show_type_id` through
+  `to_jsonb`, the type name from `cc_show_types`).  An empty show block
+  takes the text in front of it along (the text after it when no block
+  came before).  NTFS-illegal characters become `_`; `$(` becomes `_(`
+  (Liquidsoap's `output.file` expands `$(...)` as metadata - probe on a
+  throw-away Liquidsoap 2026-12-17; `%` is kept literally); the stem is
+  cut at 150 characters, trailing dots and spaces dropped, Windows device
+  names get a leading `_`.  Nothing left -> the default template.
+- `GET /api/v2/recording-folder?instance_id=&starts=` adds `name` (no
+  extension); any failure leaves it out and the folder answer stands.
+  `POST /api/v2/recording-name-preview` (Api-Key only, plain view):
+  `{template, language, sample}` -> the example name (sample values,
+  Sunday 7 March 2027 19:05:00) and the name of the next recorded episode
+  (the last one when none is coming).
+- Playout (`PlayoutScheduler._show_record_start_locked`):
+  `_fetch_recording_target` asks with the episode id and its local start;
+  `recording_path.build_named_output_path` (day folder + name) when the
+  name is usable (`usable_stem`), else `build_output_path` as before.
+  `free_path` adds ` (2)`, ` (3)`, ... when the file exists - only a
+  second start of the SAME episode keeps its open file (back-to-back
+  episodes with the same name would otherwise reopen and overwrite the
+  previous recording; found by a test).
+- "Delete the original after the copy" (§23.150): `library_import_done`
+  first looks for a library row whose `md5` or `source_md5` is the MD5 of
+  the original (computed once, kept in the copy task's ledger entry -
+  `delete_originals` now hands the entry to the condition), then, for old
+  files, the start time in the name as before.  This replaces the
+  migration the evaluation proposed (recording path per episode): no
+  schema change, independent of the name.
+- Legacy: Settings -> Local Machine -> Show Recording gets *File name*
+  (field, rows of block buttons with examples, *Date, complete* /
+  *Time, complete* shortcuts, *Default name*, live preview through
+  `preference/recording-name-preview`, which checks the template and
+  asks the API with the Api-Key) and *Month and weekday names*; saved
+  with the section (`name_template`, `name_language`; absent = keep).
+  21 texts in German, French and Spanish; Manual LOCAL_MACHINE,
+  RECORD_PER_SHOW section 3 (rewritten: it still described a config
+  `filename_template` that never existed), RECORD_PER_HOUR x4; TEST_PLAN
+  A2.40.
+
+**Rollout.**  PHP is live at once: the fields can be saved, the preview
+says "not available" until RASTATIME-API is restarted; the name is used
+from the first recording after the restart of RASTATIME-API and
+RASTATIME-PLAYOUT (quiet window); the texts after the Apache restart.  The
+default template gives exactly the old name, so nothing changes until the
+operator edits the template.
+
+**Risk.**  Low to medium - recordings are critical.  Every error path
+ends in the default name; a file is never overwritten; probes only on
+temporary data.  A template without date or time makes episodes of one
+day share a name (" (2)"), and a template without the show name makes
+files of different shows hard to tell apart - both are the operator's
+choice, the manual says so.  Fallback: tag `live-2026-12-17`.
+
+**Checks.**  `pytest backend/api/rastatime_api/tests/test_recording_name.py`
+(53: every block, 12-hour clock around midnight and noon, four languages,
+empty blocks, Windows rules, bad templates, the episode name with and
+without the playout's clock, preview with and without an episode, Api-Key,
+the folder view with and without a name, PHP and Python block lists),
+`backend/api/rastatime_api/storage/tests/test_recording_copy.py` (36:
+MD5 lookup, ledger memo, fallback to the time in the name),
+`backend/playout/tests/test_scheduler_recording.py` (42: the rendered
+name, nine unusable names fall back, no episode no name, " (2)" / " (3)",
+back-to-back episodes, helpers); whole playout suite 1216 passed.
+`php C:/Temp/optd/recname_probe.php` (read only, one save rolled back):
+page elements, button blocks, template checks, preview and save answers.

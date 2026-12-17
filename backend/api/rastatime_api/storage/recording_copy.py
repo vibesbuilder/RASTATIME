@@ -27,8 +27,10 @@ the recording folder only when its copy was verified at copy time, the
 file has not changed since, its last write is at least
 ``DELETE_GRACE_SECONDS`` old and the job's own condition holds (a show
 recording: its library import has finished when "Copy Show Recordings into
-Library" is on).  Copies made before 2026-12-06 carry no checksum and are
-never deleted.
+Library" is on: a library row holds its content - MD5 of the original,
+remembered in the ledger - or, for older files, the episode at the time in
+its file name has its library file).  Copies made before 2026-12-06 carry
+no checksum and are never deleted.
 
 The result of every run is stored as JSON in ``cc_pref`` (status line of
 the settings page).  The functions below take plain paths and dicts, so
@@ -420,7 +422,7 @@ def delete_originals(
         ):
             waiting += 1
             continue
-        if may_delete is not None and not may_delete(path):
+        if may_delete is not None and not may_delete(path, entry=entry):
             waiting += 1
             continue
         if locked(path):
@@ -537,13 +539,28 @@ def _truthy(value) -> bool:
     return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
-def library_import_done(path: Path) -> bool:
+def md5_of(path: Path) -> str:
+    digest = hashlib.md5()  # noqa: S324 - the library's content key, not security
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(COPY_CHUNK), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def library_import_done(path: Path, entry: Optional[dict] = None) -> bool:
     """
-    A show recording may go once its library copy exists: with "Copy Show
-    Recordings into Library" on, the episode that starts at the time in the
-    file name must be linked to an imported library file (the import copies
-    the original at the end of the show; without ffmpeg the analyzer copies
-    it later).  Unknown episode = keep the original.
+    A show recording may go once its library copy exists ("Copy Show
+    Recordings into Library" on; the import copies the original at the end
+    of the show, without ffmpeg the analyzer copies it later).
+
+    RASTATIME 2026-12-17 (§23.169) - the file name is the operator's choice
+    now and need not carry the start time: a library row whose md5 or
+    source_md5 (the original's md5 before the tagged copy) is the MD5 of
+    this file counts first.  The MD5 is computed once and kept in the
+    ledger ``entry`` (the file has not changed since its copy, see
+    delete_originals).  Else, as before, the episode that starts at the
+    time in the file name must be linked to an imported library file.
+    Neither = keep the original.
     """
     from django.db import connection  # noqa: PLC0415
 
@@ -551,6 +568,22 @@ def library_import_done(path: Path) -> bool:
 
     if not _truthy(storage_root.read_setting(LIBRARY_KEY)):
         return True
+    md5 = str((entry or {}).get("md5") or "")
+    if not md5:
+        try:
+            md5 = md5_of(path)
+        except OSError:
+            return False
+        if entry is not None:
+            entry["md5"] = md5
+    with connection.cursor() as cur:
+        cur.execute(
+            "SELECT 1 FROM cc_files WHERE (md5 = %s OR source_md5 = %s)"
+            " AND import_status = 0 AND file_exists LIMIT 1",
+            [md5, md5],
+        )
+        if cur.fetchone() is not None:
+            return True
     match = SHOW_STAMP.match(path.name)
     if not match:
         return False
@@ -572,7 +605,9 @@ def library_import_done(path: Path) -> bool:
         return cur.fetchone() is not None
 
 
-def rewind_delivered(path: Path, today: Optional[date] = None) -> bool:
+def rewind_delivered(
+    path: Path, today: Optional[date] = None, entry: Optional[dict] = None
+) -> bool:
     """
     A 24/7 original may go while the catch-up export (23.151) is on only once
     RASTAREWIND has it - a row in ``cc_rewind_upload`` - or once its day has

@@ -670,6 +670,17 @@ calme (ou à la prochaine limite de titre) ; les fichiers déjà écrits
 gardent leur format, les nouveaux reçoivent l'extension
 correspondante.
 
+**Nom de fichier** et **Noms des mois et des jours** *(depuis le
+2026-12-17)* : le nom des fichiers d'enregistrement - un modèle de
+blocs comme `{YYYY}`, `{MMMM}`, `{hh12}` ou `{show}` avec du texte
+libre entre eux, insérés avec les boutons sous le champ, plus la
+langue des noms des mois et des jours.  Un aperçu montre le résultat
+pour un exemple et pour le prochain épisode enregistré.  Par défaut :
+`{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`.  Un nom déjà présent
+reçoit ` (2)` - rien n'est écrasé.  Détails dans
+[Record-per-Show, section 3.1](./RECORD_PER_SHOW.md).  L'API et le
+playout doivent être redémarrés une fois après la mise à jour.
+
 **Copier les enregistrements terminés vers** *(depuis le 2026-11-14)* :
 un second dossier, en général sur un lecteur réseau, dans lequel chaque
 enregistrement d'émission terminé est copié une fois, environ deux

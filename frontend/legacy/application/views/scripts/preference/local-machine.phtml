@@ -89,6 +89,33 @@ $rtTip = function ($text) {
 .soundcard-config dd.rt-import-format > input { flex: none; margin: 0 0.4em 0 0; }
 .soundcard-config dd.rt-import-format > label { flex: 0 1 auto; }
 .soundcard-config dd.rt-import-format > .help_icon { flex: none; }
+/* RASTATIME 2026-12-17 (§23.169) - Show Recording "File name": block
+   buttons in rows under the template field, a caption in front of each
+   row, the live preview below. */
+.soundcard-config .rt-recname { margin-top: 0.5em; max-width: 640px; }
+.soundcard-config .rt-recname-row { margin: 0 0 0.25em; line-height: 1.9; }
+.soundcard-config .rt-recname-cap {
+    display: inline-block;
+    min-width: 9em;
+    font-size: 12px;
+    opacity: 0.85;
+}
+.soundcard-config .rt-recname-btn {
+    margin: 0 3px 3px 0;
+    padding: 1px 7px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.soundcard-config .rt-recname-btn .rt-recname-ex { opacity: 0.6; margin-left: 0.3em; }
+.soundcard-config .rt-recname-preview { margin-top: 0.5em; font-size: 12px; line-height: 1.6; }
+.soundcard-config .rt-recname-preview code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+.soundcard-config .rt-recname-error { color: #e58f8f; }
 </style>
 
 <div class="ui-widget prefpanel simple-formblock clearfix padded-strong soundcard-config">
@@ -952,7 +979,8 @@ $rtTip = function ($text) {
     // RASTATIME 2026-05-17 - Show Recording section (Section 23.13).
     // Per-show recording: shows flagged cc_show.record=true are recorded
     // by the Liquidsoap engine's output.file on the bus (Phase-C5).  Output:
-    //   <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM-SS> - <show-name>.mp3.
+    //   <folder>/<YYYY-MM-DD>/<YYYY-MM-DD HH-MM-SS> - <show-name>.mp3
+    // (the name from the "File name" template since 2026-12-17, §23.169).
     // Empty folder disables it.  Separate from the 24/7 folder above.
     $localRecordingFolder = Application_Model_Preference::getLocalRecordingFolder();
     // RASTATIME 2026-10-18 - encoder choice like the 24/7 recorder
@@ -971,9 +999,33 @@ $rtTip = function ($text) {
     $localRecordingCopyDelete = Application_Model_Preference::getLocalRecordingCopyDeleteOriginal();
     // RASTATIME 2026-11-13 - "Record Start": offset of start and end (s)
     $localRecordingStartOffset = rtrim(rtrim(number_format(Application_Model_Preference::getLocalRecordingStartOffset(), 1, '.', ''), '0'), '.');
+    // RASTATIME 2026-12-17 (§23.169) - "File name" from blocks and the
+    // language of its month and weekday names; the preview comes from the
+    // API (preference/recording-name-preview).  The buttons show the block
+    // for the example start Sunday, 7 March 2027, 19:05:00.
+    $recNameTemplate = Application_Model_Preference::getLocalRecordingNameTemplate();
+    $recNameLanguage = Application_Model_Preference::getLocalRecordingNameLanguage();
+    $recNameShow = ['show' => _('Show name'), 'genre' => _('Genre'), 'category' => _('Category'), 'type' => _('Show Type')];
+    $recNameDate = ['YYYY' => '2027', 'YY' => '27', 'MM' => '03', 'M' => '3', 'MMMM' => null, 'MMM' => null, 'DD' => '07', 'D' => '7', 'dddd' => null, 'ddd' => null];
+    $recNameTime = ['hh' => '19', 'h' => '19', 'hh12' => '07', 'h12' => '7', 'AM' => 'PM', 'am' => 'pm', 'mm' => '05', 'ss' => '00'];
+    $recNameNames = [
+        'en' => ['MMMM' => 'March', 'MMM' => 'Mar', 'dddd' => 'Sunday', 'ddd' => 'Sun'],
+        'de' => ['MMMM' => 'März', 'MMM' => 'Mär', 'dddd' => 'Sonntag', 'ddd' => 'So'],
+        'fr' => ['MMMM' => 'mars', 'MMM' => 'mars', 'dddd' => 'dimanche', 'ddd' => 'dim'],
+        'es' => ['MMMM' => 'marzo', 'MMM' => 'mar', 'dddd' => 'domingo', 'ddd' => 'dom'],
+    ];
+    $recNameDatePresets = ['{YYYY}-{MM}-{DD}', '{YYYY}{MM}{DD}', '{DD}.{MM}.{YYYY}', '{DD}-{MM}-{YYYY}', '{YY}-{MM}-{DD}', '{DD}{MM}{YYYY}', '{MM}{DD}{YYYY}', '{MM}-{DD}-{YYYY}', '{MMMM} {DD}, {YYYY}', '{DD}. {MMMM} {YYYY}', '{dddd}, {DD}. {MMMM} {YYYY}'];
+    $recNameTimePresets = ['{hh}-{mm}-{ss}', '{hh}-{mm}', '{hh}{mm}{ss}', '{hh}{mm}', '{hh}.{mm}', '{hh12}-{mm} {AM}'];
+    $recNameLanguages = ['en' => 'English', 'de' => 'Deutsch', 'fr' => 'Français', 'es' => 'Español'];
+    // tooltip text with line breaks: each line escaped, joined by <br>
+    $rtTipLines = function (array $lines) {
+        return htmlspecialchars(implode('<br><br>', array_map(function ($line) {
+            return htmlspecialchars($line, ENT_QUOTES);
+        }, $lines)), ENT_QUOTES);
+    };
     ?>
 
-    <h3><?php echo _("Show Recording") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Folder where per-show recordings are written.  Each show flagged as \"Record this show\" produces a single file of the on-air output, named <YYYY-MM-DD HH-MM-SS> - <show-name> under a per-day subfolder, in the format and bitrate chosen below.  Leave the folder empty to disable recording.")); ?>"></span></h3>
+    <h3><?php echo _("Show Recording") ?><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Folder where per-show recordings are written.  Each show flagged as \"Record this show\" produces a single file of the on-air output under a per-day subfolder, named as set under \"File name\" and in the format and bitrate chosen below.  Leave the folder empty to disable recording.")); ?>"></span></h3>
 
     <fieldset class="padded stream-setting-global">
         <dl class="zend_form">
@@ -984,6 +1036,37 @@ $rtTip = function ($text) {
                        style="width: 372px; max-width: 100%;"
                        value="<?php echo htmlspecialchars((string) $localRecordingFolder, ENT_QUOTES); ?>"
                        placeholder="C:\rastatime\recordings" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Absolute path on this machine.  Example: C:\\rastatime\\recordings")); ?>"></span>
+            </dd>
+
+            <dt><label for="local_recording_name_template"><?php echo _("File name") ?></label></dt>
+            <dd>
+                <input id="local_recording_name_template" name="local_recording_name_template"
+                       type="text" class="input_text" maxlength="200" spellcheck="false" autocomplete="off"
+                       style="width: 372px; max-width: 100%;"
+                       value="<?php echo htmlspecialchars($recNameTemplate, ENT_QUOTES); ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTipLines([
+                    _('How the files of the show recordings are named.  The buttons insert a block at the cursor; any other text - spaces, dashes, words - stays as you type it.  The file still goes into the day folder YYYY-MM-DD.'),
+                    _('Show name, genre, category and show type come from the show.  A block whose value is empty drops out together with the text in front of it.'),
+                    _('Date and time are the start of the show: YYYY / YY year, MM / M month with or without leading zero, MMMM / MMM month name, DD / D day, dddd / ddd weekday, hh / h hour 0-23, hh12 / h12 hour 1-12 with AM or am, mm minute, ss second.'),
+                    _('A name that already exists in the day folder gets " (2)" - no recording is ever overwritten.  A change applies from the next recording on.'),
+                ]); ?>"></span>
+                <div class="rt-recname">
+                    <div class="rt-recname-row"><span class="rt-recname-cap"><?php echo _("Show") ?></span><?php foreach ($recNameShow as $block => $label) { ?><button type="button" class="btn btn-xs rt-recname-btn" data-insert="{<?php echo $block; ?>}"><?php echo htmlspecialchars($label, ENT_QUOTES); ?></button><?php } ?></div>
+                    <div class="rt-recname-row"><span class="rt-recname-cap"><?php echo _("Date") ?></span><?php foreach ($recNameDate as $block => $example) { ?><button type="button" class="btn btn-xs rt-recname-btn" data-insert="{<?php echo $block; ?>}"<?php echo $example === null ? ' data-example="' . $block . '"' : ''; ?>><?php echo $block; ?><span class="rt-recname-ex"><?php echo htmlspecialchars((string) ($example ?? $recNameNames[$recNameLanguage][$block]), ENT_QUOTES); ?></span></button><?php } ?></div>
+                    <div class="rt-recname-row"><span class="rt-recname-cap"><?php echo _("Time") ?></span><?php foreach ($recNameTime as $block => $example) { ?><button type="button" class="btn btn-xs rt-recname-btn" data-insert="{<?php echo $block; ?>}"><?php echo $block; ?><span class="rt-recname-ex"><?php echo $example; ?></span></button><?php } ?></div>
+                    <div class="rt-recname-row"><span class="rt-recname-cap"><?php echo _("Date, complete") ?></span><?php foreach ($recNameDatePresets as $preset) { ?><button type="button" class="btn btn-xs rt-recname-btn" data-insert="<?php echo htmlspecialchars($preset, ENT_QUOTES); ?>"><?php echo htmlspecialchars(str_replace(['{', '}'], '', $preset), ENT_QUOTES); ?></button><?php } ?></div>
+                    <div class="rt-recname-row"><span class="rt-recname-cap"><?php echo _("Time, complete") ?></span><?php foreach ($recNameTimePresets as $preset) { ?><button type="button" class="btn btn-xs rt-recname-btn" data-insert="<?php echo htmlspecialchars($preset, ENT_QUOTES); ?>"><?php echo htmlspecialchars(str_replace(['{', '}'], '', $preset), ENT_QUOTES); ?></button><?php } ?></div>
+                    <div class="rt-recname-row"><span class="rt-recname-cap"></span><button type="button" class="btn btn-xs rt-recname-default" id="local_recording_name_default"><?php echo _("Default name") ?></button></div>
+                    <div id="local_recording_name_preview" class="rt-recname-preview"></div>
+                </div>
+            </dd>
+
+            <dt><label for="local_recording_name_language"><?php echo _("Month and weekday names") ?></label></dt>
+            <dd>
+                <select id="local_recording_name_language" name="local_recording_name_language" style="min-width: 12em;">
+                    <?php foreach ($recNameLanguages as $code => $label) { ?>
+                        <option value="<?php echo $code; ?>"<?php echo $recNameLanguage === $code ? ' selected="selected"' : ''; ?>><?php echo htmlspecialchars($label, ENT_QUOTES); ?></option>
+                    <?php } ?>
+                </select><span class="help_icon" data-rt-tip="<?php echo $rtTip(_("Language of the month and weekday names (MMMM, MMM, dddd, ddd) in the file name.  Until you choose one, the station's default language is used.")); ?>"></span>
             </dd>
 
             <dt><label for="local_recording_format"><?php echo _("Format") ?></label></dt>
@@ -1162,7 +1245,7 @@ $rtTip = function ($text) {
         // of the page's Save since 2026-10-27).
         var rtCopyFolderAtLoad = $("#local_recording_copy_folder").val();
         var recordingSection = RtPageSave.register("show_recording",
-            "#local_recording_folder, #local_recording_format, #local_recording_bitrate, #local_recording_start_offset, #local_recording_copy_to_library, #local_recording_copy_folder, #local_recording_copy_delete_original", function () {
+            "#local_recording_folder, #local_recording_name_template, #local_recording_name_language, #local_recording_format, #local_recording_bitrate, #local_recording_start_offset, #local_recording_copy_to_library, #local_recording_copy_folder, #local_recording_copy_delete_original", function () {
             var done = $.Deferred();
             var path = $("#local_recording_folder").val();
             $.post(
@@ -1172,6 +1255,9 @@ $rtTip = function ($text) {
                     format: $("#local_recording_format").val(),
                     bitrate: $("#local_recording_bitrate").val(),
                     start_offset: $("#local_recording_start_offset").val(),
+                    // RASTATIME 2026-12-17 (§23.169) - "File name" from blocks
+                    name_template: $("#local_recording_name_template").val(),
+                    name_language: $("#local_recording_name_language").val(),
                     copy_folder: $("#local_recording_copy_folder").val(),
                     copy_to_library: $("#local_recording_copy_to_library").is(":checked") ? "true" : "false",
                     delete_original: $("#local_recording_copy_delete_original").is(":checked") ? "true" : "false",
@@ -1180,6 +1266,10 @@ $rtTip = function ($text) {
                 function (resp) {
                     var msg = $("#local_recording_status_msg");
                     if (resp && resp.ok) {
+                        // an emptied field is stored as the default name: show it
+                        if (typeof resp.name_template === "string") {
+                            $("#local_recording_name_template").val(resp.name_template);
+                        }
                         msg.text("✓ " + (path ? "Saved.  A changed format or bitrate is applied by the playout in the next quiet moment (or at the next track boundary)." : "Disabled (empty path)."))
                            .css("color", "#5cb85c");
                         // RASTATIME 2026-11-14 - the copy task reports within two minutes
@@ -1203,6 +1293,104 @@ $rtTip = function ($text) {
             return done.promise();
         });
         RtPageSave.markSaved(recordingSection);
+
+        // RASTATIME 2026-12-17 (§23.169) - "File name": the buttons insert
+        // their block at the cursor, the preview asks the API (through
+        // preference/recording-name-preview) 0.3 s after the last change.
+        (function () {
+            var $tpl = $("#local_recording_name_template");
+            var $lang = $("#local_recording_name_language");
+            var $out = $("#local_recording_name_preview");
+            var names = <?php echo json_encode($recNameNames); ?>;
+            var texts = <?php echo json_encode([
+                'example' => _('Example:'),
+                'next' => _('Next recording'),
+                'last' => _('Last recording'),
+                'unavailable' => _('The preview is not available right now.'),
+                'def' => Application_Model_Preference::RECORDING_NAME_DEFAULT,
+            ]); ?>;
+            var exts = { mp3: "mp3", aac: "aac", ogg: "ogg", opus: "opus" };
+            var timer = null;
+            var seq = 0;
+
+            function schedule() {
+                clearTimeout(timer);
+                timer = setTimeout(refresh, 300);
+            }
+            function insert(block) {
+                var el = $tpl.get(0);
+                var value = el.value;
+                var start = typeof el.selectionStart === "number" ? el.selectionStart : value.length;
+                var end = typeof el.selectionEnd === "number" ? el.selectionEnd : value.length;
+                el.value = value.slice(0, start) + block + value.slice(end);
+                el.focus();
+                el.setSelectionRange(start + block.length, start + block.length);
+                schedule();
+            }
+            function examples() {
+                var n = names[$lang.val()] || names.en;
+                $(".rt-recname-btn[data-example]").each(function () {
+                    $(this).find(".rt-recname-ex").text(n[$(this).attr("data-example")] || "");
+                });
+            }
+            function line(label, file) {
+                return $("<div/>").append(
+                    $("<span/>").text(label + " "),
+                    $("<code/>").text(file)
+                );
+            }
+            function fail(text) {
+                $out.empty().append($("<div class='rt-recname-error'/>").text(text || texts.unavailable));
+            }
+            function refresh() {
+                var mine = ++seq;
+                var ext = "." + (exts[$("#local_recording_format").val()] || "mp3");
+                $.post(
+                    baseUrl + "preference/recording-name-preview",
+                    {
+                        template: $tpl.val(),
+                        language: $lang.val(),
+                        csrf_token: $("#csrf").val()
+                    },
+                    function (resp) {
+                        if (mine !== seq) {
+                            return;
+                        }
+                        if (!resp || !resp.ok) {
+                            fail(resp && resp.error);
+                            return;
+                        }
+                        $out.empty().append(line(texts.example, "2027-03-07\\" + resp.example + ext));
+                        if (resp.episode) {
+                            var e = resp.episode;
+                            $out.append(line(
+                                (e.next ? texts.next : texts.last) + " (" + e.starts + " · " + e.show + "):",
+                                e.starts.substring(0, 10) + "\\" + e.name + ext
+                            ));
+                        }
+                    },
+                    "json"
+                ).fail(function () {
+                    if (mine === seq) {
+                        fail();
+                    }
+                });
+            }
+            $(".rt-recname-btn").on("click", function () {
+                insert($(this).attr("data-insert"));
+            });
+            $("#local_recording_name_default").on("click", function () {
+                $tpl.val(texts.def);
+                schedule();
+            });
+            $tpl.on("input", schedule);
+            $lang.on("change", function () {
+                examples();
+                schedule();
+            });
+            $("#local_recording_format").on("change", schedule);
+            refresh();
+        })();
 
         // RASTATIME 2026-12-06 - "Delete the original after the copy"
         // only means something while a copy folder is set

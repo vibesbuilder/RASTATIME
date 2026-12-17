@@ -720,6 +720,17 @@ Das Playout übernimmt eine Änderung im nächsten ruhigen Moment
 (oder an der nächsten Titelgrenze); bereits geschriebene Dateien
 behalten ihr Format, neue Dateien bekommen die passende Endung.
 
+**Dateiname** und **Monats- und Wochentagsnamen** *(seit 2026-12-17)*:
+wie die Aufnahmedateien heißen - eine Vorlage aus Blöcken wie
+`{YYYY}`, `{MMMM}`, `{hh12}` oder `{show}` mit freiem Text dazwischen,
+eingefügt mit den Knöpfen unter dem Feld, dazu die Sprache der
+Monats- und Wochentagsnamen.  Eine Vorschau zeigt das Ergebnis für
+ein Beispiel und für die nächste aufgenommene Episode.  Vorgabe:
+`{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}`.  Ein schon vorhandener
+Name bekommt ` (2)` - nichts wird überschrieben.  Einzelheiten in
+[Record-per-Show, Abschnitt 3.1](./RECORD_PER_SHOW.md).  API und
+Playout brauchen nach dem Update einen Neustart.
+
 **Fertige Aufnahmen kopieren nach** *(seit 2026-11-14)*: ein zweiter
 Ordner, üblicherweise auf einem Netzlaufwerk, in den jede fertige
 Sendungsaufnahme einmal kopiert wird, etwa zwei Minuten nach der Sendung

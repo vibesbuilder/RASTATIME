@@ -924,6 +924,29 @@ class PreferenceController extends Zend_Controller_Action
             }
         }
 
+        // RASTATIME 2026-12-17 (§23.169) - "File name" from blocks and the
+        // language of its month / weekday names (absent = keep the stored
+        // value; empty template = the default name)
+        $nameTemplate = null;
+        if ($this->_getParam('name_template') !== null) {
+            $nameTemplate = trim((string) $this->_getParam('name_template'));
+            $nameError = Application_Model_Preference::recordingNameTemplateError($nameTemplate);
+            if ($nameError !== null) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => $nameError]);
+
+                return;
+            }
+        }
+        $nameLanguage = null;
+        if ($this->_getParam('name_language') !== null) {
+            $nameLanguage = strtolower(trim((string) $this->_getParam('name_language')));
+            if (!in_array($nameLanguage, Application_Model_Preference::RECORDING_NAME_LANGUAGES, true)) {
+                $this->_helper->json->sendJson(['ok' => false, 'error' => _('Unknown language for the month and weekday names.')]);
+
+                return;
+            }
+        }
+
         // RASTATIME 2026-11-14 - "Copy finished recordings to" (absent =
         // keep the stored value)
         $copyFolder = null;
@@ -951,6 +974,12 @@ class PreferenceController extends Zend_Controller_Action
         Application_Model_Preference::setLocalRecordingBitrate($bitrate);
         Application_Model_Preference::setLocalRecordingCopyToLibrary($copyToLibrary);
         Application_Model_Preference::setLocalRecordingStartOffset($startOffset);
+        if ($nameTemplate !== null) {
+            Application_Model_Preference::setLocalRecordingNameTemplate($nameTemplate);
+        }
+        if ($nameLanguage !== null) {
+            Application_Model_Preference::setLocalRecordingNameLanguage($nameLanguage);
+        }
         if ($copyFolder !== null) {
             Application_Model_Preference::setLocalRecordingCopyFolder($copyFolder);
         }
@@ -968,6 +997,8 @@ class PreferenceController extends Zend_Controller_Action
         Logging::info('Local Recording Folder set to: ' . ($folder === '' ? '(disabled)' : $folder)
             . ", format {$format} {$bitrate}k, copy to library " . ($copyToLibrary ? 'on' : 'off')
             . ', record start ' . number_format((float) $startOffset, 1, '.', '') . ' s'
+            . ', file name ' . Application_Model_Preference::getLocalRecordingNameTemplate()
+            . ' (' . Application_Model_Preference::getLocalRecordingNameLanguage() . ')'
             . ', delete original after the copy ' . (Application_Model_Preference::getLocalRecordingCopyDeleteOriginal() ? 'on' : 'off'));
         $this->_helper->json->sendJson([
             'ok' => true,
@@ -976,8 +1007,88 @@ class PreferenceController extends Zend_Controller_Action
             'bitrate' => $bitrate,
             'copy_to_library' => $copyToLibrary,
             'start_offset' => (float) $startOffset,
+            'name_template' => Application_Model_Preference::getLocalRecordingNameTemplate(),
+            'name_language' => Application_Model_Preference::getLocalRecordingNameLanguage(),
             'copy_folder' => Application_Model_Preference::getLocalRecordingCopyFolder(),
             'delete_original' => Application_Model_Preference::getLocalRecordingCopyDeleteOriginal(),
+        ]);
+    }
+
+    /**
+     * RASTATIME 2026-12-17 (§23.169) - preview of the show recording file
+     * name (POST template, language, csrf_token).  The template is checked
+     * here; the API (POST /api/v2/recording-name-preview, Api-Key on
+     * 127.0.0.1:8765) renders the example with sample values and the name
+     * of the next recorded episode (the last one when none is coming).
+     * Saves nothing.
+     */
+    public function recordingNamePreviewAction()
+    {
+        $this->view->layout()->disableLayout();
+        $this->_helper->viewRenderer->setNoRender(true);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->getResponse()->setHttpResponseCode(405);
+            $this->_helper->json->sendJson(['ok' => false, 'error' => 'method-not-allowed']);
+
+            return;
+        }
+        if (!SecurityHelper::verifyCSRFToken($this->_getParam('csrf_token'))) {
+            $this->_helper->json->sendJson(['ok' => false, 'error' => 'csrf']);
+
+            return;
+        }
+        $template = trim((string) $this->_getParam('template', ''));
+        $error = Application_Model_Preference::recordingNameTemplateError($template);
+        if ($error !== null) {
+            $this->_helper->json->sendJson(['ok' => false, 'error' => $error]);
+
+            return;
+        }
+        $language = strtolower(trim((string) $this->_getParam('language', '')));
+        if (!in_array($language, Application_Model_Preference::RECORDING_NAME_LANGUAGES, true)) {
+            $language = Application_Model_Preference::getLocalRecordingNameLanguage();
+        }
+        $curl = curl_init('http://127.0.0.1:8765/api/v2/recording-name-preview');
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode([
+                'template' => $template === '' ? Application_Model_Preference::RECORDING_NAME_DEFAULT : $template,
+                'language' => $language,
+                'sample' => [
+                    'show' => _('Show name'),
+                    'genre' => _('Genre'),
+                    'category' => _('Category'),
+                    'type' => _('Show Type'),
+                ],
+            ]),
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Api-Key ' . (string) Config::get('general.api_key'),
+                'Content-Type: application/json',
+                'Accept: application/json',
+            ],
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 10,
+        ]);
+        $resp = curl_exec($curl);
+        $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $data = is_string($resp) ? json_decode($resp, true) : null;
+        if ($status !== 200 || !is_array($data) || empty($data['ok'])) {
+            Logging::warn(sprintf('recording name preview: API answered %d %s', $status, is_array($data) ? (string) ($data['error'] ?? '') : ''));
+            $this->_helper->json->sendJson(['ok' => false, 'error' => _('The preview is not available right now.')]);
+
+            return;
+        }
+        $episode = is_array($data['episode'] ?? null) ? $data['episode'] : null;
+        $this->_helper->json->sendJson([
+            'ok' => true,
+            'example' => (string) ($data['example'] ?? ''),
+            'episode' => $episode === null ? null : [
+                'next' => ($episode['which'] ?? '') === 'next',
+                'name' => (string) ($episode['name'] ?? ''),
+                'show' => (string) ($episode['show'] ?? ''),
+                'starts' => (string) ($episode['starts'] ?? ''),
+            ],
         ]);
     }
 

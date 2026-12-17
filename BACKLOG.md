@@ -10320,7 +10320,7 @@ Warnung wird zur ErrorException (Legacy-Error-Handler) und die Seite endet mit 5
 **Möglichkeiten:** A über dieselben SMTP-Einstellungen senden (Zend_Mail_Transport_Smtp oder über den
 WORKER); B mindestens den Fehler abfangen und eine verständliche Meldung zeigen.  Eigene Evaluierung.
 
-## 💡 Show Recordings: Dateiname frei aus Blöcken zusammenstellen (Evaluierung 2026-12-17) - wartet auf Go
+## 🟢 Show Recordings: Dateiname frei aus Blöcken zusammenstellen - GEBAUT 2026-12-17
 
 **Wunsch Operator 2026-12-17:** Statt des festen Namens `<YYYY-MM-DD HH-MM-SS> - <Sendung>` in den
 Einstellungen wählen, wie die Datei heißt: Blöcke Sendungsname, Genre, Category, Show Type, dazu Datum und
@@ -10339,3 +10339,15 @@ und hängt bei einer schon vorhandenen Datei „ (2)“ an.  Migration: Pfad der
 „Original löschen“ ohne Zeitstempel im Namen funktioniert.  Tagesordner und 24/7-Aufnahmen bleiben, wie sie
 sind.  Variante B (Bausteinliste mit Ziehen und Ablegen) mehr Oberfläche, weniger frei.  Neustarts: API,
 PLAYOUT (ruhiges Sendefenster), Apache.
+
+**Go 2026-12-17:** Variante A; Einzelblöcke für jeden Datums- und Zeitteil plus Kurzwahl-Knöpfe für ganze
+Schreibweisen (auch `DDMMYYYY`, `MMDDYYYY`, `MM-DD-YYYY`, `MMMM DD, YYYY`, `DD. MMMM YYYY`,
+`dddd, DD. MMMM YYYY`); eigene Sprachwahl der Monats-/Wochentagsnamen neben der Vorlage (b); 12-Stunden-Format;
+leerer Wert fällt samt Text davor weg; Tagesordner bleibt.
+
+**Umsetzung (§23.169):** wie vorgeschlagen, aber **ohne Migration**: „Original löschen“ findet die
+Library-Kopie über die MD5 des Originals (`cc_files.md5`/`source_md5`, im Protokoll der Kopieraufgabe
+gemerkt), ältere Dateien weiter über die Uhrzeit im Namen.  Gefunden beim Testen: zwei Episoden mit
+gleichem Namen direkt hintereinander hätten die offene Datei der ersten wieder geöffnet - jetzt „ (2)“.
+`$(` im Namen wird zu `_(` (Liquidsoap-Metadaten-Platzhalter).  **Offen:** Neustart API, Apache und
+PLAYOUT (ruhiges Sendefenster), dann Abnahme A2.40.

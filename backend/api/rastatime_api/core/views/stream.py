@@ -1,9 +1,14 @@
+import logging
+
 from rest_framework import views
 from rest_framework.response import Response
 
+from ... import recording_name
 from ...permissions import IsSystemTokenOrUser
 from ..models import Preference
 from ..serializers import StreamPreferencesSerializer, StreamStateSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class StreamPreferencesView(views.APIView):
@@ -68,6 +73,13 @@ class LocalRecordingFolderView(views.APIView):
     starts AND ends later (positive) or earlier (negative) than the show,
     -60..60, 0 when unset or unreadable.  The playout reads it with every
     schedule fetch (``player.schedule.fetch_record_start_offset``).
+
+    ``name`` (RASTATIME 2026-12-17, §23.169): with ``?instance_id=`` (and the
+    playout's wall-clock ``?starts=``) the file name of the episode's
+    recording, without extension, from the template under Settings -> Local
+    Machine -> Show Recording (``rastatime_api.recording_name``).  Absent
+    when the episode is unknown or anything fails - the playout then
+    writes the default name.
     """
 
     RECORD_START_OFFSET_MAX = 60.0
@@ -106,13 +118,33 @@ class LocalRecordingFolderView(views.APIView):
             bitrate = 0
         if bitrate <= 0:
             bitrate = 320
-        return Response(
-            {
-                "folder": folder,
-                "format": fmt,
-                "bitrate": bitrate,
-                "record_start_offset": self.record_start_offset(
-                    entries.get("local_recording_start_offset")
-                ),
-            }
-        )
+        payload = {
+            "folder": folder,
+            "format": fmt,
+            "bitrate": bitrate,
+            "record_start_offset": self.record_start_offset(
+                entries.get("local_recording_start_offset")
+            ),
+        }
+        # RASTATIME 2026-12-17 (§23.169) - with ?instance_id= (and the
+        # playout's wall-clock ?starts=) the file name of the recording from
+        # the template under Settings -> Local Machine -> Show Recording.  No
+        # name = the playout writes the default name; a failure here must
+        # never cost the folder.
+        instance_id = request.query_params.get("instance_id")
+        if instance_id:
+            try:
+                name = recording_name.name_for_episode(
+                    instance_id, request.query_params.get("starts")
+                )
+            except Exception as exc:  # noqa: BLE001 - the default name is the fallback
+                logger.warning(
+                    "recording name for episode %s failed: %s: %s",
+                    instance_id,
+                    type(exc).__name__,
+                    exc,
+                )
+                name = None
+            if name:
+                payload["name"] = name
+        return Response(payload)

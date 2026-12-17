@@ -63,7 +63,12 @@ from .player.events import (
     event_isoparse,
 )
 from .player.schedule import get_schedule
-from .recording_path import build_output_path
+from .recording_path import (
+    build_named_output_path,
+    build_output_path,
+    free_path,
+    local_start,
+)
 from .source_switcher import REASON_SHOW_END, SourceState
 from .tunein import TuneInPusher
 
@@ -4159,9 +4164,11 @@ class PlayoutScheduler:
         (id="recording", …)`` block on the internal bus.  Pypo's role
         is reduced to:
 
-          1. Resolve the recording-folder via the API.
-          2. Build the per-show output path (date / time / sanitised
-             show-name) using :func:`recording_path.build_output_path`.
+          1. Resolve the recording-folder (and, since 2026-12-17, the
+             file name of the operator's template) via the API.
+          2. Build the per-show output path (day folder + that name, or
+             date / time / sanitised show-name by default) using
+             :mod:`recording_path`; never over an existing file.
           3. Ensure the parent directory exists (Liquidsoap's
              output.file does not always auto-create).
           4. Call ``engine.recording_start(forward_slash_path)``.
@@ -4178,7 +4185,7 @@ class PlayoutScheduler:
           * No mid-show watchdog respawn (no subprocess to crash)
           * No post-roll Timer (no HTTP-buffering lag to compensate)
         """
-        folder = self._fetch_recording_folder()
+        folder, rendered_name = self._fetch_recording_target(event)
         if not folder:
             logger.warning(
                 "Show-record start ignored (key=%s show_id=%s name=%r): "
@@ -4189,13 +4196,33 @@ class PlayoutScheduler:
             )
             return
 
+        # RASTATIME 2026-12-17 (§23.169) - the name from the operator's
+        # template (rendered by the API); the default name when there is
+        # none or it is unusable - a recording never fails over its name.
+        output_path = None
+        if rendered_name:
+            try:
+                output_path = build_named_output_path(
+                    Path(folder),
+                    event.show_starts_at,
+                    rendered_name,
+                    extension=self._recording_file_extension(),
+                )
+            except (TypeError, ValueError) as exc:
+                logger.warning(
+                    "Show-record start (key=%s show_id=%s): %s - default name used",
+                    key,
+                    event.show_id,
+                    exc,
+                )
         try:
-            output_path = build_output_path(
-                Path(folder),
-                event.show_starts_at,
-                event.show_name,
-                extension=self._recording_file_extension(),
-            )
+            if output_path is None:
+                output_path = build_output_path(
+                    Path(folder),
+                    event.show_starts_at,
+                    event.show_name,
+                    extension=self._recording_file_extension(),
+                )
         except (TypeError, ValueError) as exc:
             logger.warning(
                 "Show-record start ignored (key=%s show_id=%s): could not build output path: %s",
@@ -4220,6 +4247,19 @@ class PlayoutScheduler:
                 exc,
             )
             return
+
+        # RASTATIME 2026-12-17 - never overwrite: a template without the
+        # time names two episodes of one day alike (" (2)" then), also
+        # when the first one is still open (back to back).  Only a second
+        # start of the SAME episode keeps its open file.
+        open_now = self._open_show_recording
+        keep = None
+        if open_now is not None and open_now[0] == getattr(event, "instance_id", None):
+            keep = open_now[1]
+        try:
+            output_path = free_path(output_path, keep)
+        except OSError as exc:
+            logger.warning("Show-record start: name check failed (%s) - %s kept", exc, output_path)
 
         # Liquidsoap's telnet wire-form rejects backslashes.  Windows
         # paths come out of pathlib with ``\\`` separators; convert to
@@ -4423,13 +4463,22 @@ class PlayoutScheduler:
             return "mp3"
         return ext or "mp3"
 
-    def _fetch_recording_folder(self) -> Optional[str]:
+    def _fetch_recording_target(
+        self, event: ShowRecordEvent
+    ) -> tuple[Optional[str], Optional[str]]:
         """
-        GET /api/v2/recording-folder → str folder
-        (empty string when unconfigured).
+        GET /api/v2/recording-folder -> ``(folder, name)``.
 
-        Returns None on any error so the caller treats the recording
-        as "not configured" and skips silently.
+        ``folder``: the configured recording folder, None when unconfigured
+        or on any error, so the caller treats the recording as "not
+        configured" and skips silently.
+
+        ``name`` (RASTATIME 2026-12-17, §23.169): the file name without
+        extension from the template under Settings -> Local Machine -> Show
+        Recording, asked with ``?instance_id=..&starts=..`` - ``starts`` is
+        the show start on this machine's clock, the one that names the day
+        folder.  None without an episode id, when the API sends none, or on
+        any error; the caller then writes the default name.
 
         NB the endpoint lives at the v2 root rather than under
         ``preferences/...`` because ``router.register("preferences",
@@ -4437,18 +4486,34 @@ class PlayoutScheduler:
         detail view (with an integer pk) and would 404 any explicit
         sibling path before this handler is consulted.
         """
+        params: dict = {}
+        instance_id = getattr(event, "instance_id", None)
+        if instance_id is not None:
+            try:
+                params = {
+                    "instance_id": int(instance_id),
+                    "starts": local_start(event.show_starts_at)
+                    .replace(tzinfo=None)
+                    .isoformat(timespec="seconds"),
+                }
+            except (TypeError, ValueError, AttributeError) as exc:
+                logger.warning("recording name: no episode parameters (%s)", exc)
+                params = {}
         try:
             resp = self._api_client.session.get(
                 "/api/v2/recording-folder",
+                params=params or None,
                 timeout=3,
             )
             if resp.status_code != 200:
-                return None
-            folder = (resp.json().get("folder") or "").strip()
-            return folder or None
+                return None, None
+            data = resp.json()
+            folder = (data.get("folder") or "").strip()
+            name = data.get("name") if params else None
+            return folder or None, name if isinstance(name, str) and name else None
         except Exception as exc:  # pylint: disable=broad-exception-caught
-            logger.warning("_fetch_recording_folder failed: %s", exc)
-            return None
+            logger.warning("_fetch_recording_target failed: %s", exc)
+            return None, None
 
     def _on_stop(self, key: str) -> None:
         logger.info("STOP  %s", key)

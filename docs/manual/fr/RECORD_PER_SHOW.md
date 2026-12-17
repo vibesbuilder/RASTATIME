@@ -147,29 +147,71 @@ pas rétroactivement.
 
 ## 3. Où vit l'enregistrement
 
-Par défaut, les enregistrements sont écrits à :
+Par défaut, un enregistrement est écrit dans le dossier du jour de
+son début, à l'intérieur du dossier d'enregistrement (Settings ->
+Local Machine -> Show Recording -> **Chemin du dossier**) :
 
 ```
-   C:\rastatime\recordings\<show-id>-<starts-at>.mp3
+   C:\rastatime\recordings\2026-12-17\2026-12-17 19-30-00 - Nom de l'émission.mp3
 ```
 
-Exemple :
+### 3.1 Le nom de fichier *(depuis le 2026-12-17)*
 
-```
-   C:\rastatime\recordings\1234-2026-05-21_14-00-00.mp3
-```
+**Settings -> Local Machine -> Show Recording -> Nom de fichier**
+définit le nom du fichier.  Le champ contient un modèle : le texte
+entre accolades est un **bloc**, remplacé au début de
+l'enregistrement ; tout autre texte (espaces, tirets, mots) reste tel
+que vous le saisissez.  Les boutons sous le champ insèrent un bloc à
+la position du curseur :
 
-Le répertoire et le modèle de nom de fichier sont
-configurés dans `config\rastatime.conf` sous la section
-`[recording]`.
+| Bloc | Exemple | Signification |
+|---|---|---|
+| `{show}` `{genre}` `{category}` `{type}` | Nom de l'émission, Jazz, ... | nom, genre, catégorie et type de l'émission |
+| `{YYYY}` `{YY}` | 2027, 27 | année |
+| `{MM}` `{M}` | 03, 3 | mois avec ou sans zéro initial |
+| `{MMMM}` `{MMM}` | mars, mars | nom du mois, long et court |
+| `{DD}` `{D}` | 07, 7 | jour |
+| `{dddd}` `{ddd}` | dimanche, dim | jour de la semaine, long et court |
+| `{hh}` `{h}` | 19, 19 | heure 0-23 |
+| `{hh12}` `{h12}` `{AM}` `{am}` | 07, 7, PM, pm | horloge de 12 heures |
+| `{mm}` `{ss}` | 05, 00 | minute, seconde |
 
-Placeholders disponibles : `{show_id}`, `{show_name}`,
-`{starts_at}` (datetime), `{ends_at}` (datetime).
+(Exemples pour une émission qui commence le dimanche 7 mars 2027 à
+19 h 05.)  La date et l'heure sont toujours le début de l'émission.
+Les lignes **Date complète** et **Heure complète** insèrent des
+formes courantes en un clic, par exemple `DD. MMMM YYYY`,
+`MM-DD-YYYY` ou `hh12-mm AM` ; ensuite chaque partie se modifie
+séparément.  **Nom par défaut** rétablit le modèle
+`{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}` - le nom de tous les
+enregistrements jusqu'ici.
 
-> **Conseil opérateur.** Gardez le show_id au début du
-> nom de fichier. L'OS trie par nom de fichier, donc
-> show_id-en-premier signifie que les enregistrements
-> restent dans l'ordre chronologique.
+**Noms des mois et des jours** choisit la langue de `{MMMM}`,
+`{MMM}`, `{dddd}` et `{ddd}` (English, Deutsch, Français, Español) ;
+tant qu'aucune n'est choisie, la langue par défaut de la station
+s'applique.
+
+Sous les boutons, un **aperçu** montre le nom pour une émission
+d'exemple et pour le prochain épisode enregistré (ou le dernier
+lorsqu'aucun n'est à venir).
+
+Règles :
+
+- Un bloc d'émission sans valeur - par exemple une émission sans
+  genre - disparaît avec le texte qui le précède :
+  `{YYYY}-{MM}-{DD} - {genre} - {show}` donne
+  `2027-03-07 - Nom de l'émission` pour une telle émission.
+- Les caractères interdits par Windows dans les noms de fichier
+  (`< > : " / \ | ? *`) deviennent `_` ; le nom est coupé après
+  150 caractères.
+- Un nom qui existe déjà dans le dossier du jour reçoit ` (2)`,
+  ` (3)`, ... - aucun enregistrement n'est jamais écrasé.  Gardez
+  l'heure dans le nom si une émission peut passer deux fois par jour.
+- Un modèle inutilisable, ou toute erreur lors de la construction du
+  nom, ramène au nom par défaut : l'enregistrement lui-même n'échoue
+  jamais à cause de son nom.
+- Une modification s'applique à partir de l'enregistrement suivant ;
+  les fichiers déjà écrits gardent leur nom.  Le dossier du jour et
+  les [enregistrements 24/7](./RECORD_PER_HOUR.md) ne changent pas.
 
 ## 3.5 L'exclusion antivirus est OBLIGATOIRE
 
@@ -330,9 +372,12 @@ d'enregistrement dès que
   horodatage),
 - l'émission s'est terminée il y a au moins dix minutes, et
 - avec **Copier les enregistrements d'émission dans la bibliothèque**
-  activé : sa copie dans la bibliothèque existe (l'épisode qui commence
-  à l'heure indiquée dans le nom de fichier est lié à un fichier
-  importé dans la bibliothèque).
+  activé : sa copie dans la bibliothèque existe - un fichier de la
+  bibliothèque au même contenu (reconnu à la somme de contrôle de
+  l'original, depuis le 2026-12-17 : le nom de fichier est libre) ou,
+  pour les enregistrements plus anciens, l'épisode qui commence à
+  l'heure indiquée dans le nom de fichier est lié à un fichier importé
+  dans la bibliothèque.
 
 Un enregistrement dont la copie dans la bibliothèque manque - par
 exemple un enregistrement écourté par un redémarrage du playout -

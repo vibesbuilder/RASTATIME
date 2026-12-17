@@ -391,7 +391,7 @@ def test_delete_asks_the_job_condition(folders):
     gone = _recording(source, "2026-11-14 09-00-00 - Show B.mp3", age=3000)
     asked = []
 
-    def imported(path):
+    def imported(path, entry=None):
         asked.append(path.name)
         return "Show B" in path.name
 
@@ -569,3 +569,103 @@ def test_rewind_delivered_holds_24_7_originals_while_the_export_is_on(tmp_path, 
     # not an hour name: keep
     _rewind(monkeypatch, on)
     assert rc.rewind_delivered(tmp_path / "notes.mp3", today) is False
+
+
+# ---- RASTATIME 2026-12-17 (§23.169) - free file names: the library copy is
+# found by the original's MD5, not only by the time in the file name
+
+
+class _LibraryCursor:
+    """Answers library_import_done: md5 rows, then the episode by start time."""
+
+    def __init__(self, md5s=(), episode=False):
+        self.md5s, self.episode, self.result, self.queries = set(md5s), episode, None, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params):
+        self.queries.append(sql)
+        if "md5" in sql:
+            self.result = (1,) if params[0] in self.md5s else None
+        else:
+            self.result = (1,) if self.episode else None
+
+    def fetchone(self):
+        return self.result
+
+
+def _library(monkeypatch, cursor, on=True):
+    import django.db
+
+    from .. import root as storage_root
+
+    settings = {"local_recording_copy_to_library": "1" if on else ""}
+    monkeypatch.setattr(storage_root, "read_setting", lambda key: settings.get(key))
+    monkeypatch.setattr(django.db, "connection", type("C", (), {"cursor": lambda self: cursor})())
+
+
+def test_library_import_done_finds_the_copy_by_md5_and_remembers_it(tmp_path, monkeypatch):
+    pytest.importorskip("django")
+    import hashlib
+
+    path = tmp_path / "Show A - Jazz - Sunday 7 March 2027.mp3"
+    path.write_bytes(BIG)
+    md5 = hashlib.md5(BIG).hexdigest()  # noqa: S324
+    # a library row with this content: may go, the MD5 is kept in the entry
+    cursor = _LibraryCursor(md5s=[md5])
+    _library(monkeypatch, cursor)
+    entry = {"sha256": "x", "verified": True}
+    assert rc.library_import_done(path, entry=entry) is True
+    assert entry["md5"] == md5 and len(cursor.queries) == 1
+    # the next run reads the remembered MD5, not the file
+    path.write_bytes(b"changed")
+    cursor = _LibraryCursor(md5s=[md5])
+    _library(monkeypatch, cursor)
+    assert rc.library_import_done(path, entry=entry) is True
+
+
+def test_library_import_done_keeps_a_file_without_library_copy(tmp_path, monkeypatch):
+    pytest.importorskip("django")
+    path = tmp_path / "Show A.mp3"
+    path.write_bytes(BIG)
+    # no md5 row and no time in the name: keep
+    cursor = _LibraryCursor()
+    _library(monkeypatch, cursor)
+    assert rc.library_import_done(path, entry={}) is False
+    assert len(cursor.queries) == 1
+    # the default name still finds its episode by the start time
+    stamped = tmp_path / "2026-12-16 19-30-00 - Show A.mp3"
+    stamped.write_bytes(BIG)
+    cursor = _LibraryCursor(episode=True)
+    _library(monkeypatch, cursor)
+    assert rc.library_import_done(stamped) is True and len(cursor.queries) == 2
+    # a file that cannot be read: keep, nothing asked
+    cursor = _LibraryCursor(md5s=["x"])
+    _library(monkeypatch, cursor)
+    assert rc.library_import_done(tmp_path / "gone.mp3", entry={}) is False
+    assert cursor.queries == []
+    # library copy switched off: no condition
+    cursor = _LibraryCursor()
+    _library(monkeypatch, cursor, on=False)
+    assert rc.library_import_done(path) is True and cursor.queries == []
+
+
+def test_delete_hands_the_ledger_entry_to_the_condition(folders):
+    source, target = folders
+    path = _recording(source, "Show B.mp3", age=3000)
+    seen = []
+
+    def condition(original, entry=None):
+        seen.append(entry)
+        entry["md5"] = "remembered"
+        return False
+
+    state = _run(source, target)
+    state = _run(source, target, state, delete=True, may_delete=condition)
+    assert path.exists() and state["waiting"] == 1
+    assert seen and seen[0]["verified"] is True
+    assert state["ledger"][next(iter(state["ledger"]))]["md5"] == "remembered"

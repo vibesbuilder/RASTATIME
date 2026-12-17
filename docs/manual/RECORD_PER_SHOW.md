@@ -146,34 +146,67 @@ begins).
 
 ## 3. Where the recording lives
 
-By default, recordings are written to:
+By default a recording is written to the day folder of its start
+inside the recording folder (Settings -> Local Machine -> Show
+Recording -> **Folder path**):
 
 ```
-   C:\rastatime\recordings\<show-id>-<starts-at>.mp3
+   C:\rastatime\recordings\2026-12-17\2026-12-17 19-30-00 - Show name.mp3
 ```
 
-Example:
+### 3.1 The file name *(since 2026-12-17)*
 
-```
-   C:\rastatime\recordings\1234-2026-05-21_14-00-00.mp3
-```
+**Settings -> Local Machine -> Show Recording -> File name** sets how
+the file is named.  The field holds a template: text in curly braces is
+a **block** that is replaced when the recording starts, any other text
+(spaces, dashes, words) stays as typed.  The buttons under the field
+insert a block at the cursor:
 
-The directory and the filename pattern are configured in
-`config\rastatime.conf` under the `[recording]` section:
+| Block | Example | Meaning |
+|---|---|---|
+| `{show}` `{genre}` `{category}` `{type}` | Show name, Jazz, ... | name, genre, category and show type of the show |
+| `{YYYY}` `{YY}` | 2027, 27 | year |
+| `{MM}` `{M}` | 03, 3 | month with or without leading zero |
+| `{MMMM}` `{MMM}` | March, Mar | month name, long and short |
+| `{DD}` `{D}` | 07, 7 | day |
+| `{dddd}` `{ddd}` | Sunday, Sun | weekday, long and short |
+| `{hh}` `{h}` | 19, 19 | hour 0-23 |
+| `{hh12}` `{h12}` `{AM}` `{am}` | 07, 7, PM, pm | 12-hour clock |
+| `{mm}` `{ss}` | 05, 00 | minute, second |
 
-```ini
-[recording]
-output_dir = C:\rastatime\recordings
-filename_template = {show_id}-{starts_at:%Y-%m-%d_%H-%M-%S}.mp3
-```
+(Examples for a show that starts on Sunday, 7 March 2027 at 19:05.)
+Date and time are always the start of the show.  The rows **Date,
+complete** and **Time, complete** insert common forms in one click,
+e.g. `DD. MMMM YYYY`, `MM-DD-YYYY` or `hh12-mm AM`; afterwards each
+part can be changed on its own.  **Default name** restores the
+default `{YYYY}-{MM}-{DD} {hh}-{mm}-{ss} - {show}` - the name every
+recording had before.
 
-Available placeholders: `{show_id}`, `{show_name}`,
-`{starts_at}` (datetime), `{ends_at}` (datetime).
+**Month and weekday names** chooses the language of `{MMMM}`,
+`{MMM}`, `{dddd}` and `{ddd}` (English, Deutsch, Français, Español);
+until one is chosen, the station's default language is used.
 
-> **Operator tip.** Keep the show_id at the start of the
-> filename. The OS sorts by filename, so show_id-first means
-> the recordings stay in chronological order even when sorted
-> alphabetically.
+Below the buttons a **preview** shows the name for an example show
+and for the next recorded episode (or the last one when none is
+coming).
+
+Rules:
+
+- A show block whose value is empty - a show without genre, for
+  example - drops out together with the text in front of it:
+  `{YYYY}-{MM}-{DD} - {genre} - {show}` gives
+  `2027-03-07 - Show name` for such a show.
+- Characters Windows does not allow in file names (`< > : " / \ | ? *`)
+  become `_`; the name is cut after 150 characters.
+- A name that already exists in the day folder gets ` (2)`, ` (3)`,
+  ... - no recording is ever overwritten.  Keep the time in the name if
+  a show can air twice a day.
+- A template that cannot be used, or any error while building the
+  name, falls back to the default name: the recording itself never
+  fails because of its name.
+- A change applies from the next recording on; files already written
+  keep their name.  The day folder and the
+  [24/7 recordings](./RECORD_PER_HOUR.md) are not affected.
 
 ---
 
@@ -316,8 +349,10 @@ default) removes a recording from the recording folder once
 - the recording has not changed since (same size and time),
 - the show ended at least ten minutes ago, and
 - with **Copy Show Recordings into Library** on: its library copy
-  exists (the episode that starts at the time in the file name is
-  linked to an imported library file).
+  exists: a library file with the same content (recognised by the
+  checksum of the original, since 2026-12-17 - the file name is free)
+  or, for older recordings, the episode that starts at the time in
+  the file name is linked to an imported library file.
 
 A recording whose library copy is missing - for example one cut short
 by a playout restart - stays; the line under the copy folder counts such
