@@ -14939,3 +14939,10 @@ name, nine unusable names fall back, no episode no name, " (2)" / " (3)",
 back-to-back episodes, helpers); whole playout suite 1216 passed.
 `php C:/Temp/optd/recname_probe.php` (read only, one save rolled back):
 page elements, button blocks, template checks, preview and save answers.
+
+**Fix 2026-12-17 (operator finding).**  The page showed "csrf" under the
+buttons: the first preview ran while the inline script executed, before
+the hidden `#csrf` field further down the page existed, so it went out
+without a token.  The first preview now runs on DOM ready (`$(refresh)`);
+a refused token answers with the translated "Session expired - reload
+the page." instead of the code.  The probe checks the message.

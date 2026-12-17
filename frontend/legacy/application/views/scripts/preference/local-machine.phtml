@@ -1389,7 +1389,9 @@ $rtTip = function ($text) {
                 schedule();
             });
             $("#local_recording_format").on("change", schedule);
-            refresh();
+            // first preview once the page is complete: the CSRF field
+            // (#csrf) comes after this script
+            $(refresh);
         })();
 
         // RASTATIME 2026-12-06 - "Delete the original after the copy"

@@ -60,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Show Recordings: „csrf“ unter den Dateiname-Knöpfen (2026-12-17)** - Die erste Vorschau beim Laden der
+  Seite ging los, bevor das Sicherheitsfeld weiter unten auf der Seite existierte; die Anfrage kam ohne
+  Token an, und die Seite zeigte den rohen Fehlercode „csrf“.  Die erste Vorschau wartet jetzt, bis die
+  Seite vollständig ist; ein echter Token-Fehler zeigt „Sitzung abgelaufen - Seite neu laden.“ (Befund
+  Operator 2026-12-17, wirkt sofort, §23.169).
 - **„Forgot your password?“ endete mit HTTP 500 (2026-12-16)** - Die Mail ging über PHP `mail()` an
   `localhost:25`, wo kein Mailserver läuft; die Warnung wurde zur Ausnahme.  Jetzt geht sie über den
   SMTP-Server unter Settings → Alerts (Server und Absender, unabhängig vom Haken *Send alerts by e-mail*):

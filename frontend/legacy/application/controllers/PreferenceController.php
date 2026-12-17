@@ -1033,7 +1033,8 @@ class PreferenceController extends Zend_Controller_Action
             return;
         }
         if (!SecurityHelper::verifyCSRFToken($this->_getParam('csrf_token'))) {
-            $this->_helper->json->sendJson(['ok' => false, 'error' => 'csrf']);
+            // a message for the operator, not a code (the page shows it)
+            $this->_helper->json->sendJson(['ok' => false, 'error' => _('Session expired - reload the page.')]);
 
             return;
         }
