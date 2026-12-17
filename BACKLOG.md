@@ -10143,6 +10143,24 @@ jedes Stücks - bei 15 Minuten also 2 von 15 statt 2 von 60 Minuten.  Probe an e
 prüft die Sperre vor dem Prädikat, der Wechsel geht nicht verloren, kommt aber bis zu 120 s spät; der Name
 stimmt (Beginn des Stücks).  Kandidat: `reopen_delay` z. B. auf 5 s senken (das Prädikat liefert nur einmal je
 Grenze `true`).  Erst evaluieren; Vorbedingung: Go.
+**Evaluierung 2026-12-17 (`reopen_delay` 120 s → 5 s): Empfehlung Go, wartet auf Go.**
+- Herkunft: 120 s ist der Liquidsoap-Standard (`liquidsoap -h output.file`: „Prevent re-opening within that
+  delay … Only applies to `reopen_when`“), 2026-06-05 übernommen (b3865b35); gedacht für Pegel-Prädikate wie
+  `{0m}`, die eine ganze Minute `true` sind.  Unser Prädikat ist flankengesteuert (setzt `rec247_seg` selbst,
+  `true` genau einmal je Grenze); die Rotations-Probe vom 2026-06-05 lief bereits mit 5 s.
+- Häufigkeit (Liquidsoap-Starts aus den Logs, Öffnen ≈ 3,5 s nach der Versionszeile): seit 2026-10-01 80 Starts
+  in 77 Tagen, davon in den letzten 120 s vor einer Grenze bei 60 / 30 / 15 / 10 min: 4 / 6 / 8 / 9 (im Schnitt
+  ~68 s zu spät); seit 2026-11-06 28 Starts in 41 Tagen, je Länge 1 Fall.  Mit 5 s: ein Fall (15 min, ≤ 5 s).
+- Folge eines Falls heute: bis zu 2 min vom Beginn des Stücks (oft der Sendungsbeginn) liegen am Ende der
+  vorigen Datei - im Kopierordner und bei RASTAREWIND, wenn es nicht nach `parts`/`audio_start_offset` fügt.
+  Kein Ton fehlt.  Kopie/Export warten ohnehin auf eine ruhende Datei (mtime-Settle, Sperre).
+- Risiken: Prädikat-Fehler → schlimmstenfalls eine Datei je 5 s statt je 120 s (heute ausgeschlossen: `floor`
+  steigt monoton).  Uhrsprünge (Kernel-General Ereignis 1): 6 in 60 Tagen, alle ≤ 1,03 s, keiner seit
+  2026-10-27; ein Rücksprung über eine Grenze liegt so immer in der Sperre nach dem Öffnen.  Die Abhängigkeit
+  von der Prüfreihenfolge (Sperre vor Prädikat, Probe 2026-12-17) schrumpft von 120 s auf 5 s.
+- Aufwand ~1-1,5 h: ein Wert + Kommentar in `liquidsoap_config`, Test, Probe (Öffnen 3 s vor einer Grenze),
+  Handbuch-FAQ ×4, ARCHITECTURE, CHANGELOG.  Wirkt erst mit einem PLAYOUT-Neustart (Liquidsoap startet an
+  einer Titelgrenze neu, ~5 s Unterbrechung) - am besten mit dem nächsten ohnehin nötigen Neustart bündeln.
 
 ### ✅ Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ (Befund 2026-11-19, aus dem Code gelesen) - GEBAUT 2026-11-30 als Teil B (§23.141)
 Beim Bau von "Sendeplan läuft unter dem DJ weiter" gesehen, nicht
