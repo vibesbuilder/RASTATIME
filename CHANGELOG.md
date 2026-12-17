@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Feld nennt den Zeitpunkt.  Cue-Dateien, Kopie, „Delete the original“ und der Export arbeiten je Stück;
   die Meta-Datei nennt `segment_start` / `segment_minutes`.  Schnittstelle RASTAREWIND Revision g als
   Vorschlag - eine Länge unter 60 Minuten erst nach deren Bestätigung einstellen.  Liquidsoap-Probe an einer
-  Wegwerf-Instanz (beschleunigt), Tests in Shared, Playout, Kopie und Export (§23.170).
+  Wegwerf-Instanz (beschleunigt), Tests in Shared, Playout, Kopie und Export (§23.170, 287ed27c).
 - **Show Recordings: Dateiname aus Blöcken (2026-12-17)** - Unter Settings → Local Machine → Show Recording
   legt das neue Feld *File name* fest, wie die Aufnahmedateien heißen: eine Vorlage aus Blöcken -
   Sendungsname, Genre, Category, Show Type sowie Jahr, Monat, Tag, Wochentag, Stunde (0-23 oder 12-Stunden mit

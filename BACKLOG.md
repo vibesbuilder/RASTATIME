@@ -10359,7 +10359,7 @@ PLAYOUT (ruhiges Sendefenster), dann Abnahme A2.40.
 
 ## 🟢 24/7-Aufnahme: Teilungsintervall 60 / 30 / 15 / 10 Minuten, Export an RASTAREWIND folgt (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (Go „Takt mit 15 Minuten als Zielwert“, §23.170)
 
-**Gebaut 2026-12-17** (§23.170, ARCHITECTURE 0.201): Auswahl *Split every*, Plan der Wechsel in cc_pref
+**Gebaut 2026-12-17** (§23.170, 287ed27c, ARCHITECTURE 0.201): Auswahl *Split every*, Plan der Wechsel in cc_pref
 `local_247_recording_interval_plan` (Wechsel ab der ersten vollen Stunde ≥ 10 min nach dem Speichern), Push an
 Liquidsoap per `var.set` ohne Neustart, Cue-Writer/Kopie/Export je Stück, Meta `segment_start`/`segment_minutes`,
 Vertrag Revision g als Vorschlag.  Probe an einer Wegwerf-Instanz bestanden.  **Offen:** Neustart PLAYOUT
