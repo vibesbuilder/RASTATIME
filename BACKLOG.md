@@ -10128,7 +10128,7 @@ Offen:
   Vorbedingung: Stufe 1 abgenommen.
 
 ### 🟢 24/7-Mitschnitt: Stundendatei beginnt nach einem Neustart kurz vor der vollen Stunde verspätet (Befund 2026-11-19) - GEBAUT 2026-12-17 (§23.171)
-**Gebaut 2026-12-17** (Go des Operators „Go für 5 s und die Prüfung der Antwort“, §23.171, ARCHITECTURE
+**Gebaut 2026-12-17** (Go des Operators „Go für 5 s und die Prüfung der Antwort“, §23.171, dd1ea6bb, ARCHITECTURE
 0.202): `reopen_delay={5.}`, Push der Stücklänge zählt nur `Variable … set.`.  Probe bestanden.  **Offen:**
 PLAYOUT-Neustart (ruhiges Fenster, am besten mit einem ohnehin nötigen), dann TEST_PLAN A2.42.
 

@@ -85,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sein Anfang (oft der Sendungsbeginn) lag am Ende der vorigen Datei.  Jetzt 5 s.  Mit 15-Minuten-Stücken
   hätte es seit Oktober 8 von 80 Neustarts getroffen, mit 5 s einen um höchstens 5 s.  Dazu zählt das
   Weitergeben der Stücklänge an Liquidsoap nur noch bestätigte Antworten (`Variable … set.`) und versucht es
-  sonst beim nächsten Abgleich erneut.  Wirkt nach dem nächsten PLAYOUT-Neustart (§23.171).
+  sonst beim nächsten Abgleich erneut.  Wirkt nach dem nächsten PLAYOUT-Neustart (§23.171, dd1ea6bb).
 
 - **Show Recordings: „csrf“ unter den Dateiname-Knöpfen (2026-12-17)** - Die erste Vorschau beim Laden der
   Seite ging los, bevor das Sicherheitsfeld weiter unten auf der Seite existierte; die Anfrage kam ohne
