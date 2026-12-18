@@ -10438,6 +10438,14 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
   schickt zusammen ~4,5 GB über die Sendeleitung.  Schonender: eine Kopfzeilen-Probe ohne Anmeldung (nur
   `Content-Length`, kein Inhalt, Abbruch nach wenigen Sekunden) zeigt eine nginx-Grenze sofort (413) und
   legt nichts an; eine Grenze in PHP/im Plugin zeigt sie nicht.
+- **Kopfzeilen-Probe 2026-12-18 (Freigabe Operator):** 27 Anfragen an den zipupload-Pfad, nur Kopfzeilen mit
+  `Expect: 100-continue`, ohne Anmeldung, ohne Inhalt.  nginx antwortet bis genau 6 GiB (6.442.450.944 Byte)
+  mit „100 Continue“, darüber sofort 413 → `client_max_body_size 6g`.  Die 500-MB-Grenze liegt also NICHT bei
+  nginx.  Falls es sie gibt, liegt sie in PHP (`post_max_size`/`upload_max_filesize`), im CBA-Plugin oder nur
+  im Web-Uploader von CBA (nicht in der API).  Das zeigt nur die Auskunft von CBA oder ein echter Upload.  Bei
+  einer PHP-/Plugin-Grenze lädt RASTATIME zuerst die ganze Datei hoch (gedrosselt), dann Fehlermeldung:
+  4xx → „failed“ mit der CBA-Meldung, 5xx → „unclear“.  Die Zeile „Reaktion heute … nginx früh ab (413)“ oben
+  gilt damit erst ab 6 GiB (≈ 44 h bei 320 kbps).
 
 ## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172)
 **Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, 1b45d5d2, ARCHITECTURE 0.203):
