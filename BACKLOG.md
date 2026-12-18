@@ -10588,3 +10588,22 @@ Operator-Frage: Was passiert, wenn RASTAREWIND die letzten 28 Tage abspielbar h�
 - Idee für später: Verfügbarkeit je Episode statt eines einzigen `delivered_until` (offene Stunden im Status
   melden), dann verschwinden die Links beim Nachliefern nicht.  Braucht eine Worker-Änderung.
 - Vorbedingung: Zusage RASTAREWIND zur Aufbewahrung, Platz auf beiden Seiten, Go.
+
+## 💡 Next/Latest Shows: eigene Überschrift im Widget (Evaluierung 2026-12-18) - wartet auf Go
+Operator-Wunsch: eine eigene Überschrift im Widget selbst (in Schrift, Größe und Farbe des Widgets), optional
+aktivierbar.  Heute geht das nur als HTML-Überschrift auf der Website-Seite (Template-Stil, je Seite von Hand).
+- Machbar ohne Umbau: Die Kopfzeile gibt es schon - sie zeigt den Sendungsnamen (Einstellung „Show the show name as
+  heading“, Standard an, je iframe `?title=0|1`).  Nur ihr Text wird wählbar.
+- Vorschlag: je Widget ein Textfeld unter Settings → Widgets → Next/Latest Shows (Next / Latest, je höchstens 60
+  Zeichen), leer = Sendungsname wie bisher.  Platzhalter `{show}` setzt den Sendungsnamen ein (z. B. „Nächste
+  Termine - {show}“).  Je iframe `?heading=` (URL-kodiert) überschreibt den Text; `title=0` blendet weiterhin jede
+  Kopfzeile aus.  Die Checkbox heißt dann „Show a heading“.
+- Wirkt auf alle bestehenden Einbettungen ohne Änderung der Website-Seiten.  Höhe unverändert (die Kopfzeile ist
+  standardmäßig schon da); ein zu langer Text folgt `overflow` (Auslassungspunkte oder Laufschrift).
+- Umfang: Preference, EmbedController, `shows-list.phtml`, `shows-list-widget.js` (Text bei der Aktualisierung),
+  Formular + Einstellungsseite, Texte de/fr/es, Handbuch ×4, Probe; ~150 Zeilen, keine Migration, Apache-Neustart
+  nur für die Übersetzungen; ~2-3 h.
+- Risiko gering: leer = unverändert; der Text wird auf dem Server und im Skript als reiner Text eingesetzt, Länge
+  begrenzt.  Ein Text gilt für alle Sendungsseiten (für Abweichungen `?heading=`).
+- Offen zur Wahl: (1) nur Einstellung, (2) nur `?heading=`, (3) beides; Platzhalter `{show}` ja/nein.
+- Empfehlung: Go für (3) mit `{show}`.  Vorbedingung: Go + Wahl.
