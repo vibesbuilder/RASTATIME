@@ -16,14 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   geöffnet im selben Fenster.  Linktext einstellbar (leer = „Listen again“ in der Stationssprache),
   `?rewind=0` schaltet die Links je Einbettung ab.  Grund: Operator-Wunsch, Hörer sollen vom Sendungsplatz
   direkt ins Nachhören kommen.  Die Adresse steht nur in der Datenbank; ohne Eintrag ändert sich nichts.
-  Texte in de/fr/es, Handbuch ×4 (§23.175).
+  Texte in de/fr/es, Handbuch ×4 (§23.175, e917e005).
 
 - **Widget Next Shows: Wiederholungstermine (2026-12-18)** - Settings → Widgets → Next/Latest Shows →
   *Show repeat dates (Next Shows)* (Standard aus) oder `?repeats=1`: Next Shows zeigt auch die Termine der
   Sendungen, die diese wiederholen („Repeat of show“), nach Beginn einsortiert und mit einer kleinen
   Bezeichnung (einstellbar, leer = „Repeat“ in der Stationssprache).  Grund: Operator-Wunsch, Hörer sehen auf
   der Sendungsseite auch die Wiederholungen.  Nur Next Shows; das `limit` zählt die Wiederholungen mit.
-  Texte in de/fr/es, Handbuch ×4 (§23.174).
+  Texte in de/fr/es, Handbuch ×4 (§23.174, e917e005).
 
 - **Kalender: Schriftgröße der Show-Slots einstellbar (2026-12-17)** - Settings → General → Styling →
   *Calendar Show Slot Font Size*: Uhrzeit und Name in den Show-Slots (Tag, Woche, Monat) in 85 % (Standard,

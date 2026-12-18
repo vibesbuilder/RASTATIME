@@ -10496,7 +10496,7 @@ Befund: Das Wochenprogramm-Widget ist in Brave kaum lesbar (dunkle Schrift), in 
 
 ## 🟢 GEBAUT Next Shows: Wiederholungstermine anzeigen, abschaltbar (§23.174, 2026-12-18)
 Operator-Wunsch: Hat eine Sendung Wiederholungen, zeigt das Next/Latest-Shows-Widget auch deren Termine (aktivierbar).
-- **Gebaut 2026-12-18** (Go „beide Widget-Funktionen, nur Next“, §23.174, ARCHITECTURE 0.205): Schalter
+- **Gebaut 2026-12-18** (Go „beide Widget-Funktionen, nur Next“, §23.174, e917e005, ARCHITECTURE 0.205): Schalter
   *Show repeat dates (Next Shows)* (Standard aus) + *Repeat label* unter Widgets → Next/Latest Shows,
   `?repeats=0|1`; rekursiv über „Repeat of show“; Probe `C:/Temp/optd/widget_shows_probe.php` (Rollback) grün.
   **Offen:** Apache-Neustart (.mo), Schalter einschalten, Abnahme TEST_PLAN A2.45.  Die 3 Sendungen, die nur
@@ -10520,7 +10520,7 @@ Operator-Wunsch: Hat eine Sendung Wiederholungen, zeigt das Next/Latest-Shows-Wi
 ## 🟢 GEBAUT Latest Shows: Link zur Episode im RASTAREWIND-Player (§23.175, 2026-12-18)
 Operator-Wunsch: Sind Episoden einer Sendung in RASTAREWIND abrufbar, verlinkt das Widget sie im Player auf der
 Nachhör-Seite der Website.
-- **Gebaut 2026-12-18** (Go „selbes Fenster“, §23.175, ARCHITECTURE 0.205): *Catch-up page (RASTAREWIND)* +
+- **Gebaut 2026-12-18** (Go „selbes Fenster“, §23.175, e917e005, ARCHITECTURE 0.205): *Catch-up page (RASTAREWIND)* +
   *Catch-up link text* unter Widgets → Next/Latest Shows, Link `<Seite>#e=<id>` mit `target="_top"`, nur
   Episoden, die RASTAREWIND vollständig hat (Fensterbeginn bis `delivered_until`), `?rewind=0`.  Die Adresse
   steht nur in cc_pref.  **Offen:** Apache-Neustart (.mo), Nachhör-Seite eintragen, Abnahme TEST_PLAN A2.46.
