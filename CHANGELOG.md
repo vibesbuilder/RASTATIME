@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   der Stationssprache).  Ohne Nachhör-Seite oder ohne aktuelle Meldung des Exports (aus, Störung,
   Nachliefern nach Vergrößern des Fensters, Meldung älter als 2 h) die normale Liste - so wird das Widget nie
   wegen des Exports leer.  Grund: Operator-Wunsch, die Sendungsseite soll nur Nachhörbares anbieten.  Texte in
-  de/fr/es, Handbuch ×4 (§23.176).
+  de/fr/es, Handbuch ×4 (§23.176, ad341bd7).
 
 - **Widget Latest Shows: Nachhör-Links zu RASTAREWIND (2026-12-18)** - Settings → Widgets → Next/Latest
   Shows → *Catch-up page (RASTAREWIND)*: die Adresse der Website-Seite mit dem RASTAREWIND-Player.  Latest

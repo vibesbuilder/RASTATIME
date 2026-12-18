@@ -10548,7 +10548,7 @@ Nachhör-Seite der Website.
   Nachhör-Seite.
 
 ## 🟢 GEBAUT Latest Shows: nur Episoden, die in RASTAREWIND abspielbar sind (§23.176, 2026-12-18)
-- **Gebaut 2026-12-18** (Go „mit normaler Liste als Rückfall“, §23.176, ARCHITECTURE 0.206): Checkbox *Only
+- **Gebaut 2026-12-18** (Go „mit normaler Liste als Rückfall“, §23.176, ad341bd7, ARCHITECTURE 0.206): Checkbox *Only
   episodes playable in RASTAREWIND (Latest Shows)* + *Text when nothing can be heard again*, `?rewind=only|1|0`.
   Rückfall auf die normale Liste auch, wenn die Meldung des Exports älter als 2 h ist (Störung oder Nachliefern
   nach Vergrößern des Fensters - `delivered_until` springt dann auf die älteste offene Stunde zurück).  Probe
