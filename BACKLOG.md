@@ -10466,7 +10466,7 @@ Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im
 - Vorbedingung: Go.
 
 ## 🟢 Widgets: „auto“ folgt der Website statt dem Browser (Befund 2026-12-18, Brave) - GEBAUT 2026-12-18 (Option B, §23.173)
-**Gebaut 2026-12-18** (Go „Option B“, §23.173, ARCHITECTURE 0.204): `widgets.js` misst die Hintergrundfarbe
+**Gebaut 2026-12-18** (Go „Option B“, §23.173, a1cfb508, ARCHITECTURE 0.204): `widgets.js` misst die Hintergrundfarbe
 hinter jedem Widget (Helligkeit < 0,18 = dunkel) und meldet `scheme`; `autoheight.js` stellt `np-theme-auto`
 auf dark/light.  Test im eingebauten Browser bestanden (dunkel, hell, Klassen-Umschalter, oklch, ohne Farbe,
 `data-rt-scheme`).  **Offen:** Abnahme TEST_PLAN A2.44 auf der Website (Brave, Chrome, Firefox, Umschalter).
