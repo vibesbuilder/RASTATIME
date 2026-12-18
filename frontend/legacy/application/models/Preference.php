@@ -876,6 +876,48 @@ class Application_Model_Preference
         self::setValue('widget_shows_no_rewind_label', self::NormalizeWidgetShowsLabel($v, self::WIDGET_SHOWS_EMPTY_MAX));
     }
 
+    // RASTATIME 2026-12-18 (§23.177) - per widget ('next' / 'latest'): its
+    // own heading text ('' = the show name as before; {show} inserts the
+    // show name), ?heading= per iframe; and the number of episodes
+    // (default 4 / 3, 1..20), ?limit= per iframe.
+    public const WIDGET_SHOWS_HEADING_MAX = 60;
+    public const WIDGET_SHOWS_LIMIT_MAX = 20;
+
+    private static function widgetShowsKey($direction, $what)
+    {
+        return 'widget_shows_' . ($direction === 'latest' ? 'latest' : 'next') . '_' . $what;
+    }
+    public static function DefaultWidgetShowsLimit($direction)
+    {
+        return $direction === 'latest' ? 3 : 4;
+    }
+    /** 1..20; anything else (blank, 0, text) = the default of the widget */
+    public static function ClampWidgetShowsLimit($v, $direction)
+    {
+        $v = is_scalar($v) ? (int) $v : 0;
+        if ($v <= 0) {
+            return self::DefaultWidgetShowsLimit($direction);
+        }
+
+        return min(self::WIDGET_SHOWS_LIMIT_MAX, $v);
+    }
+    public static function GetWidgetShowsLimit($direction)
+    {
+        return self::ClampWidgetShowsLimit(self::getValue(self::widgetShowsKey($direction, 'limit')), $direction);
+    }
+    public static function SetWidgetShowsLimit($direction, $v)
+    {
+        self::setValue(self::widgetShowsKey($direction, 'limit'), (string) self::ClampWidgetShowsLimit($v, $direction));
+    }
+    public static function GetWidgetShowsHeading($direction)
+    {
+        return self::NormalizeWidgetShowsLabel(self::getValue(self::widgetShowsKey($direction, 'heading')), self::WIDGET_SHOWS_HEADING_MAX);
+    }
+    public static function SetWidgetShowsHeading($direction, $v)
+    {
+        self::setValue(self::widgetShowsKey($direction, 'heading'), self::NormalizeWidgetShowsLabel($v, self::WIDGET_SHOWS_HEADING_MAX));
+    }
+
     // RASTATIME 2026-05-22 — On-Air-Today widget empty-state label.
     // Shown when neither a currently-airing show nor any upcoming
     // shows fall within the station day's remaining window.

@@ -12609,3 +12609,40 @@ msgstr "Texte quand rien n'est à réécouter :"
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
 msgid "Shown by Latest Shows in this mode when no episode can be heard again.  Blank = \"Nothing to listen again right now\" in the station language."
 msgstr "Affiché par Latest Shows dans ce mode quand aucun épisode n'est à réécouter.  Vide = « Rien à réécouter pour le moment » dans la langue de la station."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Number of episodes (Next Shows):"
+msgstr "Nombre d'épisodes (Next Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Number of episodes (Latest Shows):"
+msgstr "Nombre d'épisodes (Latest Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+#, php-format
+msgid "1 to 20, blank = %d.  ?limit= in an embed overrides this."
+msgstr "1 à 20, vide = %d.  ?limit= dans une intégration prime sur ce réglage."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Show a heading:"
+msgstr "Afficher un titre :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "The heading shows the show name, or the heading text below.  ?title=0 or ?title=1 in an embed overrides this."
+msgstr "Le titre affiche le nom de l'émission, ou le texte de titre ci-dessous.  ?title=0 ou ?title=1 dans une intégration prime sur ce réglage."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Heading text (Next Shows):"
+msgstr "Texte du titre (Next Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Heading text (Latest Shows):"
+msgstr "Texte du titre (Latest Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "Blank = the show name.  {show} inserts the show name, e.g. \"Next dates - {show}\".  ?heading= in an embed overrides this."
+msgstr "Vide = le nom de l'émission.  {show} insère le nom de l'émission, par exemple « Prochaines dates - {show} ».  ?heading= dans une intégration prime sur ce réglage."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
+msgid "the show name"
+msgstr "le nom de l'émission"

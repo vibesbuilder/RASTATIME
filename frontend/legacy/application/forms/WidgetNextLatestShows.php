@@ -81,6 +81,26 @@ class Application_Form_WidgetNextLatestShows extends Zend_Form
             $this->addElement($el);
         }
 
+        // RASTATIME 2026-12-18 (§23.177) - number of episodes per widget
+        // (blank = 4 / 3); ?limit= per iframe
+        foreach (['next' => _('Number of episodes (Next Shows):'),
+                  'latest' => _('Number of episodes (Latest Shows):')] as $dir => $label) {
+            $default = Application_Model_Preference::DefaultWidgetShowsLimit($dir);
+            $limit = new Zend_Form_Element_Text('widget_shows_' . $dir . '_limit');
+            $limit->setLabel($label)
+                  ->setDescription(sprintf(_('1 to 20, blank = %d.  ?limit= in an embed overrides this.'), $default))
+                  ->setAttrib('class', 'input_text')
+                  ->setAttrib('type', 'number')
+                  ->setAttrib('min', 1)
+                  ->setAttrib('max', Application_Model_Preference::WIDGET_SHOWS_LIMIT_MAX)
+                  ->setAttrib('step', 1)
+                  ->setAttrib('placeholder', (string) $default)
+                  ->setAttrib('style', 'width: 6em;')
+                  ->setRequired(false)
+                  ->setAllowEmpty(true);
+            $this->addElement($limit);
+        }
+
         // RASTATIME 2026-11-10 - date format of both widgets; the options
         // (format => example in the station language) come from the
         // controller via setMultiOptions.
@@ -95,9 +115,31 @@ class Application_Form_WidgetNextLatestShows extends Zend_Form
         // RASTATIME 2026-11-10 - show name as heading + font size (defaults
         // for every embed; ?title=0|1 and ?size=N override them per iframe)
         $showTitle = new Zend_Form_Element_Checkbox('widget_shows_show_title');
-        $showTitle->setLabel(_('Show the show name as heading:'))
+        // RASTATIME 2026-12-18 (§23.177) - the heading shows the show name
+        // or the own heading text below
+        $showTitle->setLabel(_('Show a heading:'))
+                  ->setDescription(_('The heading shows the show name, or the heading text below.  '
+                      . '?title=0 or ?title=1 in an embed overrides this.'))
                   ->setRequired(false);
         $this->addElement($showTitle);
+
+        // RASTATIME 2026-12-18 (§23.177) - own heading text per widget
+        // ('' = the show name, {show} inserts it); ?heading= per iframe
+        foreach (['next' => _('Heading text (Next Shows):'),
+                  'latest' => _('Heading text (Latest Shows):')] as $dir => $label) {
+            $heading = new Zend_Form_Element_Text('widget_shows_' . $dir . '_heading');
+            $heading->setLabel($label)
+                    ->setDescription(_('Blank = the show name.  {show} inserts the show name, e.g. '
+                        . '"Next dates - {show}".  ?heading= in an embed overrides this.'))
+                    ->setAttrib('class', 'input_text')
+                    ->setAttrib('maxlength', Application_Model_Preference::WIDGET_SHOWS_HEADING_MAX)
+                    ->setAttrib('placeholder', _('the show name'))
+                    ->setAttrib('style', 'width: 18em;')
+                    ->setRequired(false)
+                    ->setAllowEmpty(true)
+                    ->addFilter('StringTrim');
+            $this->addElement($heading);
+        }
 
         $fontSize = new Zend_Form_Element_Text('widget_shows_font_size');
         $fontSize->setLabel(_('Font size (px):'))

@@ -248,7 +248,8 @@ moves below Next Shows:
   follows the page (`theme=auto`).  Add `&theme=dark` to both `src`
   addresses for a fixed look.
 - A heading per widget goes into the inner `<div>` before the iframe,
-  for example `<h4>Next episodes</h4>`.
+  for example `<h4>Next episodes</h4>` - or let the widget show its
+  own heading (see *Own heading and number of episodes* below).
 - Some website editors remove `style` attributes or add `sandbox=""`
   to an iframe: insert the code in the code view or with a custom HTML
   module and check the page source after saving (see
@@ -264,9 +265,9 @@ Thu 23 May                                  06:00 - 08:00
 Fri 24 May                                  06:00 - 08:00
 ```
 
-- **Title row**: the show's name from `cc_show.name`; can be
-  hidden (setting **Show the show name as heading**, or
-  `?title=0` for one embed)
+- **Title row**: the show's name from `cc_show.name`, or an own
+  heading text (see below); can be hidden (setting **Show a
+  heading**, or `?title=0` for one embed)
 - **Font size and text colour**: settings **Font size (px)**
   and **Text color** (colour picker; **Theme colors** empties
   the field and the theme decides again), per embed `?size=`
@@ -303,6 +304,33 @@ The list refreshes every `cache` seconds (see §7).  When the topmost
 row of a Next-Shows widget slips into the past (the show has
 actually started), an early refresh fires within ~1 s so the widget
 drops the row without waiting out the cache TTL.
+
+### Own heading and number of episodes (since 2026-12-18)
+
+Settings → Widgets → Next/Latest Shows has two settings per widget:
+
+- **Heading text (Next Shows)** / **Heading text (Latest Shows)**:
+  the text of the heading row, in the widget's own font, size and
+  colour, instead of the show name (up to 60 characters).  `{show}`
+  inserts the show name, for example `Next dates - {show}`.  Blank =
+  the show name, as before.  The heading row appears only with
+  **Show a heading** switched on (or `?title=1`).
+- **Number of episodes (Next Shows)** / **Number of episodes (Latest
+  Shows)**: how many episodes the widget lists, 1 to 20; blank = 4
+  (Next) or 3 (Latest).
+
+Both apply at once to every embed, also to the ones already on your
+website.  Per embed, `?heading=` and `?limit=` override them, for
+example:
+
+```html
+<iframe src="https://your-station.example/embed/next-shows?show_id=42&title=1&heading=Next%20dates&limit=6" ...></iframe>
+```
+
+In the address, write a space as `%20`; `{show}` works as it is or as
+`%7Bshow%7D`.  `heading={show}` shows the plain show name although a
+heading text is set.  A widget already open in a browser takes over
+changed settings with its next refresh (see `cache`).
 
 ### Repeat dates (Next Shows, since 2026-12-18)
 
@@ -377,11 +405,12 @@ Sat 18 May              06:00 - 08:00
 |---|---|---|---|
 | `show_id` | integer (cc_show.id) | — | Identifies the show. Stable across renames and across recurring-episode changes — every episode of a recurring show shares this id. **Recommended over `show`.** |
 | `show` | string (cc_show.name) | — | Fallback when `show_id` is absent.  Case-sensitive exact match — **matches every show that shares the name**, so a station with one "BBC News" show per weekday can list them all with a single `?show=BBC%20News` embed.  `show_id` wins when both are set. |
-| `limit` | integer 1..20 | 4 (next), 3 (latest) | How many episodes to list. |
+| `limit` | integer 1..20 | setting **Number of episodes** (4 next, 3 latest) | How many episodes to list.  Without the parameter the setting of the widget applies (since 2026-12-18). |
 | `theme` | `auto`, `dark`, `light` | `auto` | Same as the two-line widgets — see §2. |
 | `cache` | integer seconds 10..3600 | `60` | Same as the two-line widgets — see §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Behaviour of the show title when wider than 300 px. |
-| `title` | `0`, `1` | setting **Show the show name as heading** (on) | `0` hides the show-name heading (e.g. on the show's own page), `1` shows it.  Without the parameter the setting under Widgets → Next/Latest Shows applies (since 2026-11-10). |
+| `title` | `0`, `1` | setting **Show a heading** (on) | `0` hides the heading (e.g. on the show's own page), `1` shows it.  Without the parameter the setting under Widgets → Next/Latest Shows applies (since 2026-11-10). |
+| `heading` | text, URL-encoded, up to 60 characters | setting **Heading text** of the widget (blank = the show name) | Own heading text for this embed; `{show}` inserts the show name, `heading={show}` shows the plain show name although a text is set.  Needs the heading to be shown (`title`) (since 2026-12-18). |
 | `size` | integer px 10..32 | setting **Font size (px)** (14) | Font size of the whole widget; heading and rows scale with it.  Without the parameter the setting applies (since 2026-11-10). |
 | `bold` | `0`, `1` | setting **Bold text** (off) | `1` sets the rows in bold (the heading one step heavier), `0` normal.  Without the parameter the setting applies (since 2026-11-10). |
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | setting **Font** (`system`) | Font of the whole widget.  `archivo` is served by RASTATIME itself (no font CDN), the others are on practically every device.  Without the parameter the setting applies (since 2026-11-10). |

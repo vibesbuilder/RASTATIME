@@ -10589,7 +10589,7 @@ Operator-Frage: Was passiert, wenn RASTAREWIND die letzten 28 Tage abspielbar h�
   melden), dann verschwinden die Links beim Nachliefern nicht.  Braucht eine Worker-Änderung.
 - Vorbedingung: Zusage RASTAREWIND zur Aufbewahrung, Platz auf beiden Seiten, Go.
 
-## 💡 Next/Latest Shows: eigene Überschrift im Widget (Evaluierung 2026-12-18) - wartet auf Go
+## 🟢 GEBAUT Next/Latest Shows: eigene Überschrift im Widget (Evaluierung 2026-12-18)
 Operator-Wunsch: eine eigene Überschrift im Widget selbst (in Schrift, Größe und Farbe des Widgets), optional
 aktivierbar.  Heute geht das nur als HTML-Überschrift auf der Website-Seite (Template-Stil, je Seite von Hand).
 - Machbar ohne Umbau: Die Kopfzeile gibt es schon - sie zeigt den Sendungsnamen (Einstellung „Show the show name as
@@ -10607,3 +10607,6 @@ aktivierbar.  Heute geht das nur als HTML-Überschrift auf der Website-Seite (Te
   begrenzt.  Ein Text gilt für alle Sendungsseiten (für Abweichungen `?heading=`).
 - Offen zur Wahl: (1) nur Einstellung, (2) nur `?heading=`, (3) beides; Platzhalter `{show}` ja/nein.
 - Empfehlung: Go für (3) mit `{show}`.  Vorbedingung: Go + Wahl.
+- **Go 2026-12-18 für (3) mit `{show}`, gebaut (§23.177).**  Dazu auf Wunsch am selben Tag die Anzahl der
+  Episoden je Widget als Einstellung (1-20, leer = 4 / 3, `?limit=` übersteuert).  Abnahme A2.48.  Hinweis: Auf
+  dieser Station ist *Show a heading* aus - ohne den Schalter (oder `?title=1`) erscheint keine Kopfzeile.

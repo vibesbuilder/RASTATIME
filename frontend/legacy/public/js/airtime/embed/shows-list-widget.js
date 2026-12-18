@@ -55,7 +55,10 @@
         // RASTATIME 2026-12-18 - row of a show that repeats this one
         // (§23.174) and the catch-up link into RASTAREWIND (§23.175)
         repeat: body.getAttribute('data-label-repeat') || 'Repeat',
-        listen: body.getAttribute('data-label-listen') || 'Listen again'
+        listen: body.getAttribute('data-label-listen') || 'Listen again',
+        // RASTATIME 2026-12-18 (§23.177) - own heading ({show} already
+        // replaced by the server); '' = the show name
+        heading: body.getAttribute('data-label-heading') || ''
     };
 
     var failedPolls = 0;
@@ -160,7 +163,7 @@
         var title = document.querySelector('[data-np="title"]');
         if (!title) { return; }
         if (showMeta && showMeta.name) {
-            title.textContent = showMeta.name;
+            title.textContent = labels.heading || showMeta.name;
         } else {
             title.textContent = labels.empty;
         }
@@ -311,6 +314,9 @@
                         : payload.labels.noNextShows) || labels.empty;
                     labels.repeat = payload.labels.repeat || labels.repeat;
                     labels.listen = payload.labels.listen || labels.listen;
+                    if (typeof payload.labels.heading === 'string') {
+                        labels.heading = payload.labels.heading;
+                    }
                 }
                 paintTitle(payload.show);
                 rebuildList(payload.instances || []);

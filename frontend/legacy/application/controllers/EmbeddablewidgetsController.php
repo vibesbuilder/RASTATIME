@@ -284,6 +284,19 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
             Application_Model_Preference::SetWidgetShowsNoRewindLabel(
                 $form->getValue('widget_shows_no_rewind_label')
             );
+            // RASTATIME 2026-12-18 (§23.177) - heading text and number of
+            // episodes per widget; show what was stored (blank = the default)
+            foreach (['next', 'latest'] as $dir) {
+                Application_Model_Preference::SetWidgetShowsHeading(
+                    $dir, $form->getValue('widget_shows_' . $dir . '_heading')
+                );
+                Application_Model_Preference::SetWidgetShowsLimit(
+                    $dir, trim((string) $form->getValue('widget_shows_' . $dir . '_limit'))
+                );
+                $form->getElement('widget_shows_' . $dir . '_limit')->setValue(
+                    Application_Model_Preference::GetWidgetShowsLimit($dir)
+                );
+            }
             // show what was stored (the address without its #fragment)
             $form->getElement('widget_shows_rewind_url')->setValue(
                 Application_Model_Preference::GetWidgetShowsRewindUrl()
@@ -306,6 +319,11 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
                 'widget_shows_rewind_label' => Application_Model_Preference::GetWidgetShowsRewindLabel(),
                 'widget_shows_rewind_only'  => Application_Model_Preference::GetWidgetShowsRewindOnly() ? 1 : 0,
                 'widget_shows_no_rewind_label' => Application_Model_Preference::GetWidgetShowsNoRewindLabel(),
+                // RASTATIME 2026-12-18 (§23.177)
+                'widget_shows_next_heading'   => Application_Model_Preference::GetWidgetShowsHeading('next'),
+                'widget_shows_latest_heading' => Application_Model_Preference::GetWidgetShowsHeading('latest'),
+                'widget_shows_next_limit'     => Application_Model_Preference::GetWidgetShowsLimit('next'),
+                'widget_shows_latest_limit'   => Application_Model_Preference::GetWidgetShowsLimit('latest'),
             ]);
         }
 

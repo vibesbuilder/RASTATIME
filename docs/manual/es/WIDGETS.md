@@ -260,7 +260,9 @@ es demasiado estrecha, Latest Shows pasa debajo de Next Shows:
   sigue a la página (`theme=auto`).  Añada `&theme=dark` a las dos
   direcciones `src` si desea un aspecto fijo.
 - Un título por widget va en el `<div>` interior antes del iframe, por
-  ejemplo `<h4>Próximos programas</h4>`.
+  ejemplo `<h4>Próximos programas</h4>` - o el widget muestra su
+  propio título (vea *Título propio y número de episodios* más
+  abajo).
 - Algunos editores web eliminan los atributos `style` o añaden
   `sandbox=""` a un iframe: inserte el código en la vista de código o
   con un módulo HTML propio y compruebe el código fuente de la página
@@ -277,7 +279,7 @@ vie 24 may                                  06:00 - 08:00
 ```
 
 - **Línea de título**: nombre del programa desde `cc_show.name`
-- **Título**: puede ocultarse (ajuste **Mostrar el nombre del programa como título**, o `?title=0` para una sola incrustación); el
+- **Título**: el nombre del programa o un texto propio (ver más abajo); puede ocultarse (ajuste **Mostrar un título**, o `?title=0` para una sola incrustación); el
   tamaño de letra lo fija **Tamaño de letra (px)** o `?size=`, el
   color del texto **Color del texto** (selector de color; **Colores del tema** vacía el campo y vuelve a decidir el tema) o
   `?color=` (desde 2026-11-10)
@@ -312,6 +314,36 @@ La lista se refresca cada `cache` segundos (vea §7).  Cuando
 la línea superior de un widget Next-Shows se desliza al pasado
 (el programa ha empezado), se dispara un refresh anticipado en
 ~1 s para que la línea desaparezca sin esperar el TTL del caché.
+
+### Título propio y número de episodios (desde 2026-12-18)
+
+En Settings → Widgets → Next/Latest Shows cada widget tiene dos
+ajustes:
+
+- **Texto del título (Next Shows)** / **Texto del título (Latest
+  Shows)**: el texto de la línea de título, con la fuente, el tamaño y
+  el color del widget, en lugar del nombre del programa (hasta 60
+  caracteres).  `{show}` inserta el nombre del programa, por ejemplo
+  `Próximas fechas - {show}`.  Vacío = el nombre del programa, como
+  antes.  La línea de título solo aparece con **Mostrar un título**
+  activado (o con `?title=1`).
+- **Número de episodios (Next Shows)** / **Número de episodios (Latest
+  Shows)**: cuántos episodios lista el widget, de 1 a 20; vacío = 4
+  (Next) o 3 (Latest).
+
+Ambos se aplican enseguida a todas las incrustaciones, también a las
+que ya están en su sitio web.  Por incrustación, `?heading=` y
+`?limit=` tienen prioridad, por ejemplo:
+
+```html
+<iframe src="https://su-emisora.example/embed/next-shows?show_id=42&title=1&heading=Siguientes%20fechas&limit=6" ...></iframe>
+```
+
+En la dirección, escriba un espacio como `%20`; `{show}` funciona tal
+cual o como `%7Bshow%7D`.  `heading={show}` muestra solo el nombre del
+programa aunque haya un texto de título configurado.  Un widget ya
+abierto en un navegador toma los ajustes cambiados en su siguiente
+actualización (vea `cache`).
 
 ### Fechas de repetición (Next Shows, desde 2026-12-18)
 
@@ -392,11 +424,12 @@ sáb 18 may              06:00 - 08:00
 |---|---|---|---|
 | `show_id` | entero (cc_show.id) | — | Identifica el programa. Estable frente a renombres y a cambios de episodios — cada episodio de un programa recurrente comparte este id. **Recomendado sobre `show`.** |
 | `show` | cadena (cc_show.name) | — | Fallback cuando `show_id` está ausente.  Coincidencia exacta sensible a mayúsculas/minúsculas — **coincide con todos los programas que comparten el nombre**, así una emisora con un programa "BBC News" por día de semana puede listarlos todos con un solo embed `?show=BBC%20News`.  `show_id` gana cuando ambos están definidos. |
-| `limit` | entero 1..20 | 4 (next), 3 (latest) | Cuántos episodios listar. |
+| `limit` | entero 1..20 | ajuste **Número de episodios** (4 next, 3 latest) | Cuántos episodios listar.  Sin el parámetro se aplica el ajuste del widget (desde 2026-12-18). |
 | `theme` | `auto`, `dark`, `light` | `auto` | Igual que los widgets de dos líneas — vea §2. |
 | `cache` | entero segundos 10..3600 | `60` | Igual que los widgets de dos líneas — vea §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Comportamiento del título del programa cuando es más ancho que 300 px. |
-| `title` | `0`, `1` | ajuste **Mostrar el nombre del programa como título** (activado) | `0` oculta el título con el nombre del programa (p. ej. en la propia página del programa), `1` lo muestra.  Sin el parámetro se aplica el ajuste de Widgets → Próximos/últimos programas (desde 2026-11-10). |
+| `title` | `0`, `1` | ajuste **Mostrar un título** (activado) | `0` oculta el título (p. ej. en la propia página del programa), `1` lo muestra.  Sin el parámetro se aplica el ajuste de Widgets → Próximos/últimos programas (desde 2026-11-10). |
+| `heading` | texto, codificado para la URL, hasta 60 caracteres | ajuste **Texto del título** del widget (vacío = nombre del programa) | Texto de título propio para esta incrustación; `{show}` inserta el nombre del programa, `heading={show}` muestra solo el nombre del programa aunque haya un texto configurado.  El título debe mostrarse (`title`) (desde 2026-12-18). |
 | `size` | entero px 10..32 | ajuste **Tamaño de letra (px)** (14) | Tamaño de letra de todo el widget; título y filas crecen con él.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |
 | `bold` | `0`, `1` | ajuste **Texto en negrita** (desactivado) | `1` pone las filas en negrita (el título un grado más grueso), `0` normal.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | ajuste **Tipo de letra** (`system`) | Tipo de letra de todo el widget.  `archivo` lo sirve el propio RASTATIME (sin CDN de fuentes), los demás están en prácticamente todos los dispositivos.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |

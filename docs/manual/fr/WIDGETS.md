@@ -261,7 +261,9 @@ comme dans l'aperçu de la page de réglages.  Si la colonne est trop
   la page (`theme=auto`).  Ajoutez `&theme=dark` aux deux adresses
   `src` pour un aspect fixe.
 - Un titre par widget se place dans le `<div>` intérieur avant
-  l'iframe, par exemple `<h4>Prochaines émissions</h4>`.
+  l'iframe, par exemple `<h4>Prochaines émissions</h4>` - ou le widget
+  affiche son propre titre (voir *Titre propre et nombre d'épisodes*
+  plus bas).
 - Certains éditeurs de site suppriment les attributs `style` ou
   ajoutent `sandbox=""` à une iframe : insérez le code dans la vue code
   ou avec un module HTML personnalisé et vérifiez le code source de la
@@ -278,7 +280,7 @@ ven. 24 mai                                 06:00 - 08:00
 ```
 
 - **Ligne titre** : nom de l'émission depuis `cc_show.name`
-- **Titre** : peut être masqué (réglage **Afficher le nom de l'émission comme titre**, ou `?title=0` pour une seule intégration) ;
+- **Titre** : le nom de l'émission ou un texte propre (voir plus bas) ; peut être masqué (réglage **Afficher un titre**, ou `?title=0` pour une seule intégration) ;
   la taille de police vient de **Taille de police (px)** ou
   `?size=`, la couleur du texte de **Couleur du texte** (sélecteur
   de couleur ; **Couleurs du thème** vide le champ et le thème
@@ -316,6 +318,36 @@ Quand la ligne du haut d'un widget Next-Shows passe dans le
 passé (l'émission a effectivement commencé), un rafraîchissement
 anticipé se déclenche en ~1 s pour que la ligne disparaisse
 sans attendre la TTL du cache.
+
+### Titre propre et nombre d'épisodes (depuis le 2026-12-18)
+
+Sous Settings → Widgets → Next/Latest Shows, chaque widget a deux
+réglages :
+
+- **Texte du titre (Next Shows)** / **Texte du titre (Latest
+  Shows)** : le texte de la ligne de titre, dans la police, la taille
+  et la couleur du widget, à la place du nom de l'émission (jusqu'à
+  60 caractères).  `{show}` insère le nom de l'émission, par exemple
+  `Prochaines dates - {show}`.  Vide = le nom de l'émission, comme
+  avant.  La ligne de titre n'apparaît que si **Afficher un titre**
+  est activé (ou avec `?title=1`).
+- **Nombre d'épisodes (Next Shows)** / **Nombre d'épisodes (Latest
+  Shows)** : combien d'épisodes le widget liste, de 1 à 20 ; vide = 4
+  (Next) ou 3 (Latest).
+
+Les deux s'appliquent aussitôt à toutes les intégrations, y compris
+celles déjà présentes sur votre site.  Par intégration, `?heading=` et
+`?limit=` priment sur eux, par exemple :
+
+```html
+<iframe src="https://votre-station.example/embed/next-shows?show_id=42&title=1&heading=Prochaines%20dates&limit=6" ...></iframe>
+```
+
+Dans l'adresse, écrivez une espace sous la forme `%20` ; `{show}`
+fonctionne tel quel ou sous la forme `%7Bshow%7D`.  `heading={show}`
+affiche le seul nom de l'émission même si un texte de titre est réglé.
+Un widget déjà ouvert dans un navigateur reprend les réglages modifiés
+à sa prochaine actualisation (voir `cache`).
 
 ### Dates de rediffusion (Next Shows, depuis le 2026-12-18)
 
@@ -393,11 +425,12 @@ sam. 18 mai             06:00 - 08:00
 |---|---|---|---|
 | `show_id` | entier (cc_show.id) | — | Identifie l'émission. Stable face aux renommages et aux changements d'épisodes récurrents — tous les épisodes d'une émission récurrente partagent cet id. **Recommandé par rapport à `show`.** |
 | `show` | chaîne (cc_show.name) | — | Fallback quand `show_id` est absent.  Match exact sensible à la casse — **correspond à toutes les émissions qui partagent le nom**, donc une station avec une émission "BBC News" par jour de semaine peut toutes les lister avec un seul embed `?show=BBC%20News`.  `show_id` gagne quand les deux sont définis. |
-| `limit` | entier 1..20 | 4 (next), 3 (latest) | Nombre d'épisodes à lister. |
+| `limit` | entier 1..20 | réglage **Nombre d'épisodes** (4 next, 3 latest) | Nombre d'épisodes à lister.  Sans paramètre, le réglage du widget s'applique (depuis le 2026-12-18). |
 | `theme` | `auto`, `dark`, `light` | `auto` | Identique aux widgets deux lignes — voir §2. |
 | `cache` | entier secondes 10..3600 | `60` | Identique aux widgets deux lignes — voir §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Comportement du titre d'émission quand plus large que 300 px. |
-| `title` | `0`, `1` | réglage **Afficher le nom de l'émission comme titre** (activé) | `0` masque le titre avec le nom de l'émission (p. ex. sur la page de l'émission elle-même), `1` l'affiche.  Sans paramètre, le réglage sous Widgets → Prochaines/dernières émissions s'applique (depuis le 2026-11-10). |
+| `title` | `0`, `1` | réglage **Afficher un titre** (activé) | `0` masque le titre (p. ex. sur la page de l'émission elle-même), `1` l'affiche.  Sans paramètre, le réglage sous Widgets → Prochaines/dernières émissions s'applique (depuis le 2026-11-10). |
+| `heading` | texte, encodé pour l'URL, jusqu'à 60 caractères | réglage **Texte du titre** du widget (vide = nom de l'émission) | Texte de titre propre pour cette intégration ; `{show}` insère le nom de l'émission, `heading={show}` affiche le seul nom de l'émission même si un texte est réglé.  Le titre doit être affiché (`title`) (depuis le 2026-12-18). |
 | `size` | entier px 10..32 | réglage **Taille de police (px)** (14) | Taille de police de tout le widget ; titre et lignes suivent.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `bold` | `0`, `1` | réglage **Texte en gras** (désactivé) | `1` met les lignes en gras (le titre un cran plus épais), `0` normal.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | réglage **Police** (`system`) | Police de tout le widget.  `archivo` est servie par RASTATIME lui-même (aucun CDN de polices), les autres existent sur pratiquement tous les appareils.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |

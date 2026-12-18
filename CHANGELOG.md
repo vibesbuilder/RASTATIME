@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Widgets Next/Latest Shows: eigene Überschrift und Anzahl der Episoden (2026-12-18)** - Settings →
+  Widgets → Next/Latest Shows → *Heading text (Next Shows)* / *(Latest Shows)*: ein eigener Text für die
+  Kopfzeile im Widget (Schrift, Größe und Farbe des Widgets) statt des Sendungsnamens, höchstens 60 Zeichen;
+  `{show}` setzt den Sendungsnamen ein, leer = Sendungsname wie bisher; je Einbettung `?heading=`.  Der
+  Schalter heißt jetzt *Show a heading*.  *Number of episodes (Next Shows)* / *(Latest Shows)*: 1-20, leer =
+  4 bzw. 3 wie bisher; `?limit=` übersteuert weiter.  Beides wirkt sofort auf alle Einbettungen, ein offenes
+  Widget übernimmt es mit der nächsten Aktualisierung.  Wunsch und Go des Operators 2026-12-18 (Variante 3
+  mit Platzhalter).  Texte in de/fr/es, Handbuch ×4 (§23.177).
+
 ## [1.19.0] - 2026-12-18
 
 ### Added

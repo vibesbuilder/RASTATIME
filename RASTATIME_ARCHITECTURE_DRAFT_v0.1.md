@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.206
+Draft version: 0.207
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.207 (2026-12-18)** - Next / Latest Shows: own heading text per widget (`{show}` = the show name,
+>   `?heading=`) and the number of episodes as a setting per widget (`?limit=` still overrides) (§23.177).
 > - **0.206 (2026-12-18)** - Latest Shows can list only the episodes RASTAREWIND holds (setting +
 >   `?rewind=only`), with its own empty text; without a catch-up page or a current delivery report the
 >   normal list (§23.176).
@@ -15359,3 +15361,50 @@ catch-up page or export off -> the normal list; a report 3 h old is not
 current; settings page fields, German labels, save.  HTTP: the Latest Shows
 widget of a weekly show 5 rows/2 links, `?rewind=only` 2/2, `?rewind=0`
 5/0, refresh URL keeps `rewind=only`.
+
+### 23.177 Next / Latest Shows: own heading and number of episodes (2026-12-18)
+
+**Why.**  Operator request 2026-12-18: an own heading inside the widget (in
+its font, size and colour; so far only a HTML heading on the website page,
+styled by the website template) - optional; Go for variant 3 (setting plus
+URL parameter) with the placeholder `{show}`.  Same day: the number of
+episodes of Next Shows as a setting (so far only `?limit=`).
+
+**Design.**
+- Heading: cc_pref `widget_shows_next_heading` / `widget_shows_latest_heading`
+  (whitespace collapsed, at most 60 characters), '' = the show name as before.
+  `?heading=` per embed (same normalisation; arrays ignored) wins over the
+  setting; `{show}` is replaced by the show name, so `heading={show}` gives
+  the plain name although a text is set.  Without a show (unknown id) the
+  heading stays the empty text.  The existing switch (`widget_shows_show_title`,
+  `?title=0|1`) still decides whether the heading row exists; its label is now
+  **Show a heading**.
+- The server resolves the text (`EmbedController::_showsHeading()`): view
+  (`data-label-heading`, title row) and JSON `labels.heading`; the script
+  paints `labels.heading || show.name`, so a changed setting reaches an open
+  widget with its next refresh.  The refresh URL keeps `?heading=`.  Plain
+  text only (`htmlspecialchars` / `textContent`).
+- Number of episodes: cc_pref `widget_shows_next_limit` / `widget_shows_latest_limit`
+  (1..20; blank, 0 or text = the old defaults 4 / 3).  `?limit=` still wins.
+  The refresh URL carries `limit` only when the embed sets it, so the JSON
+  refresh follows a changed setting.
+- Settings -> Widgets -> Next/Latest Shows: **Number of episodes (Next / Latest
+  Shows)** after the empty texts, **Heading text (Next / Latest Shows)** after
+  **Show a heading**; the parameter list names `heading=Text`.
+
+**Rollout.**  PHP and script live at once, texts after the Apache restart
+(`.mo`).  Nothing changes until a field is filled (defaults 4 / 3, blank
+heading = the show name).  No migration.
+
+**Risk.**  Low.  A text applies to every show page; `?heading=` covers the
+exceptions.  A heading needs **Show a heading** (or `?title=1`) - on a station
+that switched it off the text alone shows nothing.
+
+**Checks.**  `C:/Temp/optd/widget_heading_probe.php` (rolled back, 38 checks):
+limit clamping, defaults 4/3 rows and the show name, settings 2/6 rows and
+headings with `{show}`, `?limit=` / `?heading=` override, `heading={show}`,
+escaping, array parameters, 60-character cut, `?title=0`, unknown show, JSON
+`labels.heading` and limit, settings page fields with German labels and
+defaults, POST (blank = default).  HTTP: next-shows 4 rows, `limit=2&heading=`
+2 rows with the text, JSON `labels.heading`.  Browser: the heading stays after
+the refresh, refresh URL without `limit`, no console error.

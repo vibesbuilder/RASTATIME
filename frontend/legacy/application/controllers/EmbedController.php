@@ -869,7 +869,10 @@ class EmbedController extends Zend_Controller_Action
      *   show     - cc_show.name; used only as a fallback when
      *              show_id is absent.  Case-sensitive exact match.
      *              show_id takes precedence when both are set.
-     *   limit    - 1..20, default 4.
+     *   limit    - 1..20, default the setting under Widgets ->
+     *              Next/Latest Shows (4 for next, 3 for latest).
+     *   heading  - own heading text, {show} = the show name
+     *              (default the setting; '' = the show name, §23.177).
      *   theme    - auto | dark | light  (default auto)
      *   cache    - 10..3600 s (default 60)
      *   overflow - ellipsis | marquee  (default ellipsis)
@@ -921,10 +924,11 @@ class EmbedController extends Zend_Controller_Action
         );
         $limit = $this->_resolveShowsLimit($direction);
         $options = $this->_showsListOptions($direction);
+        $showMeta = !empty($showIds) ? $this->_fetchShowMeta($showIds) : null;
 
         $payload = [
             'direction' => $direction,
-            'show'      => !empty($showIds) ? $this->_fetchShowMeta($showIds) : null,
+            'show'      => $showMeta,
             'instances' => !empty($showIds)
                 ? $this->_labelShowInstances(
                     $this->_fetchShowInstances($showIds, $direction, $limit, $timezone, $options),
@@ -945,6 +949,8 @@ class EmbedController extends Zend_Controller_Action
                 // RASTATIME 2026-12-18 - §23.174 / §23.175
                 'repeat'        => $options['repeat_label'],
                 'listen'        => $options['listen_label'],
+                // RASTATIME 2026-12-18 (§23.177) - own heading, '' = the show name
+                'heading'       => $this->_showsHeading($direction, $showMeta),
             ],
         ];
 
@@ -1035,6 +1041,8 @@ class EmbedController extends Zend_Controller_Action
         $this->view->showMeta  = !empty($showIds)
             ? $this->_fetchShowMeta($showIds)
             : null;
+        // RASTATIME 2026-12-18 (§23.177) - own heading, '' = the show name
+        $this->view->heading = $this->_showsHeading($direction, $this->view->showMeta);
         $this->view->instances = !empty($showIds)
             ? $this->_labelShowInstances(
                 $this->_fetchShowInstances($showIds, $direction, $limit, $timezone, $options),
@@ -1058,10 +1066,13 @@ class EmbedController extends Zend_Controller_Action
         // Data URL for JS-polling, carries direction + the original
         // show identifier so the JS only knows to refresh the same
         // payload it loaded on the first render.
-        $params = [
-            'direction' => $direction,
-            'limit'     => $limit,
-        ];
+        // RASTATIME 2026-12-18 (§23.177) - ?limit= only when the embed sets
+        // it, so the refresh follows a changed setting
+        $params = ['direction' => $direction];
+        $rawLimit = $request->getParam('limit');
+        if ((is_string($rawLimit) || is_int($rawLimit)) && (int) $rawLimit > 0) {
+            $params['limit'] = $limit;
+        }
         // Round-trip whatever identifier the operator used to load
         // the iframe: if they passed ?show_id we re-use it (cheaper
         // db round-trip on refresh); if they passed ?show we keep
@@ -1088,6 +1099,11 @@ class EmbedController extends Zend_Controller_Action
                 $params[$flag] = $raw;
             }
         }
+        // RASTATIME 2026-12-18 (§23.177) - and ?heading=
+        $headingParam = $this->_headingParam();
+        if ($headingParam !== '') {
+            $params['heading'] = $headingParam;
+        }
         $this->view->dataUrl = '/Embed/shows-data?' . http_build_query($params);
 
         // Pick the right view template (the action-default convention
@@ -1100,15 +1116,51 @@ class EmbedController extends Zend_Controller_Action
 
     /**
      * Read & clamp ?limit=N URL parameter for shows-list widgets.
-     * Default 4 for "next", 3 for "latest" (operator-typical
-     * sizes).  Hard cap at 20 so a hand-crafted URL cannot fetch
-     * the full year of weekly-show instances.
+     * Default: the setting under Widgets -> Next/Latest Shows (4 for
+     * "next", 3 for "latest" until changed, §23.177).  Hard cap at 20
+     * so a hand-crafted URL cannot fetch the full year of weekly-show
+     * instances.
      */
     private function _resolveShowsLimit($direction)
     {
-        $default = ($direction === 'latest') ? 3 : 4;
-        $raw = (int) $this->getRequest()->getParam('limit', $default);
-        return max(1, min(20, $raw ?: $default));
+        $raw = $this->getRequest()->getParam('limit');
+        if ((is_string($raw) || is_int($raw)) && (int) $raw > 0) {
+            return Application_Model_Preference::ClampWidgetShowsLimit($raw, $direction);
+        }
+
+        return Application_Model_Preference::GetWidgetShowsLimit($direction);
+    }
+
+    /** RASTATIME 2026-12-18 (§23.177) - ?heading=, normalised ('' = not set) */
+    private function _headingParam()
+    {
+        $raw = $this->getRequest()->getParam('heading');
+
+        return is_string($raw)
+            ? Application_Model_Preference::NormalizeWidgetShowsLabel($raw, Application_Model_Preference::WIDGET_SHOWS_HEADING_MAX)
+            : '';
+    }
+
+    /**
+     * RASTATIME 2026-12-18 (§23.177) - the heading of a Next / Latest Shows
+     * widget: ?heading= or the setting of the widget, with {show} replaced by
+     * the show name.  '' = the show name itself (no own text) - and always
+     * '' without a show, which keeps the empty text as heading.
+     */
+    private function _showsHeading($direction, $showMeta)
+    {
+        if (empty($showMeta) || !isset($showMeta['name'])) {
+            return '';
+        }
+        $text = $this->_headingParam();
+        if ($text === '') {
+            $text = Application_Model_Preference::GetWidgetShowsHeading($direction);
+        }
+        if ($text === '') {
+            return '';
+        }
+
+        return trim(str_replace('{show}', (string) $showMeta['name'], $text));
     }
 
     /**

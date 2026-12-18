@@ -258,7 +258,9 @@ Latest Shows unter Next Shows:
   Code folgt der Seite (`theme=auto`).  Hängen Sie `&theme=dark` an
   beide `src`-Adressen an, wenn Sie ein festes Aussehen möchten.
 - Eine Überschrift je Widget kommt in das innere `<div>` vor das
-  iframe, zum Beispiel `<h4>Nächste Sendungen</h4>`.
+  iframe, zum Beispiel `<h4>Nächste Sendungen</h4>` - oder das Widget
+  zeigt eine eigene Überschrift (siehe *Eigene Überschrift und Anzahl
+  der Episoden* weiter unten).
 - Manche Website-Editoren entfernen `style`-Attribute oder setzen
   `sandbox=""` an ein iframe: Fügen Sie den Code in der Code-Ansicht
   oder über ein eigenes HTML-Modul ein und prüfen Sie nach dem
@@ -275,9 +277,9 @@ Fr. 24. Mai                                 06:00 - 08:00
 ```
 
 - **Titelzeile**: Sendungsname aus `cc_show.name`
-- **Überschrift**: lässt sich ausblenden (Einstellung **Sendungsname
-  als Überschrift zeigen** oder `?title=0` für eine
-  einzelne Einbettung); die Schriftgröße setzt **Schriftgröße
+- **Überschrift**: der Sendungsname oder ein eigener Text (siehe
+  unten); lässt sich ausblenden (Einstellung **Überschrift
+  anzeigen** oder `?title=0` für eine einzelne Einbettung); die Schriftgröße setzt **Schriftgröße
   (px)** bzw. `?size=`, die Textfarbe **Textfarbe**
   (Farbwähler; **Theme-Farben** leert das Feld, dann gilt
   wieder das Theme) bzw. `?color=` (seit 2026-11-10)
@@ -315,6 +317,36 @@ Wenn die oberste Zeile eines Next-Shows-Widgets in die
 Vergangenheit rutscht (die Sendung hat tatsächlich begonnen),
 feuert innerhalb von ~1 s ein Early-Refresh, damit die Zeile
 ohne Abwarten der Cache-TTL verschwindet.
+
+### Eigene Überschrift und Anzahl der Episoden (seit 2026-12-18)
+
+Unter Settings → Widgets → Next/Latest Shows gibt es je Widget zwei
+Einstellungen:
+
+- **Überschrift-Text (Next Shows)** / **Überschrift-Text (Latest
+  Shows)**: der Text der Überschrift, in Schrift, Größe und Farbe des
+  Widgets, statt des Sendungsnamens (bis 60 Zeichen).  `{show}` setzt
+  den Sendungsnamen ein, zum Beispiel `Nächste Termine - {show}`.
+  Leer = der Sendungsname wie bisher.  Die Überschrift erscheint nur,
+  wenn **Überschrift anzeigen** eingeschaltet ist (oder mit
+  `?title=1`).
+- **Anzahl der Episoden (Next Shows)** / **Anzahl der Episoden
+  (Latest Shows)**: wie viele Episoden das Widget auflistet, 1 bis 20;
+  leer = 4 (Next) bzw. 3 (Latest).
+
+Beide gelten sofort für alle Einbettungen, auch für die, die schon auf
+Ihrer Website stehen.  Je Einbettung übersteuern `?heading=` und
+`?limit=` sie, zum Beispiel:
+
+```html
+<iframe src="https://ihre-station.example/embed/next-shows?show_id=42&title=1&heading=Kommende%20Termine&limit=6" ...></iframe>
+```
+
+In der Adresse schreiben Sie ein Leerzeichen als `%20`; `{show}`
+funktioniert direkt oder als `%7Bshow%7D`.  `heading={show}` zeigt den
+reinen Sendungsnamen, obwohl ein Überschrift-Text eingestellt ist.  Ein
+Widget, das schon in einem Browser offen ist, übernimmt geänderte
+Einstellungen mit seiner nächsten Aktualisierung (siehe `cache`).
 
 ### Wiederholungstermine (Next Shows, seit 2026-12-18)
 
@@ -392,11 +424,12 @@ Sa 18. Mai              06:00 - 08:00
 |---|---|---|---|
 | `show_id` | Ganzzahl (cc_show.id) | — | Identifiziert die Sendung. Stabil über Umbenennungen und über Änderungen an einzelnen Episoden — jede Episode einer wiederkehrenden Sendung teilt sich diese ID. **Empfohlen gegenüber `show`.** |
 | `show` | String (cc_show.name) | — | Fallback, wenn `show_id` fehlt.  Case-sensitive exakter Treffer — **matched alle Shows, die den Namen teilen**, sodass eine Station mit einer "BBC News"-Show pro Wochentag alle auf einmal mit einem einzigen `?show=BBC%20News`-Embed listen kann.  `show_id` gewinnt, wenn beide gesetzt sind. |
-| `limit` | Ganzzahl 1..20 | 4 (next), 3 (latest) | Wie viele Episoden aufgelistet werden. |
+| `limit` | Ganzzahl 1..20 | Einstellung **Anzahl der Episoden** (4 next, 3 latest) | Wie viele Episoden aufgelistet werden.  Ohne Parameter gilt die Einstellung des Widgets (seit 2026-12-18). |
 | `theme` | `auto`, `dark`, `light` | `auto` | Wie die Zwei-Zeilen-Widgets — siehe §2. |
 | `cache` | Ganzzahl Sekunden 10..3600 | `60` | Wie die Zwei-Zeilen-Widgets — siehe §7. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Verhalten des Sendungstitels, wenn breiter als 300 px. |
-| `title` | `0`, `1` | Einstellung **Sendungsname als Überschrift zeigen** (an) | `0` blendet die Überschrift mit dem Sendungsnamen aus (z. B. auf der Seite der Sendung selbst), `1` zeigt sie.  Ohne Parameter gilt die Einstellung unter Widgets → Nächste/Letzte Show (seit 2026-11-10). |
+| `title` | `0`, `1` | Einstellung **Überschrift anzeigen** (an) | `0` blendet die Überschrift aus (z. B. auf der Seite der Sendung selbst), `1` zeigt sie.  Ohne Parameter gilt die Einstellung unter Widgets → Nächste/Letzte Show (seit 2026-11-10). |
+| `heading` | Text, URL-kodiert, bis 60 Zeichen | Einstellung **Überschrift-Text** des Widgets (leer = Sendungsname) | Eigener Überschrift-Text für diese Einbettung; `{show}` setzt den Sendungsnamen ein, `heading={show}` zeigt den reinen Sendungsnamen, obwohl ein Text eingestellt ist.  Die Überschrift muss eingeschaltet sein (`title`) (seit 2026-12-18). |
 | `size` | Ganzzahl px 10..32 | Einstellung **Schriftgröße (px)** (14) | Schriftgröße des ganzen Widgets; Überschrift und Zeilen wachsen mit.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `bold` | `0`, `1` | Einstellung **Fette Schrift** (aus) | `1` setzt die Zeilen fett (die Überschrift eine Stufe kräftiger), `0` normal.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | Einstellung **Schriftart** (`system`) | Schriftart des ganzen Widgets.  `archivo` liefert RASTATIME selbst aus (kein Schrift-CDN), die übrigen sind auf praktisch jedem Gerät vorhanden.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
