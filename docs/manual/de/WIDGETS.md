@@ -226,6 +226,44 @@ Drop-in-iframe (Latest Shows):
 <script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
+### Next und Latest Shows nebeneinander
+
+Auf einer Sendungsseite passen beide Widgets nebeneinander, wie in der
+Vorschau auf der Einstellungsseite.  Ist die Spalte zu schmal, rutscht
+Latest Shows unter Next Shows:
+
+```html
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;">
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://ihre-station.example/embed/next-shows?show_id=42"
+            width="100%" height="140" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://ihre-station.example/embed/latest-shows?show_id=42"
+            width="100%" height="120" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+</div>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
+```
+
+- Jedes Widget ist höchstens 300 px breit und schrumpft bis 260 px,
+  bevor die beiden umbrechen: nebeneinander ab etwa 550 px
+  Spaltenbreite (2 × 260 px plus der Abstand von `2em`), darunter
+  untereinander.  Ändern Sie `260px`, um diesen Punkt zu verschieben.
+- Die Script-Zeile braucht es nur einmal pro Seite, auch bei mehreren
+  Widgets.
+- Die Vorschau auf der Einstellungsseite nutzt `theme=dark`; dieser
+  Code folgt der Seite (`theme=auto`).  Hängen Sie `&theme=dark` an
+  beide `src`-Adressen an, wenn Sie ein festes Aussehen möchten.
+- Eine Überschrift je Widget kommt in das innere `<div>` vor das
+  iframe, zum Beispiel `<h4>Nächste Sendungen</h4>`.
+- Manche Website-Editoren entfernen `style`-Attribute oder setzen
+  `sandbox=""` an ein iframe: Fügen Sie den Code in der Code-Ansicht
+  oder über ein eigenes HTML-Modul ein und prüfen Sie nach dem
+  Speichern den Seitenquelltext (siehe *Fehlerbehebung*).
+
 ### Was es anzeigt
 
 ```

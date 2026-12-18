@@ -216,6 +216,44 @@ Drop-in iframe (latest shows):
 <script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
+### Next and Latest Shows side by side
+
+On a show page both widgets fit next to each other, as in the preview
+on the settings page.  When the column is too narrow, Latest Shows
+moves below Next Shows:
+
+```html
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;">
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://your-station.example/embed/next-shows?show_id=42"
+            width="100%" height="140" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://your-station.example/embed/latest-shows?show_id=42"
+            width="100%" height="120" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+</div>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
+```
+
+- Each widget is at most 300 px wide and shrinks to 260 px before the
+  two wrap: side by side from a column width of about 550 px
+  (2 × 260 px plus the `2em` gap), below each other under that.
+  Change `260px` to move that point.
+- The script line is needed only once per page, also with several
+  widgets.
+- The preview on the settings page uses `theme=dark`; this code
+  follows the page (`theme=auto`).  Add `&theme=dark` to both `src`
+  addresses for a fixed look.
+- A heading per widget goes into the inner `<div>` before the iframe,
+  for example `<h4>Next episodes</h4>`.
+- Some website editors remove `style` attributes or add `sandbox=""`
+  to an iframe: insert the code in the code view or with a custom HTML
+  module and check the page source after saving (see
+  *Troubleshooting*).
+
 ### What it shows
 
 ```

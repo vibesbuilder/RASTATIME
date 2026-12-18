@@ -228,6 +228,45 @@ iframe prêt à l'emploi (latest shows) :
 <script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
+### Next et Latest Shows côte à côte
+
+Sur la page d'une émission, les deux widgets tiennent côte à côte,
+comme dans l'aperçu de la page de réglages.  Si la colonne est trop
+étroite, Latest Shows passe sous Next Shows :
+
+```html
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;">
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://votre-station.example/embed/next-shows?show_id=42"
+            width="100%" height="140" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://votre-station.example/embed/latest-shows?show_id=42"
+            width="100%" height="120" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+</div>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
+```
+
+- Chaque widget fait au plus 300 px de large et se réduit jusqu'à
+  260 px avant que les deux passent l'un sous l'autre : côte à côte à
+  partir d'une largeur de colonne d'environ 550 px (2 × 260 px plus
+  l'écart de `2em`), l'un sous l'autre en dessous.  Modifiez `260px`
+  pour déplacer ce seuil.
+- La ligne script n'est nécessaire qu'une fois par page, même avec
+  plusieurs widgets.
+- L'aperçu de la page de réglages utilise `theme=dark` ; ce code suit
+  la page (`theme=auto`).  Ajoutez `&theme=dark` aux deux adresses
+  `src` pour un aspect fixe.
+- Un titre par widget se place dans le `<div>` intérieur avant
+  l'iframe, par exemple `<h4>Prochaines émissions</h4>`.
+- Certains éditeurs de site suppriment les attributs `style` ou
+  ajoutent `sandbox=""` à une iframe : insérez le code dans la vue code
+  ou avec un module HTML personnalisé et vérifiez le code source de la
+  page après l'enregistrement (voir *Dépannage*).
+
 ### Ce qu'il affiche
 
 ```

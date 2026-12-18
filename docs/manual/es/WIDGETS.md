@@ -227,6 +227,45 @@ iframe listo para usar (latest shows):
 <script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
+### Next y Latest Shows lado a lado
+
+En la página de un programa, los dos widgets caben uno al lado del
+otro, como en la vista previa de la página de ajustes.  Si la columna
+es demasiado estrecha, Latest Shows pasa debajo de Next Shows:
+
+```html
+<div style="display: flex; flex-wrap: wrap; gap: 2em; align-items: flex-start;">
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://su-emisora.example/embed/next-shows?show_id=42"
+            width="100%" height="140" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+  <div style="flex: 1 1 260px; max-width: 300px;">
+    <iframe src="https://su-emisora.example/embed/latest-shows?show_id=42"
+            width="100%" height="120" frameborder="0" scrolling="no"
+            style="border: 0; background: transparent;"></iframe>
+  </div>
+</div>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
+```
+
+- Cada widget mide como máximo 300 px de ancho y se reduce hasta
+  260 px antes de que los dos se coloquen uno debajo del otro: lado a
+  lado a partir de un ancho de columna de unos 550 px (2 × 260 px más
+  la separación de `2em`), uno debajo del otro por debajo de eso.
+  Cambie `260px` para mover ese punto.
+- La línea del script solo hace falta una vez por página, también con
+  varios widgets.
+- La vista previa de la página de ajustes usa `theme=dark`; este código
+  sigue a la página (`theme=auto`).  Añada `&theme=dark` a las dos
+  direcciones `src` si desea un aspecto fijo.
+- Un título por widget va en el `<div>` interior antes del iframe, por
+  ejemplo `<h4>Próximos programas</h4>`.
+- Algunos editores web eliminan los atributos `style` o añaden
+  `sandbox=""` a un iframe: inserte el código en la vista de código o
+  con un módulo HTML propio y compruebe el código fuente de la página
+  después de guardar (vea *Resolución de problemas*).
+
 ### Lo que muestra
 
 ```
