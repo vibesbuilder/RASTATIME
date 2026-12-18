@@ -258,7 +258,7 @@ grandir le widget avec la liste, voir [Widgets](./WIDGETS.md) →
         width="100%" height="420" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://<votre-station>/embed/widgets.js" async></script>
+<script src="https://<votre-station>/embed/widgets.js" async=""></script>
 ```
 
 Écrivez l'adresse en minuscules (`/embed/`) : jusqu'au 2026-11-12 ce

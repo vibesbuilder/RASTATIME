@@ -110,6 +110,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Widgets: Einbettungscode mit `async=""` (2026-12-18)** - Der kopierte Code endete mit
+  `<script ... async></script>`; Joomla lehnte den Beitrag damit beim Speichern mit einer Fehlermeldung ab,
+  mit `async=""` ging es (Operator-Fund).  Beides ist gültiges HTML5 und lädt das Skript gleich; alle
+  Widget-Einstellungsseiten geben jetzt `async=""` aus, Handbuch ×4 mit neuem Eintrag in der
+  Fehlersuche.
+
 - **Widgets: `theme=auto` folgt der einbettenden Seite (2026-12-18)** - Das Wochenprogramm war auf der
   Website in Brave kaum lesbar (dunkle Schrift auf dunkler Seite), in Chrome und Firefox richtig.  Grund:
   `auto` folgte der Hell/Dunkel-Einstellung des Browsers, die Website hat aber ihre eigene (Standard

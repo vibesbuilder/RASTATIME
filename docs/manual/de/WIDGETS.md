@@ -65,7 +65,7 @@ Embed-Code auf den **Widgets**-Seiten hat deshalb eine zweite Zeile:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 Dieselbe Zeile lässt Widgets mit `theme=auto` das Hell oder Dunkel der Seite hinter ihnen übernehmen (Abschnitt 11).
@@ -121,7 +121,7 @@ Drop-in-iframe:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -170,7 +170,7 @@ Drop-in-iframe:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -213,7 +213,7 @@ Drop-in-iframe (Next Shows):
         width="100%" height="140" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 Drop-in-iframe (Latest Shows):
@@ -223,7 +223,7 @@ Drop-in-iframe (Latest Shows):
         width="100%" height="120" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -400,7 +400,7 @@ Drop-in-iframe:
         width="100%" height="250" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -493,7 +493,7 @@ Drop-in-iframe:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -602,7 +602,7 @@ bequem reinpasst):
         width="100%" height="600" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Was es anzeigt
@@ -689,7 +689,7 @@ Load-More-Footer reinpassen):
         width="100%" height="500" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://ihre-station.example/embed/widgets.js" async></script>
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### URL-Parameter
@@ -1155,7 +1155,7 @@ Website muss sie aber als Script erlauben (`script-src`).
 ### "Dunkle Schrift auf dunkler Seite (oder helle auf heller)"
 
 Das Widget läuft mit `theme=auto` und sieht die Seite nicht:
-Ergänzen Sie die Zeile `<script src=".../embed/widgets.js" async></script>`
+Ergänzen Sie die Zeile `<script src=".../embed/widgets.js" async=""></script>`
 (Abschnitt *Automatische Höhe*) oder setzen Sie `?theme=dark` /
 `?theme=light`.  Liegt hinter dem Widget nur ein Bild, setzen
 Sie `data-rt-scheme="dark"` (oder `"light"`) an das iframe.
@@ -1229,6 +1229,18 @@ seine Höhe nicht an und folgt nicht den Farben der Seite.  Prüfen Sie
 nach dem Speichern den Seitenquelltext - setzt der Editor `sandbox=""`
 wieder ein, fügen Sie das iframe am Editor vorbei ein (zum Beispiel
 über ein eigenes HTML-Modul).
+
+### "Der Website-Editor meldet einen Fehler bei der Script-Zeile"
+
+Einbettungscode, der vor dem 18. Dezember 2026 kopiert wurde, endet mit
+`async></script>`, einem Attribut ohne Wert.  Das ist gültiges HTML,
+aber manche Website-Editoren (zum Beispiel Joomla) lehnen es beim
+Speichern des Beitrags ab.  Schreiben Sie stattdessen `async=""` - die
+Einstellungsseiten geben den Code seitdem so aus:
+
+```html
+<script src="https://ihre-station.example/embed/widgets.js" async=""></script>
+```
 
 ---
 

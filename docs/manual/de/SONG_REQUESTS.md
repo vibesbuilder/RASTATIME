@@ -253,7 +253,7 @@ Höhe*):
         width="100%" height="420" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://<ihre-station>/embed/widgets.js" async></script>
+<script src="https://<ihre-station>/embed/widgets.js" async=""></script>
 ```
 
 Schreiben Sie die Adresse klein (`/embed/`): Bis 2026-11-12 stand in

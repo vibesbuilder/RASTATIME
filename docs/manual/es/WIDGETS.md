@@ -66,7 +66,7 @@ de las páginas **Widgets** tiene una segunda línea:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 La misma línea permite que los widgets con `theme=auto` tomen el claro u oscuro de la página detrás de ellos (sección 11).
@@ -122,7 +122,7 @@ iframe listo para usar:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -171,7 +171,7 @@ iframe listo para usar:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -214,7 +214,7 @@ iframe listo para usar (next shows):
         width="100%" height="140" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 iframe listo para usar (latest shows):
@@ -224,7 +224,7 @@ iframe listo para usar (latest shows):
         width="100%" height="120" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -398,7 +398,7 @@ iframe listo para usar:
         width="100%" height="250" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -490,7 +490,7 @@ iframe listo para usar:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -599,7 +599,7 @@ iframe listo para usar:
         width="100%" height="600" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Lo que muestra
@@ -667,7 +667,7 @@ iframe listo para usar (~500 px de alto):
         width="100%" height="500" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://su-emisora.example/embed/widgets.js" async></script>
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
 ```
 
 ### Parámetros URL
@@ -1069,7 +1069,7 @@ default-src» al lado 2.
 ### "Texto oscuro sobre página oscura (o claro sobre clara)"
 
 El widget funciona con `theme=auto` y no ve la página: añada la
-línea `<script src=".../embed/widgets.js" async></script>`
+línea `<script src=".../embed/widgets.js" async=""></script>`
 (sección *Altura automática*) o use `?theme=dark` /
 `?theme=light`.  Si detrás del widget solo hay una imagen,
 ponga `data-rt-scheme="dark"` (o `"light"`) en el iframe.
@@ -1135,6 +1135,18 @@ y no sigue los colores de la página.  Compruebe el código fuente de la
 página después de guardar - si el editor vuelve a poner `sandbox=""`,
 inserte el iframe sin pasar por el editor (por ejemplo con un módulo
 HTML propio).
+
+### "El editor web muestra un error en la línea del script"
+
+El código de inserción copiado antes del 18 de diciembre de 2026
+termina en `async></script>`, un atributo sin valor.  Es HTML válido,
+pero algunos editores web (por ejemplo Joomla) lo rechazan al guardar
+el artículo.  Escriba `async=""` en su lugar - desde esa fecha las
+páginas de ajustes entregan el código así:
+
+```html
+<script src="https://su-emisora.example/embed/widgets.js" async=""></script>
+```
 
 ---
 

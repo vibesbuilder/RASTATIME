@@ -66,7 +66,7 @@ $embedUrl   = $publicUrl . '/embed/weekly-program';
         </strong></label>
         <textarea style="width: 98%; font-family: monospace;" rows="3" readonly="readonly"
         ><iframe src="<?php echo htmlspecialchars($embedUrl, ENT_QUOTES, 'UTF-8'); ?>" width="100%" height="670" frameborder="0" scrolling="no" style="border: 0; background: transparent; max-width: 670px;"></iframe>
-<script src="<?php echo htmlspecialchars($widgetsJs, ENT_QUOTES, 'UTF-8'); ?>" async></script></textarea>
+<script src="<?php echo htmlspecialchars($widgetsJs, ENT_QUOTES, 'UTF-8'); ?>" async=""></script></textarea>
 
         <p style="margin-top: 0.8em; color: #666;">
             <?php /* RASTATIME 2026-11-12 - self-sizing widgets */ echo _("The script line lets the widget grow and shrink with its content (once per page is enough); without it the iframe keeps the height in the code."); ?>
@@ -96,4 +96,4 @@ $embedUrl   = $publicUrl . '/embed/weekly-program';
 </div>
 
 <?php /* RASTATIME 2026-11-12 - the previews grow with their content, as on the website */ ?>
-<script src="<?php echo htmlspecialchars($widgetsJs, ENT_QUOTES, 'UTF-8'); ?>" async></script>
+<script src="<?php echo htmlspecialchars($widgetsJs, ENT_QUOTES, 'UTF-8'); ?>" async=""></script>

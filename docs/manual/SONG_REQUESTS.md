@@ -244,7 +244,7 @@ grow with the list, see [Widgets](./WIDGETS.md) → *Automatic height*):
         width="100%" height="420" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://<your-station>/embed/widgets.js" async></script>
+<script src="https://<your-station>/embed/widgets.js" async=""></script>
 ```
 
 Write the address in lowercase (`/embed/`): until 2026-11-12 this

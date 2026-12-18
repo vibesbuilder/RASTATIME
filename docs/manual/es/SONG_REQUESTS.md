@@ -257,7 +257,7 @@ automática*):
         width="100%" height="420" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://<su-emisora>/embed/widgets.js" async></script>
+<script src="https://<su-emisora>/embed/widgets.js" async=""></script>
 ```
 
 Escriba la dirección en minúsculas (`/embed/`): hasta el 2026-11-12

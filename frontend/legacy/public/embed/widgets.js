@@ -11,7 +11,7 @@
  *   <iframe src="https://radio.example.org/embed/weekly-program"
  *           width="100%" height="670" style="border: 0; max-width: 670px;"
  *           scrolling="no"></iframe>
- *   <script src="https://radio.example.org/embed/widgets.js" async></script>
+ *   <script src="https://radio.example.org/embed/widgets.js" async=""></script>
  *
  * Opt one iframe out with data-rt-autoheight="off".
  *

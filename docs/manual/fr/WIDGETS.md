@@ -67,7 +67,7 @@ d'intégration des pages **Widgets** a donc une deuxième ligne :
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 La même ligne permet aux widgets en `theme=auto` de prendre le clair ou le sombre de la page derrière eux (section 11).
@@ -123,7 +123,7 @@ iframe prêt à l'emploi :
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -172,7 +172,7 @@ iframe prêt à l'emploi :
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -215,7 +215,7 @@ iframe prêt à l'emploi (next shows) :
         width="100%" height="140" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 iframe prêt à l'emploi (latest shows) :
@@ -225,7 +225,7 @@ iframe prêt à l'emploi (latest shows) :
         width="100%" height="120" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -398,7 +398,7 @@ iframe prêt à l'emploi :
         width="100%" height="250" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -492,7 +492,7 @@ iframe prêt à l'emploi :
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -603,7 +603,7 @@ iframe prêt à l'emploi :
         width="100%" height="600" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Ce qu'il affiche
@@ -671,7 +671,7 @@ iframe prêt à l'emploi (~500 px de haut) :
         width="100%" height="500" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://votre-station.example/embed/widgets.js" async></script>
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### Paramètres URL
@@ -1080,7 +1080,7 @@ frame-src / default-src » le côté 2.
 ### "Texte sombre sur page sombre (ou clair sur page claire)"
 
 Le widget tourne avec `theme=auto` et ne voit pas la page :
-ajoutez la ligne `<script src=".../embed/widgets.js" async></script>`
+ajoutez la ligne `<script src=".../embed/widgets.js" async=""></script>`
 (section *Hauteur automatique*) ou utilisez `?theme=dark` /
 `?theme=light`.  Si la page derrière le widget n'a qu'une image,
 mettez `data-rt-scheme="dark"` (ou `"light"`) sur l'iframe.
@@ -1148,6 +1148,18 @@ pas sa hauteur et ne suit pas les couleurs de la page.  Vérifiez le
 code source de la page après l'enregistrement - si l'éditeur remet
 `sandbox=""`, insérez l'iframe sans passer par l'éditeur (par exemple
 avec un module HTML personnalisé).
+
+### "L'éditeur du site signale une erreur sur la ligne script"
+
+Le code d'intégration copié avant le 18 décembre 2026 se termine par
+`async></script>`, un attribut sans valeur.  C'est du HTML valide, mais
+certains éditeurs de site (par exemple Joomla) le refusent à
+l'enregistrement de l'article.  Écrivez `async=""` à la place - les
+pages de réglages fournissent le code ainsi depuis cette date :
+
+```html
+<script src="https://votre-station.example/embed/widgets.js" async=""></script>
+```
 
 ---
 

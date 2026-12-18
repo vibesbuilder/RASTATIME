@@ -64,7 +64,7 @@ second line:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 The same line lets widgets with `theme=auto` take the light or dark of the page behind them (section 11).
@@ -117,7 +117,7 @@ Drop-in iframe:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -163,7 +163,7 @@ Drop-in iframe:
         width="100%" height="50" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -203,7 +203,7 @@ Drop-in iframe (next shows):
         width="100%" height="140" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 Drop-in iframe (latest shows):
@@ -213,7 +213,7 @@ Drop-in iframe (latest shows):
         width="100%" height="120" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 300px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -383,7 +383,7 @@ Drop-in iframe:
         width="100%" height="250" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 340px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -473,7 +473,7 @@ Drop-in iframe:
         width="100%" height="670" frameborder="0"
         scrolling="no" style="border: 0; background: transparent; max-width: 670px;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -585,7 +585,7 @@ comfortably):
         width="100%" height="600" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -710,7 +710,7 @@ plus header + load-more footer):
         width="100%" height="500" frameborder="0"
         scrolling="no" style="border: 0; background: transparent;">
 </iframe>
-<script src="https://your-station.example/embed/widgets.js" async></script>
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
 ```
 
 ### What it shows
@@ -1255,7 +1255,7 @@ but your website's policy has to allow it as a script
 ### "Dark text on a dark page (or light text on a light one)"
 
 The widget runs with `theme=auto` and cannot see the page:
-add the `<script src=".../embed/widgets.js" async></script>`
+add the `<script src=".../embed/widgets.js" async=""></script>`
 line (section *Automatic height*), or set `?theme=dark` /
 `?theme=light`.  If the page behind the widget has only a
 picture, put `data-rt-scheme="dark"` (or `"light"`) on the
@@ -1323,6 +1323,18 @@ Without `allow-scripts` the widget does not refresh, size itself or
 follow the page colours either.  Check the page source after saving -
 if the editor puts `sandbox=""` back, insert the iframe in a way that
 bypasses the editor (for example a custom HTML module).
+
+### "The website editor reports an error for the script line"
+
+Embedding code copied before 18 December 2026 ends with
+`async></script>`, an attribute without a value.  That is valid HTML,
+but some website editors (for example Joomla) refuse it when the
+article is saved.  Write `async=""` instead - the settings pages have
+handed out the code this way since then:
+
+```html
+<script src="https://your-station.example/embed/widgets.js" async=""></script>
+```
 
 ---
 
