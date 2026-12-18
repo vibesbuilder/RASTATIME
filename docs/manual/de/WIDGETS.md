@@ -1194,6 +1194,26 @@ die Playout-Engine gestoppt — prüfen Sie
   oder abgesagt wurde, zeigt Empty, bis eine neue
   Episode generiert wird.
 
+### "Der Nachhör-Link tut beim Klicken nichts"
+
+Die Adresse erscheint, wenn die Maus über dem Link steht, aber ein
+Klick öffnet die Seite nicht: Das iframe auf Ihrer Website trägt ein
+`sandbox`-Attribut (manche Website-Editoren setzen `sandbox=""` von
+selbst).  Ein Rahmen mit Sandbox darf die Seite um ihn herum nicht
+wechseln, und der Browser verwirft den Klick ohne Meldung.  Entfernen
+Sie das Attribut in der Code-Ansicht des Editors, oder erlauben Sie,
+was das Widget braucht:
+
+```html
+sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
+```
+
+Ohne `allow-scripts` aktualisiert sich das Widget außerdem nicht, passt
+seine Höhe nicht an und folgt nicht den Farben der Seite.  Prüfen Sie
+nach dem Speichern den Seitenquelltext - setzt der Editor `sandbox=""`
+wieder ein, fügen Sie das iframe am Editor vorbei ein (zum Beispiel
+über ein eigenes HTML-Modul).
+
 ---
 
 ## Wohin als Nächstes

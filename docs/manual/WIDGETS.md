@@ -1291,6 +1291,24 @@ longer, the playout engine may have stopped — check
   only upcoming episode has been moved or cancelled
   shows empty until a fresh episode is generated.
 
+### "The catch-up link does nothing when clicked"
+
+The address shows when the mouse is over the link, but a click does
+not open the page: the iframe on your website carries a `sandbox`
+attribute (some website editors add `sandbox=""` to an iframe by
+themselves).  A sandboxed frame may not change the page around it, and
+the browser drops the click without a message.  Remove the attribute
+in the code view of the editor, or allow what the widget needs:
+
+```html
+sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
+```
+
+Without `allow-scripts` the widget does not refresh, size itself or
+follow the page colours either.  Check the page source after saving -
+if the editor puts `sandbox=""` back, insert the iframe in a way that
+bypasses the editor (for example a custom HTML module).
+
 ---
 
 ## Where to go next

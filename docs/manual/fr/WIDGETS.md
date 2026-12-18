@@ -1114,6 +1114,25 @@ arrêté — vérifiez `Get-Service RASTATIME-PLAYOUT`.
   déplacé ou annulé affiche vide jusqu'à ce qu'un
   nouvel épisode soit généré.
 
+### "Le lien de réécoute ne fait rien au clic"
+
+L'adresse s'affiche quand la souris survole le lien, mais un clic
+n'ouvre pas la page : l'iframe de votre site porte un attribut
+`sandbox` (certains éditeurs de site ajoutent `sandbox=""` d'eux-mêmes).
+Un cadre en sandbox ne peut pas changer la page qui l'entoure, et le
+navigateur ignore le clic sans message.  Supprimez l'attribut dans la
+vue code de l'éditeur, ou autorisez ce dont le widget a besoin :
+
+```html
+sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
+```
+
+Sans `allow-scripts`, le widget ne se rafraîchit pas non plus, n'ajuste
+pas sa hauteur et ne suit pas les couleurs de la page.  Vérifiez le
+code source de la page après l'enregistrement - si l'éditeur remet
+`sandbox=""`, insérez l'iframe sans passer par l'éditeur (par exemple
+avec un module HTML personnalisé).
+
 ---
 
 ## Où aller ensuite

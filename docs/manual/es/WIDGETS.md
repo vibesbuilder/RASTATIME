@@ -1101,6 +1101,25 @@ detenido — verifique `Get-Service RASTATIME-PLAYOUT`.
   único episodio próximo fue movido o cancelado muestra
   vacío hasta que se genere un nuevo episodio.
 
+### "El enlace para escuchar más tarde no hace nada al hacer clic"
+
+La dirección aparece cuando el ratón está sobre el enlace, pero un
+clic no abre la página: el iframe de su sitio web lleva un atributo
+`sandbox` (algunos editores web añaden `sandbox=""` por su cuenta).
+Un marco con sandbox no puede cambiar la página que lo rodea, y el
+navegador descarta el clic sin aviso.  Quite el atributo en la vista
+de código del editor, o permita lo que el widget necesita:
+
+```html
+sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"
+```
+
+Sin `allow-scripts` el widget tampoco se actualiza, no ajusta su altura
+y no sigue los colores de la página.  Compruebe el código fuente de la
+página después de guardar - si el editor vuelve a poner `sandbox=""`,
+inserte el iframe sin pasar por el editor (por ejemplo con un módulo
+HTML propio).
+
 ---
 
 ## A dónde ir después

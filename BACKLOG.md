@@ -10523,7 +10523,10 @@ Nachhör-Seite der Website.
 - **Gebaut 2026-12-18** (Go „selbes Fenster“, §23.175, e917e005, ARCHITECTURE 0.205): *Catch-up page (RASTAREWIND)* +
   *Catch-up link text* unter Widgets → Next/Latest Shows, Link `<Seite>#e=<id>` mit `target="_top"`, nur
   Episoden, die RASTAREWIND vollständig hat (Fensterbeginn bis `delivered_until`), `?rewind=0`.  Die Adresse
-  steht nur in cc_pref.  **Offen:** Apache-Neustart (.mo), Nachhör-Seite eintragen, Abnahme TEST_PLAN A2.46.
+  steht nur in cc_pref.  Nachhör-Seite vom Operator eingetragen 2026-12-18.  **Fund 2026-12-18:** auf der Website
+  stand das iframe mit `sandbox=""` → Klick ohne Wirkung; Operator hat die Sandbox entfernt, Link funktioniert
+  (Handbuch ×4 Fehlerbehebung ergänzt).  Auch die Next-Shows-Einbettung einer zweiten Sendungsseite trägt
+  `sandbox=""` (keine Aktualisierung/Höhe dort).  **Offen:** Rest der Abnahme TEST_PLAN A2.46.
   Sendungsfilter (`#s=<show_id>`) bleibt eine Anfrage an RASTAREWIND.
 - Machbar je Episode: Der RASTAREWIND-Player (auch eingebettet per `embed.js`) liest `#e=<Episoden-ID>&t=<Sekunde>`
   aus der Adresse der Seite und wählt die Episode (startet sie, wo der Browser es ohne Klick erlaubt).  Die
