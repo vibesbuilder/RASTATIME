@@ -920,13 +920,14 @@ class EmbedController extends Zend_Controller_Action
             $request->getParam('show')
         );
         $limit = $this->_resolveShowsLimit($direction);
+        $options = $this->_showsListOptions($direction);
 
         $payload = [
             'direction' => $direction,
             'show'      => !empty($showIds) ? $this->_fetchShowMeta($showIds) : null,
             'instances' => !empty($showIds)
                 ? $this->_labelShowInstances(
-                    $this->_fetchShowInstances($showIds, $direction, $limit, $timezone),
+                    $this->_fetchShowInstances($showIds, $direction, $limit, $timezone, $options),
                     $timezone
                 )
                 : [],
@@ -938,6 +939,9 @@ class EmbedController extends Zend_Controller_Action
             'labels'    => [
                 'noNextShows'   => Application_Model_Preference::GetWidgetNoNextShows(),
                 'noLatestShows' => Application_Model_Preference::GetWidgetNoLatestShows(),
+                // RASTATIME 2026-12-18 - §23.174 / §23.175
+                'repeat'        => $options['repeat_label'],
+                'listen'        => $options['listen_label'],
             ],
         ];
 
@@ -1019,12 +1023,18 @@ class EmbedController extends Zend_Controller_Action
         $limit = $this->_resolveShowsLimit($direction);
         $this->view->limit = $limit;
 
+        // RASTATIME 2026-12-18 - repeat dates (Next, §23.174) and catch-up
+        // links (Latest, §23.175)
+        $options = $this->_showsListOptions($direction);
+        $this->view->repeatLabel = $options['repeat_label'];
+        $this->view->listenLabel = $options['listen_label'];
+
         $this->view->showMeta  = !empty($showIds)
             ? $this->_fetchShowMeta($showIds)
             : null;
         $this->view->instances = !empty($showIds)
             ? $this->_labelShowInstances(
-                $this->_fetchShowInstances($showIds, $direction, $limit, $timezone),
+                $this->_fetchShowInstances($showIds, $direction, $limit, $timezone, $options),
                 $timezone
             )
             : [];
@@ -1067,6 +1077,13 @@ class EmbedController extends Zend_Controller_Action
         $tzParam = $request->getParam('timezone');
         if ($tzParam !== null && $tzParam !== '') {
             $params['timezone'] = (string) $tzParam;
+        }
+        // RASTATIME 2026-12-18 - the refresh keeps ?repeats= / ?rewind=
+        foreach (['repeats', 'rewind'] as $flag) {
+            $raw = $request->getParam($flag);
+            if ($raw === '0' || $raw === '1') {
+                $params[$flag] = $raw;
+            }
         }
         $this->view->dataUrl = '/Embed/shows-data?' . http_build_query($params);
 
@@ -1207,7 +1224,7 @@ class EmbedController extends Zend_Controller_Action
      * first id.  Postgres array literal is constructed in PHP
      * to keep the prepared statement parameter binding simple.
      */
-    private function _fetchShowInstances($showIds, $direction, $limit, $timezone)
+    private function _fetchShowInstances($showIds, $direction, $limit, $timezone, array $options = [])
     {
         if (empty($showIds)) {
             return [];
@@ -1216,10 +1233,16 @@ class EmbedController extends Zend_Controller_Action
         // is an int (enforced by _resolveShowIds) so concatenation
         // is safe; we don't risk SQL injection through the literal.
         $intIds = array_map('intval', $showIds);
-        $pgArray = '{' . implode(',', $intIds) . '}';
+        // RASTATIME 2026-12-18 (§23.174) - with the shows that repeat these
+        $withRepeats = !empty($options['repeats']);
+        $allIds = $withRepeats
+            ? array_values(array_unique(array_merge($intIds, $this->_repeatShowIds($intIds))))
+            : $intIds;
+        $pgArray = '{' . implode(',', $allIds) . '}';
 
         if ($direction === 'latest') {
-            $sql = "SELECT si.starts AS starts_utc,
+            $sql = "SELECT si.id, si.show_id,
+                           si.starts AS starts_utc,
                            si.ends   AS ends_utc
                     FROM cc_show_instances si
                     WHERE si.show_id = ANY(:sids)
@@ -1228,7 +1251,8 @@ class EmbedController extends Zend_Controller_Action
                     ORDER BY si.starts DESC
                     LIMIT :lim";
         } else {
-            $sql = "SELECT si.starts AS starts_utc,
+            $sql = "SELECT si.id, si.show_id,
+                           si.starts AS starts_utc,
                            si.ends   AS ends_utc
                     FROM cc_show_instances si
                     WHERE si.show_id = ANY(:sids)
@@ -1245,14 +1269,101 @@ class EmbedController extends Zend_Controller_Action
             ],
             'all'
         );
+        // RASTATIME 2026-12-18 (§23.175) - catch-up link for every episode
+        // RASTAREWIND holds in full (Application_Model_RewindExport::deliveredRange)
+        $rewindUrl = (string) ($options['rewind_url'] ?? '');
+        $range = $options['range'] ?? null;
+        $utc = new DateTimeZone('UTC');
         $out = [];
         foreach ($rows as $r) {
-            $out[] = [
+            $row = [
                 'starts' => $this->_formatTimestamp($r['starts_utc'], $timezone),
                 'ends'   => $this->_formatTimestamp($r['ends_utc'],   $timezone),
             ];
+            if ($withRepeats) {
+                $row['repeat'] = !in_array((int) $r['show_id'], $intIds, true);
+            }
+            if ($rewindUrl !== '' && $range) {
+                try {
+                    $starts = new DateTime((string) $r['starts_utc'], $utc);
+                    $ends = new DateTime((string) $r['ends_utc'], $utc);
+                    if ($starts >= $range['from'] && $ends <= $range['until']) {
+                        $row['listen_url'] = $rewindUrl . '#e=' . (int) $r['id'];
+                    }
+                } catch (Exception $e) {
+                    // an unreadable time: no link
+                }
+            }
+            $out[] = $row;
         }
         return $out;
+    }
+
+    /**
+     * RASTATIME 2026-12-18 - what the Next / Latest Shows widgets add to
+     * their rows: the repeat dates (Next only, setting "Show repeat dates" or
+     * ?repeats=0|1, §23.174) and the catch-up links into the RASTAREWIND
+     * player (Latest only, setting "Catch-up page", ?rewind=0 turns them off,
+     * §23.175), plus the two row labels in the station language.
+     */
+    private function _showsListOptions($direction)
+    {
+        $repeats = $direction === 'next'
+            && $this->_flagParam('repeats', Application_Model_Preference::GetWidgetShowsRepeats());
+        $rewindUrl = '';
+        $range = null;
+        if ($direction === 'latest' && $this->_flagParam('rewind', true)) {
+            $rewindUrl = Application_Model_Preference::GetWidgetShowsRewindUrl();
+            $range = $rewindUrl !== '' ? Application_Model_RewindExport::deliveredRange() : null;
+        }
+        $repeatLabel = Application_Model_Preference::GetWidgetShowsRepeatLabel();
+        $listenLabel = Application_Model_Preference::GetWidgetShowsRewindLabel();
+
+        return [
+            'repeats'      => $repeats,
+            'rewind_url'   => $range ? $rewindUrl : '',
+            'range'        => $range,
+            'repeat_label' => $repeatLabel !== '' ? $repeatLabel : _('Repeat'),
+            'listen_label' => $listenLabel !== '' ? $listenLabel : _('Listen again'),
+        ];
+    }
+
+    /** ?name=0|1 when given, else $default */
+    private function _flagParam($name, $default)
+    {
+        $raw = $this->getRequest()->getParam($name);
+
+        return ($raw === '0' || $raw === '1') ? $raw === '1' : (bool) $default;
+    }
+
+    /**
+     * RASTATIME 2026-12-18 (§23.174) - the shows that repeat any of
+     * $showIds ("Repeat of", cc_show.repeat_of_show_id), also a repeat of a
+     * repeat (the show form forbids circles; the depth cap is a guard).
+     *
+     * @return int[]
+     */
+    private function _repeatShowIds(array $showIds)
+    {
+        if (empty($showIds) || !Application_Service_RepeatFillService::columnsReady()) {
+            return [];
+        }
+        $sql = 'WITH RECURSIVE fam(id, depth) AS (
+                    SELECT s.id, 1 FROM cc_show s WHERE s.repeat_of_show_id = ANY(:sids)
+                    UNION ALL
+                    SELECT s.id, f.depth + 1 FROM cc_show s JOIN fam f ON s.repeat_of_show_id = f.id
+                    WHERE f.depth < 10
+                )
+                SELECT DISTINCT id FROM fam';
+        $rows = Application_Common_Database::prepareAndExecute(
+            $sql,
+            [':sids' => '{' . implode(',', array_map('intval', $showIds)) . '}'],
+            'all'
+        );
+
+        return array_map(function ($r) {
+            return (int) $r['id'];
+        }, $rows ?: []);
     }
 
     /**

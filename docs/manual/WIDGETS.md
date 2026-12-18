@@ -266,6 +266,58 @@ row of a Next-Shows widget slips into the past (the show has
 actually started), an early refresh fires within ~1 s so the widget
 drops the row without waiting out the cache TTL.
 
+### Repeat dates (Next Shows, since 2026-12-18)
+
+If other shows repeat this one (Edit Show → Autoloading → **Repeat
+of show**, see [Calendar](./CALENDAR.md#repeat-of-another-show-since-2026-10-18)),
+Next Shows can list their dates too, mixed in by start time and
+marked with a small label between date and time:
+
+```
+Morning Show
+Tue 21 May                                  06:00 - 08:00
+Tue 21 May            Repeat                20:00 - 22:00
+Wed 22 May                                  06:00 - 08:00
+```
+
+- Switch it on under Settings → Widgets → Next/Latest Shows →
+  **Show repeat dates (Next Shows)** (off by default), or per embed
+  with `?repeats=1` (`?repeats=0` turns it off for one embed).
+- **Repeat label**: the text of the label, at most 40 characters.
+  Empty = "Repeat" in the station language.
+- A repeat of a repeat counts as well.  The `limit` counts the
+  repeat dates too.
+- Latest Shows never lists repeats.
+
+### Catch-up links (Latest Shows, since 2026-12-18)
+
+When your station sends its recordings to the catch-up player
+RASTAREWIND (Settings → Local Machine → **Catch-up Export**, see
+[24/7 recording, section 6.6](./RECORD_PER_HOUR.md#66-catch-up-export-to-rastarewind-since-2026-12-06)),
+Latest Shows can link each past episode to it:
+
+```
+Morning Show
+Mon 20 May              06:00 - 08:00   ▶ Listen again
+Sun 19 May              06:00 - 08:00   ▶ Listen again
+Sat 18 May              06:00 - 08:00
+```
+
+- Under Settings → Widgets → Next/Latest Shows enter the address
+  of the page of your website that carries the RASTAREWIND player
+  in **Catch-up page (RASTAREWIND)**.  Empty = no links.
+- A link appears only for episodes RASTAREWIND holds in full: from
+  the start of its window (00:00 station time, the number of days
+  set for the export) up to the last hour delivered.  Older episodes
+  and the one still running get no link.
+- The link opens the page in the **same window** (the whole page,
+  not only the iframe) with `#e=<episode>`; the player starts that
+  episode.  An iframe with `sandbox` must allow
+  `allow-top-navigation-by-user-activation`.
+- **Catch-up link text**: at most 40 characters.  Empty = "Listen
+  again" in the station language.
+- `?rewind=0` turns the links off for one embed.
+
 ### URL parameters
 
 | Param | Values | Default | Effect |
@@ -282,6 +334,8 @@ drops the row without waiting out the cache TTL.
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | setting **Font** (`system`) | Font of the whole widget.  `archivo` is served by RASTATIME itself (no font CDN), the others are on practically every device.  Without the parameter the setting applies (since 2026-11-10). |
 | `color` | hex `rrggbb` (with or without `#`, `#` as `%23`) | setting **Text color** (empty = theme colours) | Text colour of the whole widget, overrides the theme colours; the empty-state text uses it at 70 %.  Without the parameter the setting applies (since 2026-11-10). |
 | `bgcolor` | hex `rrggbb` (with or without `#`, `#` as `%23`) | setting **Background color** (empty = transparent) | Background of the whole iframe; without a colour the embedding page shows through.  Without the parameter the setting applies (since 2026-11-10). |
+| `repeats` | `0`, `1` | setting **Show repeat dates (Next Shows)** (off) | Next Shows only: `1` also lists the dates of the shows that repeat this one, marked with the repeat label; `0` does not.  Without the parameter the setting applies (since 2026-12-18). |
+| `rewind` | `0`, `1` | `1` | Latest Shows only: `0` turns the catch-up links off for this embed.  `1` cannot switch them on without a **Catch-up page** under Widgets → Next/Latest Shows (since 2026-12-18). |
 | `timezone` | any standard timezone | station default | All times rendered in this zone. |
 
 > **Tip.** Pick the show from the dropdown in the Settings page

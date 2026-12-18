@@ -281,6 +281,43 @@ html, body {
     white-space: nowrap;
 }
 
+/*  RASTATIME 2026-12-18 - Next Shows: the row of a show that repeats this
+    one carries a small muted label between date and time (§23.174);
+    it gives way (ellipsis) before the date does.  */
+.np-widget.np-shows-list .np-list-tag {
+    flex: 0 1 auto;
+    min-width: 0;
+    color: var(--np-fg-muted);
+    font-size: 0.85em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/*  RASTATIME 2026-12-18 - Latest Shows: the catch-up link of an episode
+    RASTAREWIND holds, opens the player page in the same window (§23.175).
+    Text colour (no accent: the station colour may be unreadable on the
+    page), a play sign before it, underlined on hover.  */
+.np-widget.np-shows-list .np-list-listen {
+    flex: 0 0 auto;
+    color: var(--np-fg);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.np-widget.np-shows-list .np-list-listen::before {
+    content: "\25B6\FE0E\00A0";
+    font-size: 0.8em;
+}
+.np-widget.np-shows-list .np-list-listen:hover,
+.np-widget.np-shows-list .np-list-listen:focus-visible {
+    text-decoration: underline;
+}
+/*  rows without a link keep the space, so the times stay in one column  */
+.np-widget.np-shows-list .np-list-listen-none {
+    visibility: hidden;
+}
+
 /*  RASTATIME 2026-11-10 - "Bold text" (Widgets -> Next/Latest Shows,
     ?bold=1): rows bold, the heading one step heavier so it still stands
     out.  */

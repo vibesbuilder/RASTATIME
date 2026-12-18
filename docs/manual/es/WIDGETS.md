@@ -274,6 +274,63 @@ la línea superior de un widget Next-Shows se desliza al pasado
 (el programa ha empezado), se dispara un refresh anticipado en
 ~1 s para que la línea desaparezca sin esperar el TTL del caché.
 
+### Fechas de repetición (Next Shows, desde 2026-12-18)
+
+Si otros programas repiten este (Editar Show → Autoloading →
+**Repetición del programa**, vea
+[Calendario](./CALENDAR.md#repetición-de-otro-programa-desde-2026-10-18)),
+Next Shows puede mostrar también sus fechas, ordenadas por inicio y
+marcadas con una pequeña etiqueta entre la fecha y la hora:
+
+```
+Morning Show
+mar 21 may                                  06:00 - 08:00
+mar 21 may          Repetición              20:00 - 22:00
+mié 22 may                                  06:00 - 08:00
+```
+
+- Se activa en Ajustes → Widgets → Next/Latest Shows → **Mostrar
+  fechas de repetición (Next Shows)** (desactivado por defecto), o por
+  integración con `?repeats=1` (`?repeats=0` lo desactiva para una
+  integración).
+- **Etiqueta de repetición**: el texto de la etiqueta, como máximo 40
+  caracteres.  Vacío = «Repetición» en el idioma de la emisora.
+- La repetición de una repetición también cuenta.  El `limit` cuenta
+  también las fechas de repetición.
+- Latest Shows nunca muestra repeticiones.
+
+### Enlaces para escuchar más tarde (Latest Shows, desde 2026-12-18)
+
+Si su emisora envía sus grabaciones al reproductor RASTAREWIND
+(Ajustes → Máquina local → **Exportación para escuchar más tarde**,
+vea [Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06)),
+Latest Shows puede enlazar cada episodio pasado con él:
+
+```
+Morning Show
+lun 20 may              06:00 - 08:00   ▶ Volver a escuchar
+dom 19 may              06:00 - 08:00   ▶ Volver a escuchar
+sáb 18 may              06:00 - 08:00
+```
+
+- En Ajustes → Widgets → Next/Latest Shows, introduzca en **Página
+  para escuchar más tarde (RASTAREWIND)** la dirección de la página
+  de su sitio web que contiene el reproductor RASTAREWIND.  Vacío =
+  sin enlaces.
+- Solo reciben enlace los episodios que RASTAREWIND tiene completos:
+  desde el inicio de su ventana (00:00 hora de la emisora, el número
+  de días ajustado para la exportación) hasta la última hora
+  entregada.  Los episodios más antiguos y el que está en curso no
+  reciben enlace.
+- El enlace abre la página en la **misma ventana** (toda la página,
+  no solo el iframe) con `#e=<episodio>`; el reproductor inicia ese
+  episodio.  Un iframe con `sandbox` debe permitir
+  `allow-top-navigation-by-user-activation`.
+- **Texto del enlace para escuchar más tarde**: como máximo 40
+  caracteres.  Vacío = «Volver a escuchar» en el idioma de la
+  emisora.
+- `?rewind=0` desactiva los enlaces para una integración.
+
 ### Parámetros URL
 
 | Parámetro | Valores | Por defecto | Efecto |
@@ -290,6 +347,8 @@ la línea superior de un widget Next-Shows se desliza al pasado
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | ajuste **Tipo de letra** (`system`) | Tipo de letra de todo el widget.  `archivo` lo sirve el propio RASTATIME (sin CDN de fuentes), los demás están en prácticamente todos los dispositivos.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |
 | `color` | hex `rrggbb` (con o sin `#`, `#` como `%23`) | ajuste **Color del texto** (vacío = colores del tema) | Color del texto de todo el widget, sustituye los colores del tema; el texto de estado vacío lo usa al 70 %.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |
 | `bgcolor` | hex `rrggbb` (con o sin `#`, `#` como `%23`) | ajuste **Color de fondo** (vacío = transparente) | Fondo de todo el iframe; sin color se ve la página que incrusta.  Sin el parámetro se aplica el ajuste (desde 2026-11-10). |
+| `repeats` | `0`, `1` | ajuste **Mostrar fechas de repetición (Next Shows)** (desactivado) | Solo Next Shows: `1` muestra también las fechas de los programas que repiten este, con la etiqueta de repetición; `0` no.  Sin el parámetro se aplica el ajuste (desde 2026-12-18). |
+| `rewind` | `0`, `1` | `1` | Solo Latest Shows: `0` desactiva los enlaces para escuchar más tarde en esta integración.  `1` no los activa sin **Página para escuchar más tarde** en Widgets → Next/Latest Shows (desde 2026-12-18). |
 | `timezone` | cualquier zona estándar | predeterminado de la emisora | Todas las horas renderizadas en esta zona. |
 
 > **Consejo.** Elija el programa desde el menú desplegable de

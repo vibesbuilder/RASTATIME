@@ -278,6 +278,60 @@ Vergangenheit rutscht (die Sendung hat tatsächlich begonnen),
 feuert innerhalb von ~1 s ein Early-Refresh, damit die Zeile
 ohne Abwarten der Cache-TTL verschwindet.
 
+### Wiederholungstermine (Next Shows, seit 2026-12-18)
+
+Wenn andere Sendungen diese wiederholen (Sendung bearbeiten →
+Autoloading → **Wiederholung von Sendung**, siehe
+[Kalender](./CALENDAR.md#wiederholung-einer-anderen-sendung-seit-2026-10-18)),
+kann Next Shows deren Termine mit anzeigen, nach Beginn einsortiert
+und mit einer kleinen Bezeichnung zwischen Datum und Uhrzeit:
+
+```
+Morning Show
+Di 21. Mai                                  06:00 - 08:00
+Di 21. Mai          Wiederholung            20:00 - 22:00
+Mi 22. Mai                                  06:00 - 08:00
+```
+
+- Einschalten unter Einstellungen → Widgets → Next/Latest Shows →
+  **Wiederholungstermine anzeigen (Next Shows)** (standardmäßig aus)
+  oder je Einbettung mit `?repeats=1` (`?repeats=0` schaltet es für
+  eine Einbettung ab).
+- **Bezeichnung der Wiederholung**: Text der Bezeichnung, höchstens
+  40 Zeichen.  Leer = „Wiederholung“ in der Stationssprache.
+- Auch die Wiederholung einer Wiederholung zählt.  Das `limit`
+  zählt die Wiederholungstermine mit.
+- Latest Shows zeigt nie Wiederholungen.
+
+### Nachhör-Links (Latest Shows, seit 2026-12-18)
+
+Wenn Ihre Station ihre Aufnahmen an den Nachhör-Player RASTAREWIND
+schickt (Einstellungen → Lokale Maschine → **Nachhör-Export**, siehe
+[24/7-Aufnahme, Abschnitt 6.6](./RECORD_PER_HOUR.md#66-nachhör-export-an-rastarewind-seit-2026-12-06)),
+kann Latest Shows jede vergangene Episode dorthin verlinken:
+
+```
+Morning Show
+Mo 20. Mai              06:00 - 08:00   ▶ Nachhören
+So 19. Mai              06:00 - 08:00   ▶ Nachhören
+Sa 18. Mai              06:00 - 08:00
+```
+
+- Unter Einstellungen → Widgets → Next/Latest Shows die Adresse der
+  Seite Ihrer Website mit dem RASTAREWIND-Player in **Nachhör-Seite
+  (RASTAREWIND)** eintragen.  Leer = keine Links.
+- Einen Link bekommen nur Episoden, die RASTAREWIND vollständig hat:
+  vom Beginn seines Fensters (00:00 Stationszeit, die für den Export
+  eingestellte Zahl an Tagen) bis zur zuletzt gelieferten Stunde.
+  Ältere Episoden und die gerade laufende bekommen keinen Link.
+- Der Link öffnet die Seite im **selben Fenster** (die ganze Seite,
+  nicht nur das iframe) mit `#e=<Episode>`; der Player startet diese
+  Episode.  Ein iframe mit `sandbox` muss
+  `allow-top-navigation-by-user-activation` erlauben.
+- **Text des Nachhör-Links**: höchstens 40 Zeichen.  Leer =
+  „Nachhören“ in der Stationssprache.
+- `?rewind=0` schaltet die Links für eine Einbettung ab.
+
 ### URL-Parameter
 
 | Parameter | Werte | Standard | Effekt |
@@ -294,6 +348,8 @@ ohne Abwarten der Cache-TTL verschwindet.
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | Einstellung **Schriftart** (`system`) | Schriftart des ganzen Widgets.  `archivo` liefert RASTATIME selbst aus (kein Schrift-CDN), die übrigen sind auf praktisch jedem Gerät vorhanden.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `color` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Textfarbe** (leer = Theme-Farben) | Textfarbe des ganzen Widgets, ersetzt die Theme-Farben; der Leer-Text nutzt sie zu 70 %.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `bgcolor` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Hintergrundfarbe** (leer = transparent) | Hintergrund des ganzen iframes; ohne Farbe scheint die einbettende Seite durch.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
+| `repeats` | `0`, `1` | Einstellung **Wiederholungstermine anzeigen (Next Shows)** (aus) | Nur Next Shows: `1` zeigt auch die Termine der Sendungen, die diese wiederholen, mit der Bezeichnung der Wiederholung; `0` nicht.  Ohne Parameter gilt die Einstellung (seit 2026-12-18). |
+| `rewind` | `0`, `1` | `1` | Nur Latest Shows: `0` schaltet die Nachhör-Links für diese Einbettung ab.  `1` schaltet sie ohne **Nachhör-Seite** unter Widgets → Next/Latest Shows nicht ein (seit 2026-12-18). |
 | `timezone` | beliebige Standard-Zeitzone | Stations-Standard | Alle Zeiten in dieser Zone gerendert. |
 
 > **Tipp.** Wählen Sie die Sendung aus dem Dropdown auf der

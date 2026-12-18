@@ -22,6 +22,49 @@ class Application_Model_RewindExport
     public const FINGERPRINT_PATTERN = '/^SHA256:[A-Za-z0-9+\/]{43}=?$/';
     public const UNSAFE_PATTERN = '/["\\\\*?\[\]\x00-\x1f]/';
 
+    /**
+     * RASTATIME 2026-12-18 - the stretch of the schedule RASTAREWIND holds
+     * in full (catch-up links of the Latest Shows widget, ARCHITECTURE
+     * 23.175): an episode counts when it starts at or after the window start
+     * (00:00 station time, N days before today - contract section 2) and
+     * ends at or before `delivered_until` (section 7, the worker's report).
+     * null while the export is off or has not delivered anything.
+     *
+     * @param ?DateTime $now for tests; default the current time
+     *
+     * @return ?array{from: DateTime, until: DateTime} both in UTC
+     */
+    public static function deliveredRange(?DateTime $now = null): ?array
+    {
+        $settings = Application_Model_Preference::getRewindExportSettings();
+        if (!$settings['enabled']) {
+            return null;
+        }
+        $status = Application_Model_Preference::getRewindExportStatus();
+        if (empty($status['delivered_until'])) {
+            return null;
+        }
+        $utc = new DateTimeZone('UTC');
+        try {
+            $until = new DateTime($status['delivered_until']);
+            $until->setTimezone($utc);
+            $zone = new DateTimeZone((string) (Application_Model_Preference::GetDefaultTimezone() ?: 'UTC'));
+        } catch (Exception $e) {
+            return null;
+        }
+        // the window of the worker's last run (what RASTAREWIND was told),
+        // else the setting
+        $days = $status['window_days'] ?? $settings['window_days'];
+        $days = max(1, min(Application_Model_Preference::REWIND_WINDOW_MAX, (int) $days));
+        $from = $now ? clone $now : new DateTime('now', $utc);
+        $from->setTimezone($zone);
+        $from->setTime(0, 0, 0);
+        $from->modify('-' . $days . ' days');
+        $from->setTimezone($utc);
+
+        return ['from' => $from, 'until' => $until];
+    }
+
     /** <config dir>/rewind - the folder of rastatime.conf, as the worker sees it */
     public static function keyDir(): string
     {

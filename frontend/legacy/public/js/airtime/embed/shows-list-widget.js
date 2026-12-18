@@ -51,7 +51,11 @@
     var cacheTtlMs = parseInt(body.getAttribute('data-cache-ttl') || '60', 10) * 1000;
     var labels = {
         empty: body.getAttribute('data-label-empty') ||
-               (direction === 'latest' ? 'No past shows' : 'No upcoming shows')
+               (direction === 'latest' ? 'No past shows' : 'No upcoming shows'),
+        // RASTATIME 2026-12-18 - row of a show that repeats this one
+        // (§23.174) and the catch-up link into RASTAREWIND (§23.175)
+        repeat: body.getAttribute('data-label-repeat') || 'Repeat',
+        listen: body.getAttribute('data-label-listen') || 'Listen again'
     };
 
     var failedPolls = 0;
@@ -190,10 +194,19 @@
             return;
         }
 
+        // the server only sends http(s) links of its own setting
+        var hasListen = function (it) {
+            return typeof it.listen_url === 'string' && /^https?:\/\//i.test(it.listen_url);
+        };
+        var anyListen = false;
+        for (var k = 0; k < instances.length; k++) {
+            anyListen = anyListen || hasListen(instances[k]);
+        }
+
         for (var i = 0; i < instances.length; i++) {
             var inst = instances[i];
             var row = document.createElement('li');
-            row.className = 'np-list-row';
+            row.className = 'np-list-row' + (inst.repeat ? ' np-list-repeat' : '');
 
             var dateSpan = document.createElement('span');
             dateSpan.className = 'np-list-date';
@@ -205,6 +218,13 @@
             }
             row.appendChild(dateSpan);
 
+            if (inst.repeat) {
+                var tag = document.createElement('span');
+                tag.className = 'np-list-tag';
+                tag.textContent = labels.repeat;
+                row.appendChild(tag);
+            }
+
             var timeSpan = document.createElement('span');
             timeSpan.className = 'np-list-time';
             timeSpan.setAttribute('data-starts', inst.starts || '');
@@ -214,6 +234,22 @@
                 timeSpan.textContent = inst.time_label;
             }
             row.appendChild(timeSpan);
+
+            if (hasListen(inst)) {
+                var link = document.createElement('a');
+                link.className = 'np-list-listen';
+                link.target = '_top';
+                link.href = inst.listen_url;
+                link.textContent = labels.listen;
+                row.appendChild(link);
+            } else if (anyListen) {
+                // keeps the time column in line with the rows that have a link
+                var gap = document.createElement('span');
+                gap.className = 'np-list-listen np-list-listen-none';
+                gap.setAttribute('aria-hidden', 'true');
+                gap.textContent = labels.listen;
+                row.appendChild(gap);
+            }
 
             ul.appendChild(row);
         }
@@ -273,6 +309,8 @@
                     labels.empty = (direction === 'latest'
                         ? payload.labels.noLatestShows
                         : payload.labels.noNextShows) || labels.empty;
+                    labels.repeat = payload.labels.repeat || labels.repeat;
+                    labels.listen = payload.labels.listen || labels.listen;
                 }
                 paintTitle(payload.show);
                 rebuildList(payload.instances || []);

@@ -166,6 +166,63 @@ class Application_Form_WidgetNextLatestShows extends Zend_Form
                 ]);
         $this->addElement($bgColor);
 
+        // RASTATIME 2026-12-18 (§23.174) - Next Shows: the dates of the shows
+        // that repeat the show ("Repeat of"); ?repeats=0|1 per iframe
+        $repeats = new Zend_Form_Element_Checkbox('widget_shows_repeats');
+        $repeats->setLabel(_('Show repeat dates (Next Shows):'))
+                ->setDescription(_('Next Shows also lists the episodes of the shows that repeat this one '
+                    . '(Edit Show -> Autoloading -> Repeat of show), marked with the label below.  '
+                    . 'The limit counts them too.  ?repeats=0 or ?repeats=1 in an embed overrides this.'))
+                ->setRequired(false);
+        $this->addElement($repeats);
+
+        $repeatLabel = new Zend_Form_Element_Text('widget_shows_repeat_label');
+        $repeatLabel->setLabel(_('Repeat label:'))
+                    ->setDescription(_('Text next to the date of a repeat.  Blank = "Repeat" in the station language.'))
+                    ->setAttrib('class', 'input_text')
+                    ->setAttrib('maxlength', Application_Model_Preference::WIDGET_SHOWS_LABEL_MAX)
+                    ->setAttrib('placeholder', _('Repeat'))
+                    ->setAttrib('style', 'width: 18em;')
+                    ->setRequired(false)
+                    ->setAllowEmpty(true)
+                    ->addFilter('StringTrim');
+        $this->addElement($repeatLabel);
+
+        // RASTATIME 2026-12-18 (§23.175) - Latest Shows: link the episodes
+        // RASTAREWIND holds to the player page of the website; ?rewind=0 per iframe
+        $rewindUrl = new Zend_Form_Element_Text('widget_shows_rewind_url');
+        $rewindUrl->setLabel(_('Catch-up page (RASTAREWIND):'))
+                  ->setDescription(_('Address of the page of your website that carries the RASTAREWIND player.  '
+                      . 'Latest Shows then links every episode RASTAREWIND holds in full to that page, and the player '
+                      . 'opens the episode (same window).  Needs Settings -> Local Machine -> Catch-up Export.  '
+                      . 'Blank = no links; ?rewind=0 in an embed turns them off.'))
+                  ->setAttrib('class', 'input_text')
+                  ->setAttrib('maxlength', Application_Model_Preference::WIDGET_SHOWS_REWIND_URL_MAX)
+                  ->setAttrib('placeholder', 'https://')
+                  ->setAttrib('style', 'width: 24em;')
+                  ->setRequired(false)
+                  ->setAllowEmpty(true)
+                  ->addFilter('StringTrim')
+                  ->addValidator('Callback', false, [
+                      'callback' => function ($value) {
+                          return Application_Model_Preference::NormalizeWidgetRewindUrl($value) !== '';
+                      },
+                      'messages' => _('Please enter the address of the page, starting with https:// or http://.'),
+                  ]);
+        $this->addElement($rewindUrl);
+
+        $rewindLabel = new Zend_Form_Element_Text('widget_shows_rewind_label');
+        $rewindLabel->setLabel(_('Catch-up link text:'))
+                    ->setDescription(_('Text of the link.  Blank = "Listen again" in the station language.'))
+                    ->setAttrib('class', 'input_text')
+                    ->setAttrib('maxlength', Application_Model_Preference::WIDGET_SHOWS_LABEL_MAX)
+                    ->setAttrib('placeholder', _('Listen again'))
+                    ->setAttrib('style', 'width: 18em;')
+                    ->setRequired(false)
+                    ->setAllowEmpty(true)
+                    ->addFilter('StringTrim');
+        $this->addElement($rewindLabel);
+
         $submit = new Zend_Form_Element_Submit('submit');
         $submit->setLabel(_('Save'))
                ->setAttrib('class', 'btn');

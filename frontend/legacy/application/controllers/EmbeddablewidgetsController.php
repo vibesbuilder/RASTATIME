@@ -264,6 +264,23 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
             Application_Model_Preference::SetWidgetShowsFont(
                 $form->getValue('widget_shows_font')
             );
+            // RASTATIME 2026-12-18 - repeat dates (§23.174), catch-up links (§23.175)
+            Application_Model_Preference::SetWidgetShowsRepeats(
+                (bool) $form->getValue('widget_shows_repeats')
+            );
+            Application_Model_Preference::SetWidgetShowsRepeatLabel(
+                $form->getValue('widget_shows_repeat_label')
+            );
+            Application_Model_Preference::SetWidgetShowsRewindUrl(
+                $form->getValue('widget_shows_rewind_url')
+            );
+            Application_Model_Preference::SetWidgetShowsRewindLabel(
+                $form->getValue('widget_shows_rewind_label')
+            );
+            // show what was stored (the address without its #fragment)
+            $form->getElement('widget_shows_rewind_url')->setValue(
+                Application_Model_Preference::GetWidgetShowsRewindUrl()
+            );
             $this->view->saved = true;
         } else {
             $form->populate([
@@ -276,6 +293,10 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
                 'widget_shows_bg_color'    => Application_Model_Preference::GetWidgetShowsBgColor(),
                 'widget_shows_bold'        => Application_Model_Preference::GetWidgetShowsBold() ? 1 : 0,
                 'widget_shows_font'        => Application_Model_Preference::GetWidgetShowsFont(),
+                'widget_shows_repeats'      => Application_Model_Preference::GetWidgetShowsRepeats() ? 1 : 0,
+                'widget_shows_repeat_label' => Application_Model_Preference::GetWidgetShowsRepeatLabel(),
+                'widget_shows_rewind_url'   => Application_Model_Preference::GetWidgetShowsRewindUrl(),
+                'widget_shows_rewind_label' => Application_Model_Preference::GetWidgetShowsRewindLabel(),
             ]);
         }
 

@@ -787,6 +787,74 @@ class Application_Model_Preference
         self::setValue('widget_shows_font', self::NormalizeWidgetFont($v));
     }
 
+    // RASTATIME 2026-12-18 - Next Shows: also list the episodes of the shows
+    // that repeat the show ("Repeat of", cc_show.repeat_of_show_id), marked
+    // with a label ('' = the translated "Repeat").  Default off; ?repeats=0|1
+    // per iframe (§23.174).
+    public const WIDGET_SHOWS_LABEL_MAX = 40;
+
+    public static function GetWidgetShowsRepeats()
+    {
+        return self::getValue('widget_shows_repeats') === '1';
+    }
+    public static function SetWidgetShowsRepeats($v)
+    {
+        self::setValue('widget_shows_repeats', $v ? '1' : '0');
+    }
+    public static function NormalizeWidgetShowsLabel($v)
+    {
+        $v = trim(preg_replace('/\s+/u', ' ', (string) $v) ?? '');
+
+        return mb_substr($v, 0, self::WIDGET_SHOWS_LABEL_MAX, 'UTF-8');
+    }
+    public static function GetWidgetShowsRepeatLabel()
+    {
+        return self::NormalizeWidgetShowsLabel(self::getValue('widget_shows_repeat_label'));
+    }
+    public static function SetWidgetShowsRepeatLabel($v)
+    {
+        self::setValue('widget_shows_repeat_label', self::NormalizeWidgetShowsLabel($v));
+    }
+
+    // RASTATIME 2026-12-18 - Latest Shows: link every episode RASTAREWIND has
+    // in full to the page of the station website that carries its player
+    // (<page>#e=<episode id>); '' = no links.  Link text '' = the translated
+    // "Listen again".  ?rewind=0 per iframe (§23.175).
+    public const WIDGET_SHOWS_REWIND_URL_MAX = 300;
+
+    /** "https://..." without its #fragment, or '' when it is not an http(s) address */
+    public static function NormalizeWidgetRewindUrl($v)
+    {
+        $v = trim((string) $v);
+        $hash = strpos($v, '#');
+        if ($hash !== false) {
+            $v = substr($v, 0, $hash);
+        }
+        if ($v === '' || strlen($v) > self::WIDGET_SHOWS_REWIND_URL_MAX
+                || !preg_match('#^https?://[^/\s?\#"<>]+(?:[/?][^\s"<>]*)?$#i', $v)
+                || filter_var($v, FILTER_VALIDATE_URL) === false) {
+            return '';
+        }
+
+        return $v;
+    }
+    public static function GetWidgetShowsRewindUrl()
+    {
+        return self::NormalizeWidgetRewindUrl(self::getValue('widget_shows_rewind_url'));
+    }
+    public static function SetWidgetShowsRewindUrl($v)
+    {
+        self::setValue('widget_shows_rewind_url', self::NormalizeWidgetRewindUrl($v));
+    }
+    public static function GetWidgetShowsRewindLabel()
+    {
+        return self::NormalizeWidgetShowsLabel(self::getValue('widget_shows_rewind_label'));
+    }
+    public static function SetWidgetShowsRewindLabel($v)
+    {
+        self::setValue('widget_shows_rewind_label', self::NormalizeWidgetShowsLabel($v));
+    }
+
     // RASTATIME 2026-05-22 — On-Air-Today widget empty-state label.
     // Shown when neither a currently-airing show nor any upcoming
     // shows fall within the station day's remaining window.
@@ -3257,7 +3325,8 @@ class Application_Model_Preference
      *
      * @return array{last_run: ?string, ok: ?bool, message: string, pending: int, last_hour: ?string,
      *               last_delivered_at: ?string, delivered_total: int, last_extract_at: ?string,
-     *               images_named: int, images_message: string}
+     *               images_named: int, images_message: string, delivered_until: ?string,
+     *               window_days: ?int}
      */
     public static function getRewindExportStatus()
     {
@@ -3278,6 +3347,11 @@ class Application_Model_Preference
             'last_extract_at' => $text('last_extract_at'),
             'images_named' => (int) ($state['images_named'] ?? 0),
             'images_message' => (string) ($state['images_message'] ?? ''),
+            // RASTATIME 2026-12-18 - for the catch-up links of the Latest
+            // Shows widget (Application_Model_RewindExport::deliveredRange)
+            'delivered_until' => $text('delivered_until'),
+            'window_days' => isset($state['window_days']) && is_numeric($state['window_days'])
+                ? (int) $state['window_days'] : null,
         ];
     }
 

@@ -12549,3 +12549,43 @@ msgstr "%d %% (par défaut)"
 #: application/forms/GeneralPreferences.php
 msgid "Size of the time and the name in the show slots of the calendar (day, week and month view), as a share of the calendar text. Applies to everybody who uses the calendar; the calendar picks it up when it is opened again."
 msgstr "Taille de l'heure et du nom dans les créneaux d'émission du calendrier (vues jour, semaine et mois), en proportion du texte du calendrier. S'applique à tous les utilisateurs du calendrier ; le calendrier la reprend à sa prochaine ouverture."
+
+#: application/controllers/EmbedController.php (RASTATIME widget repeats / catch-up links)
+msgid "Listen again"
+msgstr "Réécouter"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Show repeat dates (Next Shows):"
+msgstr "Afficher les dates de rediffusion (Next Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Next Shows also lists the episodes of the shows that repeat this one (Edit Show -> Autoloading -> Repeat of show), marked with the label below.  The limit counts them too.  ?repeats=0 or ?repeats=1 in an embed overrides this."
+msgstr "Next Shows liste aussi les épisodes des émissions qui rediffusent celle-ci (Édition de l'émission -> Autoloading -> Rediffusion de l'émission), avec le libellé ci-dessous.  Ils comptent dans la limite.  ?repeats=0 ou ?repeats=1 dans une intégration prime sur ce réglage."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Repeat label:"
+msgstr "Libellé de rediffusion :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Text next to the date of a repeat.  Blank = \"Repeat\" in the station language."
+msgstr "Texte à côté de la date d'une rediffusion.  Vide = « Rediffusion » dans la langue de la station."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Catch-up page (RASTAREWIND):"
+msgstr "Page de réécoute (RASTAREWIND) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Address of the page of your website that carries the RASTAREWIND player.  Latest Shows then links every episode RASTAREWIND holds in full to that page, and the player opens the episode (same window).  Needs Settings -> Local Machine -> Catch-up Export.  Blank = no links; ?rewind=0 in an embed turns them off."
+msgstr "Adresse de la page de votre site qui contient le lecteur RASTAREWIND.  Latest Shows relie alors chaque épisode que RASTAREWIND possède en entier à cette page, et le lecteur ouvre l'épisode (même fenêtre).  Nécessite Paramètres -> Machine locale -> Export de réécoute.  Vide = aucun lien ; ?rewind=0 dans une intégration les désactive."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Please enter the address of the page, starting with https:// or http://."
+msgstr "Veuillez saisir l'adresse de la page, commençant par https:// ou http://."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Catch-up link text:"
+msgstr "Texte du lien de réécoute :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
+msgid "Text of the link.  Blank = \"Listen again\" in the station language."
+msgstr "Texte du lien.  Vide = « Réécouter » dans la langue de la station."

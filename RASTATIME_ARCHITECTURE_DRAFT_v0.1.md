@@ -1,10 +1,14 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.204
+Draft version: 0.205
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.205 (2026-12-18)** - Next/Latest Shows widgets: Next Shows can list the dates of the shows
+>   that repeat the show ("Repeat of show", setting + `?repeats=`, §23.174); Latest Shows links each
+>   episode RASTAREWIND holds in full to the station's catch-up page, `#e=<episode id>`, same window
+>   (setting + `?rewind=0`, §23.175).
 > - **0.204 (2026-12-18)** - Widgets: `theme=auto` follows the embedding page instead of the visitor's
 >   browser - `widgets.js` measures the background behind each widget and sends `scheme`, the widget
 >   switches `np-theme-auto` to dark/light (§23.173).
@@ -15216,3 +15220,91 @@ container to `oklch(0.25 0.02 260)` via a style sheet -> dark; no colour
 anywhere -> back to `np-theme-auto`; `data-rt-scheme="dark"` -> dark;
 screenshots readable in both.  Manual x4: theming table, `theme`
 parameter, automatic height, troubleshooting.
+
+### 23.174 Next Shows: repeat dates (2026-12-18)
+
+**Why.**  Operator request 2026-12-18: when a show is repeated by other
+shows, the Next Shows widget on its page should list those dates as well,
+switchable.  Go "nur Next": Latest Shows stays without repeats.
+
+**Design.**
+- The link is `cc_show.repeat_of_show_id` ("Repeat of show", §23.65).
+  `EmbedController::_repeatShowIds()` collects the shows that repeat the
+  requested ones with a recursive CTE (`repeat_of_show_id = ANY(:sids)`,
+  depth < 10, so a repeat of a repeat counts too); guarded by
+  `Application_Service_RepeatFillService::columnsReady()`.  Show types
+  play no part - a show only typed as repeat, without "Repeat of show",
+  is not listed.
+- `_fetchShowInstances()` merges those ids into the query (one query,
+  start order, `limit` counts all rows) and marks each row
+  `repeat = true` when its show is not one of the requested ones.  The
+  row id leaves the server only as part of a link (§23.175), never as a
+  field.
+- `_showsListOptions($direction)`: repeats only for `next`, from
+  `?repeats=0|1`, else cc_pref `widget_shows_repeats` (default off);
+  label from cc_pref `widget_shows_repeat_label` (whitespace collapsed,
+  at most 40 characters), empty = `_('Repeat')` in the station language.
+  The refresh URL keeps `repeats`.
+- Rendering: server side in `embed/shows-list.phtml` (rows complete
+  without scripts, §23.106) and in `shows-list-widget.js` for the
+  refresh; `<li class="np-list-row np-list-repeat">` with
+  `<span class="np-list-tag">` between date and time (muted, gives way
+  with an ellipsis before the date does).
+- Settings -> Widgets -> Next/Latest Shows: checkbox **Show repeat dates
+  (Next Shows)** and **Repeat label**, descriptions as help icons.
+
+### 23.175 Latest Shows: catch-up links into RASTAREWIND (2026-12-18)
+
+**Why.**  Operator request 2026-12-18: episodes that can be heard again in
+RASTAREWIND should be linked from the Latest Shows widget to the player
+page of the station website.  Go "selbes Fenster".
+
+**Design.**
+- The player on the station page reads `#e=<episode id>` from the
+  address (also on in-page hash changes); the episode id is
+  `cc_show_instances.id` (RASTAREWIND contract §7).  It has no per-show
+  filter, so the link opens the episode, not a show list.
+- Availability without asking RASTAREWIND:
+  `Application_Model_RewindExport::deliveredRange()` = export enabled and
+  a `delivered_until` in the status (§23.161); from = 00:00 station time
+  minus `window_days` (status, else settings, 1..max) - the window
+  RASTAREWIND keeps; until = `delivered_until`.  An episode gets a link
+  when it starts >= from and ends <= until, i.e. only episodes held in
+  full; the running one never.  `getRewindExportStatus()` now also
+  returns `delivered_until` and `window_days`.
+- Address: cc_pref `widget_shows_rewind_url`, only `http(s)://` and
+  `FILTER_VALIDATE_URL`, `#fragment` removed, at most 300 characters;
+  the station's address lives only in the database, never in the code.
+  Empty = no links.  `?rewind=0` turns them off per embed; Next Shows
+  never links.
+- Link `<a class="np-list-listen" target="_top" href="<page>#e=<id>">`,
+  text from cc_pref `widget_shows_rewind_label`, empty =
+  `_('Listen again')`.  `_top` because the iframe sits inside the player
+  page's own site; with `sandbox` the page must allow
+  `allow-top-navigation-by-user-activation`.  Rows without a link get a
+  hidden placeholder of the same width (`.np-list-listen-none`,
+  `aria-hidden`), so the times stay in one column.  The script accepts
+  only `http(s)://` links from the JSON.
+- Settings -> Widgets -> Next/Latest Shows: **Catch-up page
+  (RASTAREWIND)** (validated, refused with a message) and **Catch-up link
+  text**.
+
+**Rollout (both).**  PHP/JS/CSS live at once; the new texts need the
+Apache restart for the `.mo`.  Nothing changes until the operator switches
+the repeats on and enters the catch-up page.  No migration (cc_pref).
+
+**Risk.**  Low.  Repeats: off by default; the CTE is bounded.  Links: a
+wrong address only produces dead links (the setting is the operator's);
+the range is computed from what RASTATIME delivered, so a link can only
+point to an episode RASTAREWIND has - unless RASTAREWIND removed it early.
+
+**Checks.**  CLI probe `C:/Temp/optd/widget_shows_probe.php` (every write
+rolled back, cc_pref unchanged afterwards): repeat rows only with the
+setting or `?repeats=1`, own label, `?repeats=0` wins, Latest never;
+JSON with `repeat`, no id; delivered range, links only with an address,
+every linked episode in the range, `?rewind=0`, export off -> no range and
+no links, placeholders; URL normalisation (javascript:, ftp:, spaces,
+quotes refused; fragment removed); settings page in German, bad address
+refused, save and reload.  Built-in browser: repeat label on Next Shows;
+the refresh path (`rebuildList`) with patched JSON - links with `_top`,
+a `javascript:` link dropped, placeholders hidden, times aligned.

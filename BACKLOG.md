@@ -10494,8 +10494,13 @@ Befund: Das Wochenprogramm-Widget ist in Brave kaum lesbar (dunkle Schrift), in 
   Rückfall auf den Browser.
 - Empfehlung: A sofort als Überbrückung, B als Lösung.  Vorbedingung B: Go.
 
-## 💡 Next/Latest Shows: Wiederholungstermine anzeigen, abschaltbar (Evaluierung 2026-12-18) - wartet auf Go
+## 🟢 GEBAUT Next Shows: Wiederholungstermine anzeigen, abschaltbar (§23.174, 2026-12-18)
 Operator-Wunsch: Hat eine Sendung Wiederholungen, zeigt das Next/Latest-Shows-Widget auch deren Termine (aktivierbar).
+- **Gebaut 2026-12-18** (Go „beide Widget-Funktionen, nur Next“, §23.174, ARCHITECTURE 0.205): Schalter
+  *Show repeat dates (Next Shows)* (Standard aus) + *Repeat label* unter Widgets → Next/Latest Shows,
+  `?repeats=0|1`; rekursiv über „Repeat of show“; Probe `C:/Temp/optd/widget_shows_probe.php` (Rollback) grün.
+  **Offen:** Apache-Neustart (.mo), Schalter einschalten, Abnahme TEST_PLAN A2.45.  Die 3 Sendungen, die nur
+  per Show-Typ Wiederholung sind, brauchen „Repeat of show“, sonst erscheinen sie nicht.
 - Machbar: Die Verknüpfung gibt es („Repeat of“ in Edit Show → Autoloading, `cc_show.repeat_of_show_id`, §23.65).
   Stand 2026-12-18: 34 Wiederholungs-Sendungen zu 30 Originalen, 24 mit künftigen Terminen.  3 Sendungen sind nur
   per Show-Typ („counts as repeat“) Wiederholung, ohne „Repeat of“ - die kann das Widget keinem Original zuordnen
@@ -10512,9 +10517,14 @@ Operator-Wunsch: Hat eine Sendung Wiederholungen, zeigt das Next/Latest-Shows-Wi
   zusammen (bei 4 also ggf. nur 2 Originaltermine) - in der Hilfe erwähnen.
 - Empfehlung: Go.  Vorbedingung: Go + Wahl Next/Latest.
 
-## 💡 Latest Shows: Link zur Episode im RASTAREWIND-Player (Evaluierung 2026-12-18) - wartet auf Go
+## 🟢 GEBAUT Latest Shows: Link zur Episode im RASTAREWIND-Player (§23.175, 2026-12-18)
 Operator-Wunsch: Sind Episoden einer Sendung in RASTAREWIND abrufbar, verlinkt das Widget sie im Player auf der
 Nachhör-Seite der Website.
+- **Gebaut 2026-12-18** (Go „selbes Fenster“, §23.175, ARCHITECTURE 0.205): *Catch-up page (RASTAREWIND)* +
+  *Catch-up link text* unter Widgets → Next/Latest Shows, Link `<Seite>#e=<id>` mit `target="_top"`, nur
+  Episoden, die RASTAREWIND vollständig hat (Fensterbeginn bis `delivered_until`), `?rewind=0`.  Die Adresse
+  steht nur in cc_pref.  **Offen:** Apache-Neustart (.mo), Nachhör-Seite eintragen, Abnahme TEST_PLAN A2.46.
+  Sendungsfilter (`#s=<show_id>`) bleibt eine Anfrage an RASTAREWIND.
 - Machbar je Episode: Der RASTAREWIND-Player (auch eingebettet per `embed.js`) liest `#e=<Episoden-ID>&t=<Sekunde>`
   aus der Adresse der Seite und wählt die Episode (startet sie, wo der Browser es ohne Klick erlaubt).  Die
   Episoden-ID ist unsere `cc_show_instances.id` (Vertrag Abschnitt 7) → RASTATIME baut den Link selbst:

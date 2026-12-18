@@ -278,6 +278,60 @@ passé (l'émission a effectivement commencé), un rafraîchissement
 anticipé se déclenche en ~1 s pour que la ligne disparaisse
 sans attendre la TTL du cache.
 
+### Dates de rediffusion (Next Shows, depuis le 2026-12-18)
+
+Si d'autres émissions rediffusent celle-ci (Édition de l'émission →
+Autoloading → **Rediffusion de l'émission**, voir
+[Calendrier](./CALENDAR.md#rediffusion-dune-autre-émission-depuis-le-2026-10-18)),
+Next Shows peut aussi lister leurs dates, classées par heure de début
+et marquées d'un petit libellé entre la date et l'heure :
+
+```
+Morning Show
+mar. 21 mai                                 06:00 - 08:00
+mar. 21 mai         Rediffusion             20:00 - 22:00
+mer. 22 mai                                 06:00 - 08:00
+```
+
+- À activer sous Paramètres → Widgets → Next/Latest Shows →
+  **Afficher les dates de rediffusion (Next Shows)** (désactivé par
+  défaut), ou par intégration avec `?repeats=1` (`?repeats=0` le
+  désactive pour une intégration).
+- **Libellé de rediffusion** : le texte du libellé, 40 caractères au
+  plus.  Vide = « Rediffusion » dans la langue de la station.
+- La rediffusion d'une rediffusion compte aussi.  La `limit` compte
+  aussi les dates de rediffusion.
+- Latest Shows ne liste jamais de rediffusions.
+
+### Liens de réécoute (Latest Shows, depuis le 2026-12-18)
+
+Si votre station envoie ses enregistrements au lecteur de réécoute
+RASTAREWIND (Paramètres → Machine locale → **Export de réécoute**,
+voir [Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06)),
+Latest Shows peut relier chaque épisode passé à ce lecteur :
+
+```
+Morning Show
+lun. 20 mai             06:00 - 08:00   ▶ Réécouter
+dim. 19 mai             06:00 - 08:00   ▶ Réécouter
+sam. 18 mai             06:00 - 08:00
+```
+
+- Sous Paramètres → Widgets → Next/Latest Shows, saisissez dans
+  **Page de réécoute (RASTAREWIND)** l'adresse de la page de votre
+  site qui contient le lecteur RASTAREWIND.  Vide = aucun lien.
+- Seuls les épisodes que RASTAREWIND possède en entier reçoivent un
+  lien : du début de sa fenêtre (00:00 heure de la station, le nombre
+  de jours réglé pour l'export) jusqu'à la dernière heure livrée.  Les
+  épisodes plus anciens et celui en cours n'en reçoivent pas.
+- Le lien ouvre la page dans la **même fenêtre** (toute la page, pas
+  seulement l'iframe) avec `#e=<épisode>` ; le lecteur démarre cet
+  épisode.  Un iframe avec `sandbox` doit autoriser
+  `allow-top-navigation-by-user-activation`.
+- **Texte du lien de réécoute** : 40 caractères au plus.  Vide =
+  « Réécouter » dans la langue de la station.
+- `?rewind=0` désactive les liens pour une intégration.
+
 ### Paramètres URL
 
 | Paramètre | Valeurs | Défaut | Effet |
@@ -294,6 +348,8 @@ sans attendre la TTL du cache.
 | `font` | `system`, `archivo`, `arial`, `verdana`, `georgia`, `serif`, `mono` | réglage **Police** (`system`) | Police de tout le widget.  `archivo` est servie par RASTATIME lui-même (aucun CDN de polices), les autres existent sur pratiquement tous les appareils.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `color` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur du texte** (vide = couleurs du thème) | Couleur du texte de tout le widget, remplace les couleurs du thème ; le texte d'état vide l'utilise à 70 %.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `bgcolor` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur d'arrière-plan** (vide = transparent) | Fond de tout l'iframe ; sans couleur, la page qui intègre transparaît.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
+| `repeats` | `0`, `1` | réglage **Afficher les dates de rediffusion (Next Shows)** (désactivé) | Next Shows uniquement : `1` liste aussi les dates des émissions qui rediffusent celle-ci, avec le libellé de rediffusion ; `0` non.  Sans paramètre, le réglage s'applique (depuis le 2026-12-18). |
+| `rewind` | `0`, `1` | `1` | Latest Shows uniquement : `0` désactive les liens de réécoute pour cette intégration.  `1` ne les active pas sans **Page de réécoute** sous Widgets → Next/Latest Shows (depuis le 2026-12-18). |
 | `timezone` | tout fuseau standard | défaut station | Toutes les heures rendues dans cette zone. |
 
 > **Conseil.** Choisissez l'émission depuis le menu déroulant
