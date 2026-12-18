@@ -10432,7 +10432,7 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
   Meldung ablehnen; optional eine verkleinerte Kopie (z. B. 192 kbps: 703 MB → ~420 MB) hochladen.
 - Vorbedingung: die tatsächliche Grenze von CBA erfragen; dann Evaluierung + Go.
 - **Operator-Wahl 2026-12-17:** erneuter Upload mit einer um zwei Stufen geringeren Bitrate (320 → 192,
-  192 → 128, 128 → 64 kbps).  Der Operator fragt die Grenze bei CBA nach.
+  192 → 128, 128 → 64 kbps).  Der Operator fragt die Grenze bei CBA nach (Anfrage gesendet 2026-12-18).
 - Eigener Test (vorgeschlagen: 500, 600 … 1000 MB) nur mit ausdrücklicher Freigabe: jeder angenommene Upload
   legt einen Beitrag auf cba.media an, den die API weder ändern noch löschen kann (von Hand löschen), und
   schickt zusammen ~4,5 GB über die Sendeleitung.  Schonender: eine Kopfzeilen-Probe ohne Anmeldung (nur
@@ -10450,7 +10450,7 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
 ## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172)
 **Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, 1b45d5d2, ARCHITECTURE 0.203):
 Settings → General → Styling, 85/100/115/130 %, eigene CSS-Variable `--rt-slot-font-size`.  Probe bestanden.
-**Offen:** Apache-Neustart (.mo), Abnahme TEST_PLAN A2.43.
+**Offen:** Abnahme TEST_PLAN A2.43 (Apache-Neustart erledigt 2026-12-18).
 
 Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im Kalender ändern können.
 - Machbar ohne Eingriff in FullCalendar: FC6 setzt Zeit und Titel aller Slots (Tag/Woche und Monat) über die
