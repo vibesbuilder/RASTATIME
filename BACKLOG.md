@@ -10447,10 +10447,10 @@ Request (ZIP mit Audio + Bild im Multipart), die Audiogrenze liegt also knapp da
   4xx → „failed“ mit der CBA-Meldung, 5xx → „unclear“.  Die Zeile „Reaktion heute … nginx früh ab (413)“ oben
   gilt damit erst ab 6 GiB (≈ 44 h bei 320 kbps).
 
-## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172)
+## 🟢 Kalender: Schriftgröße der Show-Slots einstellbar (Evaluierung 2026-12-17) - GEBAUT 2026-12-17 (§23.172), abgenommen 2026-12-18
 **Gebaut 2026-12-17** (Go „stationsweite Schriftgröße der Show-Slots“, §23.172, 1b45d5d2, ARCHITECTURE 0.203):
 Settings → General → Styling, 85/100/115/130 %, eigene CSS-Variable `--rt-slot-font-size`.  Probe bestanden.
-**Offen:** Abnahme TEST_PLAN A2.43 (Apache-Neustart erledigt 2026-12-18).
+**Abgenommen 2026-12-18** (A2.43): Operator stellte 100 % ein, „Sieht gut aus.“
 
 Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im Kalender ändern können.
 - Machbar ohne Eingriff in FullCalendar: FC6 setzt Zeit und Titel aller Slots (Tag/Woche und Monat) über die
@@ -10464,3 +10464,67 @@ Operator-Wunsch: unter Settings → General die Schriftgröße der Show-Slots im
 - Risiko gering: Standard unverändert; größere Schrift wird in sehr kurzen Slots stärker abgeschnitten (die
   Zeilenhöhe folgt dem Slot-Intervall, nicht der Schrift).
 - Vorbedingung: Go.
+
+## 💡 Widgets: „auto“ folgt der Website statt dem Browser (Befund 2026-12-18, Brave) - Optionen, wartet auf Wahl
+Befund: Das Wochenprogramm-Widget ist in Brave kaum lesbar (dunkle Schrift), in Chrome und Firefox richtig.
+- Ursache: Die Website bindet `/embed/weekly-program` ohne `theme` ein, also `auto`.  `auto` folgt der Hell/Dunkel-
+  Einstellung des **Browsers** (`prefers-color-scheme`): hell → Schrift #1a1a1a, dunkel → #f0f0f0, Hintergrund
+  durchsichtig.  Die Website ist standardmäßig dunkel und hat einen eigenen Hell/Dunkel-Umschalter für die Besucher.
+  Meldet ein Browser „hell“ (Brave hat eine eigene Einstellung, Windows auf dem Studio-PC steht auf hell), steht
+  dunkle Schrift auf dunkler Seite.  Betrifft jeden Besucher mit heller Einstellung, nicht nur Brave; umgekehrt
+  stünde helle Schrift auf der hellen Website-Variante.
+- Nebenbefund: Widgets → Weekly Schedule zeigt die Vorschau mit `theme=dark` auf dunklem Grund, der Einbettungs-Code
+  darunter hat aber kein `theme` (= `auto`).  Die Vorschau zeigt also nicht, was der Code tut.
+- Option A (sofort, ohne Code): auf der Website `?theme=dark` an die iframe-Adresse hängen.  Richtig im dunklen
+  Standard, falsch, wenn ein Besucher die Website auf hell stellt (helle Schrift auf hell).  Mit `&bgcolor=%23…`
+  bekäme das Widget zusätzlich einen eigenen dunklen Grund und wäre überall lesbar (wirkt als dunkle Karte).
+- Option B (RASTATIME): `auto` folgt der **Website**.  `widgets.js` (lädt die Website schon für die Höhe) misst die
+  wirksame Hintergrundfarbe hinter jedem iframe (erste nicht durchsichtige Farbe von iframe nach oben, Helligkeit)
+  und meldet `dark`/`light` per postMessage; `autoheight.js` (in allen neun Widgets) setzt die Klasse.  Ein
+  MutationObserver auf `html`/`body` (class, style, data-*) folgt dem Umschalter der Website sofort, wie es der
+  RASTAREWIND-Player mit `data-scheme` tut.  Ohne `widgets.js` oder ohne erkennbare Farbe bleibt es beim Browser
+  (wie heute).  Die Einstellungsseiten-Vorschau (dunkler Grund #222, lädt `widgets.js`) zeigt dann, was der Code
+  tut.  ~3 h (widgets.js, autoheight.js, CSS der Widgets mit eigenem Farbschema: now-playing-widget.css, Player,
+  Song Request), Handbuch ×4.  Risiko gering: Website ohne Skript ändert sich nicht; Hintergrundbild ohne Farbe →
+  Rückfall auf den Browser.
+- Empfehlung: A sofort als Überbrückung, B als Lösung.  Vorbedingung B: Go.
+
+## 💡 Next/Latest Shows: Wiederholungstermine anzeigen, abschaltbar (Evaluierung 2026-12-18) - wartet auf Go
+Operator-Wunsch: Hat eine Sendung Wiederholungen, zeigt das Next/Latest-Shows-Widget auch deren Termine (aktivierbar).
+- Machbar: Die Verknüpfung gibt es („Repeat of“ in Edit Show → Autoloading, `cc_show.repeat_of_show_id`, §23.65).
+  Stand 2026-12-18: 34 Wiederholungs-Sendungen zu 30 Originalen, 24 mit künftigen Terminen.  3 Sendungen sind nur
+  per Show-Typ („counts as repeat“) Wiederholung, ohne „Repeat of“ - die kann das Widget keinem Original zuordnen
+  (dort „Repeat of“ setzen).  Alte Rebroadcast-Instanzen: 0.  Gleichnamige Sendungen fasst `?show=Name` schon heute
+  zusammen.
+- Umfang: `_fetchShowInstances` nimmt die Sendungen mit `repeat_of_show_id` = Original dazu (Ketten B→A, C→B
+  rekursiv; Kreise verbietet schon das Formular), jede Zeile trägt `repeat`; Template + JS zeigen ein Kennzeichen
+  (Text einstellbar, Standard „Repeat“, übersetzt).  Schalter unter Widgets → Next/Latest Shows (Standard aus)
+  und `?repeats=0|1` je iframe.  Keine Migration (cc_pref).  ~5 Dateien, ~150 Zeilen, Texte de/fr/es,
+  Handbuch ×4; ~3 h.
+- Offen zur Wahl: nur „Next“ (Empfehlung: vergangene Wiederholungstermine sind derselbe Inhalt noch einmal,
+  mit Nachhör-Link doppelt) oder auch „Latest“.
+- Risiko gering: Standard aus, bestehende Einbettungen unverändert.  `limit` zählt Original + Wiederholung
+  zusammen (bei 4 also ggf. nur 2 Originaltermine) - in der Hilfe erwähnen.
+- Empfehlung: Go.  Vorbedingung: Go + Wahl Next/Latest.
+
+## 💡 Latest Shows: Link zur Episode im RASTAREWIND-Player (Evaluierung 2026-12-18) - wartet auf Go
+Operator-Wunsch: Sind Episoden einer Sendung in RASTAREWIND abrufbar, verlinkt das Widget sie im Player auf der
+Nachhör-Seite der Website.
+- Machbar je Episode: Der RASTAREWIND-Player (auch eingebettet per `embed.js`) liest `#e=<Episoden-ID>&t=<Sekunde>`
+  aus der Adresse der Seite und wählt die Episode (startet sie, wo der Browser es ohne Klick erlaubt).  Die
+  Episoden-ID ist unsere `cc_show_instances.id` (Vertrag Abschnitt 7) → RASTATIME baut den Link selbst:
+  `<Nachhör-Seite>#e=<id>`.
+- Nicht machbar ohne RASTAREWIND: eine Ansicht „alle Episoden dieser Sendung“ - der Player kennt keinen
+  Sendungsfilter.  Bräuchte z. B. `#s=<show_id>` im Player (Vertragsrevision h, Sache von RASTAREWIND).
+- Abrufbar = Export aktiv, Episode beginnt im Fenster (heute + N Tage, `rewind_export_window_days`) und endet vor
+  `delivered_until` (`rewind_export_state`).  Der JSON-Abruf des Widgets liefert die Links mit, so verschwindet
+  ein Link, wenn die Episode aus dem Fenster fällt.
+- Umfang: Instanz-ID mitladen, Prüfung je Zeile, Link (Text einstellbar, Standard „Listen again“, übersetzt) in
+  Template + JS.  Neue Einstellung „Nachhör-Seite (URL)“ unter Widgets → Next/Latest Shows, Prüfung http/https;
+  die Adresse gehört nicht in den Code.  `?rewind=0|1` je iframe.  ~6 Dateien, ~150 Zeilen, Texte de/fr/es,
+  Handbuch ×4; ~3-4 h, zusammen mit den Wiederholungsterminen ~6 h (dieselben Dateien).
+- Offen zur Wahl: Link öffnet im selben Fenster (`_top`, gleiche Website, Empfehlung) oder in neuem Tab.
+- Risiko gering: hält RASTAREWIND kürzer vor als unser Fenster (Vertrag: mindestens so lang), zeigt der Player
+  „nicht mehr verfügbar“.  Öffentlich wird nur die Episoden-ID, die in RASTAREWIND-Links ohnehin steht.
+- Empfehlung: Go für Episoden-Links; Sendungsfilter als Anfrage an RASTAREWIND.  Vorbedingung: Go + Adresse der
+  Nachhör-Seite.
