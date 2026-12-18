@@ -938,7 +938,10 @@ class EmbedController extends Zend_Controller_Action
             // within one cache TTL without a manual iframe reload.
             'labels'    => [
                 'noNextShows'   => Application_Model_Preference::GetWidgetNoNextShows(),
-                'noLatestShows' => Application_Model_Preference::GetWidgetNoLatestShows(),
+                // RASTATIME 2026-12-18 (§23.176) - its own text in "only playable" mode
+                'noLatestShows' => $direction === 'latest'
+                    ? $options['empty_label']
+                    : Application_Model_Preference::GetWidgetNoLatestShows(),
                 // RASTATIME 2026-12-18 - §23.174 / §23.175
                 'repeat'        => $options['repeat_label'],
                 'listen'        => $options['listen_label'],
@@ -1045,9 +1048,9 @@ class EmbedController extends Zend_Controller_Action
         // widget with no future instances reads "No upcoming shows"
         // (or the operator's override) while the same template
         // wired as "latest shows" reads "No past shows".
-        $this->view->emptyLabel = ($direction === 'latest')
-            ? Application_Model_Preference::GetWidgetNoLatestShows()
-            : Application_Model_Preference::GetWidgetNoNextShows();
+        // RASTATIME 2026-12-18 (§23.176) - Latest Shows in "only playable"
+        // mode has its own text (_showsListOptions)
+        $this->view->emptyLabel = $options['empty_label'];
 
         $this->view->widgetCss = Assets::url('css/embed/now-playing-widget.css');
         $this->view->widgetJs  = Assets::url('js/airtime/embed/shows-list-widget.js');
@@ -1081,7 +1084,7 @@ class EmbedController extends Zend_Controller_Action
         // RASTATIME 2026-12-18 - the refresh keeps ?repeats= / ?rewind=
         foreach (['repeats', 'rewind'] as $flag) {
             $raw = $request->getParam($flag);
-            if ($raw === '0' || $raw === '1') {
+            if ($raw === '0' || $raw === '1' || ($flag === 'rewind' && $raw === 'only')) {
                 $params[$flag] = $raw;
             }
         }
@@ -1239,15 +1242,27 @@ class EmbedController extends Zend_Controller_Action
             ? array_values(array_unique(array_merge($intIds, $this->_repeatShowIds($intIds))))
             : $intIds;
         $pgArray = '{' . implode(',', $allIds) . '}';
+        $bind = [
+            ':sids' => $pgArray,
+            ':lim'  => (int) $limit,
+        ];
 
         if ($direction === 'latest') {
+            // RASTATIME 2026-12-18 (§23.176) - only the episodes RASTAREWIND
+            // holds in full, so `limit` counts only those
+            $onlyHeld = '';
+            if (!empty($options['rewind_only']) && !empty($options['range'])) {
+                $onlyHeld = ' AND si.starts >= :held_from AND si.ends <= :held_until';
+                $bind[':held_from'] = $options['range']['from']->format('Y-m-d H:i:s');
+                $bind[':held_until'] = $options['range']['until']->format('Y-m-d H:i:s');
+            }
             $sql = "SELECT si.id, si.show_id,
                            si.starts AS starts_utc,
                            si.ends   AS ends_utc
                     FROM cc_show_instances si
                     WHERE si.show_id = ANY(:sids)
                       AND si.starts < NOW() AT TIME ZONE 'UTC'
-                      AND si.modified_instance != TRUE
+                      AND si.modified_instance != TRUE" . $onlyHeld . "
                     ORDER BY si.starts DESC
                     LIMIT :lim";
         } else {
@@ -1263,10 +1278,7 @@ class EmbedController extends Zend_Controller_Action
         }
         $rows = Application_Common_Database::prepareAndExecute(
             $sql,
-            [
-                ':sids' => $pgArray,
-                ':lim'  => (int) $limit,
-            ],
+            $bind,
             'all'
         );
         // RASTATIME 2026-12-18 (§23.175) - catch-up link for every episode
@@ -1304,7 +1316,9 @@ class EmbedController extends Zend_Controller_Action
      * their rows: the repeat dates (Next only, setting "Show repeat dates" or
      * ?repeats=0|1, §23.174) and the catch-up links into the RASTAREWIND
      * player (Latest only, setting "Catch-up page", ?rewind=0 turns them off,
-     * §23.175), plus the two row labels in the station language.
+     * §23.175), the "only playable" mode of Latest Shows (setting or
+     * ?rewind=only, §23.176), the two row labels and the empty text in the
+     * station language.
      */
     private function _showsListOptions($direction)
     {
@@ -1312,20 +1326,48 @@ class EmbedController extends Zend_Controller_Action
             && $this->_flagParam('repeats', Application_Model_Preference::GetWidgetShowsRepeats());
         $rewindUrl = '';
         $range = null;
-        if ($direction === 'latest' && $this->_flagParam('rewind', true)) {
+        $rewindOnly = false;
+        $mode = $this->_rewindMode();
+        if ($direction === 'latest' && $mode !== '0') {
             $rewindUrl = Application_Model_Preference::GetWidgetShowsRewindUrl();
             $range = $rewindUrl !== '' ? Application_Model_RewindExport::deliveredRange() : null;
+            // RASTATIME 2026-12-18 (§23.176) - only the episodes RASTAREWIND
+            // holds; without a catch-up page or a current delivery report
+            // (export off, outage, backfill) the normal list
+            $wanted = $mode === 'only'
+                || ($mode === '' && Application_Model_Preference::GetWidgetShowsRewindOnly());
+            $rewindOnly = $wanted && $range !== null && !empty($range['current']);
         }
         $repeatLabel = Application_Model_Preference::GetWidgetShowsRepeatLabel();
         $listenLabel = Application_Model_Preference::GetWidgetShowsRewindLabel();
+        $noRewindLabel = Application_Model_Preference::GetWidgetShowsNoRewindLabel();
 
         return [
             'repeats'      => $repeats,
             'rewind_url'   => $range ? $rewindUrl : '',
             'range'        => $range,
+            'rewind_only'  => $rewindOnly,
             'repeat_label' => $repeatLabel !== '' ? $repeatLabel : _('Repeat'),
             'listen_label' => $listenLabel !== '' ? $listenLabel : _('Listen again'),
+            // the empty text of the list: in "only playable" mode its own
+            'empty_label'  => $direction === 'next'
+                ? Application_Model_Preference::GetWidgetNoNextShows()
+                : ($rewindOnly
+                    ? ($noRewindLabel !== '' ? $noRewindLabel : _('Nothing to listen again right now'))
+                    : Application_Model_Preference::GetWidgetNoLatestShows()),
         ];
+    }
+
+    /**
+     * RASTATIME 2026-12-18 - ?rewind= of Latest Shows: '0' no catch-up
+     * links, '1' links for the whole list, 'only' only the episodes
+     * RASTAREWIND holds (§23.176), '' (absent or anything else) the settings.
+     */
+    private function _rewindMode()
+    {
+        $raw = $this->getRequest()->getParam('rewind');
+
+        return in_array($raw, ['0', '1', 'only'], true) ? $raw : '';
     }
 
     /** ?name=0|1 when given, else $default */

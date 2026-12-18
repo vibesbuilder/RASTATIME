@@ -30,9 +30,15 @@ class Application_Model_RewindExport
      * ends at or before `delivered_until` (section 7, the worker's report).
      * null while the export is off or has not delivered anything.
      *
+     * `current` (§23.176): `delivered_until` is at most
+     * RANGE_CURRENT_SECONDS behind now.  It lags about an hour in normal
+     * running (a 60-minute part is sent after it ended); much more means an
+     * outage or a backfill after the window was raised - the worker then
+     * reports the start of the oldest hour still due.
+     *
      * @param ?DateTime $now for tests; default the current time
      *
-     * @return ?array{from: DateTime, until: DateTime} both in UTC
+     * @return ?array{from: DateTime, until: DateTime, current: bool} both in UTC
      */
     public static function deliveredRange(?DateTime $now = null): ?array
     {
@@ -56,14 +62,19 @@ class Application_Model_RewindExport
         // else the setting
         $days = $status['window_days'] ?? $settings['window_days'];
         $days = max(1, min(Application_Model_Preference::REWIND_WINDOW_MAX, (int) $days));
-        $from = $now ? clone $now : new DateTime('now', $utc);
+        $now = $now ? clone $now : new DateTime('now', $utc);
+        $from = clone $now;
         $from->setTimezone($zone);
         $from->setTime(0, 0, 0);
         $from->modify('-' . $days . ' days');
         $from->setTimezone($utc);
+        $current = $until->getTimestamp() >= $now->getTimestamp() - self::RANGE_CURRENT_SECONDS;
 
-        return ['from' => $from, 'until' => $until];
+        return ['from' => $from, 'until' => $until, 'current' => $current];
     }
+
+    /** how far `delivered_until` may lag behind now and still count as current */
+    public const RANGE_CURRENT_SECONDS = 7200;
 
     /** <config dir>/rewind - the folder of rastatime.conf, as the worker sees it */
     public static function keyDir(): string

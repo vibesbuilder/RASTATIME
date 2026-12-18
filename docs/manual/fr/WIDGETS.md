@@ -331,6 +331,22 @@ sam. 18 mai             06:00 - 08:00
 - **Texte du lien de réécoute** : 40 caractères au plus.  Vide =
   « Réécouter » dans la langue de la station.
 - `?rewind=0` désactive les liens pour une intégration.
+- **Seulement les épisodes disponibles dans RASTAREWIND (Latest
+  Shows)** (désactivé par défaut, par intégration `?rewind=only`) :
+  Latest Shows ne liste que les épisodes passés que RASTAREWIND
+  possède, chacun avec son lien ; la `limit` ne compte que ceux-ci.
+  Quand il n'en reste aucun, le widget affiche **Texte quand rien n'est
+  à réécouter** (vide = « Rien à réécouter pour le moment » dans la
+  langue de la station).  Avec une fenêtre de 7 jours, une émission
+  hebdomadaire affiche dans ce mode environ un ou deux épisodes.
+- Tant que RASTATIME ne sait pas ce que possède RASTAREWIND - pas de
+  page de réécoute, l'export désactivé ou son dernier état datant de
+  plus de deux heures (une panne, ou le rattrapage après
+  l'agrandissement de la fenêtre) -, le widget affiche la liste
+  normale.  Il ne devient donc jamais vide à cause de l'export.
+- Un épisode qui vient de se terminer n'apparaît dans ce mode qu'une
+  fois sa dernière heure livrée à RASTAREWIND (avec des parties de 60
+  minutes, jusqu'à environ une heure plus tard).
 
 ### Paramètres URL
 
@@ -349,7 +365,7 @@ sam. 18 mai             06:00 - 08:00
 | `color` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur du texte** (vide = couleurs du thème) | Couleur du texte de tout le widget, remplace les couleurs du thème ; le texte d'état vide l'utilise à 70 %.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `bgcolor` | hex `rrggbb` (avec ou sans `#`, `#` en `%23`) | réglage **Couleur d'arrière-plan** (vide = transparent) | Fond de tout l'iframe ; sans couleur, la page qui intègre transparaît.  Sans paramètre, le réglage s'applique (depuis le 2026-11-10). |
 | `repeats` | `0`, `1` | réglage **Afficher les dates de rediffusion (Next Shows)** (désactivé) | Next Shows uniquement : `1` liste aussi les dates des émissions qui rediffusent celle-ci, avec le libellé de rediffusion ; `0` non.  Sans paramètre, le réglage s'applique (depuis le 2026-12-18). |
-| `rewind` | `0`, `1` | `1` | Latest Shows uniquement : `0` désactive les liens de réécoute pour cette intégration.  `1` ne les active pas sans **Page de réécoute** sous Widgets → Next/Latest Shows (depuis le 2026-12-18). |
+| `rewind` | `0`, `1`, `only` | réglage **Seulement les épisodes disponibles dans RASTAREWIND** (désactivé = `1`) | Latest Shows uniquement : `0` désactive les liens de réécoute pour cette intégration, `1` relie toute la liste, `only` ne liste que les épisodes que RASTAREWIND possède (depuis le 2026-12-18).  Sans **Page de réécoute** sous Widgets → Next/Latest Shows, il n'y a pas de liens et `only` affiche la liste normale. |
 | `timezone` | tout fuseau standard | défaut station | Toutes les heures rendues dans cette zone. |
 
 > **Conseil.** Choisissez l'émission depuis le menu déroulant

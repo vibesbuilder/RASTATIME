@@ -317,6 +317,21 @@ Sat 18 May              06:00 - 08:00
 - **Catch-up link text**: at most 40 characters.  Empty = "Listen
   again" in the station language.
 - `?rewind=0` turns the links off for one embed.
+- **Only episodes playable in RASTAREWIND (Latest Shows)** (off by
+  default, per embed `?rewind=only`): Latest Shows lists only the
+  past episodes RASTAREWIND holds, each with its link; `limit` counts
+  only those.  When none is left, the widget shows **Text when nothing
+  can be heard again** (empty = "Nothing to listen again right now" in
+  the station language).  With this mode, a weekly show shows about
+  one or two episodes with a window of 7 days.
+- While RASTATIME does not know what RASTAREWIND holds - no catch-up
+  page, the export switched off, or its last report more than two
+  hours old (an outage, or the backfill after the window was raised) -
+  the widget shows the normal list, so it never turns empty because of
+  the export.
+- A newly ended episode appears in this mode only once its last hour
+  is delivered to RASTAREWIND (with parts of 60 minutes up to about an
+  hour later).
 
 ### URL parameters
 
@@ -335,7 +350,7 @@ Sat 18 May              06:00 - 08:00
 | `color` | hex `rrggbb` (with or without `#`, `#` as `%23`) | setting **Text color** (empty = theme colours) | Text colour of the whole widget, overrides the theme colours; the empty-state text uses it at 70 %.  Without the parameter the setting applies (since 2026-11-10). |
 | `bgcolor` | hex `rrggbb` (with or without `#`, `#` as `%23`) | setting **Background color** (empty = transparent) | Background of the whole iframe; without a colour the embedding page shows through.  Without the parameter the setting applies (since 2026-11-10). |
 | `repeats` | `0`, `1` | setting **Show repeat dates (Next Shows)** (off) | Next Shows only: `1` also lists the dates of the shows that repeat this one, marked with the repeat label; `0` does not.  Without the parameter the setting applies (since 2026-12-18). |
-| `rewind` | `0`, `1` | `1` | Latest Shows only: `0` turns the catch-up links off for this embed.  `1` cannot switch them on without a **Catch-up page** under Widgets → Next/Latest Shows (since 2026-12-18). |
+| `rewind` | `0`, `1`, `only` | setting **Only episodes playable in RASTAREWIND** (off = `1`) | Latest Shows only: `0` turns the catch-up links off for this embed, `1` links the whole list, `only` lists only the episodes RASTAREWIND holds (since 2026-12-18).  Without a **Catch-up page** under Widgets → Next/Latest Shows there are no links, and `only` shows the normal list. |
 | `timezone` | any standard timezone | station default | All times rendered in this zone. |
 
 > **Tip.** Pick the show from the dropdown in the Settings page

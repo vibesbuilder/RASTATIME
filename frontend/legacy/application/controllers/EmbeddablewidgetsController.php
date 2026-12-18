@@ -277,6 +277,13 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
             Application_Model_Preference::SetWidgetShowsRewindLabel(
                 $form->getValue('widget_shows_rewind_label')
             );
+            // RASTATIME 2026-12-18 - only playable episodes (§23.176)
+            Application_Model_Preference::SetWidgetShowsRewindOnly(
+                (bool) $form->getValue('widget_shows_rewind_only')
+            );
+            Application_Model_Preference::SetWidgetShowsNoRewindLabel(
+                $form->getValue('widget_shows_no_rewind_label')
+            );
             // show what was stored (the address without its #fragment)
             $form->getElement('widget_shows_rewind_url')->setValue(
                 Application_Model_Preference::GetWidgetShowsRewindUrl()
@@ -297,6 +304,8 @@ class EmbeddableWidgetsController extends Zend_Controller_Action
                 'widget_shows_repeat_label' => Application_Model_Preference::GetWidgetShowsRepeatLabel(),
                 'widget_shows_rewind_url'   => Application_Model_Preference::GetWidgetShowsRewindUrl(),
                 'widget_shows_rewind_label' => Application_Model_Preference::GetWidgetShowsRewindLabel(),
+                'widget_shows_rewind_only'  => Application_Model_Preference::GetWidgetShowsRewindOnly() ? 1 : 0,
+                'widget_shows_no_rewind_label' => Application_Model_Preference::GetWidgetShowsNoRewindLabel(),
             ]);
         }
 

@@ -801,11 +801,11 @@ class Application_Model_Preference
     {
         self::setValue('widget_shows_repeats', $v ? '1' : '0');
     }
-    public static function NormalizeWidgetShowsLabel($v)
+    public static function NormalizeWidgetShowsLabel($v, $max = self::WIDGET_SHOWS_LABEL_MAX)
     {
         $v = trim(preg_replace('/\s+/u', ' ', (string) $v) ?? '');
 
-        return mb_substr($v, 0, self::WIDGET_SHOWS_LABEL_MAX, 'UTF-8');
+        return mb_substr($v, 0, (int) $max, 'UTF-8');
     }
     public static function GetWidgetShowsRepeatLabel()
     {
@@ -853,6 +853,27 @@ class Application_Model_Preference
     public static function SetWidgetShowsRewindLabel($v)
     {
         self::setValue('widget_shows_rewind_label', self::NormalizeWidgetShowsLabel($v));
+    }
+
+    // RASTATIME 2026-12-18 (§23.176) - Latest Shows lists only the episodes
+    // RASTAREWIND holds (default off; ?rewind=only|1|0 per embed) and its
+    // empty text in that mode ('' = the translated default).
+    public const WIDGET_SHOWS_EMPTY_MAX = 80;
+    public static function GetWidgetShowsRewindOnly()
+    {
+        return self::getValue('widget_shows_rewind_only') === '1';
+    }
+    public static function SetWidgetShowsRewindOnly($on)
+    {
+        self::setValue('widget_shows_rewind_only', $on ? '1' : '0');
+    }
+    public static function GetWidgetShowsNoRewindLabel()
+    {
+        return self::NormalizeWidgetShowsLabel(self::getValue('widget_shows_no_rewind_label'), self::WIDGET_SHOWS_EMPTY_MAX);
+    }
+    public static function SetWidgetShowsNoRewindLabel($v)
+    {
+        self::setValue('widget_shows_no_rewind_label', self::NormalizeWidgetShowsLabel($v, self::WIDGET_SHOWS_EMPTY_MAX));
     }
 
     // RASTATIME 2026-05-22 — On-Air-Today widget empty-state label.

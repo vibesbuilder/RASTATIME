@@ -10547,7 +10547,12 @@ Nachhör-Seite der Website.
 - Empfehlung: Go für Episoden-Links; Sendungsfilter als Anfrage an RASTAREWIND.  Vorbedingung: Go + Adresse der
   Nachhör-Seite.
 
-## 💡 Latest Shows: nur Episoden, die in RASTAREWIND abspielbar sind (Evaluierung 2026-12-18) - wartet auf Go
+## 🟢 GEBAUT Latest Shows: nur Episoden, die in RASTAREWIND abspielbar sind (§23.176, 2026-12-18)
+- **Gebaut 2026-12-18** (Go „mit normaler Liste als Rückfall“, §23.176, ARCHITECTURE 0.206): Checkbox *Only
+  episodes playable in RASTAREWIND (Latest Shows)* + *Text when nothing can be heard again*, `?rewind=only|1|0`.
+  Rückfall auf die normale Liste auch, wenn die Meldung des Exports älter als 2 h ist (Störung oder Nachliefern
+  nach Vergrößern des Fensters - `delivered_until` springt dann auf die älteste offene Stunde zurück).  Probe
+  grün (72 Prüfungen).  **Offen:** Apache-Neustart (.mo), Schalter oder `?rewind=only` setzen, Abnahme A2.47.
 Operator-Wunsch: zusätzlich aktivierbar, dass Latest Shows nur vergangene Termine zeigt, die in RASTAREWIND noch
 abspielbar sind.
 - Machbar: dieselbe Prüfung wie beim Nachhör-Link (§23.175, `RewindExport::deliveredRange()`: Beginn ≥ 00:00
@@ -10565,3 +10570,21 @@ abspielbar sind.
 - Risiko gering: Standard aus.  Eine gerade beendete Sendung erscheint erst, wenn ihre letzte Stunde geliefert ist
   (bis ~1 h später, bei 15-min-Teilung ~15 min); im normalen Modus sofort, ohne Link.
 - Empfehlung: Go.  Vorbedingung: Go + Wahl Rückfall.
+
+## 💡 Nachhör-Fenster 28 statt 7 Tage (Frage 2026-12-18)
+Operator-Frage: Was passiert, wenn RASTAREWIND die letzten 28 Tage abspielbar hält?
+- RASTATIME: Settings → Local Machine → Catch-up Export → *Window (days)* erlaubt 1-60.  Vorbedingung:
+  24/7-Aufnahme *Delete after (days)* von heute 10 auf mindestens 29, sonst fehlen nach einer Störung Stunden
+  (die Seite zeigt den Hinweis).  Platz auf dem Studio-PC bei 192 kbps: etwa 2,07 GB je Tag → ~60 GB statt ~21 GB.
+- RASTAREWIND: muss mindestens 28 Tage aufheben (Vertrag: mindestens so lange wie unser Fenster) - ~60 GB statt
+  ~17 GB; das entscheidet der RASTAREWIND-Betreiber.  Hebt RASTAREWIND kürzer auf, zeigen ältere Links „nicht
+  mehr verfügbar“.  Der Datenauszug wächst mit (Episoden im Fenster heute 206, bei 28 Tagen ~780).
+- Beim Umstellen: Nachliefern nur, was der 24/7-Ordner noch hat (bei 10 Tagen Aufbewahrung 3 Tage ≈ 6 GB, beim
+  Upload-Limit 5000 kbit/s ≈ 3 h); der Rest füllt sich in drei Wochen von selbst.  Während des Nachlieferns
+  meldet der Export `delivered_until` = älteste offene Stunde → Nachhör-Links verschwinden für diese Zeit, der
+  Modus „nur abspielbare“ fällt auf die normale Liste zurück (§23.176).
+- Wirkung auf die Widgets: Sendungen mit mindestens einer abspielbaren Episode 111 → 211 von 405; eine
+  Wochensendung hätte 4-5 statt 1-2.
+- Idee für später: Verfügbarkeit je Episode statt eines einzigen `delivered_until` (offene Stunden im Status
+  melden), dann verschwinden die Links beim Nachliefern nicht.  Braucht eine Worker-Änderung.
+- Vorbedingung: Zusage RASTAREWIND zur Aufbewahrung, Platz auf beiden Seiten, Go.

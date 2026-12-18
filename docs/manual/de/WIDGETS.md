@@ -331,6 +331,22 @@ Sa 18. Mai              06:00 - 08:00
 - **Text des Nachhör-Links**: höchstens 40 Zeichen.  Leer =
   „Nachhören“ in der Stationssprache.
 - `?rewind=0` schaltet die Links für eine Einbettung ab.
+- **Nur in RASTAREWIND abspielbare Episoden (Latest Shows)**
+  (standardmäßig aus, je Einbettung `?rewind=only`): Latest Shows zeigt
+  nur die vergangenen Episoden, die RASTAREWIND hat, jede mit ihrem
+  Link; das `limit` zählt nur diese.  Ist keine mehr übrig, zeigt das
+  Widget **Text, wenn nichts nachzuhören ist** (leer = „Zurzeit nichts
+  zum Nachhören“ in der Stationssprache).  Bei einem Fenster von 7
+  Tagen zeigt eine Wochensendung in diesem Modus etwa ein bis zwei
+  Episoden.
+- Solange RASTATIME nicht weiß, was RASTAREWIND hat - keine
+  Nachhör-Seite, der Export ausgeschaltet oder seine letzte Meldung
+  älter als zwei Stunden (eine Störung oder das Nachliefern, nachdem
+  das Fenster vergrößert wurde) -, zeigt das Widget die normale Liste.
+  So wird es nie wegen des Exports leer.
+- Eine gerade beendete Episode erscheint in diesem Modus erst, wenn
+  ihre letzte Stunde an RASTAREWIND geliefert ist (bei Teilen von 60
+  Minuten bis zu etwa einer Stunde später).
 
 ### URL-Parameter
 
@@ -349,7 +365,7 @@ Sa 18. Mai              06:00 - 08:00
 | `color` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Textfarbe** (leer = Theme-Farben) | Textfarbe des ganzen Widgets, ersetzt die Theme-Farben; der Leer-Text nutzt sie zu 70 %.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `bgcolor` | Hex `rrggbb` (mit oder ohne `#`, `#` als `%23`) | Einstellung **Hintergrundfarbe** (leer = transparent) | Hintergrund des ganzen iframes; ohne Farbe scheint die einbettende Seite durch.  Ohne Parameter gilt die Einstellung (seit 2026-11-10). |
 | `repeats` | `0`, `1` | Einstellung **Wiederholungstermine anzeigen (Next Shows)** (aus) | Nur Next Shows: `1` zeigt auch die Termine der Sendungen, die diese wiederholen, mit der Bezeichnung der Wiederholung; `0` nicht.  Ohne Parameter gilt die Einstellung (seit 2026-12-18). |
-| `rewind` | `0`, `1` | `1` | Nur Latest Shows: `0` schaltet die Nachhör-Links für diese Einbettung ab.  `1` schaltet sie ohne **Nachhör-Seite** unter Widgets → Next/Latest Shows nicht ein (seit 2026-12-18). |
+| `rewind` | `0`, `1`, `only` | Einstellung **Nur in RASTAREWIND abspielbare Episoden** (aus = `1`) | Nur Latest Shows: `0` schaltet die Nachhör-Links für diese Einbettung ab, `1` verlinkt die ganze Liste, `only` zeigt nur die Episoden, die RASTAREWIND hat (seit 2026-12-18).  Ohne **Nachhör-Seite** unter Widgets → Next/Latest Shows gibt es keine Links, und `only` zeigt die normale Liste. |
 | `timezone` | beliebige Standard-Zeitzone | Stations-Standard | Alle Zeiten in dieser Zone gerendert. |
 
 > **Tipp.** Wählen Sie die Sendung aus dem Dropdown auf der

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.205
+Draft version: 0.206
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.206 (2026-12-18)** - Latest Shows can list only the episodes RASTAREWIND holds (setting +
+>   `?rewind=only`), with its own empty text; without a catch-up page or a current delivery report the
+>   normal list (§23.176).
 > - **0.205 (2026-12-18)** - Next/Latest Shows widgets: Next Shows can list the dates of the shows
 >   that repeat the show ("Repeat of show", setting + `?repeats=`, §23.174); Latest Shows links each
 >   episode RASTAREWIND holds in full to the station's catch-up page, `#e=<episode id>`, same window
@@ -15308,3 +15311,51 @@ quotes refused; fragment removed); settings page in German, bad address
 refused, save and reload.  Built-in browser: repeat label on Next Shows;
 the refresh path (`rebuildList`) with patched JSON - links with `_top`,
 a `javascript:` link dropped, placeholders hidden, times aligned.
+
+### 23.176 Latest Shows: only the episodes RASTAREWIND holds (2026-12-18)
+
+**Why.**  Operator request 2026-12-18: Latest Shows should optionally list
+only past episodes that can still be played in RASTAREWIND.  Go with "normal
+list" as the fallback.
+
+**Design.**
+- Same test as the catch-up links (§23.175), moved into the query: with the
+  mode on, the `latest` query gets `si.starts >= from AND si.ends <= until`
+  of `RewindExport::deliveredRange()`, so `limit` counts only playable
+  episodes and the running one drops out.
+- Switch: cc_pref `widget_shows_rewind_only` (default off).  `?rewind=`
+  now takes `0` (no links), `1` (links, whole list - also overrides the
+  setting), `only`; absent = the settings.  The refresh URL keeps it.
+- Empty text: cc_pref `widget_shows_no_rewind_label` (whitespace collapsed,
+  at most 80 characters), empty = `_('Nothing to listen again right now')`;
+  "No past shows" would be wrong here.  Server side only (view and JSON
+  `labels.noLatestShows`), no script change.
+- Fallback (operator's choice): the mode applies only with a catch-up page
+  and a range whose `until` is current - `deliveredRange()` now returns
+  `current` = `delivered_until` at most `RANGE_CURRENT_SECONDS` (2 h)
+  behind now.  In normal running it lags about an hour (a 60-minute part
+  is sent after it ended).  Much more means an outage, or a backfill after
+  the window was raised: the worker then reports the start of the oldest
+  hour still due (§23.161), which would shrink the range to nothing.  In
+  those cases the normal list is shown, with links only where they hold.
+- Settings -> Widgets -> Next/Latest Shows: checkbox **Only episodes
+  playable in RASTAREWIND (Latest Shows)** and **Text when nothing can be
+  heard again**.
+
+**Rollout.**  PHP live at once, texts after the Apache restart (`.mo`).
+Nothing changes until the switch or `?rewind=only` is used.  No migration.
+
+**Risk.**  Low.  Shows aired less often than the window is long show the
+empty text most of the time (2026-12-18, window 7 days: 111 of 405 shows of
+the last 90 days have a playable episode; with 28 days 211).  A newly ended
+episode appears only once its last hour is delivered.
+
+**Checks.**  `C:/Temp/optd/widget_shows_probe.php` (rolled back, 72 checks):
+a show with exactly one playable episode - 5 rows / 1 link normally, 1 row
+with `?rewind=only` and with the setting, `?rewind=1` and `?rewind=0` the
+whole list; a daily show lists its 8 playable episodes; a show without any
+gets the own empty text (also in JSON), `?rewind=1` the normal text; no
+catch-up page or export off -> the normal list; a report 3 h old is not
+current; settings page fields, German labels, save.  HTTP: the Latest Shows
+widget of a weekly show 5 rows/2 links, `?rewind=only` 2/2, `?rewind=0`
+5/0, refresh URL keeps `rewind=only`.

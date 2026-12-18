@@ -12480,3 +12480,23 @@ msgstr "Texto del enlace para escuchar más tarde:"
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
 msgid "Text of the link.  Blank = \"Listen again\" in the station language."
 msgstr "Texto del enlace.  Vacío = «Volver a escuchar» en el idioma de la emisora."
+
+#: application/controllers/EmbedController.php (RASTATIME widget only playable episodes)
+msgid "Nothing to listen again right now"
+msgstr "Por ahora no hay nada para volver a escuchar"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Only episodes playable in RASTAREWIND (Latest Shows):"
+msgstr "Solo episodios disponibles en RASTAREWIND (Latest Shows):"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Latest Shows lists only the past episodes RASTAREWIND holds in full, each with its catch-up link.  Needs the catch-up page above.  While RASTATIME does not know what RASTAREWIND holds (export off, or its report more than two hours old), the widget shows the normal list.  ?rewind=only, ?rewind=1 or ?rewind=0 in an embed overrides this."
+msgstr "Latest Shows muestra solo los episodios pasados que RASTAREWIND tiene completos, cada uno con su enlace para escuchar más tarde.  Requiere la página de arriba.  Mientras RASTATIME no sepa qué tiene RASTAREWIND (exportación desactivada, o su informe tiene más de dos horas), el widget muestra la lista normal.  ?rewind=only, ?rewind=1 o ?rewind=0 en una integración tiene prioridad."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Text when nothing can be heard again:"
+msgstr "Texto cuando no hay nada para volver a escuchar:"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Shown by Latest Shows in this mode when no episode can be heard again.  Blank = \"Nothing to listen again right now\" in the station language."
+msgstr "Lo muestra Latest Shows en este modo cuando no hay ningún episodio para volver a escuchar.  Vacío = «Por ahora no hay nada para volver a escuchar» en el idioma de la emisora."

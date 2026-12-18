@@ -12589,3 +12589,23 @@ msgstr "Texte du lien de réécoute :"
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
 msgid "Text of the link.  Blank = \"Listen again\" in the station language."
 msgstr "Texte du lien.  Vide = « Réécouter » dans la langue de la station."
+
+#: application/controllers/EmbedController.php (RASTATIME widget only playable episodes)
+msgid "Nothing to listen again right now"
+msgstr "Rien à réécouter pour le moment"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Only episodes playable in RASTAREWIND (Latest Shows):"
+msgstr "Seulement les épisodes disponibles dans RASTAREWIND (Latest Shows) :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Latest Shows lists only the past episodes RASTAREWIND holds in full, each with its catch-up link.  Needs the catch-up page above.  While RASTATIME does not know what RASTAREWIND holds (export off, or its report more than two hours old), the widget shows the normal list.  ?rewind=only, ?rewind=1 or ?rewind=0 in an embed overrides this."
+msgstr "Latest Shows ne liste que les épisodes passés que RASTAREWIND possède en entier, chacun avec son lien de réécoute.  Nécessite la page de réécoute ci-dessus.  Tant que RASTATIME ne sait pas ce que possède RASTAREWIND (export désactivé, ou son état date de plus de deux heures), le widget affiche la liste normale.  ?rewind=only, ?rewind=1 ou ?rewind=0 dans une intégration prime sur ce réglage."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Text when nothing can be heard again:"
+msgstr "Texte quand rien n'est à réécouter :"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Shown by Latest Shows in this mode when no episode can be heard again.  Blank = \"Nothing to listen again right now\" in the station language."
+msgstr "Affiché par Latest Shows dans ce mode quand aucun épisode n'est à réécouter.  Vide = « Rien à réécouter pour le moment » dans la langue de la station."

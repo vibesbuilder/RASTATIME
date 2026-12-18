@@ -12464,3 +12464,23 @@ msgstr "Text des Nachhör-Links:"
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget repeats / catch-up links)
 msgid "Text of the link.  Blank = \"Listen again\" in the station language."
 msgstr "Text des Links.  Leer = „Nachhören“ in der Stationssprache."
+
+#: application/controllers/EmbedController.php (RASTATIME widget only playable episodes)
+msgid "Nothing to listen again right now"
+msgstr "Zurzeit nichts zum Nachhören"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Only episodes playable in RASTAREWIND (Latest Shows):"
+msgstr "Nur in RASTAREWIND abspielbare Episoden (Latest Shows):"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Latest Shows lists only the past episodes RASTAREWIND holds in full, each with its catch-up link.  Needs the catch-up page above.  While RASTATIME does not know what RASTAREWIND holds (export off, or its report more than two hours old), the widget shows the normal list.  ?rewind=only, ?rewind=1 or ?rewind=0 in an embed overrides this."
+msgstr "Latest Shows zeigt nur die vergangenen Episoden, die RASTAREWIND vollständig hat, jede mit ihrem Nachhör-Link.  Braucht die Nachhör-Seite oben.  Solange RASTATIME nicht weiß, was RASTAREWIND hat (Export aus oder seine Meldung älter als zwei Stunden), zeigt das Widget die normale Liste.  ?rewind=only, ?rewind=1 oder ?rewind=0 in einer Einbettung übersteuert das."
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Text when nothing can be heard again:"
+msgstr "Text, wenn nichts nachzuhören ist:"
+
+#: application/forms/WidgetNextLatestShows.php (RASTATIME widget only playable episodes)
+msgid "Shown by Latest Shows in this mode when no episode can be heard again.  Blank = \"Nothing to listen again right now\" in the station language."
+msgstr "Zeigt Latest Shows in diesem Modus, wenn keine Episode nachzuhören ist.  Leer = „Zurzeit nichts zum Nachhören“ in der Stationssprache."

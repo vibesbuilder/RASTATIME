@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Widget Latest Shows: nur in RASTAREWIND abspielbare Episoden (2026-12-18)** - Settings → Widgets →
+  Next/Latest Shows → *Only episodes playable in RASTAREWIND (Latest Shows)* (Standard aus) oder
+  `?rewind=only`: Latest Shows zeigt nur die vergangenen Episoden, die RASTAREWIND vollständig hat, jede mit
+  Nachhör-Link; das `limit` zählt nur diese.  Eigener Leertext (leer = „Nothing to listen again right now“ in
+  der Stationssprache).  Ohne Nachhör-Seite oder ohne aktuelle Meldung des Exports (aus, Störung,
+  Nachliefern nach Vergrößern des Fensters, Meldung älter als 2 h) die normale Liste - so wird das Widget nie
+  wegen des Exports leer.  Grund: Operator-Wunsch, die Sendungsseite soll nur Nachhörbares anbieten.  Texte in
+  de/fr/es, Handbuch ×4 (§23.176).
+
 - **Widget Latest Shows: Nachhör-Links zu RASTAREWIND (2026-12-18)** - Settings → Widgets → Next/Latest
   Shows → *Catch-up page (RASTAREWIND)*: die Adresse der Website-Seite mit dem RASTAREWIND-Player.  Latest
   Shows verlinkt dann jede vergangene Episode, die RASTAREWIND vollständig hat (vom Fensterbeginn bis zur

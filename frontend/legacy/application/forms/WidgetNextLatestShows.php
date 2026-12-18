@@ -223,6 +223,30 @@ class Application_Form_WidgetNextLatestShows extends Zend_Form
                     ->addFilter('StringTrim');
         $this->addElement($rewindLabel);
 
+        // RASTATIME 2026-12-18 (§23.176) - Latest Shows: only the episodes
+        // RASTAREWIND holds; ?rewind=only|1|0 per iframe
+        $rewindOnly = new Zend_Form_Element_Checkbox('widget_shows_rewind_only');
+        $rewindOnly->setLabel(_('Only episodes playable in RASTAREWIND (Latest Shows):'))
+                   ->setDescription(_('Latest Shows lists only the past episodes RASTAREWIND holds in full, each with '
+                       . 'its catch-up link.  Needs the catch-up page above.  While RASTATIME does not know what '
+                       . 'RASTAREWIND holds (export off, or its report more than two hours old), the widget shows the '
+                       . 'normal list.  ?rewind=only, ?rewind=1 or ?rewind=0 in an embed overrides this.'))
+                   ->setRequired(false);
+        $this->addElement($rewindOnly);
+
+        $noRewind = new Zend_Form_Element_Text('widget_shows_no_rewind_label');
+        $noRewind->setLabel(_('Text when nothing can be heard again:'))
+                 ->setDescription(_('Shown by Latest Shows in this mode when no episode can be heard again.  '
+                     . 'Blank = "Nothing to listen again right now" in the station language.'))
+                 ->setAttrib('class', 'input_text')
+                 ->setAttrib('maxlength', Application_Model_Preference::WIDGET_SHOWS_EMPTY_MAX)
+                 ->setAttrib('placeholder', _('Nothing to listen again right now'))
+                 ->setAttrib('style', 'width: 24em;')
+                 ->setRequired(false)
+                 ->setAllowEmpty(true)
+                 ->addFilter('StringTrim');
+        $this->addElement($noRewind);
+
         $submit = new Zend_Form_Element_Submit('submit');
         $submit->setLabel(_('Save'))
                ->setAttrib('class', 'btn');
