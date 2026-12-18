@@ -67,6 +67,8 @@ second line:
 <script src="https://your-station.example/embed/widgets.js" async></script>
 ```
 
+The same line lets widgets with `theme=auto` take the light or dark of the page behind them (section 11).
+
 With the script line the widget tells the page how tall its content
 is and the iframe follows it, also when the content changes (another
 day tab, **Load more**, a longer list, a narrower screen).  Without the
@@ -138,7 +140,7 @@ every 60 seconds (configurable — see §7).
 
 | Param | Values | Default | Effect |
 |---|---|---|---|
-| `theme` | `auto`, `dark`, `light` | `auto` | Text colour. `auto` follows the embedding browser's `prefers-color-scheme`. Background is always transparent. |
+| `theme` | `auto`, `dark`, `light` | `auto` | Text colour. `auto` follows the embedding page (section 11), else the browser's `prefers-color-scheme`. Background is always transparent. |
 | `cache` | integer seconds, 10–3600 | `60` | Server-side HTTP cache TTL. Lower = fresher data + more backend hits. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | What to do with show / track names wider than the 340 px widget. `ellipsis` truncates with `…`; `marquee` scrolls left over 24 s so the operator can read the whole title. |
 | `timezone` | any standard timezone (`Europe/Berlin`) | station default | All times rendered in this zone. |
@@ -1048,9 +1050,16 @@ Three modes, controlled via the `theme` URL parameter:
 
 | `theme=` | Effect |
 |---|---|
-| `auto` (default) | Light text on dark embedding pages, dark text on light ones. Detected via the browser's `prefers-color-scheme` media query. |
+| `auto` (default) | Follows the embedding page: with the `widgets.js` line on the page (section *Automatic height*) the widget reads the colour of the page behind it - light text on a dark page, dark text on a light one - and follows a light/dark switch of the page at once. Without the script, or where the page behind it has only a picture, the visitor's browser setting (`prefers-color-scheme`) decides. |
 | `dark` | Force light text (use this if your embedding page is dark themed but the visitor's OS is set to light). |
 | `light` | Force dark text. |
+
+Since 2026-12-18 `auto` follows the page, not the visitor's
+browser: before, a dark website showed dark text to every
+visitor whose browser was set to light.  A page whose colour
+the script cannot read (a background picture) can say it
+itself with `data-rt-scheme="dark"` or `"light"` on the
+iframe; changing the attribute switches the widget too.
 
 The widget's background is **always transparent** so it
 blends into whatever the embedding page looks like. The
@@ -1173,6 +1182,15 @@ but your website's policy has to allow it as a script
 - The iframe must not carry `data-rt-autoheight="off"`, and
   its `src` has to point to the same RASTATIME host as the
   script.
+
+### "Dark text on a dark page (or light text on a light one)"
+
+The widget runs with `theme=auto` and cannot see the page:
+add the `<script src=".../embed/widgets.js" async></script>`
+line (section *Automatic height*), or set `?theme=dark` /
+`?theme=light`.  If the page behind the widget has only a
+picture, put `data-rt-scheme="dark"` (or `"light"`) on the
+iframe.
 
 ### "Widget background is white but I want dark"
 

@@ -13,6 +13,17 @@
  *   page -> widget  {rtWidget: 1, type: 'viewport', top, height, vh}
  *                                                         on scroll/resize
  *   widget -> page  {rtWidget: 1, type: 'fixed'}         widget opts out
+ *   page -> widget  {rtWidget: 1, type: 'scheme', scheme: 'dark'|'light'|''}
+ *                                                         light/dark of the
+ *                                                         page behind the frame
+ *
+ * Scheme (RASTATIME 2026-12-18): every element that came with the class
+ * np-theme-auto (theme=auto, the default) switches to np-theme-dark or
+ * np-theme-light, so all the theme rules of the widget apply; '' brings
+ * np-theme-auto (the visitor's browser setting) back.  theme=dark and
+ * theme=light stay as they are.  Unlike the height, the scheme is taken
+ * from the page around the frame even without hello: a page that keeps
+ * its iframe height fixed may still want readable text.
  *
  * In auto mode <html> carries the class "rt-autoheight"; the widget CSS
  * drops its inner scroll boxes and 100vh layouts under that class.  The
@@ -105,12 +116,42 @@
         }
     }
 
+    var autoThemed = null;   // the elements that came with np-theme-auto
+
+    function applyScheme(scheme) {
+        if (autoThemed === null) {
+            autoThemed = Array.prototype.slice.call(document.querySelectorAll('.np-theme-auto'));
+        }
+        var wanted = scheme === 'dark' ? 'np-theme-dark'
+            : (scheme === 'light' ? 'np-theme-light' : 'np-theme-auto');
+        for (var i = 0; i < autoThemed.length; i++) {
+            var cl = autoThemed[i].classList;
+            if (!cl.contains(wanted)) {
+                cl.remove('np-theme-auto', 'np-theme-dark', 'np-theme-light');
+                cl.add(wanted);
+            }
+        }
+    }
+
+    function onScheme(data) {
+        var scheme = data.scheme === 'dark' || data.scheme === 'light' ? data.scheme : '';
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { applyScheme(scheme); });
+        } else {
+            applyScheme(scheme);
+        }
+    }
+
     window.addEventListener('message', function (e) {
         // Only the page directly around this frame may switch it.
         if (e.source !== window.parent) { return; }
         var data = e.data;
         if (!data || data.rtWidget !== 1) { return; }
 
+        if (data.type === 'scheme') {
+            onScheme(data);
+            return;
+        }
         if (data.type === 'hello') {
             if (optedOut()) {
                 parentOrigin = e.origin;

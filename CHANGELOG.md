@@ -85,6 +85,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Widgets: `theme=auto` folgt der einbettenden Seite (2026-12-18)** - Das Wochenprogramm war auf der
+  Website in Brave kaum lesbar (dunkle Schrift auf dunkler Seite), in Chrome und Firefox richtig.  Grund:
+  `auto` folgte der Hell/Dunkel-Einstellung des Browsers, die Website hat aber ihre eigene (Standard
+  dunkel, mit Umschalter).  Jetzt misst `widgets.js` die Hintergrundfarbe hinter jedem Widget und das
+  Widget stellt sich auf hell oder dunkel, auch sofort beim Umschalten der Website; ohne Skript oder ohne
+  erkennbare Farbe wie bisher.  `data-rt-scheme` am iframe übersteuert.  Handbuch ×4 (§23.173).
+
 - **24/7-Aufnahme: kein verspätetes Stück mehr nach einem Neustart kurz vor einer Grenze (2026-12-17)** -
   Nach dem Öffnen einer Datei wartete der Recorder 120 s (Liquidsoap-Standard), bevor er wechseln durfte;
   startete Liquidsoap kurz vor einer Grenze neu, begann das nächste Stück bis zu zwei Minuten zu spät, und

@@ -4,7 +4,8 @@
  * Minimal text-only widget (no boxes, no shadows, no decoration).
  * Two themes that the operator picks via the ?theme= URL param:
  *
- *   .np-theme-auto  — follow the host browser's prefers-color-scheme
+ *   .np-theme-auto  — follow the embedding page (widgets.js, 2026-12-18),
+ *                     else the browser's prefers-color-scheme
  *   .np-theme-dark  — light text on transparent background
  *   .np-theme-light — dark text on transparent background
  *

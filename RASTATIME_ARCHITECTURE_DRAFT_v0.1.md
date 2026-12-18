@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.203
-Date: 2026-12-17
+Draft version: 0.204
+Date: 2026-12-18
 
 > **Revision history**
+> - **0.204 (2026-12-18)** - Widgets: `theme=auto` follows the embedding page instead of the visitor's
+>   browser - `widgets.js` measures the background behind each widget and sends `scheme`, the widget
+>   switches `np-theme-auto` to dark/light (§23.173).
 > - **0.203 (2026-12-17)** - Calendar: font size of the show slots for the whole station, Settings ->
 >   General -> Styling (85 / 100 / 115 / 130 %, cc_pref `calendar_slot_font_size`), applied through the
 >   CSS variable `--rt-slot-font-size` on the calendar (§23.172).
@@ -15155,3 +15158,61 @@ reads as 85, cc_pref unchanged afterwards, the calendar page script carries
 `calendarPref.slotFontSize`.  `i18n_check.py` de/fr/es: 0 missing;
 `tests/unit/test_legacy_i18n_complete.py` passed.  curl: `/schedule` and
 `/preference` 302 to the login, the served CSS and JS carry the variable.
+
+### 23.173 Widgets: `theme=auto` follows the embedding page (2026-12-18)
+
+**Why.**  Finding 2026-12-18: the Weekly Schedule widget on the station
+website was barely readable in Brave (dark text) but fine in Chrome and
+Firefox.  The website embeds it without `theme`, i.e. `auto`, and `auto`
+followed the visitor's browser (`prefers-color-scheme`) while the widget
+background is transparent.  The website is dark by default and has its own
+light/dark switch, so every visitor whose browser reports "light" got dark
+text on a dark page (and the reverse on the light variant).  Operator chose
+option B (BACKLOG): `auto` follows the page.
+
+**Design.**
+- `public/embed/widgets.js` (the loader the website already runs for the
+  automatic height, §23.106): for every iframe of this server's `/embed/`
+  it walks from the iframe up to `<html>` and takes the first computed
+  `background-color` with alpha >= 0.5 (rgb()/rgba() parsed, other
+  notations such as `oklch()` through a 1x1 canvas); relative luminance
+  < 0.18 -> `dark`, else `light` (0.18 = the background on which the
+  widgets' #1a1a1a and #f0f0f0 text have equal contrast); no colour (a
+  picture only) -> `''`.  `data-rt-scheme="dark|light"` on the iframe
+  overrides.  Message `{rtWidget: 1, type: 'scheme', scheme}`: always on
+  the widget's `ready` and on every iframe `load`, otherwise only when the
+  result changes.  Re-checks: MutationObserver on the document (class,
+  style, data-theme, data-bs-theme, data-scheme, data-mode,
+  data-rt-scheme; 100 ms and again 800 ms after, for colour fades),
+  `transitionend`, the `prefers-color-scheme` media query and every 5 s.
+  Iframes with `data-rt-autoheight="off"` get the scheme too (height and
+  colour are separate now: `servesUs()` vs `isOurs()`).  Registry
+  version 2.
+- `public/js/airtime/embed/autoheight.js` (all nine widgets): on `scheme`
+  from `window.parent` (any origin - the page around the frame decides its
+  look anyway) every element that came with `np-theme-auto` gets
+  `np-theme-dark` / `np-theme-light`, `''` brings `np-theme-auto` back.  So
+  all existing theme rules apply (player and song request with their own
+  variables, the light modals of Multi-View and Track History); explicit
+  `theme=dark` / `theme=light` are never touched.
+- No server change, no setting: an embed without the script, or an old
+  cached `widgets.js` (served without Cache-Control, heuristic caching),
+  behaves as before.
+
+**Rollout.**  Static files, live at once; `autoheight.js` is versioned by
+`Assets::url`, `widgets.js` reaches visitors within their browser's
+heuristic cache time.
+
+**Risk.**  Low.  A page whose real background is a picture with a light or
+dark colour underneath could be judged by that colour; `data-rt-scheme`
+fixes it.  Cost: a few `getComputedStyle` calls per widget on page changes.
+
+**Checks.**  Built-in browser on a RASTATIME page (same origin, nothing
+written): an injected container with the weekly widget (auto), a
+`theme=light` one and the player bar with `data-rt-autoheight="off"`, plus
+`widgets.js`.  Dark container #1b1b1b -> auto and the player bar dark,
+`theme=light` unchanged; #f4f4f4 -> light; a body class switching the
+container to `oklch(0.25 0.02 260)` via a style sheet -> dark; no colour
+anywhere -> back to `np-theme-auto`; `data-rt-scheme="dark"` -> dark;
+screenshots readable in both.  Manual x4: theming table, `theme`
+parameter, automatic height, troubleshooting.

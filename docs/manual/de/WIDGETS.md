@@ -68,6 +68,8 @@ Embed-Code auf den **Widgets**-Seiten hat deshalb eine zweite Zeile:
 <script src="https://ihre-station.example/embed/widgets.js" async></script>
 ```
 
+Dieselbe Zeile lässt Widgets mit `theme=auto` das Hell oder Dunkel der Seite hinter ihnen übernehmen (Abschnitt 11).
+
 Mit der Script-Zeile teilt das Widget der Seite mit, wie hoch sein
 Inhalt ist, und das iframe folgt ihm, auch wenn sich der Inhalt ändert
 (anderer Tages-Tab, **Load more**, eine längere Liste, ein schmalerer
@@ -144,7 +146,7 @@ Daten werden alle 60 Sekunden aktualisiert (konfigurierbar
 
 | Parameter | Werte | Standard | Effekt |
 |---|---|---|---|
-| `theme` | `auto`, `dark`, `light` | `auto` | Textfarbe. `auto` folgt dem `prefers-color-scheme` des einbettenden Browsers. Hintergrund ist immer transparent. |
+| `theme` | `auto`, `dark`, `light` | `auto` | Textfarbe. `auto` folgt der einbettenden Seite (Abschnitt 11), sonst dem `prefers-color-scheme` des Browsers. Hintergrund ist immer transparent. |
 | `cache` | Ganzzahl Sekunden, 10–3600 | `60` | Server-seitige HTTP-Cache-TTL. Niedriger = frischere Daten + mehr Backend-Anfragen. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Was passiert mit Sendungs- / Tracknamen, die breiter als das 340-px-Widget sind. `ellipsis` kürzt mit `…`; `marquee` scrollt den Text 24 s lang nach links, damit der vollständige Titel lesbar wird. |
 | `timezone` | beliebige Standard-Zeitzone (`Europe/Berlin`) | Stations-Standard | Alle Zeiten in dieser Zone gerendert. |
@@ -940,9 +942,16 @@ Drei Modi, gesteuert über den `theme`-URL-Parameter:
 
 | `theme=` | Effekt |
 |---|---|
-| `auto` (Standard) | Helle Schrift auf dunklen einbettenden Seiten, dunkle Schrift auf hellen. Erkannt über die `prefers-color-scheme` Media-Query des Browsers. |
+| `auto` (Standard) | Folgt der einbettenden Seite: Mit der `widgets.js`-Zeile auf der Seite (Abschnitt *Automatische Höhe*) liest das Widget die Farbe der Seite hinter sich - helle Schrift auf dunkler Seite, dunkle auf heller - und folgt sofort, wenn die Seite zwischen hell und dunkel umschaltet. Ohne das Skript, oder wenn hinter dem Widget nur ein Bild liegt, entscheidet die Einstellung des Browsers (`prefers-color-scheme`). |
 | `dark` | Erzwingt helle Schrift (verwenden Sie dies, wenn Ihre einbettende Seite dunkel ist, aber das OS des Besuchers auf hell eingestellt ist). |
 | `light` | Erzwingt dunkle Schrift. |
+
+Seit 2026-12-18 folgt `auto` der Seite, nicht dem Browser des
+Besuchers: Vorher zeigte eine dunkle Website jedem Besucher,
+dessen Browser auf hell steht, dunkle Schrift.  Eine Seite,
+deren Farbe das Skript nicht lesen kann (ein Hintergrundbild),
+sagt es mit `data-rt-scheme="dark"` oder `"light"` am iframe
+selbst; ändert sie das Attribut, schaltet das Widget mit um.
 
 Der Hintergrund des Widgets ist **immer transparent**,
 sodass es in das integriert, wie die einbettende Seite
@@ -1070,6 +1079,14 @@ Website muss sie aber als Script erlauben (`script-src`).
 - Das iframe darf kein `data-rt-autoheight="off"` tragen, und
   sein `src` muss auf denselben RASTATIME-Host zeigen wie das
   Script.
+
+### "Dunkle Schrift auf dunkler Seite (oder helle auf heller)"
+
+Das Widget läuft mit `theme=auto` und sieht die Seite nicht:
+Ergänzen Sie die Zeile `<script src=".../embed/widgets.js" async></script>`
+(Abschnitt *Automatische Höhe*) oder setzen Sie `?theme=dark` /
+`?theme=light`.  Liegt hinter dem Widget nur ein Bild, setzen
+Sie `data-rt-scheme="dark"` (oder `"light"`) an das iframe.
 
 ### "Widget-Hintergrund ist weiß, aber ich möchte dunkel"
 

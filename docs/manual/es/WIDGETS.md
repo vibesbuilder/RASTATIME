@@ -69,6 +69,8 @@ de las páginas **Widgets** tiene una segunda línea:
 <script src="https://su-emisora.example/embed/widgets.js" async></script>
 ```
 
+La misma línea permite que los widgets con `theme=auto` tomen el claro u oscuro de la página detrás de ellos (sección 11).
+
 Con la línea script, el widget comunica a la página la altura de su
 contenido y el iframe la sigue, también cuando el contenido cambia
 (otra pestaña de día, **Load more**, una lista más larga, una pantalla
@@ -145,7 +147,7 @@ subyacentes se refrescan cada 60 segundos (configurable
 
 | Parámetro | Valores | Por defecto | Efecto |
 |---|---|---|---|
-| `theme` | `auto`, `dark`, `light` | `auto` | Color del texto. `auto` sigue el `prefers-color-scheme` del navegador. Fondo siempre transparente. |
+| `theme` | `auto`, `dark`, `light` | `auto` | Color del texto. `auto` sigue la página de integración (sección 11), si no el `prefers-color-scheme` del navegador. Fondo siempre transparente. |
 | `cache` | entero segundos, 10–3600 | `60` | TTL del caché HTTP del lado del servidor. Más bajo = datos más frescos + más hits backend. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Qué hacer con nombres de programa / pista más anchos que el widget de 340 px. `ellipsis` trunca con `…`; `marquee` desplaza el texto a la izquierda durante 24 s. |
 | `timezone` | cualquier zona horaria estándar (`Europe/Madrid`) | predeterminado de la emisora | Todas las horas renderizadas en esta zona. |
@@ -898,9 +900,16 @@ Tres modos, controlados vía el parámetro `theme`:
 
 | `theme=` | Efecto |
 |---|---|
-| `auto` (por defecto) | Texto claro en páginas de integración oscuras, texto oscuro en claras. Detectado vía la media query `prefers-color-scheme` del navegador. |
+| `auto` (por defecto) | Sigue la página de integración: con la línea `widgets.js` en la página (sección *Altura automática*), el widget lee el color de la página detrás de él - texto claro sobre página oscura, texto oscuro sobre clara - y sigue al instante un cambio claro/oscuro de la página. Sin el script, o si detrás del widget solo hay una imagen, decide el ajuste del navegador del visitante (`prefers-color-scheme`). |
 | `dark` | Fuerza texto claro. |
 | `light` | Fuerza texto oscuro. |
+
+Desde el 2026-12-18, `auto` sigue a la página y no al navegador
+del visitante: antes, un sitio oscuro mostraba texto oscuro a
+todo visitante con el navegador en claro.  Una página cuyo color
+el script no puede leer (una imagen de fondo) lo indica ella
+misma con `data-rt-scheme="dark"` o `"light"` en el iframe;
+cambiar el atributo cambia también el widget.
 
 El fondo del widget es **siempre transparente**.
 
@@ -981,6 +990,14 @@ default-src» al lado 2.
   RASTATIME para scripts.
 - El iframe no debe llevar `data-rt-autoheight="off"`, y su
   `src` debe apuntar al mismo host RASTATIME que el script.
+
+### "Texto oscuro sobre página oscura (o claro sobre clara)"
+
+El widget funciona con `theme=auto` y no ve la página: añada la
+línea `<script src=".../embed/widgets.js" async></script>`
+(sección *Altura automática*) o use `?theme=dark` /
+`?theme=light`.  Si detrás del widget solo hay una imagen,
+ponga `data-rt-scheme="dark"` (o `"light"`) en el iframe.
 
 ### "El fondo del widget es blanco pero quiero oscuro"
 

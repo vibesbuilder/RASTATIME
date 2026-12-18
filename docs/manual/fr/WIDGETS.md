@@ -70,6 +70,8 @@ d'intégration des pages **Widgets** a donc une deuxième ligne :
 <script src="https://votre-station.example/embed/widgets.js" async></script>
 ```
 
+La même ligne permet aux widgets en `theme=auto` de prendre le clair ou le sombre de la page derrière eux (section 11).
+
 Avec la ligne script, le widget indique à la page la hauteur de son
 contenu et l'iframe la suit, y compris quand le contenu change (autre
 onglet de jour, **Load more**, liste plus longue, écran plus étroit).
@@ -146,7 +148,7 @@ sous-jacentes se rafraîchissent toutes les 60 secondes
 
 | Paramètre | Valeurs | Défaut | Effet |
 |---|---|---|---|
-| `theme` | `auto`, `dark`, `light` | `auto` | Couleur du texte. `auto` suit le `prefers-color-scheme` du navigateur. Fond toujours transparent. |
+| `theme` | `auto`, `dark`, `light` | `auto` | Couleur du texte. `auto` suit la page d'intégration (section 11), sinon le `prefers-color-scheme` du navigateur. Fond toujours transparent. |
 | `cache` | entier secondes, 10–3600 | `60` | TTL du cache HTTP côté serveur. Plus bas = données plus fraîches + plus de hits backend. |
 | `overflow` | `ellipsis`, `marquee` | `ellipsis` | Que faire des noms d'émission / piste plus larges que le widget de 340 px. `ellipsis` tronque avec `…` ; `marquee` fait défiler le texte vers la gauche pendant 24 s. |
 | `timezone` | tout fuseau horaire standard (`Europe/Paris`) | défaut station | Toutes les heures rendues dans cette zone. |
@@ -909,9 +911,16 @@ Trois modes, contrôlés via le paramètre `theme` :
 
 | `theme=` | Effet |
 |---|---|
-| `auto` (défaut) | Texte clair sur pages d'intégration sombres, texte sombre sur claires. Détecté via la media query `prefers-color-scheme` du navigateur. |
+| `auto` (défaut) | Suit la page d'intégration : avec la ligne `widgets.js` sur la page (section *Hauteur automatique*), le widget lit la couleur de la page derrière lui - texte clair sur page sombre, texte sombre sur page claire - et suit aussitôt un passage clair/sombre de la page. Sans le script, ou si la page derrière lui n'a qu'une image, le réglage du navigateur du visiteur (`prefers-color-scheme`) décide. |
 | `dark` | Force le texte clair. |
 | `light` | Force le texte sombre. |
+
+Depuis le 2026-12-18, `auto` suit la page et non le navigateur
+du visiteur : auparavant, un site sombre affichait du texte
+sombre à tout visiteur dont le navigateur était réglé sur clair.
+Une page dont le script ne peut pas lire la couleur (une image
+de fond) l'indique elle-même avec `data-rt-scheme="dark"` ou
+`"light"` sur l'iframe ; changer l'attribut bascule aussi le widget.
 
 Le fond du widget est **toujours transparent** pour qu'il
 se fonde dans la page d'intégration.
@@ -995,6 +1004,14 @@ frame-src / default-src » le côté 2.
   de la section 13 - libérez l'hôte RASTATIME pour les scripts.
 - L'iframe ne doit pas porter `data-rt-autoheight="off"`, et son
   `src` doit pointer vers le même hôte RASTATIME que le script.
+
+### "Texte sombre sur page sombre (ou clair sur page claire)"
+
+Le widget tourne avec `theme=auto` et ne voit pas la page :
+ajoutez la ligne `<script src=".../embed/widgets.js" async></script>`
+(section *Hauteur automatique*) ou utilisez `?theme=dark` /
+`?theme=light`.  Si la page derrière le widget n'a qu'une image,
+mettez `data-rt-scheme="dark"` (ou `"light"`) sur l'iframe.
 
 ### "Le fond du widget est blanc mais je veux du sombre"
 
