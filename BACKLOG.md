@@ -10546,3 +10546,22 @@ Nachhör-Seite der Website.
   „nicht mehr verfügbar“.  Öffentlich wird nur die Episoden-ID, die in RASTAREWIND-Links ohnehin steht.
 - Empfehlung: Go für Episoden-Links; Sendungsfilter als Anfrage an RASTAREWIND.  Vorbedingung: Go + Adresse der
   Nachhör-Seite.
+
+## 💡 Latest Shows: nur Episoden, die in RASTAREWIND abspielbar sind (Evaluierung 2026-12-18) - wartet auf Go
+Operator-Wunsch: zusätzlich aktivierbar, dass Latest Shows nur vergangene Termine zeigt, die in RASTAREWIND noch
+abspielbar sind.
+- Machbar: dieselbe Prüfung wie beim Nachhör-Link (§23.175, `RewindExport::deliveredRange()`: Beginn ≥ 00:00
+  Stationszeit minus `window_days`, Ende ≤ `delivered_until`), nur als Bedingung in der SQL-Abfrage statt je Zeile -
+  `limit` zählt dann nur abspielbare Episoden.  Die laufende Episode fällt von selbst heraus.
+- Stand 2026-12-18 (Fenster 7 Tage + heute): eine Wochensendung hat 1-2 abspielbare Episoden; von 404 Sendungen mit
+  Episoden in den letzten 90 Tagen haben 111 gerade mindestens eine, 293 keine (seltener als wöchentlich, pausiert
+  oder einmalig) - dort zeigt das Widget dann den Leertext.
+- Umfang: Einstellung (Checkbox, Standard aus) + je iframe `?rewind=only` (bestehender Parameter: `0` keine Links,
+  `1` Links, `only` nur abspielbare); eigener Leertext (Standard übersetzt „Zurzeit nichts zum Nachhören“), weil
+  „Keine vergangenen Sendungen“ hier falsch wäre.  Kein JS-Umbau (Leertext kommt vom Server).  ~5 Dateien,
+  ~100 Zeilen, Texte de/fr/es, Handbuch ×4, Probe; ~2 h.
+- Offen zur Wahl: ohne Nachhör-Seite oder ohne bekannten Lieferstand (Export aus, Störung) → normale Liste
+  (Empfehlung: das Widget wird nie wegen einer Export-Störung leer) oder Leertext.
+- Risiko gering: Standard aus.  Eine gerade beendete Sendung erscheint erst, wenn ihre letzte Stunde geliefert ist
+  (bis ~1 h später, bei 15-min-Teilung ~15 min); im normalen Modus sofort, ohne Link.
+- Empfehlung: Go.  Vorbedingung: Go + Wahl Rückfall.
