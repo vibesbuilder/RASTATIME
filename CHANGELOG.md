@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-20
+
 ### Added
 
 - **Show-Typen: Kategorie-Wahl erforderlich je Typ (2026-12-20)** - Settings → Show Types bekommt die
@@ -12356,7 +12358,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.19.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.20.0...HEAD
+[1.20.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/vibesbuilder/RASTATIME/compare/v1.17.0...v1.17.1
