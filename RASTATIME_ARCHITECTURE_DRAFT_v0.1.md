@@ -15494,4 +15494,5 @@ reported episode (no rows, history kept) is neither empty nor partially
 filled; an ended episode that aired nothing is still empty; in a past week all
 193 aired episodes carry no mark; in the next three days "empty" matches
 "no rows" for all 86 episodes.  Live: the operator's open calendar fetched
-`/Schedule/event-feed` with 200 after the change, no error in the log.
+`/Schedule/event-feed` with 200 after the change, no error in the log.  TEST_PLAN
+A2.50, accepted by the operator on 2026-12-20 (no mark on the reported episode).
