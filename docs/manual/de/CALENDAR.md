@@ -142,6 +142,18 @@ viel Prozent der Sendungsdauer tatsächlich eingeplant ist.
 > bis Ende der letzten Zeile, Crossfade-Überlappungen eingerechnet) –
 > eine Sendung, die der Balken als voll zeigt, ist es auch.
 
+### Warnsymbole bei vergangenen Episoden (seit 2026-12-20)
+
+Das rote Symbol „Show is empty“ und das gelbe Symbol „Show is
+partially filled“ sind Planungswarnungen.  Eine beendete Episode wird
+stattdessen nach dem Sendeverlauf beurteilt: Wurde in ihr etwas
+gesendet, zeigt sie keines der beiden Symbole - auch dann nicht, wenn
+ein gespielter Titel später aus der Bibliothek gelöscht wurde (das
+Löschen einer Datei entfernt sie aus dem geplanten Inhalt aller
+Episoden, auch der vergangenen; der Sendeverlauf behält den Eintrag).
+Eine beendete Episode, in der gar nichts gesendet wurde, behält das
+rote Symbol.
+
 ---
 
 ## 2. Eine Sendung erstellen

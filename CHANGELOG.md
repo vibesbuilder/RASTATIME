@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Kalender: kein rotes Rufzeichen mehr bei vergangenen Episoden, deren Inhalt gelöscht wurde
+  (2026-12-20)** - Wird ein Titel aus der Library gelöscht, verschwindet er aus dem geplanten Inhalt aller
+  Episoden, auch der vergangenen; der Sendeverlauf behält den Eintrag.  Eine vergangene Episode zeigte dann
+  „Show is empty“ (rot) bzw. „teilweise gefüllt“ (gelb).  Beendete Episoden werden jetzt nach dem
+  Sendeverlauf beurteilt: Wurde etwas gesendet, erscheint keine der beiden Warnungen; wurde gar nichts
+  gesendet, bleibt das rote Rufzeichen.  Meldung und Go (Variante B) des Operators.  Handbuch ×4 (§23.179).
+
 - **Aufnahme in der Library löschen löscht nicht mehr die Episode (2026-12-20)** - Die Verknüpfung einer
   Episode mit ihrer Aufnahme in der Library (Copy Show Recordings into Library) stammte aus LibreTime mit
   ON DELETE CASCADE: Wer die Aufnahme löschte, löschte die gesendete Episode samt geplantem Inhalt mit; im

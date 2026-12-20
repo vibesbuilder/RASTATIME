@@ -664,6 +664,47 @@ SQL;
         return $real_counts;
     }
 
+    /**
+     * RASTATIME 2026-12-20 (§23.179) - ended episodes in the window that aired
+     * something: at least one row in the broadcast log (cc_playout_history).
+     * Deleting a file removes its cc_schedule rows also from past episodes
+     * (cc_schedule.file_id ON DELETE CASCADE) while the log keeps the row, so
+     * the calendar judges an ended episode by the log, not by its rows.
+     *
+     * @param DateTime $p_start window start (UTC)
+     * @param DateTime $p_end   window end (UTC)
+     *
+     * @return array instance id => true
+     */
+    public static function getAiredEndedInstances($p_start, $p_end)
+    {
+        // the log rows of an episode lie within it; the history index is on
+        // starts, so bound them by the window widened for long episodes
+        $sql = <<<'SQL'
+SELECT DISTINCT h.instance_id
+FROM cc_playout_history h
+JOIN cc_show_instances i ON i.id = h.instance_id
+WHERE i.ends > :p_start::TIMESTAMP
+  AND i.starts < :p_end::TIMESTAMP
+  AND i.ends <= :p_now::TIMESTAMP
+  AND h.starts >= :p_start::TIMESTAMP - INTERVAL '2 days'
+  AND h.starts < :p_end::TIMESTAMP
+SQL;
+
+        $rows = Application_Common_Database::prepareAndExecute($sql, [
+            ':p_start' => $p_start->format('Y-m-d G:i:s'),
+            ':p_end' => $p_end->format('Y-m-d G:i:s'),
+            ':p_now' => gmdate('Y-m-d H:i:s'),
+        ], 'all');
+
+        $aired = [];
+        foreach ($rows as $r) {
+            $aired[(int) $r['instance_id']] = true;
+        }
+
+        return $aired;
+    }
+
     public static function getIsFull($p_start, $p_end)
     {
         $sql = <<<'SQL'

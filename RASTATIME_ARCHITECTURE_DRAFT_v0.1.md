@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.208
+Draft version: 0.209
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.209 (2026-12-20)** - Calendar: an ended episode that aired something shows no "empty" /
+>   "partially filled" mark; judged by the broadcast log (§23.179).
 > - **0.208 (2026-12-20)** - Deleting a show recording in the library keeps its episode: legacy
 >   migration 0096 turns `cc_recorded_file_fkey` from ON DELETE CASCADE into SET NULL (§23.178).
 > - **0.207 (2026-12-18)** - Next / Latest Shows: own heading text per widget (`{show}` = the show name,
@@ -15457,3 +15459,39 @@ episode (the report reproduced); after the UP SQL of 0096 (run twice) the
 rule is SET NULL, two episodes stay with `file_id` NULL and keep their
 scheduled and history rows, Propel loads them; after the rollback the rule
 and the links are as before.  Migration graph tests (33) pass.
+
+### 23.179 Calendar: past episodes judged by the broadcast log (2026-12-20)
+
+**Why.**  Operator 2026-12-20 (acceptance of §23.178): after a track was
+deleted from the library, the past episode that had aired it showed the red
+"Show is empty" mark.  `cc_schedule.file_id ... ON DELETE CASCADE` removes the
+file's rows from every episode, past ones included, while the broadcast log
+keeps its row (migration 0065).  The mark is a planning warning and was wrong
+there.  Go for variant B (judge by the broadcast log) over A (never mark past
+episodes): an ended episode that aired nothing at all keeps the mark.
+
+**Design.**
+- `Application_Model_ShowInstance::getAiredEndedInstances($start, $end)`:
+  episodes overlapping the window that have ended (`ends <= now`) and have at
+  least one `cc_playout_history` row.  The history index is on `starts`, so the
+  rows are bounded by the window widened by two days (an episode's rows lie
+  inside it); 2-3 ms for a six-week view.
+- `Application_Model_Show::getFullCalendarEvents()`: for those episodes
+  `show_empty = 0` and `show_partial_filled = false`; everything else (future
+  and running episodes, ended ones without history, the overbooked mark) is
+  unchanged.  No script change: `schedule-fc6.js` draws no mark then.
+- The cascade itself stays: deleting a track must take it out of future
+  episodes.
+
+**Rollout.**  PHP, live at once (OPcache off).  No migration, no restart.
+
+**Risk.**  Low.  An ended episode whose content was replaced by fallback music
+(nothing scheduled, but the fallback was logged) shows no mark; that is what
+aired.
+
+**Checks.**  `C:/Temp/optd/past_icon_probe.php` (read only, 8 checks): the
+reported episode (no rows, history kept) is neither empty nor partially
+filled; an ended episode that aired nothing is still empty; in a past week all
+193 aired episodes carry no mark; in the next three days "empty" matches
+"no rows" for all 86 episodes.  Live: the operator's open calendar fetched
+`/Schedule/event-feed` with 200 after the change, no error in the log.

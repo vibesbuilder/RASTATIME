@@ -130,6 +130,16 @@ duration is actually scheduled.
 > the end of the last row, crossfade overlaps included), so a show the
 > bar calls full really is full.
 
+### Warning marks on past episodes (since 2026-12-20)
+
+The red mark "Show is empty" and the yellow mark "Show is partially
+filled" are planning warnings.  An episode that has ended is judged by
+the broadcast log instead: if anything was aired in it, it shows
+neither mark - also when a track it played was deleted from the
+library afterwards (deleting a file removes it from every episode's
+scheduled content, past ones included; the history keeps the entry).
+An ended episode in which nothing was aired at all keeps the red mark.
+
 ---
 
 ## 2. Creating a show

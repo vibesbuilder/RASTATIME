@@ -1131,6 +1131,8 @@ SQL;
         );
         $isFull = Application_Model_ShowInstance::getIsFull($p_start, $p_end);
         $hasAutoPlaylist = Application_Model_ShowInstance::getShowHasAutoplaylist($p_start, $p_end);
+        // RASTATIME 2026-12-20 (§23.179) - ended episodes that aired something
+        $airedEnded = Application_Model_ShowInstance::getAiredEndedInstances($p_start, $p_end);
         // RASTATIME 2026-10-21 - "Repeat of show": source name per repeat show
         $repeatSources = Application_Service_RepeatFillService::repeatSourceNames();
         $displayTimezone = new DateTimeZone(Application_Model_Preference::GetUserTimezone());
@@ -1182,6 +1184,15 @@ SQL;
                 $options['show_partial_filled'] = !$isFull[$show['instance_id']];
             } else {
                 $options['show_partial_filled'] = true;
+            }
+            // RASTATIME 2026-12-20 (§23.179) - an ended episode that aired
+            // something is neither "empty" nor "partially filled": its rows
+            // may be gone because a file was deleted later (the broadcast log
+            // keeps the entry).  An ended episode that aired nothing keeps the
+            // warning.
+            if (isset($airedEnded[(int) $show['instance_id']])) {
+                $options['show_empty'] = 0;
+                $options['show_partial_filled'] = false;
             }
             if (array_key_exists($show['instance_id'], $hasAutoPlaylist)) {
                 $options['show_has_auto_playlist'] = true;

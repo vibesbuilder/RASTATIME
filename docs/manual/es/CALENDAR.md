@@ -107,6 +107,17 @@ relleno**.
 > del programa al final de la última fila, solapamientos de crossfade
 > incluidos): un programa que la barra muestra lleno lo está de verdad.
 
+### Marcas de aviso en episodios pasados (desde 2026-12-20)
+
+La marca roja «Show is empty» y la marca amarilla «Show is partially
+filled» son avisos de planificación.  Un episodio terminado se juzga
+por el historial de emisión: si en él se emitió algo, no muestra
+ninguna de las dos marcas, tampoco cuando una pista emitida se borró
+después de la biblioteca (borrar un archivo lo quita del contenido
+programado de todos los episodios, también de los pasados; el
+historial conserva la entrada).  Un episodio terminado en el que no se
+emitió nada conserva la marca roja.
+
 ---
 
 ## 2. Crear un programa

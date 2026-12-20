@@ -146,6 +146,17 @@ est réellement planifié.
 > crossfade compris) : une émission que la barre montre pleine l'est
 > vraiment.
 
+### Marques d'avertissement des épisodes passés (depuis le 2026-12-20)
+
+La marque rouge « Show is empty » et la marque jaune « Show is
+partially filled » sont des avertissements de planification.  Un
+épisode terminé est jugé d'après l'historique de diffusion : si
+quelque chose y a été diffusé, il n'affiche aucune des deux marques -
+même quand une piste diffusée a été supprimée ensuite de la
+bibliothèque (supprimer un fichier le retire du contenu programmé de
+tous les épisodes, passés compris ; l'historique garde l'entrée).  Un
+épisode terminé dans lequel rien n'a été diffusé garde la marque rouge.
+
 ---
 
 ## 2. Créer une émission
