@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Sendeverlauf blieben die Zeilen ohne Episode stehen.  Seit November sieben Folgen so verloren (Meldung des
   Operators: drei vergangene Folgen nach dem Bearbeiten einer Show verschwunden - das Bearbeiten war es nicht).
   Migration 0096 setzt die Regel auf SET NULL: Die Episode bleibt, nur ohne Aufnahme.  Die verlorenen Folgen
-  werden auf Wunsch des Operators nicht wiederhergestellt.  Handbuch ×4 (§23.178, 25c033f1).
+  werden auf Wunsch des Operators nicht wiederhergestellt.  Handbuch ×4 (§23.178, 25c033f1).  Migration 0096 am 2026-12-20 ausgeführt; **A2.49 abgenommen 2026-12-20** (Operator; die Episode der gelöschten Aufnahme blieb mit Inhalt und Sendeverlauf).
 
 ## [1.19.0] - 2026-12-18
 

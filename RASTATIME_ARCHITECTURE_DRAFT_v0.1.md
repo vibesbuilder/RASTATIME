@@ -15458,7 +15458,10 @@ transaction, 15 checks): with today's rule deleting a recording deletes its
 episode (the report reproduced); after the UP SQL of 0096 (run twice) the
 rule is SET NULL, two episodes stay with `file_id` NULL and keep their
 scheduled and history rows, Propel loads them; after the rollback the rule
-and the links are as before.  Migration graph tests (33) pass.
+and the links are as before.  Migration graph tests (33) pass.  Migration run
+by the operator on 2026-12-20 (schema 96, rule SET NULL, probe again all OK).
+TEST_PLAN A2.49 accepted by the operator on 2026-12-20: the episode of the
+deleted recording kept its scheduled and history rows, `file_id` NULL.
 
 ### 23.179 Calendar: past episodes judged by the broadcast log (2026-12-20)
 
