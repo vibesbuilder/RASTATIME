@@ -4,12 +4,15 @@
  * re-rendered by TracktypeController save/remove-showtype (showtype.js
  * swaps #showtype_panel).  2026-11-24: the colours of a type (migration
  * 0090) - they fill the show form when the type is chosen.  2026-12-16:
- * the boxes a type ticks in the show form (migration 0095, §23.166). */
+ * the boxes a type ticks in the show form (migration 0095, §23.166).
+ * 2026-12-20: whether a show of the type needs a category (migration 0097,
+ * §23.180). */
 $h = static function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 $types = $this->showTypes ?? [];
 $colors = !empty($this->showTypeColorsReady);
 $auto = !empty($this->showTypeAutoReady);
-$cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0);
+$catReq = !empty($this->showTypeCategoryReady);
+$cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0) + ($catReq ? 1 : 0);
 ?>
 <div class="ui-widget prefpanel clearfix padded-strong showtype-management" id="showtype_panel">
     <h2><?php echo _("Manage Show Types") ?>
@@ -38,6 +41,9 @@ $cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0);
 <?php if ($auto) { ?>
                 <th><?php echo _("Ticks automatically") ?></th>
 <?php } ?>
+<?php if ($catReq) { ?>
+                <th><?php echo _("Category required") ?></th>
+<?php } ?>
                 <th><?php echo _("Shows") ?></th>
                 <th>&nbsp;</th>
             </tr>
@@ -51,9 +57,11 @@ $cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0);
     // 2026-12-16 shows of a type that ticks "Own production" which are not ticked yet
     $own = $auto && !empty($t['auto_own_production']);
     $rec = $auto && !empty($t['auto_record']);
+    // 2026-12-20 a show of the type needs a category (default yes)
+    $cat = !$catReq || !empty($t['category_required']);
     $unowned = ($own && $t['shows'] > 0) ? Application_Model_Showtype::showsWithoutOwnProduction($t['id']) : 0;
 ?>
-            <tr data-id="<?php echo (int) $t['id']; ?>" data-code="<?php echo $h($t['code']); ?>" data-name="<?php echo $h($t['type_name']); ?>" data-repeat="<?php echo $t['counts_as_repeat'] ? '1' : '0'; ?>" data-order="<?php echo (int) $t['sort_order']; ?>" data-shows="<?php echo (int) $t['shows']; ?>" data-bg="<?php echo $h($t['background_color']); ?>" data-color="<?php echo $h($t['color']); ?>" data-own="<?php echo $own ? '1' : '0'; ?>" data-record="<?php echo $rec ? '1' : '0'; ?>" data-unowned="<?php echo (int) $unowned; ?>">
+            <tr data-id="<?php echo (int) $t['id']; ?>" data-code="<?php echo $h($t['code']); ?>" data-name="<?php echo $h($t['type_name']); ?>" data-repeat="<?php echo $t['counts_as_repeat'] ? '1' : '0'; ?>" data-order="<?php echo (int) $t['sort_order']; ?>" data-shows="<?php echo (int) $t['shows']; ?>" data-bg="<?php echo $h($t['background_color']); ?>" data-color="<?php echo $h($t['color']); ?>" data-own="<?php echo $own ? '1' : '0'; ?>" data-record="<?php echo $rec ? '1' : '0'; ?>" data-category="<?php echo $cat ? '1' : '0'; ?>" data-unowned="<?php echo (int) $unowned; ?>">
                 <td><?php echo $h($t['code']); ?></td>
                 <td><?php echo $h($t['type_name']); ?></td>
                 <td><?php echo $t['counts_as_repeat'] ? $h(_("Yes")) : ''; ?></td>
@@ -63,6 +71,9 @@ $cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0);
 <?php } ?>
 <?php if ($auto) { ?>
                 <td><?php echo $h(implode(', ', array_merge($own ? [_("Own production")] : [], $rec ? [_("Record")] : []))); ?></td>
+<?php } ?>
+<?php if ($catReq) { ?>
+                <td><?php echo $cat ? $h(_("Yes")) : $h(_("No")); ?></td>
 <?php } ?>
                 <td><?php echo (int) $t['shows']; ?></td>
                 <td class="showtype-actions">
@@ -106,6 +117,11 @@ $cols = 6 + ($colors ? 1 : 0) + ($auto ? 1 : 0);
             <dt><label for="showtype_record"><?php echo _("Ticks \"Record this show\":") ?></label>
                 <span class="help_icon" data-rt-tip="<?php echo $h(_("Choosing this type under New Show / Edit Show ticks \"Record this show\", which unticks \"Link\" as a click by hand does. Only when the type is chosen by hand; choosing another type unticks nothing, and shows already saved stay as they are.")); ?>"></span></dt>
             <dd><input type="checkbox" name="auto_record" id="showtype_record" value="1"></dd>
+<?php } ?>
+<?php if ($catReq) { ?>
+            <dt><label for="showtype_category"><?php echo _("Category required:") ?></label>
+                <span class="help_icon" data-rt-tip="<?php echo $h(_("A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category.")); ?>"></span></dt>
+            <dd><input type="checkbox" name="category_required" id="showtype_category" value="1"></dd>
 <?php } ?>
         </dl>
         <div class="showtype-buttons">

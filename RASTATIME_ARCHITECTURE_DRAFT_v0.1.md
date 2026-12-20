@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.209
+Draft version: 0.210
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.210 (2026-12-20)** - Show types: "Category required" per type (migration 0097); a type can free its
+>   shows from the required Category field (§23.180).
 > - **0.209 (2026-12-20)** - Calendar: an ended episode that aired something shows no "empty" /
 >   "partially filled" mark; judged by the broadcast log (§23.179).
 > - **0.208 (2026-12-20)** - Deleting a show recording in the library keeps its episode: legacy
@@ -15499,3 +15501,54 @@ filled; an ended episode that aired nothing is still empty; in a past week all
 "no rows" for all 86 episodes.  Live: the operator's open calendar fetched
 `/Schedule/event-feed` with 200 after the change, no error in the log.  TEST_PLAN
 A2.50, accepted by the operator on 2026-12-20 (no mark on the reported episode).
+
+### 23.180 Show types: "Category required" per type (2026-12-20)
+
+**Why.**  Operator request 2026-12-20: Category is a required field of the
+show form (Settings -> General -> Add/Edit Show, §23.166), but some shows
+belong to no category.  Whether Category is required shall be chosen per show
+type, with a checkbox under Settings -> Show Types.
+
+**Design.**
+- Migration 0097: `cc_show_types.category_required BOOLEAN NOT NULL DEFAULT
+  TRUE` - every existing type keeps today's rule until it is unticked.  The
+  readers check the column first (`categoryReady()`, `to_jsonb`), so code and
+  migration may come in any order; before the migration every type counts as
+  "required".
+- The per-type flag refines the station rule, it does not replace it: only
+  while "category" is among the required fields does an unticked type free its
+  shows.  A show without a type follows the station rule.
+- Server: `Application_Form_AddShowWhat::isValid()` drops the requirement of
+  `add_show_category` for this one validation when the submitted
+  `add_show_type` is a type with the flag off (`Showtype::categoryOptional()`)
+  and puts it back afterwards.  New Show, Edit Show and the show import all
+  validate through it; Edit Episode had relaxed the rules already.
+- Form: `add_show_type` carries `data-rt-category-optional` (ids of the freed
+  types); `rtSyncCategoryRequired()` in add-show.js switches the label class
+  `required` / `optional` of Category on load, on a type change and after a
+  template - only when the server made the field required.
+- Settings -> Show Types: checkbox **Category required:** (help icon; new
+  types ticked), column **Category required** Yes / No; `save()` takes
+  `$categoryRequired` (null keeps it), the save action posts
+  `category_required` only once the box exists.  German label as the operator
+  asked: "Kategorie-Wahl erforderlich".
+
+**Rollout.**  PHP and scripts live at once; nothing changes before the
+migration (`manage.py migrate legacy`, schema 97) and before a type is
+unticked.  Texts after the Apache restart (`.mo`).
+
+**Risk.**  Low.  Unticking a type lets its shows be saved without a category;
+Analytics -> Programme Minutes lists them under "no category", as before the
+category existed.
+
+**Checks.**  `C:/Temp/optd/category_required_probe.php` (one rolled-back
+transaction, 24 checks): before 0097 nothing is optional; after the UP SQL
+(twice) every type is required by default, one type unticked (other fields
+kept, a save without the flag keeps it), the form accepts a missing category
+for that type only - another type and no type are refused, a category is
+accepted, the field is required again afterwards; with Category not among the
+required fields nothing changes; the form attribute and the Settings panel
+(checkbox, Yes / No, row data).  Browser: add-show.js and showtype.js parse;
+`rtSyncCategoryRequired()` on a test form switches the asterisk with the type
+and leaves a field the server did not require alone.  Migration graph tests
+(33) pass; translations de/fr/es 0 gaps.

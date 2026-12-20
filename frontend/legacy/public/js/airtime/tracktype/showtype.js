@@ -69,6 +69,8 @@ function rtShowtypeForm(row) {
   $("#showtype_color").val(row ? row.data("color") || "" : "");
   $("#showtype_own").prop("checked", row ? String(row.data("own")) === "1" : false);
   $("#showtype_record").prop("checked", row ? String(row.data("record")) === "1" : false);
+  // 2026-12-20 a new type needs a category, like the existing ones
+  $("#showtype_category").prop("checked", row ? String(row.data("category")) === "1" : true);
   $form.show();
   $("#showtype_name").trigger("focus");
 }
@@ -101,6 +103,10 @@ $(document).on("click", "#showtype_save", function () {
   if ($("#showtype_own").length) {
     data.auto_own_production = $("#showtype_own").prop("checked") ? "1" : "0";
     data.auto_record = $("#showtype_record").prop("checked") ? "1" : "0";
+  }
+  // 2026-12-20 only once the box exists (migration 0097); absent = keep
+  if ($("#showtype_category").length) {
+    data.category_required = $("#showtype_category").prop("checked") ? "1" : "0";
   }
   $.post(
     baseUrl + "Tracktype/save-showtype/format/json",

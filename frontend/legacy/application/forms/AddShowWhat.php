@@ -70,6 +70,9 @@ class Application_Form_AddShowWhat extends Zend_Form_SubForm
                 // 2026-12-16 the boxes a type ticks when chosen by hand:
                 // "Own production" / "Record this show" (add-show.js; migration 0095)
                 'data-rt-auto' => json_encode(Application_Model_Showtype::autoMap(), JSON_FORCE_OBJECT),
+                // 2026-12-20 the types whose shows need no category (add-show.js
+                // drops the asterisk; isValid() the rule; migration 0097)
+                'data-rt-category-optional' => json_encode(Application_Model_Showtype::categoryOptionalIds()),
             ]);
         }
 
@@ -228,6 +231,42 @@ class Application_Form_AddShowWhat extends Zend_Form_SubForm
         });
         $untitled->setMessage(_('Please enter the name of the show - "Untitled Show" is only the placeholder.'), Zend_Validate_Callback::INVALID_VALUE);
         $this->getElement('add_show_name')->addValidator($untitled, true);
+    }
+
+    /**
+     * RASTATIME 2026-12-20 (ARCHITECTURE 23.180) - a show type can free its
+     * shows from a required "Category" (Settings -> Show Types, "Category
+     * required" unticked; migration 0097).  The rule depends on the type
+     * submitted with the form, so it is dropped for this one validation and
+     * put back afterwards (a form shown again with errors keeps the asterisk;
+     * add-show.js follows the chosen type).  Covers New Show, Edit Show and
+     * the show import (all validate through here).
+     *
+     * @param array $data
+     *
+     * @return bool
+     */
+    public function isValid($data)
+    {
+        $cat = $this->getElement('add_show_category');
+        $type = is_array($data) ? ($data['add_show_type'] ?? ($data[$this->getName()]['add_show_type'] ?? null)) : null;
+        if ($cat === null || !isset($this->rtRequired['add_show_category']) || !Application_Model_Showtype::categoryOptional($type)) {
+            return parent::isValid($data);
+        }
+        $added = $this->rtRequired['add_show_category'];
+        $cat->setRequired(false);
+        if ($added) {
+            $cat->removeValidator('NotEmpty');
+        }
+
+        try {
+            return parent::isValid($data);
+        } finally {
+            $cat->setRequired(true);
+            if ($added) {
+                $cat->addValidator(Application_Form_Helper_ValidationTypes::overrideNotEmptyValidator(), true);
+            }
+        }
     }
 
     /**

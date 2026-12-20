@@ -12537,3 +12537,19 @@ msgstr "Vacío = el nombre del programa.  {show} inserta el nombre del programa,
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
 msgid "the show name"
 msgstr "el nombre del programa"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required"
+msgstr "Categoría obligatoria"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required:"
+msgstr "Elección de categoría obligatoria:"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "No"
+msgstr "No"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category."
+msgstr "Un programa de este tipo solo se puede guardar con una categoría (New Show, Edit Show, importación de programas). Se aplica mientras «Category» sea un campo obligatorio en Settings → General → Add/Edit Show; desmárquelo para los tipos cuyos programas no pertenecen a ninguna categoría."

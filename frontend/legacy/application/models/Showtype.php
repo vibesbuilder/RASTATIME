@@ -21,12 +21,18 @@
  * chosen in the show form (auto_own_production / auto_record, add-show.js;
  * never unticks); applyOwnProduction() gives every show of a type the
  * own-production tick on request.
+ *
+ * 2026-12-20 (migration 0097, ARCHITECTURE 23.180): while "Category" is a
+ * required field of a show (Settings -> General -> Add/Edit Show), a type
+ * with category_required = FALSE lets its shows be saved without one
+ * (Application_Form_AddShowWhat::isValid, add-show.js).  Default TRUE.
  */
 class Application_Model_Showtype
 {
     private static $ready;
     private static $colorsReady;
     private static $autoReady;
+    private static $categoryReady;
 
     /** True once migration 0088 created cc_show_types (and cc_show.show_type_id). */
     public static function ready(): bool
@@ -91,6 +97,28 @@ class Application_Model_Showtype
         return self::$autoReady;
     }
 
+    /** True once migration 0097 added category_required (2026-12-20). */
+    public static function categoryReady(): bool
+    {
+        if (self::$categoryReady === null) {
+            self::$categoryReady = false;
+            if (self::ready()) {
+                try {
+                    $row = Application_Common_Database::prepareAndExecute(
+                        "SELECT 1 AS ok FROM information_schema.columns WHERE table_name = 'cc_show_types' AND column_name = 'category_required'",
+                        [],
+                        Application_Common_Database::SINGLE
+                    );
+                    self::$categoryReady = !empty($row);
+                } catch (Exception $e) {
+                    self::$categoryReady = false;
+                }
+            }
+        }
+
+        return self::$categoryReady;
+    }
+
     /** A boolean as PostgreSQL / to_jsonb hands it out. */
     private static function flag($v): bool
     {
@@ -113,7 +141,8 @@ class Application_Model_Showtype
      *
      * @return array[] id, code, type_name, counts_as_repeat (bool), sort_order, shows,
      *                 background_color, color ('' = none; 2026-11-24),
-     *                 auto_own_production, auto_record (bool; 2026-12-16)
+     *                 auto_own_production, auto_record (bool; 2026-12-16),
+     *                 category_required (bool, true before migration 0097; 2026-12-20)
      */
     public static function all(): array
     {
@@ -124,6 +153,7 @@ class Application_Model_Showtype
             "SELECT t.id, t.code, t.type_name, t.counts_as_repeat, t.sort_order,
                     (to_jsonb(t) ->> 'background_color') AS background_color, (to_jsonb(t) ->> 'color') AS color,
                     (to_jsonb(t) ->> 'auto_own_production') AS auto_own_production, (to_jsonb(t) ->> 'auto_record') AS auto_record,
+                    (to_jsonb(t) ->> 'category_required') AS category_required,
                     (SELECT count(*) FROM cc_show s WHERE (to_jsonb(s) ->> 'show_type_id')::int = t.id) AS shows
              FROM cc_show_types t
              ORDER BY t.sort_order, lower(t.type_name), t.id"
@@ -141,6 +171,7 @@ class Application_Model_Showtype
                 'color' => (string) self::normalizeColor($r['color']),
                 'auto_own_production' => self::flag($r['auto_own_production']),
                 'auto_record' => self::flag($r['auto_record']),
+                'category_required' => $r['category_required'] === null || self::flag($r['category_required']),
             ];
         }, $rows ?: []);
     }
@@ -187,6 +218,34 @@ class Application_Model_Showtype
         }
 
         return $out;
+    }
+
+    /**
+     * 2026-12-20 - ids of the types whose shows need no category (for the
+     * show form: add-show.js drops the asterisk of "Category").
+     *
+     * @return int[]
+     */
+    public static function categoryOptionalIds(): array
+    {
+        $out = [];
+        foreach (self::all() as $t) {
+            if (!$t['category_required']) {
+                $out[] = $t['id'];
+            }
+        }
+
+        return $out;
+    }
+
+    /** 2026-12-20 - true when the type (id as submitted) needs no category; false for none / unknown. */
+    public static function categoryOptional($id): bool
+    {
+        if (!is_scalar($id) || !preg_match('/^\d+$/', (string) $id)) {
+            return false;
+        }
+
+        return in_array((int) $id, self::categoryOptionalIds(), true);
     }
 
     /**
@@ -260,10 +319,10 @@ class Application_Model_Showtype
 
     /**
      * Create (id empty) or update a type.  Returns a list of error messages
-     * (empty = saved).  $autoOwn / $autoRecord (2026-12-16): null keeps the
-     * stored value.
+     * (empty = saved).  $autoOwn / $autoRecord (2026-12-16) and
+     * $categoryRequired (2026-12-20): null keeps the stored value.
      */
-    public static function save($id, $code, $name, $countsAsRepeat, $sortOrder, $bgColor = '', $textColor = '', $autoOwn = null, $autoRecord = null): array
+    public static function save($id, $code, $name, $countsAsRepeat, $sortOrder, $bgColor = '', $textColor = '', $autoOwn = null, $autoRecord = null, $categoryRequired = null): array
     {
         if (!self::ready()) {
             return [_('The show types are not available yet (database migration 0088 pending).')];
@@ -332,6 +391,14 @@ class Application_Model_Showtype
                     ':rec' => $autoRecord === null ? null : ($autoRecord ? 'true' : 'false'),
                     ':id' => $id,
                 ],
+                Application_Common_Database::EXECUTE
+            );
+        }
+        // 2026-12-20 whether a show of the type needs a category (migration 0097)
+        if (self::categoryReady() && $categoryRequired !== null) {
+            Application_Common_Database::prepareAndExecute(
+                'UPDATE cc_show_types SET category_required = :req::boolean WHERE id = :id',
+                [':req' => $categoryRequired ? 'true' : 'false', ':id' => $id],
                 Application_Common_Database::EXECUTE
             );
         }

@@ -52,6 +52,7 @@ d'émission** (voir [Calendrier](./CALENDAR.md)).
 | **Émissions** | Combien d'émissions utilisent le type. |
 | **Couleur de fond**, **Couleur du texte** | Depuis le 2026-11-24 (migration de base de données 0090) : choisir le type sous Nouvelle émission / Modifier l'émission remplit les couleurs de l'émission ; elles restent modifiables.  Vide = le formulaire laisse cette couleur telle quelle. |
 | **Coche « Production propre »**, **Coche « Enregistrer cette émission »** | Depuis le 2026-12-16 (migration de base de données 0095) : choisir le type sous Nouvelle émission / Modifier l'émission coche **Production propre** et / ou **Enregistrer cette émission** de l'émission ; la colonne **Coche automatiquement** les indique.  *Enregistrer cette émission* décoche alors **Lien**, comme un clic à la main. |
+| **Choix de la catégorie requis** | Depuis le 2026-12-20 (migration de base de données 0097) : tant que **Catégorie** est un champ obligatoire (Settings → General → *Add/Edit Show*), une émission de ce type ne peut être enregistrée qu'avec une catégorie.  Coché au départ pour chaque type ; décochez-le pour les types dont les émissions n'appartiennent à aucune catégorie - leurs émissions peuvent alors être enregistrées sans catégorie (Nouvelle émission, Modifier l'émission, import d'émissions), et l'astérisque de *Catégorie* disparaît dès que le type est choisi.  La colonne **Catégorie requise** indique Oui / Non. |
 
 Une nouvelle installation apporte Music, Live, Recording, Repeat (compte
 comme rediffusion), News et Partner show ; renommez-les, ajoutez-en ou
@@ -173,7 +174,7 @@ les champs situés plus bas (Live Text Info, Radioplayer Feed).
 
 | Champ | Remarques |
 |---|---|
-| **Champs obligatoires** | Les champs du formulaire de l'émission (section *Quoi*) qui doivent être remplis en plus du nom : **URL**, **Genre**, **Type d'émission**, **Catégorie**, **Description** ; aucun n'est coché au départ.  Ils s'appliquent sous Nouvelle émission et Édition de l'émission ainsi qu'à l'import d'émissions (Paramètres → [Import / Export](./IMPORT_EXPORT.md), l'aperçu nomme le champ manquant) ; un champ obligatoire porte un astérisque.  La modification d'un seul épisode n'est pas concernée.  *Type d'émission* ne compte que s'il existe au moins un type d'émission.  Le nom est toujours obligatoire et ne doit pas rester *Émission sans Titre*. |
+| **Champs obligatoires** | Les champs du formulaire de l'émission (section *Quoi*) qui doivent être remplis en plus du nom : **URL**, **Genre**, **Type d'émission**, **Catégorie**, **Description** ; aucun n'est coché au départ.  Ils s'appliquent sous Nouvelle émission et Édition de l'émission ainsi qu'à l'import d'émissions (Paramètres → [Import / Export](./IMPORT_EXPORT.md), l'aperçu nomme le champ manquant) ; un champ obligatoire porte un astérisque.  La modification d'un seul épisode n'est pas concernée.  *Type d'émission* ne compte que s'il existe au moins un type d'émission.  Le nom est toujours obligatoire et ne doit pas rester *Émission sans Titre*.  Depuis le 2026-12-20, un type d'émission peut dispenser ses émissions de **Catégorie** : Settings → Show Types → **Choix de la catégorie requis** décoché. |
 
 Une émission à laquelle il manque une valeur obligatoire la garde
 manquante jusqu'à ce que quelqu'un la modifie : la prochaine **Édition de

@@ -50,6 +50,7 @@ under Edit Show → What → **Show Type** (see [Calendar](./CALENDAR.md)).
 | **Shows** | How many shows use the type. |
 | **Background Colour**, **Text Colour** | Since 2026-11-24 (database migration 0090): choosing the type under New Show / Edit Show fills the colours of the show; they can still be changed there.  Empty = the show form leaves that colour as it is. |
 | **Ticks "Own production"**, **Ticks "Record this show"** | Since 2026-12-16 (database migration 0095): choosing the type under New Show / Edit Show ticks **Own production** and / or **Record this show** of the show; the column **Ticks automatically** lists them.  Ticking *Record this show* unticks **Link**, as a click by hand does. |
+| **Category required** | Since 2026-12-20 (database migration 0097): while **Category** is a required field (Settings → General → *Add/Edit Show*), a show of this type can only be saved with a category.  Ticked for every type at first; untick it for types whose shows belong to no category - then their shows can be saved without one (New Show, Edit Show, show import), and the asterisk of *Category* disappears as soon as the type is chosen.  The column **Category required** shows Yes / No. |
 
 A new installation brings Music, Live, Recording, Repeat (counts as
 repeat), News and Partner show; rename, add or delete them as you
@@ -164,7 +165,7 @@ again.  Before, such a save could empty the fields further down
 
 | Field | Notes |
 |---|---|
-| **Required fields** | The fields of the show form (section *What*) that must be filled in besides the name: **URL**, **Genre**, **Show Type**, **Category**, **Description**; none ticked at first.  They apply under New Show and Edit Show and to the show import (Settings → [Import / Export](./IMPORT_EXPORT.md), the preview names the missing field); a required field carries an asterisk.  Editing a single episode is not affected.  *Show Type* counts only once there is at least one show type.  The name is always required and must not stay *Untitled Show*. |
+| **Required fields** | The fields of the show form (section *What*) that must be filled in besides the name: **URL**, **Genre**, **Show Type**, **Category**, **Description**; none ticked at first.  They apply under New Show and Edit Show and to the show import (Settings → [Import / Export](./IMPORT_EXPORT.md), the preview names the missing field); a required field carries an asterisk.  Editing a single episode is not affected.  *Show Type* counts only once there is at least one show type.  The name is always required and must not stay *Untitled Show*.  Since 2026-12-20 a show type can free its shows from **Category**: Settings → Show Types → **Category required** unticked. |
 
 A show that lacks a required value keeps it until someone edits it: the
 next **Edit Show** asks for the value before it saves.  Moving a show

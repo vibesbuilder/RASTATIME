@@ -863,6 +863,14 @@ function setAddShowEvents(form) {
     }
   });
 
+  // RASTATIME 2026-12-20 - a show type can free its shows from a required
+  // "Category" (Settings -> Show Types, §23.180): the asterisk follows the
+  // chosen type, now and on every change (the server checks the same rule)
+  form.find("#add_show_type").on("change", function () {
+    rtSyncCategoryRequired(form);
+  });
+  rtSyncCategoryRequired(form);
+
   // when an image is uploaded, we want to show it to the user
   form.find("#add_show_logo").change(function (event) {
     if (this.files && this.files[0]) {
@@ -1397,6 +1405,31 @@ function setupShowTemplateControls(form) {
 }
 
 /**
+ * RASTATIME 2026-12-20 (§23.180) - the asterisk of "Category": only when the
+ * server made the field required (Settings -> General -> Add/Edit Show) and
+ * the chosen show type does not free its shows from it.  The server's
+ * choice is remembered on the first call, so the label can be switched back.
+ */
+function rtSyncCategoryRequired(form) {
+  var $label = form.find("#add_show_category-label label");
+  if (!$label.length) {
+    return;
+  }
+  var base = $label.data("rtRequiredBase");
+  if (base === undefined) {
+    base = $label.hasClass("required");
+    $label.data("rtRequiredBase", base);
+  }
+  if (!base) {
+    return;
+  }
+  var $type = form.find("#add_show_type");
+  var optional = ($type.data("rtCategoryOptional") || []).map(String);
+  var free = $type.length > 0 && optional.indexOf(String($type.val() || "")) !== -1;
+  $label.toggleClass("required", !free).toggleClass("optional", free);
+}
+
+/**
  * RASTATIME 2026-05-19 — apply a template_data blob into the
  * currently-open New-Show form.  Writes each known field's *value*
  * (or checkbox state) and then runs syncDependentVisibility() to
@@ -1437,6 +1470,8 @@ function applyShowTemplate(form, td) {
   // written back (no change event: the template's own colours follow below)
   setVal("add_show_category", td.add_show_category);
   setVal("add_show_type", td.add_show_type);
+  // 2026-12-20 the type of the template decides whether "Category" is required
+  rtSyncCategoryRequired(form);
   setVal("add_show_description", td.add_show_description);
 
   // When (duration + repeat shape; start_date/time deliberately skipped)

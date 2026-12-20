@@ -52,6 +52,7 @@ Un programa recibe uno en Editar programa → What → **Tipo de programa**
 | **Programas** | Cuántos programas usan el tipo. |
 | **Color de fondo**, **Color del texto** | Desde el 2026-11-24 (migración de base de datos 0090): elegir el tipo en Nuevo programa / Editar programa rellena los colores del programa; allí se pueden seguir cambiando.  Vacío = el formulario deja ese color como está. |
 | **Marca «Producción propia»**, **Marca «Grabar este programa»** | Desde el 2026-12-16 (migración de base de datos 0095): elegir el tipo en Nuevo programa / Editar programa marca **Producción propia** y / o **Grabar este programa** del programa; la columna **Marca automáticamente** los indica.  *Grabar este programa* desmarca entonces **Enlace**, como un clic a mano. |
+| **Elección de categoría obligatoria** | Desde el 2026-12-20 (migración de base de datos 0097): mientras **Categoría** sea un campo obligatorio (Settings → General → *Add/Edit Show*), un programa de este tipo solo se puede guardar con una categoría.  Marcado al principio en cada tipo; desmárquelo en los tipos cuyos programas no pertenecen a ninguna categoría: entonces sus programas se pueden guardar sin categoría (Nuevo programa, Editar programa, importación de programas) y el asterisco de *Categoría* desaparece en cuanto se elige el tipo.  La columna **Categoría obligatoria** indica Sí / No. |
 
 Una instalación nueva trae Music, Live, Recording, Repeat (cuenta como
 repetición), News y Partner show; cámbielos de nombre, añada o borre
@@ -170,7 +171,7 @@ Feed).
 
 | Campo | Notas |
 |---|---|
-| **Campos obligatorios** | Los campos del formulario del programa (sección *Qué*) que deben estar rellenados además del nombre: **URL**, **Género**, **Tipo de programa**, **Categoría**, **Descripción**; al principio ninguno está marcado.  Se aplican en Nuevo Show y Editar Show y en la importación de programas (Ajustes → [Importar / Exportar](./IMPORT_EXPORT.md), la vista previa nombra el campo que falta); un campo obligatorio lleva un asterisco.  La edición de un solo episodio no se ve afectada.  *Tipo de programa* solo cuenta cuando existe al menos un tipo de programa.  El nombre es siempre obligatorio y no puede quedarse en *Show sin nombre*. |
+| **Campos obligatorios** | Los campos del formulario del programa (sección *Qué*) que deben estar rellenados además del nombre: **URL**, **Género**, **Tipo de programa**, **Categoría**, **Descripción**; al principio ninguno está marcado.  Se aplican en Nuevo Show y Editar Show y en la importación de programas (Ajustes → [Importar / Exportar](./IMPORT_EXPORT.md), la vista previa nombra el campo que falta); un campo obligatorio lleva un asterisco.  La edición de un solo episodio no se ve afectada.  *Tipo de programa* solo cuenta cuando existe al menos un tipo de programa.  El nombre es siempre obligatorio y no puede quedarse en *Show sin nombre*.  Desde el 2026-12-20 un tipo de programa puede eximir a sus programas de **Categoría**: Settings → Show Types → **Elección de categoría obligatoria** desmarcada. |
 
 A un programa al que le falta un valor obligatorio le sigue faltando hasta
 que alguien lo edita: el siguiente **Editar Show** pide el valor antes de

@@ -52,6 +52,7 @@ unter Sendung bearbeiten → What → **Show-Typ** (siehe
 | **Sendungen** | Wie viele Sendungen den Typ verwenden. |
 | **Hintergrundfarbe**, **Textfarbe** | Seit 2026-11-24 (Datenbank-Migration 0090): Die Wahl des Typs unter Neue Sendung / Sendung bearbeiten füllt die Farben der Sendung; dort lassen sie sich weiter ändern.  Leer = das Sendungsformular lässt diese Farbe, wie sie ist. |
 | **Hakt „Eigenproduktion“ an**, **Hakt „Sendung aufzeichnen“ an** | Seit 2026-12-16 (Datenbank-Migration 0095): Die Wahl des Typs unter Neue Sendung / Sendung bearbeiten hakt **Eigenproduktion** und / oder **Sendung aufzeichnen** der Sendung an; die Spalte **Hakt automatisch an** führt sie auf.  *Sendung aufzeichnen* nimmt dabei **Verknüpfen** weg, wie ein Klick von Hand. |
+| **Kategorie-Wahl erforderlich** | Seit 2026-12-20 (Datenbank-Migration 0097): Solange **Kategorie** ein Pflichtfeld ist (Settings → General → *Add/Edit Show*), lässt sich eine Sendung dieses Typs nur mit Kategorie speichern.  Anfangs bei jedem Typ angehakt; nehmen Sie den Haken bei Typen weg, deren Sendungen keiner Kategorie angehören - dann lassen sich ihre Sendungen ohne Kategorie speichern (Neue Sendung, Sendung bearbeiten, Show-Import), und das Sternchen bei *Kategorie* verschwindet, sobald der Typ gewählt ist.  Die Spalte **Kategorie erforderlich** zeigt Ja / Nein. |
 
 Eine neue Installation bringt Music, Live, Recording, Repeat (zählt als
 Wiederholung), News und Partner show mit; benennen Sie sie um, ergänzen
@@ -170,7 +171,7 @@ konnte ein solches Speichern die weiter unten liegenden Felder leeren
 
 | Feld | Hinweise |
 |---|---|
-| **Pflichtfelder** | Die Felder des Sendungsformulars (Abschnitt *Was*), die neben dem Namen ausgefüllt sein müssen: **URL**, **Genre**, **Show-Typ**, **Kategorie**, **Beschreibung**; anfangs ist keines angehakt.  Sie gelten unter Neue Sendung und Sendung bearbeiten und beim Sendungs-Import (Einstellungen → [Import / Export](./IMPORT_EXPORT.md), die Vorschau nennt das fehlende Feld); ein Pflichtfeld trägt ein Sternchen.  Das Bearbeiten einer einzelnen Episode ist nicht betroffen.  *Show-Typ* zählt erst, wenn es mindestens einen Show-Typ gibt.  Der Name ist immer Pflicht und darf nicht *Unbenannte Sendung* bleiben. |
+| **Pflichtfelder** | Die Felder des Sendungsformulars (Abschnitt *Was*), die neben dem Namen ausgefüllt sein müssen: **URL**, **Genre**, **Show-Typ**, **Kategorie**, **Beschreibung**; anfangs ist keines angehakt.  Sie gelten unter Neue Sendung und Sendung bearbeiten und beim Sendungs-Import (Einstellungen → [Import / Export](./IMPORT_EXPORT.md), die Vorschau nennt das fehlende Feld); ein Pflichtfeld trägt ein Sternchen.  Das Bearbeiten einer einzelnen Episode ist nicht betroffen.  *Show-Typ* zählt erst, wenn es mindestens einen Show-Typ gibt.  Der Name ist immer Pflicht und darf nicht *Unbenannte Sendung* bleiben.  Seit 2026-12-20 kann ein Show-Typ seine Sendungen von **Kategorie** freistellen: Settings → Show Types → **Kategorie-Wahl erforderlich** abgehakt. |
 
 Einer Sendung, der ein Pflichtwert fehlt, bleibt er, bis jemand sie
 bearbeitet: Das nächste **Sendung bearbeiten** verlangt den Wert vor dem

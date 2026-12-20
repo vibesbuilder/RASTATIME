@@ -12646,3 +12646,19 @@ msgstr "Vide = le nom de l'émission.  {show} insère le nom de l'émission, par
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
 msgid "the show name"
 msgstr "le nom de l'émission"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required"
+msgstr "Catégorie requise"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required:"
+msgstr "Choix de la catégorie requis :"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "No"
+msgstr "Non"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category."
+msgstr "Une émission de ce type ne peut être enregistrée qu'avec une catégorie (New Show, Edit Show, import d'émissions). S'applique tant que « Category » est un champ obligatoire sous Settings → General → Add/Edit Show ; décochez-le pour les types dont les émissions n'appartiennent à aucune catégorie."

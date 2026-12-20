@@ -12521,3 +12521,19 @@ msgstr "Leer = der Sendungsname.  {show} setzt den Sendungsnamen ein, z. B. „N
 #: application/forms/WidgetNextLatestShows.php (RASTATIME widget heading / number of episodes)
 msgid "the show name"
 msgstr "der Sendungsname"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required"
+msgstr "Kategorie erforderlich"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "Category required:"
+msgstr "Kategorie-Wahl erforderlich:"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "No"
+msgstr "Nein"
+
+#: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
+msgid "A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category."
+msgstr "Eine Sendung dieses Typs lässt sich nur mit Kategorie speichern (New Show, Edit Show, Show-Import). Gilt, solange „Category“ unter Settings → General → Add/Edit Show ein Pflichtfeld ist; abwählen für Typen, deren Sendungen keiner Kategorie angehören."
