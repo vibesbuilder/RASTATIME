@@ -745,7 +745,7 @@ ALTER TABLE "cc_show_instances" ADD CONSTRAINT "cc_original_show_instance_fkey"
 ALTER TABLE "cc_show_instances" ADD CONSTRAINT "cc_recorded_file_fkey"
     FOREIGN KEY ("file_id")
     REFERENCES "cc_files" ("id")
-    ON DELETE CASCADE;
+    ON DELETE SET NULL;
 
 ALTER TABLE "cc_show_days" ADD CONSTRAINT "cc_show_fkey"
     FOREIGN KEY ("show_id")

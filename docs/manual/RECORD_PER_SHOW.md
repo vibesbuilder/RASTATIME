@@ -270,6 +270,11 @@ recording file is closed:
 - The library track is **linked to the episode** (the
   calendar's "recorded file"), so a later repeat of a live show can
   pick it up.
+- Deleting the library copy removes only the track: the episode
+  stays in the calendar and in the history, without its recording.
+  The recording folder keeps its file.  *(Since 2026-12-20; before,
+  deleting the copy also deleted the episode with its scheduled
+  content.)*
 - A recording that was already imported is recognised by its
   checksum and not imported twice.
 - The track type **Recordings** carries the show hand-over crossfade

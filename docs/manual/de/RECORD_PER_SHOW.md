@@ -280,6 +280,11 @@ ist:
 - Der Bibliothekstitel wird **mit der Episode verknüpft**
   (die „aufgezeichnete Datei" des Kalenders), sodass eine spätere
   Wiederholung einer Live-Sendung darauf zugreifen kann.
+- Wenn Sie die Kopie in der Bibliothek löschen, verschwindet nur der
+  Titel: Die Episode bleibt im Kalender und im Sendeverlauf, nur ohne
+  Aufnahme.  Der Aufnahme-Ordner behält seine Datei.  *(Seit
+  2026-12-20; vorher löschte das Löschen der Kopie auch die Episode
+  samt ihrem geplanten Inhalt.)*
 - Eine bereits importierte Aufnahme wird an ihrer Prüfsumme erkannt
   und nicht ein zweites Mal importiert.
 - Der Track-Typ **Recordings** trägt die Überblendung des

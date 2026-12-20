@@ -266,6 +266,11 @@ en cuanto se cierra su archivo de grabación:
 - La pista queda **vinculada al episodio del programa** (el
   «archivo grabado» del calendario), de modo que una repetición
   posterior de un programa en directo pueda usarla.
+- Borrar la copia en la biblioteca solo quita la pista: el episodio
+  sigue en el calendario y en el historial, sin su grabación.  La
+  carpeta de grabaciones conserva su archivo.  *(Desde 2026-12-20;
+  antes, borrar la copia borraba también el episodio con su contenido
+  programado.)*
 - Una grabación ya importada se reconoce por su suma de comprobación
   y no se importa dos veces.
 - El tipo de pista **Recordings** lleva el fundido del cambio de

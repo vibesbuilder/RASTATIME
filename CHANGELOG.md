@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Widget übernimmt es mit der nächsten Aktualisierung.  Wunsch und Go des Operators 2026-12-18 (Variante 3
   mit Platzhalter).  Texte in de/fr/es, Handbuch ×4 (§23.177, 2edc9eb5).
 
+### Fixed
+
+- **Aufnahme in der Library löschen löscht nicht mehr die Episode (2026-12-20)** - Die Verknüpfung einer
+  Episode mit ihrer Aufnahme in der Library (Copy Show Recordings into Library) stammte aus LibreTime mit
+  ON DELETE CASCADE: Wer die Aufnahme löschte, löschte die gesendete Episode samt geplantem Inhalt mit; im
+  Sendeverlauf blieben die Zeilen ohne Episode stehen.  Seit November sieben Folgen so verloren (Meldung des
+  Operators: drei vergangene Folgen nach dem Bearbeiten einer Show verschwunden - das Bearbeiten war es nicht).
+  Migration 0096 setzt die Regel auf SET NULL: Die Episode bleibt, nur ohne Aufnahme.  Die verlorenen Folgen
+  werden auf Wunsch des Operators nicht wiederhergestellt.  Handbuch ×4 (§23.178).
+
 ## [1.19.0] - 2026-12-18
 
 ### Added

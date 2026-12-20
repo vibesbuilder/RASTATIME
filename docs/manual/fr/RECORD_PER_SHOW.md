@@ -282,6 +282,11 @@ la médiathèque dès que son fichier d'enregistrement est fermé :
 - La piste est **liée à l'épisode de l'émission** (le « fichier
   enregistré » du calendrier), de sorte qu'une rediffusion ultérieure
   d'une émission en direct puisse la reprendre.
+- Supprimer la copie dans la bibliothèque n'enlève que la piste :
+  l'épisode reste dans le calendrier et dans l'historique, sans son
+  enregistrement.  Le dossier d'enregistrement garde son fichier.
+  *(Depuis le 2026-12-20 ; auparavant, supprimer la copie supprimait
+  aussi l'épisode avec son contenu programmé.)*
 - Un enregistrement déjà importé est reconnu par sa somme de contrôle
   et n'est pas importé une seconde fois.
 - Le type de piste **Recordings** porte le fondu du changement

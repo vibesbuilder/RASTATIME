@@ -259,6 +259,8 @@ class ShowInstance(models.Model):
         null=True,
         db_column="record",
     )
+    # RASTATIME 2026-12-20 (legacy 0096): the database clears the link when
+    # the recording is deleted (ON DELETE SET NULL), the episode stays
     record_file = models.ForeignKey(
         "storage.File",
         on_delete=models.DO_NOTHING,

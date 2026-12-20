@@ -171,7 +171,7 @@
     <foreign-key foreignTable="cc_show_instances" name="cc_original_show_instance_fkey" onDelete="CASCADE">
       <reference local="instance_id" foreign="id" />
     </foreign-key>
-    <foreign-key foreignTable="cc_files" name="cc_recorded_file_fkey" onDelete="CASCADE">
+    <foreign-key foreignTable="cc_files" name="cc_recorded_file_fkey" onDelete="SETNULL">
       <reference local="file_id" foreign="id" />
     </foreign-key>
   </table>

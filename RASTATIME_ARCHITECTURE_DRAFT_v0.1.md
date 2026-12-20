@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.207
+Draft version: 0.208
 Date: 2026-12-18
 
 > **Revision history**
+> - **0.208 (2026-12-20)** - Deleting a show recording in the library keeps its episode: legacy
+>   migration 0096 turns `cc_recorded_file_fkey` from ON DELETE CASCADE into SET NULL (§23.178).
 > - **0.207 (2026-12-18)** - Next / Latest Shows: own heading text per widget (`{show}` = the show name,
 >   `?heading=`) and the number of episodes as a setting per widget (`?limit=` still overrides) (§23.177).
 > - **0.206 (2026-12-18)** - Latest Shows can list only the episodes RASTAREWIND holds (setting +
@@ -15408,3 +15410,50 @@ escaping, array parameters, 60-character cut, `?title=0`, unknown show, JSON
 defaults, POST (blank = default).  HTTP: next-shows 4 rows, `limit=2&heading=`
 2 rows with the text, JSON `labels.heading`.  Browser: the heading stays after
 the refresh, refresh URL without `limit`, no console error.
+
+### 23.178 Deleting a show recording keeps its episode (2026-12-20)
+
+**Why.**  Operator report 2026-12-20: three past episodes vanished from the
+calendar right after a show was edited.  The edit was not the cause (it only
+stored the next episode as the start date).  Minutes before and after it, the
+library copies of the three recordings had been deleted.  The link from an
+episode to its library recording (`cc_show_instances.file_id`, set by Copy
+Show Recordings into Library, §23.66) carried the LibreTime rule
+`cc_recorded_file_fkey ... ON DELETE CASCADE`: deleting the recording deleted
+the episode, with its `cc_schedule` rows and, by the next cascades, its
+sections (`cc_episode_region`), archiving rows (`cc_cba_upload`) and episode
+data (`cc_episode`).  The broadcast log kept its rows with `instance_id` NULL.
+A scan of those orphaned history rows found four more aired episodes of one
+show lost the same way on 2026-12-14 (seven in all since November).  Go for
+variant A (database rule); the lost episodes are not restored (operator's
+choice).
+
+**Design.**
+- Legacy migration 0096: drop `cc_recorded_file_fkey` (IF EXISTS) and add it
+  again with ON DELETE SET NULL.  Every way of deleting a file (library single
+  and bulk delete, API, any task) now only clears the link; the episode stays
+  in the calendar and the history, like an episode recorded with the import
+  switched off.
+- `schema.sql` (fresh installs), Propel `schema.xml` and both table maps carry
+  the same rule; Propel itself relies on the database here (no emulated
+  cascade), so nothing is regenerated.  The Django field stays DO_NOTHING with
+  a comment (the database decides; no model drift).
+- No re-import: the recording import runs once, on the playout's
+  `recording-finished` report; a deleted library copy does not come back.
+  Repeats built from a recording keep their own delete lock (§23.67); the
+  deletion of originals after the copy (§23.150) still requires a library
+  copy and therefore keeps an original whose copy was deleted.
+
+**Rollout.**  Run the migration (`manage.py migrate legacy`, schema 96) with a
+fresh backup and outside a show boundary; `lock_timeout` 5 s - if the table is
+busy, run it again.  No restart.
+
+**Risk.**  Low.  Code that reads `file_id` already handles NULL (episodes
+recorded without the import, older episodes).
+
+**Checks.**  `C:/Temp/optd/recording_fk_probe.php` (one rolled-back
+transaction, 15 checks): with today's rule deleting a recording deletes its
+episode (the report reproduced); after the UP SQL of 0096 (run twice) the
+rule is SET NULL, two episodes stay with `file_id` NULL and keep their
+scheduled and history rows, Propel loads them; after the rollback the rule
+and the links are as before.  Migration graph tests (33) pass.
