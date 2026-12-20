@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   *Category* unter Settings → General → Add/Edit Show ein Pflichtfeld ist, lassen sich Sendungen eines Typs
   ohne Haken ohne Kategorie speichern (New Show, Edit Show, Show-Import); das Sternchen folgt dem gewählten
   Typ.  Anfangs bei jedem Typ angehakt, also keine Änderung, bis ein Typ abgehakt wird.  Migration 0097.
-  Wunsch des Operators: Sendungen, die keiner Kategorie angehören.  Texte de/fr/es, Handbuch ×4 (§23.180, baaa6417).
+  Wunsch des Operators: Sendungen, die keiner Kategorie angehören.  Texte de/fr/es, Handbuch ×4 (§23.180, baaa6417).  Migration 0097 und Apache-Neustart 2026-12-20; **A2.51 abgenommen 2026-12-20** (vier Typen abgehakt).
 
 - **Widgets Next/Latest Shows: eigene Überschrift und Anzahl der Episoden (2026-12-18)** - Settings →
   Widgets → Next/Latest Shows → *Heading text (Next Shows)* / *(Latest Shows)*: ein eigener Text für die

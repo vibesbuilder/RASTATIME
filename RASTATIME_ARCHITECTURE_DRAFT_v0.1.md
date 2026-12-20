@@ -15551,4 +15551,7 @@ required fields nothing changes; the form attribute and the Settings panel
 (checkbox, Yes / No, row data).  Browser: add-show.js and showtype.js parse;
 `rtSyncCategoryRequired()` on a test form switches the asterisk with the type
 and leaves a field the server did not require alone.  Migration graph tests
-(33) pass; translations de/fr/es 0 gaps.
+(33) pass; translations de/fr/es 0 gaps.  Live: migration 0097 run and Apache
+restarted on 2026-12-20 (schema 97, every type ticked); TEST_PLAN A2.51
+accepted by the operator the same day (four types unticked, the type saves
+were answered with 200, no error in the log).
