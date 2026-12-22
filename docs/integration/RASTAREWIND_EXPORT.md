@@ -3,7 +3,8 @@
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
 confirmed it (section 12).**  Revision 2026-12-22 h (proposed by the
 RASTAREWIND side, taken over by RASTATIME with the precisions of
-section 15.8): the extract can list the episodes planned for the days
+section 15.8, **confirmed by the RASTAREWIND side, reported 2026-12-22**;
+in operation since that day with 28 days): the extract can list the episodes planned for the days
 ahead in a key `upcoming`, off until the station sets "Days ahead"
 (section 15; additions to sections 1, 7, 9, 10, 11, 12).  Revision
 2026-12-17 g (proposed by RASTATIME, **confirmed by the RASTAREWIND
@@ -621,11 +622,10 @@ Points both sides confirm:
       without a gap; `delivered_until` per piece (sections 4-8).
       Confirmed by the RASTAREWIND side with 30-minute pieces in
       operation (reported 2026-12-22).
-
-- [ ] Revision h: `upcoming` in the extract, its limits and what counts
+- [x] Revision h: `upcoming` in the extract, its limits and what counts
       as "nothing is said" (section 15), including the precisions of
-      section 15.8.  Nothing has to wait for this: the key comes when
-      the station sets "Days ahead".
+      section 15.8.  Confirmed by the RASTAREWIND side with 28 days
+      ahead in operation (reported 2026-12-22).
 
 | | Name / date |
 |---|---|
