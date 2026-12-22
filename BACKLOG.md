@@ -106,7 +106,8 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 - **Offen bei RASTAREWIND:** Push-Nachrichten stehen nicht im Vorschlag (nur die Liste „Coming up“);
   Favoriten nach Name statt nur nach Show-Nummer (30 Namen gehören zu 129 Shows); Wiederholungen sind eigene
   Shows ohne Hinweis auf das Original - bei Bedarf 💡 ein Schlüssel `repeat_of` in `shows`.
-- **Offen:** Neustart WORKER und Apache, *Days ahead* = 30, Abnahme A2.52.
+- **Live seit 2026-12-22 12:03:** WORKER und Apache neu gestartet, *Days ahead* = 28; erster Auszug mit 786
+  geplanten Episoden.  **Offen:** Anzeige bei RASTAREWIND prüfen, Abnahme A2.52.
 
 ### ✅ RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - GO 2026-12-11 für Variante 1 (`delivered_until`); GEBAUT 2026-12-11 (§23.161, ARCHITECTURE 0.193, Vertrag Revision f); A2.36 ABGENOMMEN 2026-12-11; Variante 2 🟡 Defer
 
@@ -10397,9 +10398,10 @@ PLAYOUT (ruhiges Sendefenster), dann Abnahme A2.40.
 **Gebaut 2026-12-17** (§23.170, 287ed27c, ARCHITECTURE 0.201): Auswahl *Split every*, Plan der Wechsel in cc_pref
 `local_247_recording_interval_plan` (Wechsel ab der ersten vollen Stunde ≥ 10 min nach dem Speichern), Push an
 Liquidsoap per `var.set` ohne Neustart, Cue-Writer/Kopie/Export je Stück, Meta `segment_start`/`segment_minutes`,
-Vertrag Revision g als Vorschlag.  Probe an einer Wegwerf-Instanz bestanden.  **Offen:** Neustart PLAYOUT
-(ruhiges Sendefenster), WORKER, Apache; Bestätigung Revision g durch RASTAREWIND; dann 15 Minuten einstellen und
-Abnahme TEST_PLAN A2.41.
+Vertrag Revision g als Vorschlag.  Probe an einer Wegwerf-Instanz bestanden.  ~~Offen: Neustart PLAYOUT
+(ruhiges Sendefenster), WORKER, Apache; Bestätigung Revision g durch RASTAREWIND~~ (Neustarts 2026-12-17; 30 Minuten
+in Betrieb seit 2026-12-20 16:00; **Revision g von RASTAREWIND bestätigt**, Meldung des Operators 2026-12-22).
+**Offen:** Zielwert 15 Minuten einstellen (oder bei 30 bleiben), Abnahme TEST_PLAN A2.41.
 
 **Wunsch Operator 2026-12-17:** Das Intervall der 24/7-Aufnahme (heute jede volle Stunde eine Datei) in den
 Einstellungen wählen - 60, 30, 15 oder 10 Minuten; der Catch-up-Export an RASTAREWIND soll automatisch

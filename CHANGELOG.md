@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Sendungen); reicht er noch nicht so weit, nennt der Auszug das frühere Ende.  Die Statuszeile zeigt Anzahl
   und Ende der Vorschau.  Eine Planänderung kommt mit dem nächsten Auszug an, spätestens nach einer Stunde.
   Schnittstellen-Vertrag Revision h (Vorschlag der RASTAREWIND-Seite, Abschnitt 15), keine Migration.  Go des
-  Operators 2026-12-22.  Texte in de/fr/es, Handbuch ×4 (§23.181, fa4da5bc).
+  Operators 2026-12-22.  Texte in de/fr/es, Handbuch ×4 (§23.181, fa4da5bc).  Live seit 2026-12-22 (28 Tage voraus).
 
 ## [1.20.0] - 2026-12-20
 

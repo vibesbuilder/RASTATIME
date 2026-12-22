@@ -15616,4 +15616,7 @@ to the old extract (3.28 MB), with 30 days 846 episodes and 49 more shows
 page and status line, the task is found, has nothing to do on a calendar
 filled until 2028, fills a short one, makes no date twice; a fill of 31 days
 beyond the calendar made 890 episodes in 0.5 s.  Translations de/fr/es 0
-gaps.  TEST_PLAN A2.52.
+gaps.  TEST_PLAN A2.52.  Live since 2026-12-22: WORKER and Apache restarted,
+"Days ahead" = 28; the first extract with the list went out at 12:03 right
+after the piece 11:30, with 786 planned episodes until 2027-01-20 00:00 (the
+number the database gives) and the one picture of a show that is only ahead.

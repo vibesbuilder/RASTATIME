@@ -6,9 +6,9 @@ RASTAREWIND side, taken over by RASTATIME with the precisions of
 section 15.8): the extract can list the episodes planned for the days
 ahead in a key `upcoming`, off until the station sets "Days ahead"
 (section 15; additions to sections 1, 7, 9, 10, 11, 12).  Revision
-2026-12-17 g (proposed by
-RASTATIME, **to be confirmed by the RASTAREWIND side before the studio
-uses it**): the 24/7 recording can be split into pieces of 30, 15 or 10
+2026-12-17 g (proposed by RASTATIME, **confirmed by the RASTAREWIND
+side, reported 2026-12-22**; the studio has sent 30-minute pieces since
+2026-12-20): the 24/7 recording can be split into pieces of 30, 15 or 10
 minutes instead of hours, named after their start `<YYYY-MM-DD HH-MM>`;
 the export delivers each piece about two minutes after it ends, the meta
 file names the piece (`segment_start`, `segment_minutes`) and
@@ -482,8 +482,8 @@ from the previous piece".
   document before it is deployed.
 - Revision g keeps the version: its keys are additive and the length of
   60 minutes keeps the layout.  Shorter pieces change the names a
-  receiver sees, so the studio switches to them only after the
-  RASTAREWIND side has confirmed revision g (section 12).
+  receiver sees; the RASTAREWIND side has confirmed revision g
+  (section 12).
 - Revision h keeps the version: `upcoming` is additive.  A sender
   without it sends as before, a receiver without it ignores the key, so
   either side can go first.
@@ -616,10 +616,11 @@ Points both sides confirm:
       replace rule (section 14).
 - [ ] `delivered_until` in the extract and its rule for hours without a
       cue file (sections 5, 7; revision f).
-- [ ] Revision g: pieces of 30 / 15 / 10 minutes named
+- [x] Revision g: pieces of 30 / 15 / 10 minutes named
       `<YYYY-MM-DD HH-MM>`, their length from `segment_minutes`, joined
-      without a gap; `delivered_until` per piece (sections 4-8).  Until
-      this is confirmed the studio keeps 60 minutes.
+      without a gap; `delivered_until` per piece (sections 4-8).
+      Confirmed by the RASTAREWIND side with 30-minute pieces in
+      operation (reported 2026-12-22).
 
 - [ ] Revision h: `upcoming` in the extract, its limits and what counts
       as "nothing is said" (section 15), including the precisions of
