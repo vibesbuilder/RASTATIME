@@ -95,7 +95,12 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟢 CI-Job für die Worker-Tests (`tests/unit/worker`) - EVALUIERT 2026-12-22, GO des Operators für Variante B am selben Tag; Job `unit` in `python.yml`, Probeläufe auf GitHub
+### ✅ CI-Job für die Worker-Tests und ganz `tests/unit` - GEBAUT 2026-12-22 (31bfb7f8, Go des Operators für Variante B); auf GitHub grün
+
+**Ergebnis:** Job `unit` in `python.yml` mit Python 3.11 und 3.13, je 954 bestanden und 42 übersprungen in
+knapp 20 s (etwa 100 s mit Einrichtung).  Der erste Lauf war rot: zwei Soundkarten-Tests (77195652) und ein
+Zeitfehler in einem Playout-Test, unabhängig vom neuen Job (c6437066).  **Offen, eigener Punkt:** 💡 Variante C -
+die API-Tests aus `backend/api` mit PostgreSQL.
 
 **Befund:** Das CI prüft nur die Pakete analyzer, api-client, playout und shared.  Die 290 Worker-Tests
 (Nachhör-Export, cba.media-Upload, Hintergrund-Jobs) und der übrige Baum `tests/unit` (706 Tests) laufen dort
@@ -105,8 +110,8 @@ ist überholt.
 - **Machbarkeit:** Ja, gemessen in einer sauberen Kopie des Commits, ohne `rastatime.conf`, mit gesperrtem
   Netz und gesperrter Datenbank: 290 bestanden in 10 s, kein Verbindungsversuch.  Nötig sind die Pakete
   shared, api-client und api sowie `pytest-django` (liefert `api[dev]`); der Durchlauf mit dem echten `sftp.exe` braucht
-  OpenSSH auf dem Runner, sonst wird er übersprungen.  Noch nicht geprüft: Python 3.11 (Syntax laut ruff
-  gültig) und der GitHub-Runner selbst.  Von dieser Maschine hängen drei Tests ab:
+  OpenSSH auf dem Runner, sonst wird er übersprungen.  Python 3.11 und der
+  GitHub-Runner sind mit den Probeläufen geprüft.  Von dieser Maschine hängen drei Tests ab:
   ein PHP-Test (überspringt sich ohne PHP mit gettext) und zwei Soundkarten-Tests (erst der Probelauf zeigte es;
   auf GitHub übersprungen, sonst weiter streng).
 - **Eingriff:** nur `.github/workflows/python.yml`; kein Produktcode, kein Neustart.

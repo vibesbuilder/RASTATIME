@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CI: auch die Tests unter `tests/unit` laufen auf GitHub (2026-12-22)** - neuer Job in
   `.github/workflows/python.yml` (Windows, Python 3.11 und 3.13) für den Hintergrund-Dienst RASTATIME-WORKER
   (Nachhör-Export, cba.media-Upload), Audio, Playout, Dienste und Doku-Prüfungen.  Bisher liefen sie nur auf
-  dem Studio-PC.  Keine Änderung am Produkt.  Go des Operators 2026-12-22 (Variante B).
+  dem Studio-PC.  Keine Änderung am Produkt.  Go des Operators 2026-12-22 (Variante B, 31bfb7f8).
 
 ## [1.21.0] - 2026-12-22
 
