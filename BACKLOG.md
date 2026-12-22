@@ -112,7 +112,7 @@ ist überholt.
   21 s, die übersprungenen brauchen eine Test-Datenbank); C zusätzlich die API-Tests mit PostgreSQL (eigener Punkt).
 - **Aufwand:** etwa 30 Zeilen: eigener Job (Python 3.11 und 3.13, windows-latest), Auslöser um `tests/**`,
   `audio/**`, `playout/**` erweitern, Kommentar berichtigen.  Keine neue Abhängigkeit im Produkt.
-- **Dauer:** 1-2 Stunden mit den Probeläufen auf GitHub; je Push zwei Jobs mehr, parallel zu den anderen.
+- **Dauer:** etwa eine halbe Stunde, das meiste davon Warten auf die Probeläufe auf GitHub; je Push zwei Jobs mehr, parallel zu den anderen.
 - **Sinn:** fängt Fehler vor dem Release, die heute nur der Lauf auf dem Studio-PC zeigt - auch solche, die
   hier verdeckt sind (installierte Extras, Python 3.11).  Am Sendebetrieb ändert sich nichts.
 - **Risiko:** gering.  `test_runner.py` arbeitet mit echten Wartezeiten und kann auf langsamen Runnern
