@@ -15620,3 +15620,4 @@ gaps.  TEST_PLAN A2.52.  Live since 2026-12-22: WORKER and Apache restarted,
 "Days ahead" = 28; the first extract with the list went out at 12:03 right
 after the piece 11:30, with 786 planned episodes until 2027-01-20 00:00 (the
 number the database gives) and the one picture of a show that is only ahead.
+TEST_PLAN A2.52 accepted by the operator the same day.

@@ -138,7 +138,7 @@ ist überholt.
   Favoriten nach Name statt nur nach Show-Nummer (30 Namen gehören zu 129 Shows); Wiederholungen sind eigene
   Shows ohne Hinweis auf das Original - bei Bedarf 💡 ein Schlüssel `repeat_of` in `shows`.
 - **Live seit 2026-12-22 12:03:** WORKER und Apache neu gestartet, *Days ahead* = 28; erster Auszug mit 786
-  geplanten Episoden.  **Offen:** Anzeige bei RASTAREWIND prüfen, Abnahme A2.52.
+  geplanten Episoden.  **A2.52 vom Operator abgenommen 2026-12-22.**
 
 ### ✅ RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - GO 2026-12-11 für Variante 1 (`delivered_until`); GEBAUT 2026-12-11 (§23.161, ARCHITECTURE 0.193, Vertrag Revision f); A2.36 ABGENOMMEN 2026-12-11; Variante 2 🟡 Defer
 
