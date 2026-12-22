@@ -106,7 +106,9 @@ ist überholt.
   Netz und gesperrter Datenbank: 290 bestanden in 10 s, kein Verbindungsversuch.  Nötig sind die Pakete
   shared, api-client und api sowie `pytest-django` (liefert `api[dev]`); der Durchlauf mit dem echten `sftp.exe` braucht
   OpenSSH auf dem Runner, sonst wird er übersprungen.  Noch nicht geprüft: Python 3.11 (Syntax laut ruff
-  gültig) und der GitHub-Runner selbst.  Von dieser Maschine hängt sonst nur ein PHP-Test ab; ohne PHP überspringt er sich.
+  gültig) und der GitHub-Runner selbst.  Von dieser Maschine hängen drei Tests ab:
+  ein PHP-Test (überspringt sich ohne PHP mit gettext) und zwei Soundkarten-Tests (erst der Probelauf zeigte es;
+  auf GitHub übersprungen, sonst weiter streng).
 - **Eingriff:** nur `.github/workflows/python.yml`; kein Produktcode, kein Neustart.
 - **Varianten:** A nur `tests/unit/worker`; **B ganz `tests/unit`** (dazu 667 bestanden, 39 übersprungen in
   21 s, die übersprungenen brauchen eine Test-Datenbank); C zusätzlich die API-Tests mit PostgreSQL (eigener Punkt).

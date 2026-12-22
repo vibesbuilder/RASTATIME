@@ -68,6 +68,7 @@ WinRegDeviceEnumerator — real hardware (3):
 
 from __future__ import annotations
 
+import os
 import sys
 from typing import Optional
 
@@ -406,15 +407,23 @@ def test_close_input_noop_if_not_open():
 # ---------------------------------------------------------------------------
 
 _ON_WINDOWS = sys.platform.startswith("win")
+# The hosted GitHub runner is a Windows Server without any sound device, so
+# there is nothing to find.  Everywhere else an empty list stays a failure.
+_NO_SOUND_DEVICE = os.environ.get("GITHUB_ACTIONS") == "true"
+_needs_sound_device = pytest.mark.skipif(
+    not _ON_WINDOWS or _NO_SOUND_DEVICE,
+    reason="needs the audio registry of a Windows machine with sound devices",
+)
 
-@pytest.mark.skipif(not _ON_WINDOWS, reason="Windows-only: requires real audio registry")
+
+@_needs_sound_device
 def test_real_enumerator_outputs_non_empty():
     enum = WinRegDeviceEnumerator()
     devices = enum.list_raw(AudioDeviceKind.OUTPUT)
     assert len(devices) > 0, "Expected at least one audio output endpoint in the registry"
 
 
-@pytest.mark.skipif(not _ON_WINDOWS, reason="Windows-only: requires real audio registry")
+@_needs_sound_device
 def test_real_enumerator_inputs_non_empty():
     enum = WinRegDeviceEnumerator()
     devices = enum.list_raw(AudioDeviceKind.INPUT)
