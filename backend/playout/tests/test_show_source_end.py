@@ -135,7 +135,9 @@ def test_show_dj_leaves_the_air_before_the_end_and_is_disconnected_after_it():
     assert until - ss.SHOW_END_LEAD_SECONDS - 0.1 <= left_at <= until + 0.3
     assert sw.is_show_connected() is True
     assert sw.last_transition_reason == REASON_SHOW_END
-    assert states == [SourceState.SHOW, SourceState.SCHEDULED]
+    # The timer sets the state under the lock and calls back after releasing
+    # it, so wait for the callback (CI py3.11 once checked in between).
+    assert _wait(lambda: states == [SourceState.SHOW, SourceState.SCHEDULED])
     assert ended == []
     # SHOW_END_KICK_AFTER_SECONDS after the end: the disconnect callback
     assert _wait(lambda: ended == [1])
