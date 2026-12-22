@@ -315,12 +315,12 @@ Two GitHub Actions workflows run on every push and pull request:
 
 | Workflow | File | Hard-fails on |
 |---|---|---|
-| `python` | `.github/workflows/python.yml` | `ruff` lint or format violations in `backend/`; failing pytest in `analyzer`, `api-client`, `playout`, `shared` |
+| `python` | `.github/workflows/python.yml` | `ruff` lint or format violations in `backend/`; failing pytest in `analyzer`, `api-client`, `playout`, `shared` or in `tests/unit` (the worker, audio, services, documents) |
 | `php`    | `.github/workflows/php.yml`    | `composer install` failure; PHP syntax errors anywhere in `frontend/legacy/application/` |
 
-The `api` and `worker` Python packages are not in CI yet - they need
-PostgreSQL / RabbitMQ service containers, which we add once the test
-fixtures stabilise.  PHPUnit currently runs as **warning-only** for the
+The tests of the `api` package (`backend/api`) are not in CI yet - they
+need a PostgreSQL service container, which we add once the test fixtures
+stabilise; the database tests below `tests/unit` skip themselves.  PHPUnit currently runs as **warning-only** for the
 same reason.
 
 Ruff configuration lives in `/.ruff.toml` (repo root).  Override it locally

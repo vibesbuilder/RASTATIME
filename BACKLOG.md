@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟢 CI-Job für die Worker-Tests (`tests/unit/worker`) - EVALUIERT 2026-12-22, Go empfohlen (Variante B), wartet auf das Go des Operators
+### 🟢 CI-Job für die Worker-Tests (`tests/unit/worker`) - EVALUIERT 2026-12-22, GO des Operators für Variante B am selben Tag; Job `unit` in `python.yml`, Probeläufe auf GitHub
 
 **Befund:** Das CI prüft nur die Pakete analyzer, api-client, playout und shared.  Die 290 Worker-Tests
 (Nachhör-Export, cba.media-Upload, Hintergrund-Jobs) und der übrige Baum `tests/unit` (706 Tests) laufen dort
