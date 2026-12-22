@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Nachhör-Export: Vorschau auf die geplanten Episoden (2026-12-22)** - Settings → Local Machine → Catch-up
+  Export bekommt das Feld *Days ahead* („Tage voraus“, 0-60, 0 = aus).  Damit nennt der Datenauszug an
+  RASTAREWIND auch die Episoden vom laufenden Moment bis zum Ende dieser Tage (Sendung, Beginn, Ende,
+  Episodentext; kein Audio, keine Personen), damit der Player sagen kann, wann eine Lieblingssendung das
+  nächste Mal läuft.  RASTATIME füllt den Kalender dafür selbst so weit im Voraus auf (Termine wiederholter
+  Sendungen); reicht er noch nicht so weit, nennt der Auszug das frühere Ende.  Die Statuszeile zeigt Anzahl
+  und Ende der Vorschau.  Eine Planänderung kommt mit dem nächsten Auszug an, spätestens nach einer Stunde.
+  Schnittstellen-Vertrag Revision h (Vorschlag der RASTAREWIND-Seite, Abschnitt 15), keine Migration.  Go des
+  Operators 2026-12-22.  Texte in de/fr/es, Handbuch ×4 (§23.181).
+
 ## [1.20.0] - 2026-12-20
 
 ### Added

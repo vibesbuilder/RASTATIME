@@ -38,7 +38,12 @@ RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
    §23.160) and replaces the figures of the days it covers in
    ``cc_rewind_stats_day`` / ``cc_rewind_stats_episode`` (legacy migration
    0094) for Analytics -> Listen Again.  A missing or invalid file never
-   fails the delivery.
+   fails the delivery;
+7. with "Days ahead" above 0, lists the planned episodes from now to the end
+   of the last day ahead under ``upcoming`` in the extract, with their shows
+   (contract revision h, section 15, ARCHITECTURE §23.181).  The web
+   interface keeps the calendar filled that far; where it is not, the list
+   ends earlier and ``upcoming.end`` says so.
 
 Never deletes anything on the VPS.  Authentication by key only: the key pair
 lives in ``<config dir>/rewind/`` (created from the settings page by the web
@@ -87,6 +92,7 @@ INTERVAL = 60.0  # seconds between two runs
 EXTRACT_EVERY = 3600.0  # the extract is replaced at least this often
 WINDOW_DEFAULT = 7
 WINDOW_MAX = 60
+UPCOMING_MAX = 60  # days ahead; 0 = no list (contract section 15)
 PORT_DEFAULT = 22
 MAX_MESSAGE = 300
 
@@ -180,6 +186,7 @@ class Settings:
     show_images: bool = False  # pictures of shows and the station logo
     track_covers: bool = False  # covers of played library files
     stats: bool = False  # fetch the listening figures (outbox/stats.json)
+    upcoming_days: int = 0  # planned episodes in the extract, 0 = off
 
     @property
     def destination(self) -> str:
@@ -213,6 +220,7 @@ def settings_from(prefs: dict) -> Settings:
         show_images=_truthy(prefs.get("show_images")),
         track_covers=_truthy(prefs.get("track_covers")),
         stats=_truthy(prefs.get("stats")),
+        upcoming_days=_int(prefs.get("upcoming_days"), 0, 0, UPCOMING_MAX),
     )
 
 
@@ -230,6 +238,15 @@ def key_dir() -> Path:
 def window_start_date(today: date, days: int) -> date:
     """First day of the window: today plus ``days`` full days before (contract section 2)."""
     return today - timedelta(days=days)
+
+
+def upcoming_end(today: date, days: int, tz: tzinfo) -> datetime:
+    """
+    00:00 station time of the day after the last of ``days`` full days ahead
+    (contract section 15) - the mirror image of the window.
+    """
+    last = today + timedelta(days=days + 1)
+    return datetime.combine(last, datetime.min.time()).replace(tzinfo=tz)
 
 
 @dataclass
@@ -431,6 +448,26 @@ def _text(value) -> Optional[str]:
     return text or None
 
 
+def _episode_entry(e: dict, tz: tzinfo) -> dict:
+    return {
+        "id": int(e["id"]),
+        "show_id": int(e["show_id"]),
+        "starts": rfc3339(e["starts"], tz),
+        "ends": rfc3339(e["ends"], tz),
+        "description": _text(e.get("description")),
+    }
+
+
+def with_shows_ahead(rows: dict, ahead: Optional[dict]) -> dict:
+    """``rows`` with the shows that only have episodes ahead added to ``shows``."""
+    if not ahead:
+        return rows
+    shows = list(rows.get("shows", []))
+    known = {int(s["id"]) for s in shows}
+    shows += [s for s in ahead.get("shows", []) if int(s["id"]) not in known]
+    return {**rows, "shows": shows}
+
+
 def extract_document(
     *,
     station_name: str,
@@ -443,12 +480,14 @@ def extract_document(
     history: Iterable[dict],
     images: Optional[dict] = None,
     until: Optional[datetime] = None,
+    ahead: Optional[dict] = None,
 ) -> dict:
     """
     ``rastatime-export.json`` from plain rows (contract section 7); the
     ``image`` keys (section 13) come from :func:`name_pictures`, ``until``
     is ``delivered_until`` (revision f, :func:`delivered_until`; left out
-    when None).
+    when None).  ``ahead`` = ``{"end": instant, "episodes": rows}`` becomes
+    ``upcoming`` (section 15; left out when None).
     """
     episode_rows = list(episodes)
     episode_ids = {int(e["id"]) for e in episode_rows}
@@ -461,9 +500,17 @@ def extract_document(
     }
     if until is not None:
         head["delivered_until"] = rfc3339(until, tz)
+    head["window"] = {"start": rfc3339(window_start, tz), "end": rfc3339(generated, tz)}
+    if ahead is not None:
+        head["upcoming"] = {
+            "end": rfc3339(ahead["end"], tz),
+            # an episode is in one list only (the two queries are not one snapshot)
+            "episodes": [
+                _episode_entry(e, tz) for e in ahead["episodes"] if int(e["id"]) not in episode_ids
+            ],
+        }
     return {
         **head,
-        "window": {"start": rfc3339(window_start, tz), "end": rfc3339(generated, tz)},
         "station": {"name": station_name, "timezone": tz_name, "image": images.get("station")},
         "shows": [
             {
@@ -478,16 +525,7 @@ def extract_document(
             }
             for s in sorted(shows, key=lambda s: int(s["id"]))
         ],
-        "episodes": [
-            {
-                "id": int(e["id"]),
-                "show_id": int(e["show_id"]),
-                "starts": rfc3339(e["starts"], tz),
-                "ends": rfc3339(e["ends"], tz),
-                "description": _text(e.get("description")),
-            }
-            for e in episode_rows
-        ],
+        "episodes": [_episode_entry(e, tz) for e in episode_rows],
         "history": [
             {
                 "id": int(h["id"]),
@@ -1088,6 +1126,8 @@ def empty_state() -> dict:
         "stats_checked_at": None,
         "stats_message": "",
         "delivered_until": None,  # of the last delivered extract (revision f)
+        "upcoming_episodes": None,  # listed ahead in it (revision h); None = no list
+        "upcoming_end": None,
     }
 
 
@@ -1119,6 +1159,8 @@ class Context:
     key: Path
     known_hosts: Path
     load_extract: Callable[[datetime, datetime], dict]  # (window start, now) -> rows
+    #: (now, end of the days ahead) -> {"end", "episodes", "shows"}, None = nothing to say
+    load_ahead: Optional[Callable[[datetime, datetime], Optional[dict]]] = None
     station_name: str = ""
     locked: Callable[[Path], bool] = lambda _p: False
     settle: float = 15.0
@@ -1451,8 +1493,15 @@ def run(
         open_hours = held | {g.stamp for g, _todo in due[delivered:]}
         complete = [g.stamp for g in groups if g.stamp not in open_hours]
         until = delivered_until(complete, open_hours, ctx.tz, generated, ctx.plan)
+        ahead = None
         try:
             rows = ctx.load_extract(window_start, generated)
+            if ctx.settings.upcoming_days and ctx.load_ahead is not None:
+                last = upcoming_end(local_now.date(), ctx.settings.upcoming_days, ctx.tz)
+                ahead = ctx.load_ahead(generated, last)
+                if ahead is None:
+                    ctx.log("days ahead left out: the calendar is not filled yet")
+                rows = with_shows_ahead(rows, ahead)
             images, pictures = name_pictures(rows, ctx.settings, ctx.pictures, ctx.resolve)
             known = load_delivered(images_file, ctx.settings.destination)
             on_server, picture_error, sent = deliver_pictures(ctx, pictures, known)
@@ -1469,6 +1518,7 @@ def run(
                 history=rows.get("history", []),
                 images=images,
                 until=until,
+                ahead=ahead,
             )
             fetched = deliver_extract(ctx, document, fetch_stats=want_stats)
         except (ExportError, OSError) as exc:
@@ -1477,6 +1527,9 @@ def run(
         # at its start (§23.162); the hourly extract counts from here as well
         new["last_extract_at"] = utc_iso(now + max(0.0, ctx.clock() - started))
         new["delivered_until"] = _iso_z(until) if until is not None else None
+        planned = document.get("upcoming")
+        new["upcoming_episodes"] = len(planned["episodes"]) if planned else None
+        new["upcoming_end"] = _iso_z(ahead["end"]) if ahead is not None else None
         # what the delivered extract names and the server has (contract section 13)
         keep = on_server & set(pictures)
         if keep != known or images_file.exists():
@@ -1549,36 +1602,74 @@ def station_zone() -> tuple[str, tzinfo]:
         return "UTC", ZoneInfo("UTC")
 
 
-def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
-    """Shows, episodes and the broadcast log of the window (public fields only)."""
+def _rows(sql: str, params: list) -> list[dict]:
     from django.db import connection  # noqa: PLC0415
 
+    with connection.cursor() as cur:
+        cur.execute(sql, params)
+        names = [c[0] for c in cur.description]
+        return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+
+
+def _shows_of(episodes: list[dict]) -> list[dict]:
+    show_ids = sorted({int(e["show_id"]) for e in episodes})
+    if not show_ids:
+        return []
+    return _rows(
+        "SELECT id, name, description, genre, url, color, background_color, image_path"
+        " FROM cc_show WHERE id = ANY(%s)",
+        [show_ids],
+    )
+
+
+def ahead_until(end: datetime, now: datetime, populated: Optional[str]) -> Optional[datetime]:
+    """
+    How far the list of planned episodes may go: ``end``, or the instant up
+    to which the calendar holds the dates of repeated shows (cc_pref
+    ``shows_populated_until``, UTC) when that is earlier; None when it holds
+    none past ``now``.
+    """
+    try:
+        filled = datetime.fromisoformat(str(populated or "").strip()).replace(tzinfo=UTC)
+    except ValueError:
+        return None
+    last = min(end, filled)
+    return last if last > now else None
+
+
+def ahead_rows_from_db(now: datetime, end: datetime) -> Optional[dict]:
+    """
+    The episodes planned from ``now`` on (contract section 15) and their
+    shows; the same rule what an episode is as in :func:`extract_rows_from_db`.
+    """
+    filled = _rows(
+        "SELECT valstr FROM cc_pref WHERE keystr = 'shows_populated_until' AND subjid IS NULL", []
+    )
+    last = ahead_until(end, now, filled[0]["valstr"] if filled else None)
+    if last is None:
+        return None
+    episodes = _rows(
+        "SELECT si.id, si.show_id, si.starts, si.ends, si.description FROM cc_show_instances si"
+        " JOIN cc_show s ON s.id = si.show_id"
+        " WHERE si.starts >= %s AND si.starts < %s AND NOT si.modified_instance"
+        " ORDER BY si.starts, si.id",
+        [m.astimezone(UTC).replace(tzinfo=None) for m in (now, last)],
+    )
+    return {"end": last, "episodes": episodes, "shows": _shows_of(episodes)}
+
+
+def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
+    """Shows, episodes and the broadcast log of the window (public fields only)."""
     start = window_start.astimezone(UTC).replace(tzinfo=None)
     end = now.astimezone(UTC).replace(tzinfo=None)
 
-    def rows(sql: str, params: list) -> list[dict]:
-        with connection.cursor() as cur:
-            cur.execute(sql, params)
-            names = [c[0] for c in cur.description]
-            return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
-
-    episodes = rows(
+    episodes = _rows(
         "SELECT si.id, si.show_id, si.starts, si.ends, si.description FROM cc_show_instances si"
         " JOIN cc_show s ON s.id = si.show_id"
         " WHERE si.starts < %s AND si.ends > %s AND NOT si.modified_instance ORDER BY si.starts, si.id",
         [end, start],
     )
-    show_ids = sorted({int(e["show_id"]) for e in episodes})
-    shows = (
-        rows(
-            "SELECT id, name, description, genre, url, color, background_color, image_path"
-            " FROM cc_show WHERE id = ANY(%s)",
-            [show_ids],
-        )
-        if show_ids
-        else []
-    )
-    history = rows(
+    history = _rows(
         "SELECT h.id, h.starts, h.ends, h.instance_id, h.file_id, f.artwork,"
         " COALESCE(NULLIF(f.track_title, ''), mt.value) AS title,"
         " COALESCE(NULLIF(f.artist_name, ''), ma.value) AS artist,"
@@ -1594,9 +1685,9 @@ def extract_rows_from_db(window_start: datetime, now: datetime) -> dict:
         " WHERE h.starts >= %s AND h.starts < %s ORDER BY h.starts, h.id",
         [start, end],
     )
-    logo = rows("SELECT valstr FROM cc_pref WHERE keystr = 'logoImage' AND subjid IS NULL", [])
+    logo = _rows("SELECT valstr FROM cc_pref WHERE keystr = 'logoImage' AND subjid IS NULL", [])
     return {
-        "shows": shows,
+        "shows": _shows_of(episodes),
         "episodes": episodes,
         "history": history,
         "logo": logo[0]["valstr"] if logo else None,
@@ -1710,6 +1801,7 @@ def context_from_db(stop: Optional[threading.Event] = None) -> Optional[Context]
         key=keys / "id_ed25519",
         known_hosts=keys / "known_hosts",
         load_extract=extract_rows_from_db,
+        load_ahead=ahead_rows_from_db,
         station_name=(prefs.get("station_name") or "").strip(),
         locked=is_locked,
         settle=SETTLE_SECONDS,

@@ -76,6 +76,35 @@ class Application_Model_RewindExport
     /** how far `delivered_until` may lag behind now and still count as current */
     public const RANGE_CURRENT_SECONDS = 7200;
 
+    /** days the calendar is filled beyond "Days ahead", so that the fill runs about once a week */
+    public const FILL_RESERVE_DAYS = 7;
+
+    /**
+     * RASTATIME 2026-12-22 (23.181) - the instant (UTC) up to which the dates
+     * of repeated shows still have to be made, so that the list of planned
+     * episodes reaches the end of the "Days ahead"; null when nothing is to
+     * do (export or list off, or the calendar reaches that far already).
+     * Used by CalendarFillTask; the worker only reads the dates.
+     */
+    public static function calendarFillTarget(array $settings, ?DateTime $filledUntil, string $zone, ?DateTime $now = null): ?DateTime
+    {
+        if (!$settings['enabled'] || $settings['upcoming_days'] < 1) {
+            return null;
+        }
+        // 00:00 station time of the day after the last day ahead
+        $need = $now ? clone $now : new DateTime('now');
+        $need->setTimezone(new DateTimeZone($zone ?: 'UTC'));
+        $need->setTime(0, 0, 0);
+        $need->modify('+' . ($settings['upcoming_days'] + 1) . ' days');
+        if ($filledUntil !== null && $filledUntil->getTimestamp() >= $need->getTimestamp()) {
+            return null;
+        }
+        $need->modify('+' . self::FILL_RESERVE_DAYS . ' days');
+        $need->setTimezone(new DateTimeZone('UTC'));
+
+        return $need;
+    }
+
     /** <config dir>/rewind - the folder of rastatime.conf, as the worker sees it */
     public static function keyDir(): string
     {
@@ -141,10 +170,12 @@ class Application_Model_RewindExport
             'show_images' => !empty($in['show_images']),
             'track_covers' => !empty($in['track_covers']),
             'stats' => !empty($in['stats']),
+            'upcoming_days' => trim((string) ($in['upcoming_days'] ?? '')),
         ];
         $v['port'] = $v['port'] === '' ? 22 : $v['port'];
         $v['window_days'] = $v['window_days'] === '' ? Application_Model_Preference::REWIND_WINDOW_DEFAULT : $v['window_days'];
         $v['kbit'] = $v['kbit'] === '' ? 0 : $v['kbit'];
+        $v['upcoming_days'] = $v['upcoming_days'] === '' ? 0 : $v['upcoming_days'];
 
         $error = null;
         if ($v['host'] !== '' && !preg_match(self::HOST_PATTERN, $v['host'])) {
@@ -161,6 +192,9 @@ class Application_Model_RewindExport
         } elseif (!ctype_digit((string) $v['window_days']) || (int) $v['window_days'] < 1
                 || (int) $v['window_days'] > Application_Model_Preference::REWIND_WINDOW_MAX) {
             $error = sprintf(_('Window: a number of days from 1 to %d.'), Application_Model_Preference::REWIND_WINDOW_MAX);
+        } elseif (!ctype_digit((string) $v['upcoming_days'])
+                || (int) $v['upcoming_days'] > Application_Model_Preference::REWIND_UPCOMING_MAX) {
+            $error = sprintf(_('Days ahead: a number of days from 0 to %d.'), Application_Model_Preference::REWIND_UPCOMING_MAX);
         } elseif (!ctype_digit((string) $v['kbit']) || (int) $v['kbit'] > Application_Model_Preference::REWIND_KBIT_MAX) {
             $error = _('Upload limit: a number of kbit/s, 0 = no limit.');
         } elseif ($v['enabled']) {
@@ -172,7 +206,7 @@ class Application_Model_RewindExport
                 $error = _('To switch the export on, set the folder of the 24/7 recording first.');
             }
         }
-        foreach (['port', 'window_days', 'kbit'] as $key) {
+        foreach (['port', 'window_days', 'kbit', 'upcoming_days'] as $key) {
             $v[$key] = (int) $v[$key];
         }
 

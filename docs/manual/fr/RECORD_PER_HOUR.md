@@ -390,6 +390,7 @@ envoi de l'extrait de données - ou l'erreur de la dernière exécution.
 | **Inbox folder** | dossier sur le serveur, avec `/` ; vide si le compte arrive directement dans le dossier de réception.  Il doit exister ; les dossiers journaliers qu'il contient sont créés |
 | **Host key fingerprint** | `SHA256:` suivi de 43 caractères.  RASTATIME ne se connecte qu'à un serveur ayant exactement cette clé ; une clé différente arrête l'export et la ligne de statut liste ce que le serveur a proposé |
 | **Window (days)** | aujourd'hui plus ce nombre de jours complets précédents ; 1-60, défaut 7 (un dimanche, tout le dimanche de la semaine précédente est encore là).  Les heures plus anciennes ne sont pas envoyées |
+| **Days ahead** | « Jours à venir », 0-60, défaut 0 = désactivé : l'extrait de données contient aussi les épisodes prévus pour le reste de la journée et ce nombre de jours complets suivants - voir « Les jours à venir » ci-dessous |
 | **Upload limit (kbit/s)** | 0 = aucune limite ; par exemple 4000 sur une liaison montante de 10 Mbit/s laisse de la place pour le flux |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Le remplacement bloque l'export jusqu'à ce que la nouvelle clé publique soit saisie sur le serveur |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, décochées par défaut - voir « Images » ci-dessous |
@@ -457,6 +458,31 @@ les chiffres (voir [Analytics](./ANALYTICS.md) § 8).
   l'historique dépasse donc 30 jours.
 - Sinon la ligne indique quand les chiffres ont été récupérés pour la
   dernière fois.
+
+### Les jours à venir *(depuis le 2026-12-22)*
+
+Si **Jours à venir** (**Days ahead**) est supérieur à 0, l'extrait de
+données indique aussi à RASTAREWIND les épisodes prévus : émission,
+début, fin et texte de l'épisode, pour le reste de la journée et ce
+nombre de jours complets suivants.  Le lecteur peut alors dire quand une
+émission repasse à l'antenne.  Rien d'autre n'est envoyé - ni audio, ni
+nom de personne.
+
+- 30 est une valeur raisonnable.  RASTAREWIND affiche les dates dès que
+  son récepteur les prend en charge ; un récepteur plus ancien ignore la
+  liste, vous pouvez donc l'activer à tout moment.
+- Un changement dans le calendrier - un épisode déplacé, annulé ou
+  ajouté - arrive avec l'extrait suivant : après le prochain morceau
+  d'enregistrement, au plus tard une heure après.
+- RASTATIME crée lui-même les dates des émissions répétées aussi loin,
+  quelques minutes après l'enregistrement du réglage.  Vous n'avez pas à
+  parcourir le calendrier.
+- Les émissions qui n'ont que des dates à venir figurent aussi dans
+  l'extrait, avec leur image si **Envoyer les images des émissions et le
+  logo de la station** est coché.
+- La ligne sous **Activer** indique combien d'épisodes prévus le dernier
+  extrait contenait, et jusqu'à quand.  Avec 0, la liste disparaît dès
+  l'extrait suivant.
 
 ### Bon à savoir
 

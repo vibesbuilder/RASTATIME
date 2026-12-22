@@ -765,7 +765,10 @@ RASTATIME-WORKER; the line under **Enable** shows its last run.
 Under **Pictures** two boxes, both off by default, also send the show
 pictures with the station logo and the covers of the played tracks
 *(since 2026-12-10)*.  **Statistics** fetches the listening figures of
-RASTAREWIND for Analytics → Listen Again *(since 2026-12-10)*.  Details in
+RASTAREWIND for Analytics → Listen Again *(since 2026-12-10)*.
+**Days ahead** (0-60, 0 = off) also lists the planned episodes, so that
+the player can say when a show is on air next *(since 2026-12-22)*.
+Details in
 [24/7 Recording, section 6.6](./RECORD_PER_HOUR.md#66-catch-up-export-to-rastarewind-since-2026-12-06).
 
 Neither folder is a candidate for the Library — recordings are

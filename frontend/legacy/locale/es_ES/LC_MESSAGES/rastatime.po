@@ -12553,3 +12553,22 @@ msgstr "No"
 #: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
 msgid "A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category."
 msgstr "Un programa de este tipo solo se puede guardar con una categoría (New Show, Edit Show, importación de programas). Se aplica mientras «Category» sea un campo obligatorio en Settings → General → Add/Edit Show; desmárquelo para los tipos cuyos programas no pertenecen a ninguna categoría."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+msgid "Days ahead"
+msgstr "Días por delante"
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "Days ahead: a number of days from 0 to %d."
+msgstr "Días por delante: un número de días de 0 a %d."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "Planned episodes in the extract: %1$d, until %2$s."
+msgstr "Episodios previstos en el extracto: %1$d, hasta %2$s."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "The data extract also lists the episodes planned for the rest of today and this many full days after it (show, start, end, episode description), so that RASTAREWIND can say when a show is on air next.  No audio and no names of people.  A change of plan arrives with the next extract, at the latest an hour later.  RASTATIME makes the dates of repeated shows that far ahead by itself.  0 to %d, 0 = off (default)."
+msgstr "El extracto de datos incluye también los episodios previstos para el resto del día y este número de días completos siguientes (programa, inicio, fin, descripción del episodio), para que RASTAREWIND pueda decir cuándo vuelve a emitirse un programa.  Sin audio ni nombres de personas.  Un cambio de programación llega con el siguiente extracto, como máximo una hora después.  RASTATIME crea por sí mismo las fechas de los programas repetidos con esa antelación.  De 0 a %d, 0 = desactivado (por defecto)."

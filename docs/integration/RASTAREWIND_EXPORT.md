@@ -1,7 +1,12 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Revision 2026-12-17 g (proposed by
+confirmed it (section 12).**  Revision 2026-12-22 h (proposed by the
+RASTAREWIND side, taken over by RASTATIME with the precisions of
+section 15.8): the extract can list the episodes planned for the days
+ahead in a key `upcoming`, off until the station sets "Days ahead"
+(section 15; additions to sections 1, 7, 9, 10, 11, 12).  Revision
+2026-12-17 g (proposed by
 RASTATIME, **to be confirmed by the RASTAREWIND side before the studio
 uses it**): the 24/7 recording can be split into pieces of 30, 15 or 10
 minutes instead of hours, named after their start `<YYYY-MM-DD HH-MM>`;
@@ -48,6 +53,7 @@ recommendation, **MAY** is optional.
 | Transport | connects by SFTP with its key, checks the pinned host key | runs the SFTP account (section 3) |
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
 | Data extract | replaces `rastatime-export.json` after the hours it speaks for, with `delivered_until` (section 7) | reads it, ignores unknown keys; may take an hour as complete once it ended by `delivered_until` (section 5) |
+| Days ahead | lists the planned episodes in every extract, as far as the station has set (section 15) | shows them as dates; uses the list of the latest extract only |
 | Pictures | uploads the pictures the extract names into `images/`, before the extract, each once (section 13) | checks name against content, takes real pictures only, deletes what no extract names any more |
 | Listening figures | fetches `outbox/stats.json` when it wants to; never writes in `outbox/` (section 14) | writes the file while it counts: sums and the ids RASTATIME gave, nothing of a device |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
@@ -362,7 +368,8 @@ run; a run that fails on an hour sends no extract.
 `timezone` = IANA time zone of the station (also the zone of the file
 names); `image` = the station logo or null (section 13).
 
-**`shows`**: the shows of the episodes in the extract.
+**`shows`**: the shows of the episodes in the extract - of `episodes`
+and, since revision h, of `upcoming.episodes`.
 
 | Key | Type | Meaning |
 |---|---|---|
@@ -381,6 +388,9 @@ window, ordered by `starts`.  Deleted episodes are not listed.
 | `show_id` | integer | -> `shows[].id` |
 | `starts`, `ends` | string | scheduled start / end (RFC 3339 as in section 6) |
 | `description` | string or null | text of this episode |
+
+**`upcoming`** (revision h; left out unless the station has set "Days
+ahead"): the episodes planned from `window.end` on - section 15.
 
 **`history`**: what was played (the broadcast log) within the window,
 ordered by `starts`.  It lists files and streams of the schedule; a live
@@ -474,6 +484,9 @@ from the previous piece".
   60 minutes keeps the layout.  Shorter pieces change the names a
   receiver sees, so the studio switches to them only after the
   RASTAREWIND side has confirmed revision g (section 12).
+- Revision h keeps the version: `upcoming` is additive.  A sender
+  without it sends as before, a receiver without it ignores the key, so
+  either side can go first.
 - Planned additive extension: `segments` in the extract (chapters of an
   episode: start / end, music or spoken word, title, artist - the same
   sections that go to cba.media), once RASTATIME keeps them in sync with
@@ -507,6 +520,11 @@ logo, 6.6 MB; the covers of the played library files are 902 files of
 about 160 KB, 142 MB at the first delivery, then a few MB per day.  The
 `image` keys make the extract about 13 % larger (1.18 MB instead of
 1.05 MB).
+
+The days ahead (section 15), measured 2026-12-22 for X = 30 with a
+29-day window: 846 episodes ahead, 116 KB; with the 49 shows that are
+only ahead the extract has 3.42 MB instead of 3.28 MB, and names one
+picture more.
 
 Listening figures (section 14): one file of a few kB - 3.2 kB on
 2026-12-10 with two counted days, about 50 kB for 30 days with a few
@@ -545,6 +563,8 @@ after an outage.
 - A third switch, "Statistics" ("Fetch the listening figures"),
   decides whether the export fetches `outbox/stats.json` (section 14);
   off until the station sets it.
+- "Days ahead" (0 to 60, default 0 = off) decides whether and how far
+  the extract lists planned episodes (section 15).
 - The key pair is created on the studio machine from the settings page;
   the private key never leaves it and is never shown or logged.  The
   host key is checked with `ssh-keyscan` + the configured fingerprint and
@@ -600,6 +620,11 @@ Points both sides confirm:
       `<YYYY-MM-DD HH-MM>`, their length from `segment_minutes`, joined
       without a gap; `delivered_until` per piece (sections 4-8).  Until
       this is confirmed the studio keeps 60 minutes.
+
+- [ ] Revision h: `upcoming` in the extract, its limits and what counts
+      as "nothing is said" (section 15), including the precisions of
+      section 15.8.  Nothing has to wait for this: the key comes when
+      the station sets "Days ahead".
 
 | | Name / date |
 |---|---|
@@ -826,3 +851,175 @@ not know is not taken; RASTATIME shows what it has, with its age.
   after the broadcast they are played, plays by the hour of the day,
   and listeners per day as an average and the busiest day - never as a
   sum over days - with the age of the figures.
+
+---
+
+## 15. The days ahead (revision h)
+
+### 15.1 What it is for
+
+A listener marks shows as favourites; the player shall also say when
+they are on air next.  `episodes` ends at the moment the extract is made
+(`window.end`), so the receiver would know nothing of tomorrow.  With
+"Days ahead" set at the studio, every extract also lists what is planned
+from that moment on.  Nothing is played from a planned episode - it says
+when to come back.
+
+### 15.2 The key `upcoming`
+
+One key at the top of the extract, optional:
+
+```json
+{
+  "schema_version": 1,
+  "generated": "2026-12-22T18:05:12.000+01:00",
+  "window": {
+    "start": "2026-11-24T00:00:00.000+01:00",
+    "end": "2026-12-22T18:05:12.000+01:00"
+  },
+  "upcoming": {
+    "end": "2027-01-22T00:00:00.000+01:00",
+    "episodes": [
+      {
+        "id": 4790,
+        "show_id": 12,
+        "starts": "2026-12-23T08:00:00.000+01:00",
+        "ends": "2026-12-23T10:00:00.000+01:00",
+        "description": null
+      }
+    ]
+  },
+  "shows": [
+    { "id": 12, "name": "Morning Show" }
+  ]
+}
+```
+
+(The other keys of section 7 are left out here; they stay as they are.)
+
+| Key | Type | Meaning |
+|---|---|---|
+| `upcoming` | object, null or missing | what is planned from now on; null or a missing key means "nothing is said" - the receiver then shows no dates at all |
+| `upcoming.end` | string | the instant up to which the studio has looked ahead; RFC 3339 as in section 6; later than `generated` |
+| `upcoming.episodes` | array | every episode whose scheduled start lies **at or after `window.end` and before `upcoming.end`**, ordered by `starts`; an empty array means "nothing is planned" |
+| `upcoming.episodes[]` | object | the keys of an entry of `episodes` (section 7), with the same meaning |
+
+### 15.3 Rules
+
+- **The days ahead mirror the window** (section 2): the rest of the
+  current day plus the X full days after it, in the station time zone.
+  `upcoming.end` is 00:00 local time of the day after the last of them:
+  with X = 30 on Tuesday 2026-12-22 that is 2027-01-22 00:00 +01:00.  It
+  is **earlier when the calendar of the studio does not reach that far
+  yet**; the list is complete up to `upcoming.end` in either case, and
+  the receiver MUST NOT conclude anything about the time after it.
+- **An episode is in one list only.**  One that has begun - its start
+  lies before `window.end` - is in `episodes`; one that has not is in
+  `upcoming.episodes`.  An episode that begins on the last day ahead and
+  ends after `upcoming.end` is listed: its start counts.
+- **The `id` is the id of the episode** and stays when it goes on air:
+  the entry then moves to `episodes` under the same `id`.  **Before it
+  is on air an edit at the studio can replace an episode by a new one**:
+  "Edit Episode" always does, and so does a change of the repeat rule of
+  a series.  The next extract then has the new `id` and no longer the
+  old one, so no list ever holds both - but a receiver that remembers an
+  episode across extracts (a reminder already sent, for example) SHOULD
+  recognise it by `show_id` + `starts`, not by `id` alone.
+- **What `episodes` would list, and nothing else**: deleted episodes are
+  not listed; repeats are (section 15.7).
+- **`shows` covers both lists**: a show that has no episode in the
+  window but one ahead is in `shows`, with all its keys - also `image`
+  (section 13), which is uploaded like every picture the extract names.
+- **Times carry the offset of their own day**, also after a clock change
+  within the days ahead.
+- **Nothing else is new.**  No file is uploaded for a planned episode,
+  and `history` stays what was played.
+- **Data protection** as in section 7: no persons, no internal texts.
+  `description` is the text the station publishes for that episode, or
+  null; the texts of episodes ahead are often not written yet.
+
+### 15.4 How far ahead, and when
+
+- X is the setting "Days ahead" under Settings -> Local Machine ->
+  Catch-up Export, 0 to 60.  **0 means off** - the key is left out - and
+  is the default.
+- The list is part of every extract, so it is sent whenever the extract
+  is (section 7): after every export run that delivered a recording, and
+  at least once an hour.  A change of plan - an episode moved, cancelled
+  or added - reaches the receiver **with the next extract**: within the
+  length of a recording piece plus a few minutes, at the latest an hour
+  later.  RASTATIME sends no extract because of a change of plan; a
+  receiver that reminds listeners shortly before a show has to allow for
+  that.
+- Switched off again at the studio, the key is gone from the next
+  extract, and the receiver shows no dates from then on.
+
+### 15.5 Receiver side (for information)
+
+- **Read with patience.**  An entry that cannot be read - no id, a show
+  that `shows` does not name, a time that is none, an end not after its
+  start, an id that the list had before - is left out; the others count.
+  A key `upcoming` that is no object, has no `end` later than
+  `generated` or no list `episodes` counts as missing.  Nothing in it
+  makes the receiver refuse an extract.
+- An entry whose `id` is also in `episodes` is left out: what has begun
+  wins.
+- **Only the latest list is kept.**  It replaces the one before as a
+  whole; an extract without the key ends the dates.
+- **A date is shown while its start lies ahead**, so the list of an
+  extract that is hours old gets shorter by itself.
+- The receiver MAY show fewer days than it gets (30 unless its own
+  configuration says otherwise).
+
+### 15.6 Studio side (for information)
+
+- Repeated shows exist as single dates only as far ahead as they have
+  been made (`shows_populated_until`).  With the export on and "Days
+  ahead" set, a periodic task of the web interface makes the missing
+  dates by itself, to the end of the days ahead plus a week.  The worker
+  only reads: where the dates end earlier - in the minutes after
+  switching on, or while the web interface is down - it sets
+  `upcoming.end` to that instant, and leaves the key out while there are
+  none at all.
+- The status line of the export shows how many planned episodes the last
+  extract listed, and up to when.
+
+### 15.7 Favourites: which show is which
+
+`shows[].id` stands for one entry in the studio's calendar, not for a
+programme brand:
+
+- **One name can belong to several shows.**  A programme with several
+  slots is often kept as one show per slot.  On 2026-12-22, 30 names
+  were shared by 129 of the 223 shows ahead, up to 14 shows for one
+  name.  A favourite kept by `show_id` alone finds one of these slots;
+  the receiver may want to go by the name as well.
+- **A repeat is a show of its own**, with its own `id` and as a rule a
+  name of its own; the extract does not say which show it repeats.
+
+### 15.8 Where this differs from the proposal
+
+1. `upcoming.end` can lie before the end of the X days (15.3, 15.6).
+2. The `id` is fixed from the start of the broadcast on, not from the
+   day the episode is planned (15.3).
+3. The key is also missing while the studio's calendar holds no dates
+   ahead at all (15.6).
+
+Answers to the questions of the proposal: the id - see 2; repeats are
+listed as episodes today and so ahead as well; 0 to 60 with a default of
+0 is taken over; the export itself does not extend the calendar, the web
+interface does (15.6).
+
+### 15.9 Cases for trying the sender
+
+| Case | What the extract shows |
+|---|---|
+| "Days ahead" is 0 | no key `upcoming` |
+| X = 30, made on a day D at 18:05 | `upcoming.end` = 00:00 of D + 31 days; the first entry starts at 18:05 or later |
+| An episode is on air while the extract is made | in `episodes`, not in `upcoming.episodes` |
+| An episode ahead is cancelled or moved | gone, or with its new times (after "Edit Episode" under a new `id`), in the next extract |
+| A show with nothing in the window and a date ahead | in `shows`; its episode in `upcoming.episodes` |
+| Nothing is planned for the days ahead | `"episodes": []` - not a missing key |
+| A clock change lies within the days ahead | the entries after it carry the other UTC offset |
+| An episode begins at 23:00 on the last day ahead | listed, though it ends after `upcoming.end` |
+| The same episode, an hour after it began | in `episodes`, under the same `id` |

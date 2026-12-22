@@ -360,6 +360,7 @@ the error of the last run.
 | **Inbox folder** | folder on the server, with `/`; empty when the account starts in the inbox.  It must exist; the day folders inside are created |
 | **Host key fingerprint** | `SHA256:` followed by 43 characters.  RASTATIME connects only to a server with exactly this key; a different key stops the export and the status line lists what the server offered |
 | **Window (days)** | today plus this many full days before; 1-60, default 7 (on a Sunday, last week's whole Sunday is still there).  Older hours are not sent |
+| **Days ahead** | 0-60, default 0 = off: the data extract also lists the episodes planned for the rest of today and this many full days after it - see "The days ahead" below |
 | **Upload limit (kbit/s)** | 0 = no limit; for example 4000 on a 10 Mbit/s uplink keeps room for the stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Replacing locks the export out until the new public key is entered on the server |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, both off by default - see "Pictures" below |
@@ -421,6 +422,29 @@ most every 15 minutes - in practice once an hour - and
 - The file covers the last 30 days.  Each fetch replaces those days;
   older days stay in RASTATIME, so the history grows beyond 30 days.
 - Otherwise the line shows when the figures were last fetched.
+
+### The days ahead *(since 2026-12-22)*
+
+With **Days ahead** above 0, the data extract also tells RASTAREWIND
+which episodes are planned: show, start, end and the episode text, for
+the rest of today and that many full days after it.  The player can then
+say when a show is on air next.  Nothing else is sent for them - no
+audio and no names of people.
+
+- 30 is a sensible value.  RASTAREWIND shows the dates once its receiver
+  takes them; an older receiver ignores the list, so you can switch it
+  on at any time.
+- A change in the calendar - an episode moved, cancelled or added -
+  arrives with the next data extract: after the next recording piece,
+  at the latest an hour later.
+- RASTATIME makes the dates of repeated shows that far ahead by itself,
+  within a few minutes after you save.  You need not page through the
+  calendar.
+- Shows with dates ahead only are in the extract too, with their picture
+  if **Send show pictures and the station logo** is ticked.
+- The line under **Enable** shows how many planned episodes the last
+  extract listed, and until when.  With 0 the list is gone from the next
+  extract.
 
 ### Good to know
 

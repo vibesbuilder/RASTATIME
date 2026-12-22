@@ -1300,7 +1300,7 @@ class PreferenceController extends Zend_Controller_Action
             return;
         }
         $posted = [];
-        foreach (['host', 'port', 'user', 'inbox', 'host_key', 'window_days', 'kbit'] as $key) {
+        foreach (['host', 'port', 'user', 'inbox', 'host_key', 'window_days', 'upcoming_days', 'kbit'] as $key) {
             $posted[$key] = (string) $this->_getParam($key, '');
         }
         foreach (['enabled', 'show_images', 'track_covers', 'stats'] as $key) {
@@ -1318,10 +1318,11 @@ class PreferenceController extends Zend_Controller_Action
         }
         Application_Model_Preference::setRewindExportSettings($values);
         Logging::info(sprintf(
-            'Catch-up export saved: enabled=%s port=%d window=%dd limit=%dk pictures=%s covers=%s stats=%s target %s',
+            'Catch-up export saved: enabled=%s port=%d window=%dd ahead=%dd limit=%dk pictures=%s covers=%s stats=%s target %s',
             $values['enabled'] ? '1' : '0',
             $values['port'],
             $values['window_days'],
+            $values['upcoming_days'],
             $values['kbit'],
             $values['show_images'] ? '1' : '0',
             $values['track_covers'] ? '1' : '0',

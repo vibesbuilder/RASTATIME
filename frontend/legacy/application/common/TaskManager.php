@@ -291,6 +291,61 @@ class RepeatFillTask implements AirtimeTask
 }
 
 /**
+ * Class CalendarFillTask.
+ *
+ * RASTATIME 2026-12-22 (23.181) - repeated shows exist as single dates only
+ * as far ahead as somebody has looked in the calendar (cc_pref
+ * shows_populated_until).  The catch-up export lists the planned episodes of
+ * the "Days ahead" (Settings -> Local Machine -> Catch-up Export); this task
+ * makes the missing dates with the same function the calendar uses, a week
+ * beyond, so it has work about once a week - and none at all where the
+ * calendar reaches further anyway.
+ */
+class CalendarFillTask implements AirtimeTask
+{
+    private function _target(): ?DateTime
+    {
+        $settings = Application_Model_Preference::getRewindExportSettings();
+        if (!$settings['enabled'] || $settings['upcoming_days'] < 1) {
+            return null;
+        }
+
+        return Application_Model_RewindExport::calendarFillTarget(
+            $settings,
+            Application_Model_Preference::GetShowsPopulatedUntil(),
+            (string) Application_Model_Preference::GetDefaultTimezone()
+        );
+    }
+
+    public function shouldBeRun()
+    {
+        try {
+            return $this->_target() !== null;
+        } catch (Throwable $e) {
+            Logging::warn('CalendarFillTask: ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    public function run()
+    {
+        try {
+            $target = $this->_target();
+            if ($target !== null) {
+                // reports a failed transaction itself (warning); next round tries again
+                Application_Model_Show::createAndFillShowInstancesPastPopulatedUntilDate($target);
+                if ($this->_target() === null) {
+                    Logging::info('CalendarFillTask: calendar filled until ' . $target->format('Y-m-d H:i') . ' UTC');
+                }
+            }
+        } catch (Throwable $e) {
+            Logging::error('CalendarFillTask failed: ' . $e->getMessage());
+        }
+    }
+}
+
+/**
  * Class AutoPlaylistTask.
  *
  * Checks for shows with an autoplaylist that needs to be filled in

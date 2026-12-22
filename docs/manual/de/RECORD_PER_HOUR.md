@@ -384,6 +384,7 @@ zuletzt gesendet wurde - oder den Fehler des letzten Laufs.
 | **Inbox folder** | Ordner auf dem Server, mit `/`; leer, wenn das Konto direkt im Eingangsordner beginnt.  Er muss existieren; die Tagesordner darin werden angelegt |
 | **Host key fingerprint** | `SHA256:` gefolgt von 43 Zeichen.  RASTATIME verbindet sich nur mit einem Server mit genau diesem Schlüssel; ein anderer Schlüssel hält den Export an, und die Statuszeile nennt, was der Server angeboten hat |
 | **Window (days)** | heute plus so viele volle Tage davor; 1-60, Standard 7 (an einem Sonntag ist der ganze Sonntag der Vorwoche noch da).  Ältere Stunden werden nicht gesendet |
+| **Days ahead** | „Tage voraus“, 0-60, Standard 0 = aus: Der Datenauszug enthält auch die geplanten Episoden für den Rest des heutigen Tages und so viele volle Tage danach - siehe „Die Tage voraus“ unten |
 | **Upload limit (kbit/s)** | 0 = keine Grenze; zum Beispiel lässt 4000 bei einem Uplink mit 10 Mbit/s dem Stream genug Luft |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Das Ersetzen sperrt den Export aus, bis der neue öffentliche Schlüssel auf dem Server eingetragen ist |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, beide anfangs aus - siehe „Bilder“ unten |
@@ -450,6 +451,30 @@ Stunde -, und **Analytics → Listen Again** (Nachhören) zeigt die Zahlen
   Tage; ältere Tage bleiben in RASTATIME, so wächst die Geschichte über
   30 Tage hinaus.
 - Sonst zeigt die Zeile, wann die Zahlen zuletzt abgeholt wurden.
+
+### Die Tage voraus *(seit 2026-12-22)*
+
+Steht **Tage voraus** (**Days ahead**) über 0, sagt der Datenauszug
+RASTAREWIND auch, welche Episoden geplant sind: Sendung, Beginn, Ende und
+Episodentext, für den Rest des heutigen Tages und so viele volle Tage
+danach.  Der Player kann dann sagen, wann eine Sendung das nächste Mal
+läuft.  Mehr wird dafür nicht gesendet - kein Audio und keine Namen von
+Personen.
+
+- 30 ist ein sinnvoller Wert.  RASTAREWIND zeigt die Termine, sobald sein
+  Empfänger sie nimmt; ein älterer Empfänger ignoriert die Liste, Sie
+  können sie also jederzeit einschalten.
+- Eine Änderung im Kalender - eine Episode verschoben, abgesagt oder
+  hinzugefügt - kommt mit dem nächsten Datenauszug an: nach dem nächsten
+  Aufnahmestück, spätestens nach einer Stunde.
+- RASTATIME legt die Termine wiederholter Sendungen selbst so weit im
+  Voraus an, wenige Minuten nach dem Speichern.  Sie müssen dafür nicht
+  im Kalender blättern.
+- Auch Sendungen, die nur voraus Termine haben, stehen im Auszug, mit
+  ihrem Bild, wenn **Sendungsbilder und Senderlogo senden** angehakt ist.
+- Die Zeile unter **Aktivieren** zeigt, wie viele geplante Episoden der
+  letzte Auszug enthielt und bis wann.  Mit 0 fehlt die Liste ab dem
+  nächsten Auszug.
 
 ### Gut zu wissen
 

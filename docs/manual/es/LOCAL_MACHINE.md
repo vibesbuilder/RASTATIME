@@ -766,7 +766,9 @@ desactivadas por defecto, envían además las imágenes de los programas
 con el logotipo de la emisora y las carátulas de las pistas emitidas
 *(desde 2026-12-10)*.  **Statistics** recoge las cifras de escucha de
 RASTAREWIND para Analytics → Listen Again (escucha diferida) *(desde
-2026-12-10)*.  Detalles en
+2026-12-10)*.  **Días por delante** (0-60, 0 = desactivado) transmite
+también los episodios previstos, para que el reproductor pueda decir
+cuándo vuelve a emitirse un programa *(desde 2026-12-22)*.  Detalles en
 [Grabación 24/7, sección 6.6](./RECORD_PER_HOUR.md#66-exportación-para-escuchar-más-tarde-a-rastarewind-desde-2026-12-06).
 
 Ninguna de las dos carpetas es candidata para la Biblioteca —

@@ -95,6 +95,19 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### ✅ RASTAREWIND: geplante Episoden der nächsten Tage im Datenauszug (Vorschlag der Gegenseite 2026-12-22, Revision h) - GO 2026-12-22 mit „Days ahead“ und automatischem Auffüllen des Kalenders; GEBAUT 2026-12-22 (§23.181, ARCHITECTURE 0.211, TEST_PLAN A2.52); Auszug bei Planänderung nicht gewünscht
+
+- **Gebaut:** Feld *Days ahead* (0-60, 0 = aus), Schlüssel `upcoming` im Auszug, Aufgabe `CalendarFillTask`,
+  Statuszeile, Vertrag Abschnitt 15.  Keine Migration.
+- **Nicht gewünscht (Operator 2026-12-22):** ein zusätzlicher Auszug innerhalb von etwa 5 Minuten nach einer
+  Planänderung.  Folge: Eine kurzfristig verschobene Sendung kommt mit dem nächsten Auszug an (Länge des
+  Aufnahmestücks plus wenige Minuten, höchstens eine Stunde).  Wieder aufgreifen, falls Erinnerungen von
+  RASTAREWIND zur falschen Zeit kommen (Worker: Liste je Minute vergleichen, etwa 25 Zeilen).
+- **Offen bei RASTAREWIND:** Push-Nachrichten stehen nicht im Vorschlag (nur die Liste „Coming up“);
+  Favoriten nach Name statt nur nach Show-Nummer (30 Namen gehören zu 129 Shows); Wiederholungen sind eigene
+  Shows ohne Hinweis auf das Original - bei Bedarf 💡 ein Schlüssel `repeat_of` in `shows`.
+- **Offen:** Neustart WORKER und Apache, *Days ahead* = 30, Abnahme A2.52.
+
 ### ✅ RASTAREWIND: Stunden ohne Cue-Datei sofort als vollständig melden (Anfrage der Gegenseite 2026-12-11) - GO 2026-12-11 für Variante 1 (`delivered_until`); GEBAUT 2026-12-11 (§23.161, ARCHITECTURE 0.193, Vertrag Revision f); A2.36 ABGENOMMEN 2026-12-11; Variante 2 🟡 Defer
 
 - **Gebaut wie geplant:** `find_hours` meldet die zurückgehaltenen Stunden, `delivered_until()` /

@@ -12537,3 +12537,22 @@ msgstr "Nein"
 #: application/views/scripts/tracktype/showtypes.phtml (RASTATIME category required per show type)
 msgid "A show of this type can only be saved with a category (New Show, Edit Show, show import). Applies while \"Category\" is a required field under Settings → General → Add/Edit Show; untick it for types whose shows belong to no category."
 msgstr "Eine Sendung dieses Typs lässt sich nur mit Kategorie speichern (New Show, Edit Show, Show-Import). Gilt, solange „Category“ unter Settings → General → Add/Edit Show ein Pflichtfeld ist; abwählen für Typen, deren Sendungen keiner Kategorie angehören."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+msgid "Days ahead"
+msgstr "Tage voraus"
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "Days ahead: a number of days from 0 to %d."
+msgstr "Tage voraus: eine Anzahl Tage von 0 bis %d."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "Planned episodes in the extract: %1$d, until %2$s."
+msgstr "Geplante Episoden im Auszug: %1$d, bis %2$s."
+
+#: application/views/scripts/preference/local-machine.phtml (RASTATIME days ahead of the catch-up export)
+#, php-format
+msgid "The data extract also lists the episodes planned for the rest of today and this many full days after it (show, start, end, episode description), so that RASTAREWIND can say when a show is on air next.  No audio and no names of people.  A change of plan arrives with the next extract, at the latest an hour later.  RASTATIME makes the dates of repeated shows that far ahead by itself.  0 to %d, 0 = off (default)."
+msgstr "Der Datenauszug enthält auch die geplanten Episoden für den Rest des heutigen Tages und so viele volle Tage danach (Sendung, Beginn, Ende, Episodentext), damit RASTAREWIND sagen kann, wann eine Sendung das nächste Mal läuft.  Kein Audio und keine Namen von Personen.  Eine Planänderung kommt mit dem nächsten Auszug an, spätestens nach einer Stunde.  RASTATIME legt die Termine wiederholter Sendungen selbst so weit im Voraus an.  0 bis %d, 0 = aus (Standard)."

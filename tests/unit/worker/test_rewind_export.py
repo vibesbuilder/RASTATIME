@@ -6,7 +6,8 @@ transport and an in-memory ledger - and end to end with the real
 ``sftp.exe`` against ``fake_sftp_server.py`` (Windows only).  Since
 2026-12-10 also the pictures of shows and tracks (contract revision d,
 §23.159), and the listening figures fetched back (contract revision e,
-§23.160).
+§23.160), and since 2026-12-22 the planned episodes (contract
+revision h, §23.181).
 """
 
 from __future__ import annotations
@@ -1505,3 +1506,188 @@ def test_run_delivers_pieces_and_says_until_their_end(tmp_path):
     assert extract["delivered_until"] == "2026-12-06T12:00:00.000+01:00"
     meta_puts = [b for b in ctx.transport.batches if "11-45.mp3.meta.json.part" in b]
     assert len(meta_puts) == 1
+
+
+# --- the days ahead (contract revision h, section 15, §23.181) ---------------------
+
+
+def ahead_rows(end: datetime | None = None) -> dict:
+    return {
+        "end": end or datetime(2027, 1, 6, tzinfo=TZ),
+        "episodes": [
+            {
+                "id": 80,
+                "show_id": 4,
+                "starts": datetime(2026, 12, 6, 17, 0),
+                "ends": datetime(2026, 12, 6, 18, 0),
+                "description": " ",
+            },
+            {
+                "id": 81,
+                "show_id": 9,
+                "starts": datetime(2027, 1, 5, 22, 0),
+                "ends": datetime(2027, 1, 6, 1, 0),
+                "description": "Guest",
+            },
+        ],
+        "shows": [{"id": 4, "name": "Morning"}, {"id": 9, "name": "Late"}],
+    }
+
+
+@pytest.mark.parametrize(
+    ("raw", "days"), [(None, 0), ("", 0), ("0", 0), ("30", 30), ("500", 60), ("-3", 0), ("x", 0)]
+)
+def test_upcoming_days_from_prefs(raw, days):
+    assert rx.settings_from({"upcoming_days": raw}).upcoming_days == days
+
+
+def test_upcoming_end_mirrors_the_window():
+    assert rx.rfc3339(rx.upcoming_end(date(2026, 12, 22), 30, TZ), TZ) == (
+        "2027-01-22T00:00:00.000+01:00"
+    )
+    # a clock change within the days ahead: the offset of the day itself
+    assert rx.rfc3339(rx.upcoming_end(date(2027, 3, 20), 14, TZ), TZ) == (
+        "2027-04-04T00:00:00.000+02:00"
+    )
+
+
+def test_ahead_until_stops_where_the_calendar_ends():
+    now = datetime(2026, 12, 22, 17, 5, tzinfo=UTC)
+    end = datetime(2027, 1, 22, tzinfo=TZ)
+    assert rx.ahead_until(end, now, "2028-01-09 23:00:00") == end
+    assert rx.ahead_until(end, now, "2026-12-25 23:00:00") == datetime(2026, 12, 25, 23, tzinfo=UTC)
+    for nothing in (None, "", "garbage", "2026-12-22 17:05:00", "2026-12-01 00:00:00"):
+        assert rx.ahead_until(end, now, nothing) is None
+
+
+def test_with_shows_ahead_adds_only_the_missing_shows():
+    rows = {"shows": [{"id": 4, "name": "Morning", "genre": "Pop"}], "episodes": []}
+    merged = rx.with_shows_ahead(rows, ahead_rows())
+    assert [s["id"] for s in merged["shows"]] == [4, 9] and merged["shows"][0]["genre"] == "Pop"
+    assert len(rows["shows"]) == 1 and rx.with_shows_ahead(rows, None) is rows
+
+
+def test_extract_document_lists_the_planned_episodes():
+    def document(ahead, episodes=()):
+        return rx.extract_document(
+            station_name="Station",
+            tz_name="Europe/Berlin",
+            tz=TZ,
+            window_start=datetime(2026, 11, 29, tzinfo=TZ),
+            generated=datetime(2026, 12, 6, 11, 5, tzinfo=UTC),
+            shows=[],
+            episodes=episodes,
+            history=[],
+            ahead=ahead,
+        )
+
+    assert "upcoming" not in document(None)
+    doc = document(ahead_rows())
+    assert doc["schema_version"] == 1
+    assert doc["upcoming"]["end"] == "2027-01-06T00:00:00.000+01:00"
+    assert doc["upcoming"]["episodes"] == [
+        {
+            "id": 80,
+            "show_id": 4,
+            "starts": "2026-12-06T18:00:00.000+01:00",
+            "ends": "2026-12-06T19:00:00.000+01:00",
+            "description": None,
+        },
+        {
+            "id": 81,
+            "show_id": 9,
+            "starts": "2027-01-05T23:00:00.000+01:00",
+            "ends": "2027-01-06T02:00:00.000+01:00",
+            "description": "Guest",
+        },
+    ]
+    # nothing planned is an empty list, not a missing key
+    assert document({**ahead_rows(), "episodes": []})["upcoming"]["episodes"] == []
+    # an episode is in one list only
+    begun = {**ahead_rows()["episodes"][0]}
+    both = document(ahead_rows(), [begun])
+    assert [e["id"] for e in both["episodes"]] == [80]
+    assert [e["id"] for e in both["upcoming"]["episodes"]] == [81]
+
+
+def test_planned_episodes_carry_the_offset_of_their_own_day():
+    entry = {"id": 1, "show_id": 4, "description": None}
+    before = {"starts": datetime(2027, 3, 27, 7, 0), "ends": datetime(2027, 3, 27, 8, 0)}
+    after = {"starts": datetime(2027, 3, 28, 6, 0), "ends": datetime(2027, 3, 28, 7, 0)}
+    assert rx._episode_entry({**entry, **before}, TZ)["starts"] == "2027-03-27T08:00:00.000+01:00"
+    assert rx._episode_entry({**entry, **after}, TZ)["starts"] == "2027-03-28T08:00:00.000+02:00"
+
+
+def sent_extract(ctx: rx.Context, monkeypatch) -> list[dict]:
+    sent: list[dict] = []
+    real = rx.deliver_extract
+
+    def spy(c, document, fetch_stats=False):
+        sent.append(document)
+        return real(c, document, fetch_stats=fetch_stats)
+
+    monkeypatch.setattr(rx, "deliver_extract", spy)
+    return sent
+
+
+def test_run_lists_the_days_ahead_only_when_set(tmp_path, monkeypatch):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    asked = []
+
+    def load(now, end):
+        asked.append((now, end))
+        return ahead_rows(end)
+
+    ctx = context(tmp_path, folder, settings=settings(upcoming_days=0), load_ahead=load)
+    sent = sent_extract(ctx, monkeypatch)
+    state = run(ctx)
+    assert state["ok"] is True and asked == [] and "upcoming" not in sent[0]
+    assert state["upcoming_episodes"] is None and state["upcoming_end"] is None
+
+    ctx = context(tmp_path, folder, settings=settings(upcoming_days=30), load_ahead=load)
+    state = run(ctx)
+    assert state["ok"] is True and len(asked) == 1
+    assert asked[0][1] == datetime(2027, 1, 6, tzinfo=TZ)  # LOCAL_NOW + 31 days, 00:00
+    assert rx.rfc3339(asked[0][0], TZ) == sent[1]["generated"] == sent[1]["window"]["end"]
+    assert [e["id"] for e in sent[1]["upcoming"]["episodes"]] == [80, 81]
+    assert [s["id"] for s in sent[1]["shows"]] == [4, 9]
+    assert state["upcoming_episodes"] == 2 and state["upcoming_end"] == "2027-01-05T23:00:00Z"
+    # switched off again: the key is gone from the next extract
+    ctx = context(tmp_path, folder, load_ahead=load)
+    state = rx.run(ctx, state, now=NOW + 3700, local_now=LOCAL_NOW)
+    assert "upcoming" not in sent[2] and state["upcoming_episodes"] is None
+
+
+def test_run_an_empty_calendar_leaves_the_list_out(tmp_path, monkeypatch):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    log: list[str] = []
+    ctx = context(
+        tmp_path,
+        folder,
+        settings=settings(upcoming_days=30),
+        load_ahead=lambda now, end: None,
+        log=log.append,
+    )
+    sent = sent_extract(ctx, monkeypatch)
+    state = run(ctx)
+    assert state["ok"] is True and "upcoming" not in sent[0]
+    assert state["upcoming_episodes"] is None and any("calendar" in m for m in log)
+
+
+def test_run_sends_the_picture_of_a_show_that_is_only_ahead(tmp_path, monkeypatch):
+    folder = tmp_path / "247"
+    folder.mkdir()
+    rows = picture_rows(tmp_path)
+    extra = {**rows["shows"][0], "id": 9, "name": "Late"}
+    ctx = picture_context(
+        tmp_path,
+        folder,
+        settings=settings(show_images=True, upcoming_days=30),
+        load_ahead=lambda now, end: {**ahead_rows(end), "shows": [extra]},
+    )
+    sent = sent_extract(ctx, monkeypatch)
+    state = run(ctx)
+    assert state["ok"] is True
+    assert {s["id"]: s["image"] for s in sent[0]["shows"]}[9] == pic(PNG)

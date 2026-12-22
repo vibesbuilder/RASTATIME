@@ -882,6 +882,10 @@ $rtTip = function ($text) {
             if ($rwStatus['last_extract_at'] !== null) {
                 $rwText .= ' ' . sprintf(_('Data extract sent %s.'), $rcLocal($rwStatus['last_extract_at']));
             }
+            // 2026-12-22 - planned episodes (contract revision h, 23.181)
+            if ($rwSettings['upcoming_days'] > 0 && $rwStatus['upcoming_episodes'] !== null) {
+                $rwText .= ' ' . sprintf(_('Planned episodes in the extract: %1$d, until %2$s.'), $rwStatus['upcoming_episodes'], $rcLocal($rwStatus['upcoming_end']));
+            }
             // 2026-12-10 - pictures (contract revision d, 23.159): a failed
             // picture session never stops the hours or the extract, so it is
             // reported here and not as the run's error.
@@ -955,6 +959,12 @@ $rtTip = function ($text) {
                 <?php if ((int) $rec247Retention > 0 && (int) $rec247Retention < $rwSettings['window_days'] + 1) { ?>
                 <div id="rewind_window_hint" style="margin-top: 4px; color: #c98a1b;"><?php echo htmlspecialchars(sprintf(_('The 24/7 recording is kept for only %1$d days ("Delete after (days)" above) - for this window set it to at least %2$d, or 0, so that hours missed during an outage can still be sent.'), (int) $rec247Retention, $rwSettings['window_days'] + 1), ENT_QUOTES); ?></div>
                 <?php } ?>
+            </dd>
+
+            <dt><label for="rewind_upcoming_days"><?php echo _("Days ahead") ?></label></dt>
+            <dd>
+                <input id="rewind_upcoming_days" name="rewind_upcoming_days" type="number" min="0" max="<?php echo Application_Model_Preference::REWIND_UPCOMING_MAX; ?>" step="1" class="input_text" style="width: 6em;"
+                       value="<?php echo (int) $rwSettings['upcoming_days']; ?>" /><span class="help_icon" data-rt-tip="<?php echo $rtTip(sprintf(_("The data extract also lists the episodes planned for the rest of today and this many full days after it (show, start, end, episode description), so that RASTAREWIND can say when a show is on air next.  No audio and no names of people.  A change of plan arrives with the next extract, at the latest an hour later.  RASTATIME makes the dates of repeated shows that far ahead by itself.  0 to %d, 0 = off (default)."), Application_Model_Preference::REWIND_UPCOMING_MAX)); ?>"></span>
             </dd>
 
             <dt><label for="rewind_kbit"><?php echo _("Upload limit (kbit/s)") ?></label></dt>
@@ -1472,7 +1482,7 @@ $rtTip = function ($text) {
 
         // RASTATIME 2026-12-06 - Catch-up Export (RASTAREWIND, 23.151)
         var rewindSection = RtPageSave.register("rewind_export",
-            "#rewind_enabled, #rewind_host, #rewind_port, #rewind_user, #rewind_inbox, #rewind_host_key, #rewind_window_days, #rewind_kbit, #rewind_show_images, #rewind_track_covers, #rewind_stats", function () {
+            "#rewind_enabled, #rewind_host, #rewind_port, #rewind_user, #rewind_inbox, #rewind_host_key, #rewind_window_days, #rewind_upcoming_days, #rewind_kbit, #rewind_show_images, #rewind_track_covers, #rewind_stats", function () {
             var done = $.Deferred();
             var msg = $("#rewind_status_msg");
             msg.text("…").css("color", "#666");
@@ -1486,6 +1496,7 @@ $rtTip = function ($text) {
                     inbox: $("#rewind_inbox").val(),
                     host_key: $("#rewind_host_key").val(),
                     window_days: $("#rewind_window_days").val(),
+                    upcoming_days: $("#rewind_upcoming_days").val(),
                     kbit: $("#rewind_kbit").val(),
                     show_images: $("#rewind_show_images").is(":checked") ? "true" : "false",
                     track_covers: $("#rewind_track_covers").is(":checked") ? "true" : "false",

@@ -1,10 +1,13 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.210
-Date: 2026-12-18
+Draft version: 0.211
+Date: 2026-12-22
 
 > **Revision history**
+> - **0.211 (2026-12-22)** - Catch-up export: the extract can list the planned episodes of the next
+>   0-60 days (`upcoming`, contract revision h, setting "Days ahead"); a periodic task keeps the
+>   calendar filled that far (§23.181).
 > - **0.210 (2026-12-20)** - Show types: "Category required" per type (migration 0097); a type can free its
 >   shows from the required Category field (§23.180).
 > - **0.209 (2026-12-20)** - Calendar: an ended episode that aired something shows no "empty" /
@@ -15555,3 +15558,62 @@ and leaves a field the server did not require alone.  Migration graph tests
 restarted on 2026-12-20 (schema 97, every type ticked); TEST_PLAN A2.51
 accepted by the operator the same day (four types unticked, the type saves
 were answered with 200, no error in the log).
+
+### 23.181 Catch-up export: the days ahead (2026-12-22)
+
+**Why.**  RASTAREWIND wants to tell listeners when their favourite shows
+are on air next and proposed a revision h of the interface contract
+(2026-12-22).  Its receiver knows nothing past the moment the extract is
+made.  Operator Go the same day for the list, the setting "Days ahead" and
+an automatic fill of the calendar; an extra extract right after a change of
+plan was offered and is not wanted.
+
+**Design.**
+- Extract: optional key `upcoming` = `{"end", "episodes"}` with every episode
+  that starts from `window.end` (= `generated`) up to 00:00 station time of
+  the day after the last of the X days; the entries are built like those of
+  `episodes`, `shows` gets the shows that are only ahead (and, with the
+  switch on, their pictures).  `schema_version` stays 1.  X = 0 (default):
+  no key, and the extract is byte for byte what it was.
+- Worker (`rewind_export.py`): `Settings.upcoming_days`, `upcoming_end()`,
+  `ahead_rows_from_db()`, `with_shows_ahead()`; the run reports
+  `upcoming_episodes` and `upcoming_end` in `rewind_export_state` for the
+  status line.  It only reads: `ahead_until()` cuts the list at cc_pref
+  `shows_populated_until` where the calendar is not filled that far, so the
+  list is complete up to the end it names; nothing filled = no key.
+- Calendar: repeated shows exist as dates only up to `shows_populated_until`,
+  which so far moved when somebody opened a later day.  `CalendarFillTask`
+  (TaskManager, driven by the playout's legacy API calls every two minutes)
+  calls the same function as the calendar
+  (`createAndFillShowInstancesPastPopulatedUntilDate`) when the end of the
+  days ahead lies beyond it, and goes a week further
+  (`RewindExport::FILL_RESERVE_DAYS`), so it has work about once a week.
+  Chosen over a call from the worker into the web interface (a new
+  dependency between two services) and over filling on a change of plan only
+  (a quiet week would let the list thin out).
+- Settings -> Local Machine -> Catch-up Export: field **Days ahead** (0-60).
+  No migration, playout and Liquidsoap unchanged.
+
+**What the other side has to know** (contract sections 15.3, 15.7): "Edit
+Episode" and a changed repeat rule replace a planned episode by a new row,
+so its id is only fixed once it is on air; one programme name can belong to
+several shows (one per slot); a repeat is a show of its own.
+
+**Rollout.**  PHP live at once, texts after the Apache restart (`.mo`), the
+list after the restart of RASTATIME-WORKER and once "Days ahead" is above 0.
+Either side can go first.  Way back: 0.
+
+**Risk.**  Low.  The only write is the calendar fill, by the function the
+calendar has always used, in its own SERIALIZABLE transaction.
+
+**Checks.**  `pytest tests/unit/worker/test_rewind_export.py` (limits, clock
+change, cut at the end of the calendar, one list only, shows and pictures of
+shows that are only ahead, switched off again).  Read-only against the
+station database (`C:/Temp/optd/rewind_upcoming_probe.py`): with 0 identical
+to the old extract (3.28 MB), with 30 days 846 episodes and 49 more shows
+(3.42 MB), query 4 ms, every one of the 31 days covered.
+`C:/Temp/optd/rewind_upcoming_probe.php` (32 checks, rolled back): settings,
+page and status line, the task is found, has nothing to do on a calendar
+filled until 2028, fills a short one, makes no date twice; a fill of 31 days
+beyond the calendar made 890 episodes in 0.5 s.  Translations de/fr/es 0
+gaps.  TEST_PLAN A2.52.

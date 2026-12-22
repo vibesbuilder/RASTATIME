@@ -3316,6 +3316,7 @@ class Application_Model_Preference
     public const REWIND_EXPORT = 'rewind_export';
     public const REWIND_WINDOW_DEFAULT = 7;
     public const REWIND_WINDOW_MAX = 60;
+    public const REWIND_UPCOMING_MAX = 60;
     public const REWIND_KBIT_MAX = 1000000;
 
     /**
@@ -3323,11 +3324,13 @@ class Application_Model_Preference
      * show_images = pictures of shows and the station logo, track_covers =
      * the covers of played library files.  Both off until the station sets
      * them.  2026-12-10 (23.160): stats = fetch the listening figures of
-     * RASTAREWIND with the export (Analytics -> Listen Again).
+     * RASTAREWIND with the export (Analytics -> Listen Again).  2026-12-22
+     * (contract revision h, 23.181): upcoming_days = "Days ahead", the
+     * planned episodes in the data extract, 0 = off.
      *
      * @return array{enabled: bool, host: string, port: int, user: string, inbox: string,
      *               host_key: string, window_days: int, kbit: int, show_images: bool,
-     *               track_covers: bool, stats: bool}
+     *               track_covers: bool, stats: bool, upcoming_days: int}
      */
     public static function getRewindExportSettings()
     {
@@ -3351,6 +3354,7 @@ class Application_Model_Preference
             'show_images' => $on('show_images'),
             'track_covers' => $on('track_covers'),
             'stats' => $on('stats'),
+            'upcoming_days' => max(0, min(self::REWIND_UPCOMING_MAX, (int) self::getValue($p . 'upcoming_days'))),
         ];
     }
 
@@ -3378,7 +3382,7 @@ class Application_Model_Preference
         foreach (['host', 'user', 'inbox', 'host_key'] as $key) {
             self::setValue($p . $key, (string) $values[$key]);
         }
-        foreach (['port', 'window_days', 'kbit'] as $key) {
+        foreach (['port', 'window_days', 'kbit', 'upcoming_days'] as $key) {
             self::setValue($p . $key, (string) (int) $values[$key]);
         }
     }
@@ -3389,7 +3393,7 @@ class Application_Model_Preference
      * @return array{last_run: ?string, ok: ?bool, message: string, pending: int, last_hour: ?string,
      *               last_delivered_at: ?string, delivered_total: int, last_extract_at: ?string,
      *               images_named: int, images_message: string, delivered_until: ?string,
-     *               window_days: ?int}
+     *               window_days: ?int, upcoming_episodes: ?int, upcoming_end: ?string}
      */
     public static function getRewindExportStatus()
     {
@@ -3415,6 +3419,9 @@ class Application_Model_Preference
             'delivered_until' => $text('delivered_until'),
             'window_days' => isset($state['window_days']) && is_numeric($state['window_days'])
                 ? (int) $state['window_days'] : null,
+            // RASTATIME 2026-12-22 - planned episodes of the last extract
+            'upcoming_episodes' => isset($state['upcoming_episodes']) ? (int) $state['upcoming_episodes'] : null,
+            'upcoming_end' => $text('upcoming_end'),
         ];
     }
 

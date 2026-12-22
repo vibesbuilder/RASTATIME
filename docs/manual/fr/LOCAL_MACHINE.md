@@ -785,6 +785,9 @@ envoient en plus les images des émissions avec le logo de la station
 et les pochettes des titres diffusés *(depuis le 2026-12-10)*.
 **Statistics** récupère les chiffres d'écoute de RASTAREWIND pour
 Analytics → Listen Again (réécoute) *(depuis le 2026-12-10)*.
+**Jours à venir** (0-60, 0 = désactivé) transmet aussi les épisodes
+prévus, afin que le lecteur puisse dire quand une émission repasse à
+l'antenne *(depuis le 2026-12-22)*.
 Détails dans
 [Enregistrement 24/7, section 6.6](./RECORD_PER_HOUR.md#66-export-de-réécoute-vers-rastarewind-depuis-le-2026-12-06).
 

@@ -386,6 +386,7 @@ extracto de datos, o bien el error de la última ejecución.
 | **Inbox folder** | carpeta en el servidor, con `/`; vacía si la cuenta empieza en la carpeta de entrada.  Debe existir; las carpetas de los días se crean dentro |
 | **Host key fingerprint** | `SHA256:` seguido de 43 caracteres.  RASTATIME solo se conecta a un servidor con exactamente esta clave; otra clave detiene la exportación y la línea de estado enumera lo que ofreció el servidor |
 | **Window (days)** | hoy más este número de días completos anteriores; 1-60, 7 por defecto (un domingo sigue disponible todo el domingo de la semana anterior).  Las horas más antiguas no se envían |
+| **Days ahead** | «Días por delante», 0-60, 0 por defecto = desactivado: el extracto de datos incluye también los episodios previstos para el resto del día y este número de días completos siguientes; véase «Los días por delante» más abajo |
 | **Upload limit (kbit/s)** | 0 = sin límite; por ejemplo, 4000 con una subida de 10 Mbit/s deja margen para el stream |
 | **Key pair** | **Create key pair** / **Replace key pair**.  Sustituir el par de claves bloquea la exportación hasta que la nueva clave pública esté registrada en el servidor |
 | **Pictures** | **Send show pictures and the station logo** / **Send track covers**, desactivadas por defecto; véase «Imágenes» más abajo |
@@ -453,6 +454,31 @@ cifras (véase [Analytics](./ANALYTICS.md) § 8).
   supera los 30 días.
 - Si no, la línea indica cuándo se recogieron las cifras por última
   vez.
+
+### Los días por delante *(desde 2026-12-22)*
+
+Con **Días por delante** (**Days ahead**) por encima de 0, el extracto de
+datos también indica a RASTAREWIND qué episodios están previstos:
+programa, inicio, fin y texto del episodio, para el resto del día y ese
+número de días completos siguientes.  El reproductor puede decir entonces
+cuándo vuelve a emitirse un programa.  No se envía nada más: ni audio ni
+nombres de personas.
+
+- 30 es un valor razonable.  RASTAREWIND muestra las fechas en cuanto su
+  receptor las admite; un receptor más antiguo ignora la lista, así que
+  puede activarla en cualquier momento.
+- Un cambio en el calendario (un episodio movido, cancelado o añadido)
+  llega con el siguiente extracto: tras el próximo fragmento de
+  grabación, como máximo una hora después.
+- RASTATIME crea por sí mismo las fechas de los programas repetidos con
+  esa antelación, pocos minutos después de guardar.  No hace falta
+  recorrer el calendario.
+- Los programas que solo tienen fechas por delante también figuran en el
+  extracto, con su imagen si **Enviar las imágenes de los programas y el
+  logotipo de la emisora** está marcada.
+- La línea bajo **Activar** muestra cuántos episodios previstos contenía
+  el último extracto y hasta cuándo.  Con 0, la lista desaparece a partir
+  del siguiente extracto.
 
 ### A tener en cuenta
 

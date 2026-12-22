@@ -828,7 +828,9 @@ Lauf.  Unter **Bilder** senden zwei Kästchen, beide anfangs aus,
 zusätzlich die Sendungsbilder mit dem Senderlogo und die Cover der
 gespielten Tracks *(seit 2026-12-10)*.  **Statistics** holt die
 Hörzahlen von RASTAREWIND für Analytics → Listen Again (Nachhören)
-*(seit 2026-12-10)*.  Details in
+*(seit 2026-12-10)*.  **Tage voraus** (0-60, 0 = aus) nennt auch die
+geplanten Episoden, damit der Player sagen kann, wann eine Sendung das
+nächste Mal läuft *(seit 2026-12-22)*.  Details in
 [24/7-Aufnahme, Abschnitt 6.6](./RECORD_PER_HOUR.md#66-nachhör-export-an-rastarewind-seit-2026-12-06).
 
 Keiner der Ordner ist ein Kandidat für die Bibliothek — Aufnahmen
