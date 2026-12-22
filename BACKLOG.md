@@ -95,6 +95,30 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 🟢 CI-Job für die Worker-Tests (`tests/unit/worker`) - EVALUIERT 2026-12-22, Go empfohlen (Variante B), wartet auf das Go des Operators
+
+**Befund:** Das CI prüft nur die Pakete analyzer, api-client, playout und shared.  Die 290 Worker-Tests
+(Nachhör-Export, cba.media-Upload, Hintergrund-Jobs) und der übrige Baum `tests/unit` (706 Tests) laufen dort
+nicht; auf den Worker-Code schauen nur ruff und CodeQL.  Der Kommentar in `python.yml` „worker - needs RabbitMQ“
+ist überholt.
+
+- **Machbarkeit:** Ja, gemessen in einer sauberen Kopie des Commits, ohne `rastatime.conf`, mit gesperrtem
+  Netz und gesperrter Datenbank: 290 bestanden in 10 s, kein Verbindungsversuch.  Nötig sind die Pakete
+  shared, api-client und api sowie `pytest-django` (liefert `api[dev]`); der Durchlauf mit dem echten `sftp.exe` braucht
+  OpenSSH auf dem Runner, sonst wird er übersprungen.  Noch nicht geprüft: Python 3.11 (Syntax laut ruff
+  gültig) und der GitHub-Runner selbst.  Von dieser Maschine hängt sonst nur ein PHP-Test ab; ohne PHP überspringt er sich.
+- **Eingriff:** nur `.github/workflows/python.yml`; kein Produktcode, kein Neustart.
+- **Varianten:** A nur `tests/unit/worker`; **B ganz `tests/unit`** (dazu 667 bestanden, 39 übersprungen in
+  21 s, die übersprungenen brauchen eine Test-Datenbank); C zusätzlich die API-Tests mit PostgreSQL (eigener Punkt).
+- **Aufwand:** etwa 30 Zeilen: eigener Job (Python 3.11 und 3.13, windows-latest), Auslöser um `tests/**`,
+  `audio/**`, `playout/**` erweitern, Kommentar berichtigen.  Keine neue Abhängigkeit im Produkt.
+- **Dauer:** 1-2 Stunden mit den Probeläufen auf GitHub; je Push zwei Jobs mehr, parallel zu den anderen.
+- **Sinn:** fängt Fehler vor dem Release, die heute nur der Lauf auf dem Studio-PC zeigt - auch solche, die
+  hier verdeckt sind (installierte Extras, Python 3.11).  Am Sendebetrieb ändert sich nichts.
+- **Risiko:** gering.  `test_runner.py` arbeitet mit echten Wartezeiten und kann auf langsamen Runnern
+  gelegentlich fehlschlagen; einige Tests in `tests/unit` prüfen Doku-Dateien, eine Doku-Änderung kann das CI
+  also rot machen.  Rückweg: Job entfernen.
+
 ### ✅ RASTAREWIND: geplante Episoden der nächsten Tage im Datenauszug (Vorschlag der Gegenseite 2026-12-22, Revision h) - GO 2026-12-22 mit „Days ahead“ und automatischem Auffüllen des Kalenders; GEBAUT 2026-12-22 (§23.181, ARCHITECTURE 0.211, TEST_PLAN A2.52); Auszug bei Planänderung nicht gewünscht
 
 - **Gebaut:** Feld *Days ahead* (0-60, 0 = aus), Schlüssel `upcoming` im Auszug, Aufgabe `CalendarFillTask`,
