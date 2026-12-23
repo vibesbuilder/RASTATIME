@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   eine Station im Player zum Beispiel Wiederholungen aus der Liste der Sendungen heraushalten; was dort
   fehlt, legt sie in RASTAREWIND fest.  Kein Schalter, keine Migration; wirkt ab dem ersten Auszug nach dem
   Neustart von RASTATIME-WORKER.  Schnittstellen-Vertrag Revision i (Vorschlag der RASTAREWIND-Seite,
-  Abschnitt 16).  Wunsch des Operators 2026-12-23.  Handbuch ×4 (§23.182, a446c87f).
+  Abschnitt 16).  Wunsch des Operators 2026-12-23.  Handbuch ×4 (§23.182, a446c87f).  Live seit
+  2026-12-23.
 
 ### Changed
 

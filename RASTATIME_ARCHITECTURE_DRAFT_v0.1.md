@@ -15663,4 +15663,6 @@ one alone, none, control characters, length; shows of the window and ahead,
 two of the same name).  Read-only against the station database
 (`C:/Temp/optd/rewind_show_type_probe.py`): without the key identical to the
 old extract; all 256 shows carry the type of the database, 56 of them only
-ahead; 16 KB more in 3.9 MB, query 1.4 ms.  TEST_PLAN A2.53.
+ahead; 16 KB more in 3.9 MB, query 1.4 ms.  TEST_PLAN A2.53.  Live since
+2026-12-23: WORKER restarted 13:21, the first extract with the types went
+out at 13:33 after the piece 13:00.

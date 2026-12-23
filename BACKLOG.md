@@ -95,11 +95,12 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ RASTAREWIND: Show-Typ je Sendung im Datenauszug (Vorschlag der Gegenseite 2026-12-23, Revision i) - GEBAUT 2026-12-23 auf Wunsch des Operators (§23.182, ARCHITECTURE 0.212, TEST_PLAN A2.53); WORKER-Neustart offen
+### ✅ RASTAREWIND: Show-Typ je Sendung im Datenauszug (Vorschlag der Gegenseite 2026-12-23, Revision i) - GEBAUT 2026-12-23 auf Wunsch des Operators (§23.182, ARCHITECTURE 0.212, TEST_PLAN A2.53); LIVE seit 2026-12-23 13:33
 
 - **Gebaut:** Schlüssel `type` mit Code und Bezeichnung in jedem Eintrag von `shows`, Vertrag Abschnitt 16.
   Kein Schalter, keine Migration, keine Änderung an der Oberfläche.
-- **Offen:** WORKER-Neustart durch den Operator; Abnahme A2.53; Bestätigung der Revision i durch RASTAREWIND.
+- **Live:** WORKER neu gestartet 2026-12-23 13:21; erster Auszug mit Show-Typen 13:33, ohne Fehler (256 Sendungen).
+- **Offen:** Abnahme A2.53; Bestätigung der Revision i durch RASTAREWIND.
 - **Für RASTAREWIND wichtig:** Der Code eines Typs bleibt beim Umbenennen gleich, die Station kann ihn unter
   Settings → Show Types aber ändern.  Eine einzelne Episode hat keinen eigenen Typ.
 - **Bewusst weggelassen:** das Kennzeichen „Zählt als Wiederholung“ (im Vorschlag nicht gewünscht).

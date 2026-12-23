@@ -3,7 +3,7 @@
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
 confirmed it (section 12).**  Revision 2026-12-23 i (proposed by the
 RASTAREWIND side, taken over by RASTATIME with the precisions of
-section 16.3): every show in the extract carries its show type, code
+section 16.3; sent since that day): every show in the extract carries its show type, code
 and name, in `shows[].type`, so that a station can keep repeats, for
 example, out of the player's list of shows (section 16; additions to
 sections 1, 7, 9, 10, 11, 12).  Revision 2026-12-22 h (proposed by the
