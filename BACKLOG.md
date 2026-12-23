@@ -21,7 +21,7 @@ bekommt vor dem Bau die Evaluierung (sechs Punkte + Risiko) und ein Go.
 |---|-------|-------|
 | 1 | ~~Geplanter Liquidsoap-Neustart an der Titelgrenze kennt keinen DJ~~ | ✅ A + B GEBAUT 2026-11-30 (Go des Operators, §23.141, ARCHITECTURE 0.174): Start nach STOP_PENDING + kein geplanter Neustart, solange ein DJ verbunden ist; wirksam nach dem PLAYOUT-Neustart (Eintrag „Geplanter Liquidsoap-Neustart an der Sendungsgrenze“) | Abnahme beim nächsten geplanten Neustart |
 | 2 | ~~Firewall-Wächter (d) + (c)~~ | ✅ GEBAUT 2026-12-06 (Go des Operators: (d) Wiederholung zählt einmal, (c) 1 h; §23.147); LIVE seit PLAYOUT-Neustart 2026-12-06 14:55 (Wächter-Teil seit 10:52), Abnahme beim nächsten echten Fall |
-| 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | 🟡 evaluiert 2026-12-06: seit 2026-11-27 nicht mehr aufgetreten (0 von 90 Slots); Defer, Nachprüfung 2026-12-20 mit `C:/Temp/optd/offair_scan.py`, Variante B bereit |
+| 3 | Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s | ✅ Nachprüfung 2026-12-23: seit 2026-11-27 nicht mehr aufgetreten (0 Anzeigen bei 260 Webstream-Starts); nichts zu bauen, Variante B bleibt bereit |
 | 4 | Laufendes abschließen: ~~Abnahme DJ-Eingangspegel (§23.129) Di 2026-11-24 09:45~~ ✅ bestanden 2026-11-24 (-16,8 LUFS statt -9,0); ~~Probezeit „Sendeplan läuft unter dem DJ“ (§23.122)~~ ✅ ausgewertet 2026-11-29 (11 Sitzungen, alle `in step`), Go 2026-11-30: Standard, Variable nur noch Notschalter | erledigt 2026-11-30, wirksam nach PLAYOUT-Neustart |
 | 5 | ~~Externe Mountpoints in Analytics → Listener Stats (Teil 2 der Evaluierung vom 2026-12-02)~~ | ✅ GEBAUT 2026-12-02 (Go des Operators, §23.144, ARCHITECTURE 0.177); in Betrieb seit 2026-12-02 14:35 (Relays abgezogen, beide externen Mounts OK) |
 
@@ -1274,9 +1274,11 @@ Port und Windows ließ eine zweite Instanz denselben Port binden - Läufe ungül
   geplante Neustart steht); live nur ein PLAYOUT-Neustart (Skript unverändert, kein Liquidsoap-Neustart).
   Echte STOP_PENDING-Abnahme nur mit einem Wegwerf-nssm-Dienst (Admin, Operator) oder beim nächsten Fall.
 
-### 🟡 Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23) - Defer bis 2026-12-20 (Operator 2026-12-06: beobachten)
+### ✅ Off-Air-Text darf in Webstream-Slots gar nicht erscheinen - auch nicht 0-2 s (Operator 2026-11-23) - Nachprüfung 2026-12-23 bestanden, nichts gebaut
 
-**Status:** 🟡 Operator-Vorgabe 2026-11-23; evaluiert 2026-12-06, Operator: Defer bis 2026-12-20 (beobachten; Variante B nur, wenn es wieder auftritt).
+**Status:** ✅ Operator-Vorgabe 2026-11-23; evaluiert 2026-12-06, Operator: Defer bis 2026-12-20 (beobachten; Variante B nur, wenn es wieder auftritt).
+**Nachprüfung 2026-12-23** (`offair_scan.py "2026-11-27 18:00:00"`, nur lesend): 0 Anzeigen bei 260 Webstream-Starts
+seit 2026-11-27 18:00 - es ist nicht wieder aufgetreten, also wird nach der Vorgabe nichts gebaut.
 **Vorbedingungen:** Evaluierung (sechs Punkte + Risiko) mit Replik-Probe; Liquidsoap-Neustart nur in
 einem ruhigen Sendefenster.
 
