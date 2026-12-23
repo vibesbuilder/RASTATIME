@@ -1567,6 +1567,63 @@ def test_with_shows_ahead_adds_only_the_missing_shows():
     assert len(rows["shows"]) == 1 and rx.with_shows_ahead(rows, None) is rows
 
 
+@pytest.mark.parametrize(
+    ("columns", "expected"),
+    [
+        (
+            {"type_code": "repeat", "type_name": "Repeat"},
+            {"code": "repeat", "name": "Repeat"},
+        ),
+        ({"type_code": None, "type_name": None}, None),
+        ({}, None),
+        ({"type_code": " ", "type_name": "\t\r\n"}, None),
+        # one word alone is a type as well
+        ({"type_code": "live", "type_name": ""}, {"code": "live"}),
+        # one line, no control characters, at most 64 characters
+        (
+            {"type_code": "x", "type_name": " Partner\r\n show\x07\x9f "},
+            {"code": "x", "name": "Partner show"},
+        ),
+        ({"type_code": "x", "type_name": "é" * 70}, {"code": "x", "name": "é" * 64}),
+        ({"type_code": "x", "type_name": "a" * 63 + " bc"}, {"code": "x", "name": "a" * 63}),
+    ],
+)
+def test_show_type(columns, expected):
+    assert rx.show_type({"id": 1, "name": "Show A", **columns}) == expected
+
+
+def test_run_every_show_carries_its_type(tmp_path, monkeypatch):
+    """Shows of the window and shows that are only ahead; two of the same name stay apart."""
+    folder = tmp_path / "247"
+    folder.mkdir()
+    ahead = ahead_rows()
+    ahead["shows"] = [
+        {"id": 4, "name": "Morning", "type_code": "live", "type_name": "Live"},
+        {"id": 9, "name": "Morning", "type_code": "repeat", "type_name": "Repeat"},
+        {"id": 11, "name": "Night", "type_code": None, "type_name": None},
+    ]
+    rows = {
+        "shows": [{"id": 4, "name": "Morning", "type_code": "live", "type_name": "Live"}],
+        "episodes": [],
+        "history": [],
+    }
+    ctx = context(
+        tmp_path,
+        folder,
+        settings=settings(upcoming_days=30),
+        load_ahead=lambda now, end: ahead,
+    )
+    ctx.load_extract = lambda start, now: rows
+    sent = sent_extract(ctx, monkeypatch)
+    assert run(ctx)["ok"] is True
+    assert sent[0]["schema_version"] == 1
+    assert [(s["id"], s["name"], s["type"]) for s in sent[0]["shows"]] == [
+        (4, "Morning", {"code": "live", "name": "Live"}),
+        (9, "Morning", {"code": "repeat", "name": "Repeat"}),
+        (11, "Night", None),
+    ]
+
+
 def test_extract_document_lists_the_planned_episodes():
     def document(ahead, episodes=()):
         return rx.extract_document(

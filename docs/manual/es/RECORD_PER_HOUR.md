@@ -350,9 +350,10 @@ envía:
 - el archivo de marcas, reducido: sin direcciones de stream ni nombres
   de line-in;
 - un extracto de datos `rastatime-export.json` con el nombre de la
-  emisora, los programas, los episodios y el registro de emisión de la
-  ventana - solo campos públicos, sin personas, nombres de inicio de
-  sesión ni rutas del servidor;
+  emisora, los programas (*desde 2026-12-23* con su tipo de programa),
+  los episodios y el registro de emisión de la ventana - solo campos
+  públicos, sin personas, nombres de inicio de sesión ni rutas del
+  servidor;
 - con las casillas bajo **Imágenes** *(desde 2026-12-10)*: las imágenes
   de los programas, el logotipo de la emisora y las carátulas de las
   pistas emitidas (véase «Imágenes» más abajo).
@@ -479,6 +480,22 @@ nombres de personas.
 - La línea bajo **Activar** muestra cuántos episodios previstos contenía
   el último extracto y hasta cuándo.  Con 0, la lista desaparece a partir
   del siguiente extracto.
+
+### Tipos de programa *(desde 2026-12-23)*
+
+El extracto de datos indica el tipo de cada programa (Settings →
+[Tipos de programa](./SETTINGS.md)), con su código y su etiqueta.  En
+RASTAREWIND, una emisora puede nombrar tipos cuyos programas no deben
+figurar en la lista de programas del reproductor, por ejemplo las
+repeticiones.  Sus episodios siguen entre los días y se pueden escuchar.
+
+- No hay nada que activar.  Un receptor más antiguo ignora los tipos.
+- Un cambio (otro tipo para un programa, otra etiqueta) llega con el
+  siguiente extracto, como máximo una hora después.
+- RASTAREWIND reconoce un tipo por su código o por su etiqueta.  El
+  código no cambia cuando usted cambia la etiqueta.  Si cambia el código
+  de un tipo nombrado en RASTAREWIND, cámbielo también allí.
+- Un programa sin tipo se envía sin tipo y permanece en la lista.
 
 ### A tener en cuenta
 

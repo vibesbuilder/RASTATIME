@@ -353,9 +353,10 @@ part :
 - le fichier de repères, réduit : sans adresses de flux, sans noms
   d'entrée ligne ;
 - un extrait de données `rastatime-export.json` avec le nom de la
-  station, les émissions, les épisodes et le journal de diffusion de
-  la fenêtre - champs publics uniquement, ni personnes, ni
-  identifiants de connexion, ni chemins du serveur ;
+  station, les émissions (*depuis le 2026-12-23* avec leur type
+  d'émission), les épisodes et le journal de diffusion de la fenêtre -
+  champs publics uniquement, ni personnes, ni identifiants de
+  connexion, ni chemins du serveur ;
 - avec les cases sous **Images** *(depuis le 2026-12-10)* : les images
   des émissions, le logo de la station et les pochettes des titres
   diffusés (voir « Images » ci-dessous).
@@ -483,6 +484,23 @@ nom de personne.
 - La ligne sous **Activer** indique combien d'épisodes prévus le dernier
   extrait contenait, et jusqu'à quand.  Avec 0, la liste disparaît dès
   l'extrait suivant.
+
+### Types d'émission *(depuis le 2026-12-23)*
+
+L'extrait de données indique le type de chaque émission (Settings →
+[Types d'émission](./SETTINGS.md)), avec son code et son libellé.  Dans
+RASTAREWIND, une station peut nommer des types dont les émissions ne
+doivent pas figurer dans la liste des émissions du lecteur - les
+rediffusions, par exemple.  Leurs épisodes restent parmi les jours et
+peuvent être écoutés.
+
+- Il n'y a rien à activer.  Un récepteur plus ancien ignore les types.
+- Un changement - un autre type pour une émission, un autre libellé -
+  arrive avec l'extrait suivant, au plus tard une heure après.
+- RASTAREWIND reconnaît un type à son code ou à son libellé.  Le code
+  reste le même quand vous changez le libellé.  Si vous changez le code
+  d'un type nommé dans RASTAREWIND, changez-le aussi là-bas.
+- Une émission sans type est envoyée sans type et reste dans la liste.
 
 ### Bon à savoir
 

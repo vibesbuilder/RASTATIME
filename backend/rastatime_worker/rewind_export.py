@@ -45,6 +45,10 @@ RASTATIME-WORKER, so a long upload never holds up the cba.media jobs)
    interface keeps the calendar filled that far; where it is not, the list
    ends earlier and ``upcoming.end`` says so.
 
+Every show in the extract carries its show type, code and name (contract
+revision i, section 16, ARCHITECTURE §23.182), so that the player can keep
+repeats, for example, out of its list of shows.
+
 Never deletes anything on the VPS.  Authentication by key only: the key pair
 lives in ``<config dir>/rewind/`` (created from the settings page by the web
 server, which runs as SYSTEM like this service; the private key is never
@@ -93,6 +97,7 @@ EXTRACT_EVERY = 3600.0  # the extract is replaced at least this often
 WINDOW_DEFAULT = 7
 WINDOW_MAX = 60
 UPCOMING_MAX = 60  # days ahead; 0 = no list (contract section 15)
+SHOW_TYPE_MAX = 64  # characters of a show type's code / name (contract section 16)
 PORT_DEFAULT = 22
 MAX_MESSAGE = 300
 
@@ -111,6 +116,7 @@ HOUR_FILE = re.compile(
 DAY_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 #: characters the sftp batch syntax cannot carry safely (quotes, escapes, globs)
 UNSAFE = re.compile(r'["\\*?\[\]\r\n\t]')
+CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
 FINGERPRINT = re.compile(r"^SHA256:[A-Za-z0-9+/]{43}=?$")
 HOST = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
 USER = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -448,6 +454,19 @@ def _text(value) -> Optional[str]:
     return text or None
 
 
+def show_type(show: dict) -> Optional[dict]:
+    """
+    ``shows[].type`` (contract section 16): code and name of the show type,
+    each one short line without control characters; None without a type.
+    """
+    words = {}
+    for key, column in (("code", "type_code"), ("name", "type_name")):
+        text = " ".join(CONTROL.sub(" ", str(show.get(column) or "")).split())
+        if text:
+            words[key] = text[:SHOW_TYPE_MAX].rstrip()
+    return words or None
+
+
 def _episode_entry(e: dict, tz: tzinfo) -> dict:
     return {
         "id": int(e["id"]),
@@ -518,6 +537,7 @@ def extract_document(
                 "name": s.get("name") or "",
                 "description": _text(s.get("description")),
                 "genre": _text(s.get("genre")),
+                "type": show_type(s),
                 "url": _text(s.get("url")),
                 "color": _text(s.get("color")),
                 "background_color": _text(s.get("background_color")),
@@ -1616,8 +1636,10 @@ def _shows_of(episodes: list[dict]) -> list[dict]:
     if not show_ids:
         return []
     return _rows(
-        "SELECT id, name, description, genre, url, color, background_color, image_path"
-        " FROM cc_show WHERE id = ANY(%s)",
+        "SELECT s.id, s.name, s.description, s.genre, s.url, s.color, s.background_color,"
+        " s.image_path, t.code AS type_code, t.type_name"
+        " FROM cc_show s LEFT JOIN cc_show_types t ON t.id = s.show_type_id"
+        " WHERE s.id = ANY(%s)",
         [show_ids],
     )
 

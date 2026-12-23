@@ -1,7 +1,12 @@
 # RASTAREWIND export - interface contract
 
 **Contract version 1 - DRAFT (2026-12-06), binding once both sides have
-confirmed it (section 12).**  Revision 2026-12-22 h (proposed by the
+confirmed it (section 12).**  Revision 2026-12-23 i (proposed by the
+RASTAREWIND side, taken over by RASTATIME with the precisions of
+section 16.3): every show in the extract carries its show type, code
+and name, in `shows[].type`, so that a station can keep repeats, for
+example, out of the player's list of shows (section 16; additions to
+sections 1, 7, 9, 10, 11, 12).  Revision 2026-12-22 h (proposed by the
 RASTAREWIND side, taken over by RASTATIME with the precisions of
 section 15.8, **confirmed by the RASTAREWIND side, reported 2026-12-22**;
 in operation since that day with 28 days): the extract can list the episodes planned for the days
@@ -55,6 +60,7 @@ recommendation, **MAY** is optional.
 | Audio + cue files | uploads every finished hour of the window once (sections 4-6) | ignores `.part`, reads the meta file, tolerates a repeated delivery |
 | Data extract | replaces `rastatime-export.json` after the hours it speaks for, with `delivered_until` (section 7) | reads it, ignores unknown keys; may take an hour as complete once it ended by `delivered_until` (section 5) |
 | Days ahead | lists the planned episodes in every extract, as far as the station has set (section 15) | shows them as dates; uses the list of the latest extract only |
+| Show types | says for every show which type it has; decides nothing about the player (section 16) | keeps the type of the latest extract; which types stay out of its list of shows is set there |
 | Pictures | uploads the pictures the extract names into `images/`, before the extract, each once (section 13) | checks name against content, takes real pictures only, deletes what no extract names any more |
 | Listening figures | fetches `outbox/stats.json` when it wants to; never writes in `outbox/` (section 14) | writes the file while it counts: sums and the ids RASTATIME gave, nothing of a device |
 | Deleting | **never deletes or renames anything it did not just upload** | deletes what falls out of its window and stale `.part` files |
@@ -315,6 +321,7 @@ it moves when the studio changes N.
       "name": "Morning Show",
       "description": "News, music and guests.",
       "genre": "Talk",
+      "type": { "code": "live", "name": "Live" },
       "url": "https://example.org/morning",
       "color": "ffffff",
       "background_color": "3366cc",
@@ -377,6 +384,7 @@ and, since revision h, of `upcoming.episodes`.
 | `id` | integer | stable show id |
 | `name` | string | show name (the same name the cue file uses) |
 | `description`, `genre`, `url` | string or null | as published by the station |
+| `type` | object or null | the show type, `{"code", "name"}` (revision i, section 16) |
 | `color`, `background_color` | string or null | calendar colours, hex without `#` |
 | `image` | string or null | the picture of the show in `images/` (section 13) |
 
@@ -413,7 +421,8 @@ RASTATIME after the fact; the next extract carries the correction.
 architecture): persons (hosts, DJs, users, logins, e-mail addresses),
 server paths, file ids, owners, comments, stream URLs, internal
 settings.  The track and show fields are a subset of what the station's
-public widgets already show.
+public widgets already show - except the show type (section 16), which
+the widgets do not show: a word of the programme that names no person.
 
 ---
 
@@ -488,6 +497,8 @@ from the previous piece".
 - Revision h keeps the version: `upcoming` is additive.  A sender
   without it sends as before, a receiver without it ignores the key, so
   either side can go first.
+- Revision i keeps the version: `shows[].type` is additive, and either
+  side can go first.
 - Planned additive extension: `segments` in the extract (chapters of an
   episode: start / end, music or spoken word, title, artist - the same
   sections that go to cba.media), once RASTATIME keeps them in sync with
@@ -526,6 +537,9 @@ The days ahead (section 15), measured 2026-12-22 for X = 30 with a
 29-day window: 846 episodes ahead, 116 KB; with the 49 shows that are
 only ahead the extract has 3.42 MB instead of 3.28 MB, and names one
 picture more.
+
+Show types (section 16), measured 2026-12-23: 16 KB more for 256 shows
+in an extract of 3.9 MB.
 
 Listening figures (section 14): one file of a few kB - 3.2 kB on
 2026-12-10 with two counted days, about 50 kB for 30 days with a few
@@ -566,6 +580,8 @@ after an outage.
   off until the station sets it.
 - "Days ahead" (0 to 60, default 0 = off) decides whether and how far
   the extract lists planned episodes (section 15).
+- The show types (section 16) have no switch: they are part of every
+  extract.
 - The key pair is created on the studio machine from the settings page;
   the private key never leaves it and is never shown or logged.  The
   host key is checked with `ssh-keyscan` + the configured fingerprint and
@@ -626,6 +642,8 @@ Points both sides confirm:
       as "nothing is said" (section 15), including the precisions of
       section 15.8.  Confirmed by the RASTAREWIND side with 28 days
       ahead in operation (reported 2026-12-22).
+- [ ] Revision i: `shows[].type` in the extract (section 16), including
+      that a station can change the code of a type (section 16.3).
 
 | | Name / date |
 |---|---|
@@ -1024,3 +1042,93 @@ interface does (15.6).
 | A clock change lies within the days ahead | the entries after it carry the other UTC offset |
 | An episode begins at 23:00 on the last day ahead | listed, though it ends after `upcoming.end` |
 | The same episode, an hour after it began | in `episodes`, under the same `id` |
+
+---
+
+## 16. The type of a show (revision i)
+
+### 16.1 What it is for
+
+The studio gives every show a type out of a list the station keeps -
+music, live, recording, repeat, news, partner show, or what a station
+has made of them.  The player has a list of the shows there is something
+to listen to of; a station may want to keep some kinds of shows out of
+it, repeats above all.  The studio says which type a show has and
+decides nothing about the player: which types stay out of the list, or
+out of the list and its search, is set in the configuration of
+RASTAREWIND.  Audio, episodes, dates and figures are the same for every
+type.
+
+### 16.2 The key `type`
+
+One key in every entry of `shows`:
+
+```json
+{
+  "shows": [
+    { "id": 12, "name": "Morning Show", "type": { "code": "live", "name": "Live" } },
+    { "id": 57, "name": "Morning Show", "type": { "code": "repeat", "name": "Repeat" } },
+    { "id": 13, "name": "Night Mix", "type": null }
+  ]
+}
+```
+
+(The other keys of a show are left out here.)
+
+| Key | Type | Meaning |
+|---|---|---|
+| `shows[].type` | object or null | the show type the show has at the studio; null, or a missing key, means "the show has none" |
+| `shows[].type.code` | string | the short word the studio keeps the type by (`repeat`): 1 to 16 characters out of `a-z`, `0-9`, `-` and `_`, unique in the list |
+| `shows[].type.name` | string | the label of the type as the station calls it ("Repeat", or a word of its own language), up to 64 characters |
+
+- **The type of the show, as it is when the extract is made.**  Every
+  episode of the show is of that type, also one that was on air before
+  the type was set.
+- **Every show the extract lists** carries the key - the shows of the
+  window and those that are only ahead (section 15): they are one list.
+- **Both words are sent.**  The receiver compares what a station wrote
+  with both, without regard to upper and lower case.  A type with one of
+  the two alone is a type; one with neither counts as none.
+- **Plain, short words:** one line, no control characters, 64 characters
+  at the most each.  The sender makes a space of anything else and cuts
+  what is longer.
+- **A change** - another type for a show, another label or code for a
+  type - is in the next extract, and the receiver goes by that one
+  alone.  A show whose type is taken away, or whose type was deleted
+  from the list, is sent with `null`.
+- **A type the receiver cannot read counts as none.**  Nothing in this
+  key makes the receiver refuse a show or an extract.
+- No file is uploaded for it; `episodes`, `upcoming` and `history` stay
+  what they are.  A type is a word of the programme and names no person.
+
+### 16.3 Answers to the proposal
+
+1. **The code stays when the label is changed, but a station can change
+   the code too** (Settings -> Show Types, both fields can be edited).
+   A receiver that names types in its configuration MUST NOT take the
+   code as fixed for ever; naming a type by code is still the safer
+   choice, as labels are changed more readily.  The studio tells the
+   station so in its manual.
+2. **One type for a show is right.**  A single episode has no type of
+   its own at the studio.  A repeat is as a rule a show of its own
+   (section 15.7), so it has its own type; where one show has first runs
+   and repeats among its episodes, the extract cannot tell them apart.
+3. **No switch:** the key is part of every extract.
+4. Whether a type counts as a repeat in the studio's own figures is not
+   sent, as proposed.
+5. Two shows can share a name and differ in their type (section 15.7).
+   A receiver that lists shows by name has to go by the type of each
+   `id`.
+
+### 16.4 Cases for trying the sender
+
+| Case | What the extract shows |
+|---|---|
+| A show with the type "Repeat" | `"type": {"code": "repeat", "name": "Repeat"}` |
+| The station has renamed that type | the same `code`, the new `name` |
+| The station has changed the code of that type | the new `code`, the same `name` |
+| A show without a type | `"type": null` |
+| The type of a show is changed | the new type in the next extract |
+| A type is deleted from the list | its shows carry `null` in the next extract |
+| A show with nothing in the window and a date ahead | in `shows`, with its type |
+| Two shows of the same name, one of them a repeat | two entries, each with its own type |

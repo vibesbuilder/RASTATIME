@@ -45,7 +45,7 @@ d'émission** (voir [Calendrier](./CALENDAR.md)).
 
 | Champ | Remarques |
 |---|---|
-| **Code** | Nom interne court : lettres minuscules, chiffres, `-` et `_`, unique. |
+| **Code** | Nom interne court : lettres minuscules, chiffres, `-` et `_`, unique.  Depuis le 2026-12-23, l'[export de réécoute](./RECORD_PER_HOUR.md) l'envoie à RASTAREWIND avec le libellé : si vous le changez, changez-le aussi dans la configuration de RASTAREWIND. |
 | **Libellé** | Le nom dans le formulaire de l'émission et dans les rapports. |
 | **Compte comme rediffusion** | Les émissions de ce type comptent comme rediffusions dans Analytics → [Programme Minutes](./ANALYTICS.md) §5. |
 | **Ordre** | Position dans la liste et dans le formulaire de l'émission. |

@@ -325,8 +325,9 @@ minutes after its end.  What goes out:
   length of its piece, `segment_start` and `segment_minutes`);
 - the cue sidecar, reduced: no stream addresses, no line-in labels;
 - a data extract `rastatime-export.json` with the station name, the
-  shows, the episodes and the broadcast log of the window - public
-  fields only, no people, logins or server paths;
+  shows (*since 2026-12-23* with their show type), the episodes and
+  the broadcast log of the window - public fields only, no people,
+  logins or server paths;
 - with the boxes under **Pictures** *(since 2026-12-10)*: the pictures
   of the shows, the station logo and the covers of the played tracks
   (see "Pictures" below).
@@ -445,6 +446,22 @@ audio and no names of people.
 - The line under **Enable** shows how many planned episodes the last
   extract listed, and until when.  With 0 the list is gone from the next
   extract.
+
+### Show types *(since 2026-12-23)*
+
+The data extract names the show type of every show (Settings →
+[Show Types](./SETTINGS.md)), with its code and its label.  In
+RASTAREWIND a station can name types whose shows are kept out of the
+player's list of shows - repeats, for example.  Their episodes stay
+among the days and can be played.
+
+- There is nothing to switch on.  An older receiver ignores the types.
+- A change - another type for a show, another label - arrives with the
+  next data extract, at the latest an hour later.
+- RASTAREWIND finds a type by its code or its label.  The code stays
+  when you change the label.  If you change the code of a type that is
+  named in RASTAREWIND, change it there too.
+- A show without a type is sent without one and stays in the list.
 
 ### Good to know
 

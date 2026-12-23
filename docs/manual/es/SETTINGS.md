@@ -45,7 +45,7 @@ Un programa recibe uno en Editar programa → What → **Tipo de programa**
 
 | Campo | Notas |
 |---|---|
-| **Código** | Nombre interno corto: letras minúsculas, cifras, `-` y `_`, único. |
+| **Código** | Nombre interno corto: letras minúsculas, cifras, `-` y `_`, único.  Desde el 2026-12-23, la [exportación para escuchar más tarde](./RECORD_PER_HOUR.md) lo envía a RASTAREWIND junto con la etiqueta: si lo cambia, cámbielo también en la configuración de RASTAREWIND. |
 | **Etiqueta** | El nombre en el formulario del programa y en los informes. |
 | **Cuenta como repetición** | Los programas de este tipo cuentan como repeticiones en Analytics → [Programme Minutes](./ANALYTICS.md) §5. |
 | **Orden** | Posición en la lista y en el formulario del programa. |

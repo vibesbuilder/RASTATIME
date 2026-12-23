@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.211
-Date: 2026-12-22
+Draft version: 0.212
+Date: 2026-12-23
 
 > **Revision history**
+> - **0.212 (2026-12-23)** - Catch-up export: every show in the extract carries its show type, code and
+>   name (`shows[].type`, contract revision i) (§23.182).
 > - **0.211 (2026-12-22)** - Catch-up export: the extract can list the planned episodes of the next
 >   0-60 days (`upcoming`, contract revision h, setting "Days ahead"); a periodic task keeps the
 >   calendar filled that far (§23.181).
@@ -15621,3 +15623,44 @@ gaps.  TEST_PLAN A2.52.  Live since 2026-12-22: WORKER and Apache restarted,
 after the piece 11:30, with 786 planned episodes until 2027-01-20 00:00 (the
 number the database gives) and the one picture of a show that is only ahead.
 TEST_PLAN A2.52 accepted by the operator the same day.
+
+### 23.182 Catch-up export: the type of a show (2026-12-23)
+
+**Why.**  Operator request 2026-12-23: the show types (§23.120) go to
+RASTAREWIND as well.  The player lists the shows there is something to
+listen to of, and a station wants to keep some kinds out of that list,
+repeats above all.  The RASTAREWIND side proposed a revision i of the
+interface contract for it the same day.
+
+**Design.**
+- Extract: `shows[].type` = `{"code", "name"}` or null, for every show the
+  extract lists - the shows of the window and those that are only ahead
+  (§23.181), both of which come from `_shows_of()`.  `schema_version` stays
+  1.  Without the new key the extract is byte for byte what it was.
+- Worker (`rewind_export.py`): `_shows_of()` joins `cc_show_types`;
+  `show_type()` makes one line of each word, without control characters
+  and at most 64 characters (what the import could let through, the
+  contract forbids).
+- No switch: a type is a word of the programme and names no person, and
+  the receiver decides what it does with it (it keeps the type, the page of
+  the player does not get it).  The station's own widgets do not show the
+  type.  No migration and no change in the web interface, playout or
+  Liquidsoap.
+- Not sent: "counts as repeat" (the proposal does not ask for it), and
+  nothing per episode - the studio keeps one type per show.
+
+**What the other side has to know** (contract section 16.3): the code stays
+when the label is changed, but the page Show Types lets a station change
+the code as well; the manual says so.
+
+**Rollout.**  With the restart of RASTATIME-WORKER, in the first extract
+after it.  Either side can go first.  Way back: revert and restart.
+
+**Risk.**  Low: one joined table in a read-only query, one additive key.
+
+**Checks.**  `pytest tests/unit/worker/test_rewind_export.py` (both words,
+one alone, none, control characters, length; shows of the window and ahead,
+two of the same name).  Read-only against the station database
+(`C:/Temp/optd/rewind_show_type_probe.py`): without the key identical to the
+old extract; all 256 shows carry the type of the database, 56 of them only
+ahead; 16 KB more in 3.9 MB, query 1.4 ms.  TEST_PLAN A2.53.

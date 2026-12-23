@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Nachhör-Export: Show-Typ je Sendung (2026-12-23)** - der Datenauszug an RASTAREWIND nennt zu jeder
+  Sendung ihren Show-Typ (Code und Bezeichnung), auch zu Sendungen, die nur voraus geplant sind.  Damit kann
+  eine Station im Player zum Beispiel Wiederholungen aus der Liste der Sendungen heraushalten; was dort
+  fehlt, legt sie in RASTAREWIND fest.  Kein Schalter, keine Migration; wirkt ab dem ersten Auszug nach dem
+  Neustart von RASTATIME-WORKER.  Schnittstellen-Vertrag Revision i (Vorschlag der RASTAREWIND-Seite,
+  Abschnitt 16).  Wunsch des Operators 2026-12-23.  Handbuch ×4 (§23.182, HASH_PENDING).
+
 ### Changed
 
 - **CI: auch die Tests unter `tests/unit` laufen auf GitHub (2026-12-22)** - neuer Job in

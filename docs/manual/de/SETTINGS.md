@@ -45,7 +45,7 @@ unter Sendung bearbeiten → What → **Show-Typ** (siehe
 
 | Feld | Hinweise |
 |---|---|
-| **Code** | Kurzer interner Name: Kleinbuchstaben, Ziffern, `-` und `_`, eindeutig. |
+| **Code** | Kurzer interner Name: Kleinbuchstaben, Ziffern, `-` und `_`, eindeutig.  Seit 2026-12-23 sendet ihn der [Nachhör-Export](./RECORD_PER_HOUR.md) zusammen mit der Bezeichnung an RASTAREWIND: Ändern Sie ihn, dann ändern Sie ihn auch in der Konfiguration von RASTAREWIND. |
 | **Bezeichnung** | Der Name im Sendungsformular und in den Auswertungen. |
 | **Zählt als Wiederholung** | Sendungen dieses Typs zählen in Analytics → [Programme Minutes](./ANALYTICS.md) §5 als Wiederholung. |
 | **Reihenfolge** | Position in der Liste und im Sendungsformular. |

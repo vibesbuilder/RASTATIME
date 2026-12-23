@@ -43,7 +43,7 @@ under Edit Show → What → **Show Type** (see [Calendar](./CALENDAR.md)).
 
 | Field | Notes |
 |---|---|
-| **Code** | Short internal name: lower-case letters, digits, `-` and `_`, unique. |
+| **Code** | Short internal name: lower-case letters, digits, `-` and `_`, unique.  Since 2026-12-23 the [catch-up export](./RECORD_PER_HOUR.md) sends it to RASTAREWIND with the label: if you change it, change it in the configuration of RASTAREWIND too. |
 | **Label** | The name in the show form and in the reports. |
 | **Counts as repeat** | Shows of this type count as repeats in Analytics → [Programme Minutes](./ANALYTICS.md) §5. |
 | **Order** | Position in the list and in the show form. |

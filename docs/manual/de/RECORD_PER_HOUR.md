@@ -346,8 +346,9 @@ auf dem Server.  Was hinausgeht:
 - das Cue-Sidecar, reduziert: keine Stream-Adressen, keine
   Line-In-Bezeichnungen;
 - einen Datenauszug `rastatime-export.json` mit dem Sendernamen, den
-  Sendungen, den Episoden und dem Sendeprotokoll des Zeitfensters -
-  nur öffentliche Felder, keine Personen, Logins oder Serverpfade;
+  Sendungen (*seit 2026-12-23* mit ihrem Show-Typ), den Episoden und
+  dem Sendeprotokoll des Zeitfensters - nur öffentliche Felder, keine
+  Personen, Logins oder Serverpfade;
 - mit den Kästchen unter **Bilder** *(seit 2026-12-10)*: die Bilder der
   Sendungen, das Senderlogo und die Cover der gespielten Tracks (siehe
   „Bilder“ unten).
@@ -475,6 +476,25 @@ Personen.
 - Die Zeile unter **Aktivieren** zeigt, wie viele geplante Episoden der
   letzte Auszug enthielt und bis wann.  Mit 0 fehlt die Liste ab dem
   nächsten Auszug.
+
+### Show-Typen *(seit 2026-12-23)*
+
+Der Datenauszug nennt zu jeder Sendung ihren Show-Typ (Settings →
+[Show-Typen](./SETTINGS.md)), mit Code und Bezeichnung.  In RASTAREWIND
+kann eine Station Typen angeben, deren Sendungen nicht in der Liste der
+Sendungen des Players stehen sollen - zum Beispiel Wiederholungen.  Ihre
+Episoden bleiben bei den Tagen und lassen sich abspielen.
+
+- Sie müssen nichts einschalten.  Ein älterer Empfänger ignoriert die
+  Typen.
+- Eine Änderung - ein anderer Typ für eine Sendung, eine andere
+  Bezeichnung - kommt mit dem nächsten Datenauszug an, spätestens nach
+  einer Stunde.
+- RASTAREWIND erkennt einen Typ an seinem Code oder an seiner
+  Bezeichnung.  Der Code bleibt, wenn Sie die Bezeichnung ändern.  Ändern
+  Sie den Code eines Typs, der in RASTAREWIND eingetragen ist, dann
+  ändern Sie ihn auch dort.
+- Eine Sendung ohne Typ wird ohne Typ gesendet und bleibt in der Liste.
 
 ### Gut zu wissen
 
