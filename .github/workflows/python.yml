@@ -1,9 +1,12 @@
 # RASTATIME — Python CI
 #
-# Runs on every push and pull request that touches Python code or this
-# workflow file.  Linting / format checks are hard-fails; per-package
-# unit tests run independently so a failure in one package does not
-# mask issues in another.
+# Runs on every push and pull request that touches Python code, this
+# workflow file, or the files the tests under tests/unit hold to the
+# code: the legacy translations (frontend/legacy/locale) and docs/
+# (since 2026-12-29 - a push with only translations or manuals left
+# the translation test out).  Linting / format checks are hard-fails;
+# per-package unit tests run independently so a failure in one package
+# does not mask issues in another.
 #
 # Ruff config lives in /.ruff.toml (repo root).
 #
@@ -27,6 +30,8 @@ on:
       - "audio/**"
       - "playout/**"
       - "tests/**"
+      - "frontend/legacy/locale/**"
+      - "docs/**"
       - "pytest.ini"
       - ".ruff.toml"
       - ".github/workflows/python.yml"
@@ -36,6 +41,8 @@ on:
       - "audio/**"
       - "playout/**"
       - "tests/**"
+      - "frontend/legacy/locale/**"
+      - "docs/**"
       - "pytest.ini"
       - ".ruff.toml"
       - ".github/workflows/python.yml"
