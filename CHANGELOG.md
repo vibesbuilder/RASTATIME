@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-29
+
 ### Added
 
 - **Nachhör-Export: Show-Typ je Sendung (2026-12-23)** - der Datenauszug an RASTAREWIND nennt zu jeder
@@ -33,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Operators 2026-12-29 (Option A).  Handbuch ×4 (§23.183, 0a077772).  Abgenommen 2026-12-29 (A2.54); die
   Hinweiszeile auf Wunsch des Operators in allen vier Sprachen ohne „Künftige“ / „Upcoming“ / „à venir“ /
   „futuros“.
+- **CI: der Python-Workflow läuft auch bei Änderungen an Übersetzungen und Doku (2026-12-29)** -
+  `frontend/legacy/locale/**` und `docs/**` stehen jetzt in der Pfadliste von
+  `.github/workflows/python.yml`.  Der Übersetzungstest und die Doku-Prüfungen unter `tests/unit` lesen
+  diese Dateien, liefen bei einem Push ohne Python-Änderung aber nicht mit (aufgefallen am Push vom
+  2026-12-29).  Keine Änderung am Produkt.  Wunsch des Operators 2026-12-29.
 - **CI: auch die Tests unter `tests/unit` laufen auf GitHub (2026-12-22)** - neuer Job in
   `.github/workflows/python.yml` (Windows, Python 3.11 und 3.13) für den Hintergrund-Dienst RASTATIME-WORKER
   (Nachhör-Export, cba.media-Upload), Audio, Playout, Dienste und Doku-Prüfungen.  Bisher liefen sie nur auf
@@ -12403,7 +12410,8 @@ Each entry should follow the Keep-a-Changelog grouping:
   ### Security    — vulnerability fixes (highlight in release notes!)
 -->
 
-[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.21.0...HEAD
+[Unreleased]: https://github.com/vibesbuilder/RASTATIME/compare/v1.22.0...HEAD
+[1.22.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/vibesbuilder/RASTATIME/compare/v1.18.0...v1.19.0
