@@ -283,7 +283,7 @@ class Application_Service_ShowFormService
                     $showEnd = $clicked['ends'];
                 }
                 $startElement->setDescription(
-                    _('Changes to date, time, length or repeats apply from this start date on. Upcoming episodes before it stay as they are.')
+                    _('Changes to date, time, length or repeats apply from this start date on. Episodes before it stay as they are.')
                 );
             }
         }

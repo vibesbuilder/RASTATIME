@@ -201,7 +201,9 @@ Controller-Actions).  PHP ist live; der Apache-Neustart lädt nur die
 Übersetzung der Hinweiszeile.
 A2.54 vom Operator abgenommen 2026-12-29.  Dabei gewünscht: die
 deutsche Hinweiszeile ohne das Wort „Künftige“ („Episoden davor
-bleiben, wie sie sind.“) - geändert, wirkt nach dem Apache-Neustart.
+bleiben, wie sie sind.“) - geändert, wirkt nach dem Apache-Neustart;
+danach auch Englisch („Episodes before it stay as they are.“),
+Französisch und Spanisch ohne das Wort (msgid geändert).
 Bewusst nicht Teil: Ziehen / Größe ändern im Kalender; Ein-/Ausschalten
 der Wiederholung baut weiter die ganze Sendung neu (eigener Punkt, falls
 gewünscht).  `overlap_rebuild_probe.php` ist an Termine vom Dezember
