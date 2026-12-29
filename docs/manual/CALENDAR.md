@@ -246,12 +246,53 @@ Click the show → context menu → choose an action.
 > (*Edit Episode* / *Delete Episode* were called *Edit Instance* /
 > *Delete Instance* until 2026-11-10.)
 
+### Changes apply from the edited episode on (since 2026-12-29)
+
+**Edit Show**, opened from an episode of a repeating show, fills in the
+date of that episode as start date, at the series time; a line below the
+date says what that means.  What you change under **When** and
+**Repeats** - date, time, length, weekdays, repeat type, months - applies
+**from that start date on**:
+
+- **Upcoming episodes before the start date stay as they are.**  They
+  are not deleted and not moved, and the overlap check does not look at
+  their dates.  They remain episodes of the show - name, hosts, colour
+  and the other values of the show still apply to them - but later
+  changes of date, time or repeats no longer reach them.  Change or
+  remove such an episode on its own with **Edit Episode** or **Delete
+  Episode**.
+- **Episodes from the start date on take the change.**  They are updated
+  in place when the rhythm stays (same weekdays and repeat type, start
+  date on a date of the series); content scheduled into them moves with a
+  new start time.  With another repeat type or weekday, or a start date
+  that is not a date of the series, they are deleted and created anew
+  from the start date on, under the two rules of the next section.
+- **Nothing changed under When and Repeats** - for example only the
+  description or the hosts - is no change of the series; it does not
+  matter from which episode you opened the dialog.
+- To change the whole upcoming series, open **Edit Show** from its next
+  episode, or set the start date back to that episode.
+
+Example: a show every 2 weeks is to run 15 minutes longer from
+13 January on, and on 30 December another show follows it directly.  Open
+**Edit Show** from the episode of 13 January and change the end time: the
+episode of 30 December keeps its length, every episode from 13 January on
+gets the new one.
+
+Not covered: moving or resizing an episode with the mouse in the calendar
+(as before, that concerns this one episode), and switching **Repeats** on
+or off (as before, that rebuilds the show).
+
+Until 2026-12-29 a later start date meant "the series begins later": the
+upcoming episodes before it were deleted.
+
 ### Deleted episodes when you edit the show (since 2026-12-10)
 
-Some changes in **Edit Show** delete all future episodes and create
-them anew: a new **start date** for a show that repeats every 2, 3 or
-4 weeks or monthly, a different **repeat type**, and switching
-**repeats** on or off.  Two rules apply to such a change:
+Some changes in **Edit Show** delete the future episodes from the
+start date on and create them anew: a **start date** that is not a date
+of the series for a show that repeats every 2, 3 or 4 weeks or monthly,
+a different **repeat type**, and switching **repeats** on or off (which
+concerns all future episodes).  Two rules apply to such a change:
 
 - **Every date is checked.**  If a new episode would overlap another
   show, the form refuses with "Cannot schedule overlapping shows" and
@@ -262,9 +303,10 @@ them anew: a new **start date** for a show that repeats every 2, 3 or
   **Delete → Delete Episode** is deleted again on the same date after
   the save, so it does not come back in a free slot either.
 
-When the show's first episode lies in the past, the dialog fills in the
-next episode of the series as start date, at the series time - not a
-one-off or delayed episode of the same show (since 2026-12-10).  Leaving
+When the show's first episode lies in the past, the dialog fills in an
+episode of the series as start date, at the series time - the episode you
+opened it from (see above), otherwise the next one, not a one-off or
+delayed episode of the same show (since 2026-12-10).  Leaving
 that date unchanged is not a new start date: the episodes are updated in
 place.  Before, saving a show that repeats every 2, 3 or 4 weeks or
 monthly recreated all its future episodes in that case, and content

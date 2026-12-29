@@ -200,12 +200,57 @@ acción.
 > (*Editar episodio* / *Eliminar episodio* se llamaban *Edit Instance* /
 > *Delete Instance* hasta 2026-11-10.)
 
+### Los cambios rigen a partir del episodio editado (desde el 2026-12-29)
+
+**Editar programa**, abierto desde un episodio de un programa
+recurrente, pone la fecha de ese episodio como fecha de inicio, a la hora
+de la serie; una línea debajo de la fecha dice lo que eso significa.  Lo
+que usted cambia en **Cuándo** y **Repetición** - fecha, hora, duración,
+días de la semana, tipo de repetición, meses - rige **a partir de esa
+fecha de inicio**:
+
+- **Los episodios futuros anteriores a la fecha de inicio se quedan como
+  están.**  No se eliminan ni se mueven, y la comprobación de
+  solapamientos no mira sus fechas.  Siguen siendo episodios del
+  programa - el nombre, los presentadores, el color y los demás valores
+  del programa siguen valiendo para ellos -, pero los cambios posteriores
+  de fecha, hora o repetición ya no los alcanzan.  Cambie o retire un
+  episodio así por separado con **Editar episodio** o **Eliminar
+  episodio**.
+- **Los episodios desde la fecha de inicio adoptan el cambio.**  Si el
+  ritmo sigue igual (mismos días de la semana y mismo tipo de repetición,
+  fecha de inicio en una fecha de la serie), se actualizan; el contenido
+  planificado en ellos se mueve con una nueva hora de inicio.  Con otro
+  tipo de repetición u otro día de la semana, o con una fecha de inicio
+  que no es una fecha de la serie, se eliminan y se crean de nuevo desde
+  la fecha de inicio, según las dos reglas de la sección siguiente.
+- **Nada cambiado en Cuándo y Repetición** - por ejemplo, solo la
+  descripción o los presentadores - no es un cambio de la serie; no
+  importa entonces desde qué episodio abrió usted el diálogo.
+- Para cambiar toda la serie futura, abra **Editar programa** desde su
+  próximo episodio, o devuelva la fecha de inicio a ese episodio.
+
+Ejemplo: un programa cada 2 semanas debe durar 15 minutos más a partir
+del 13 de enero, y el 30 de diciembre le sigue directamente otro
+programa.  Abra **Editar programa** desde el episodio del 13 de enero y
+cambie la hora de fin: el episodio del 30 de diciembre conserva su
+duración, cada episodio desde el 13 de enero recibe la nueva.
+
+No incluido: mover o alargar un episodio con el ratón en el calendario
+(como antes, eso afecta solo a ese episodio) y activar o desactivar la
+**repetición** (como antes, eso reconstruye el programa).
+
+Hasta el 2026-12-29, una fecha de inicio posterior significaba "la serie
+empieza más tarde": los episodios futuros anteriores a ella se
+eliminaban.
+
 ### Episodios eliminados al editar el programa (desde el 2026-12-10)
 
-Algunos cambios en **Editar programa** eliminan todos los episodios
-futuros y los crean de nuevo: una nueva **fecha de inicio** en un
-programa que se repite cada 2, 3 o 4 semanas o cada mes, otro **tipo
-de repetición**, y activar o desactivar la **repetición**.  Para un
+Algunos cambios en **Editar programa** eliminan los episodios futuros
+desde la fecha de inicio y los crean de nuevo: una **fecha de inicio**
+que no es una fecha de la serie en un programa que se repite cada 2, 3 o
+4 semanas o cada mes, otro **tipo de repetición**, y activar o desactivar
+la **repetición** (que afecta a todos los episodios futuros).  Para un
 cambio así rigen dos reglas:
 
 - **Se comprueba cada fecha.**  Si un episodio nuevo se solapara con
@@ -219,9 +264,10 @@ cambio así rigen dos reglas:
   misma fecha después de guardar; tampoco regresa en un hueco libre.
 
 Si el primer episodio del programa ya pasó, el diálogo pone como fecha
-de inicio el episodio siguiente de la serie, a la hora de la serie, y no
-un episodio puntual o desplazado del mismo programa (desde el
-2026-12-10).  Si deja esa fecha sin cambiar, no cuenta como nueva fecha
+de inicio un episodio de la serie, a la hora de la serie - el episodio
+desde el que usted lo abrió (véase arriba), si no el siguiente, y no un
+episodio puntual o desplazado del mismo programa (desde el 2026-12-10).
+Si deja esa fecha sin cambiar, no cuenta como nueva fecha
 de inicio: los episodios se actualizan.  Antes, guardar un programa que
 se repite cada 2, 3 o 4 semanas o cada mes creaba de nuevo en ese caso
 todos sus episodios futuros, y el contenido planificado se perdía.

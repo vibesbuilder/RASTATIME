@@ -19,6 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Sendung bearbeiten: Änderungen gelten ab der bearbeiteten Episode (2026-12-29)** - „Edit Show“, aus einer
+  Episode einer wiederkehrenden Sendung geöffnet, trägt das Datum dieser Episode ein (mit Hinweiszeile unter
+  dem Startdatum).  Was unter When / Repeats geändert wird, gilt ab diesem Datum: künftige Episoden davor
+  werden weder gelöscht noch verschoben noch auf Überlappung geprüft; Episoden ab dem Datum werden bei
+  gleichem Rhythmus an Ort und Stelle angepasst (IDs, Inhalte und eigene Werte bleiben), nur bei anderer
+  Wiederholungsart, anderem Wochentag oder einem Datum außerhalb des Rhythmus ab dem Datum neu aufgebaut
+  (gelöschte Episoden bleiben gelöscht).  Ohne Änderung unter When / Repeats ändert das Speichern an der
+  Serie nichts, gleich aus welcher Episode der Dialog kam.  Bisher (geerbt) hieß ein späteres Startdatum
+  „die Serie beginnt später“ und löschte die künftigen Episoden davor - Befund 2026-12-29: eine Episode ging
+  so verloren, 26 wurden neu angelegt.  Nicht erfasst: Ziehen im Kalender, Ein-/Ausschalten der
+  Wiederholung.  Keine Migration; Apache-Neustart nur für die Übersetzung der Hinweiszeile.  Go des
+  Operators 2026-12-29 (Option A).  Handbuch ×4 (§23.183).
 - **CI: auch die Tests unter `tests/unit` laufen auf GitHub (2026-12-22)** - neuer Job in
   `.github/workflows/python.yml` (Windows, Python 3.11 und 3.13) für den Hintergrund-Dienst RASTATIME-WORKER
   (Nachhör-Export, cba.media-Upload), Audio, Playout, Dienste und Doku-Prüfungen.  Bisher liefen sie nur auf

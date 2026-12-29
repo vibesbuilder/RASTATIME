@@ -276,13 +276,62 @@ action.
 > **Modifier l'épisode** / **Supprimer l'épisode** (appelés
 > *Edit Instance* / *Delete Instance* jusqu'au 2026-11-10).
 
+### Les modifications s'appliquent à partir de l'épisode modifié (depuis le 2026-12-29)
+
+**Modifier l'émission**, ouvert depuis un épisode d'une émission
+récurrente, indique la date de cet épisode comme date de début, à l'heure
+de la série ; une ligne sous la date dit ce que cela signifie.  Ce que
+vous modifiez sous **Quand** et **Répétition** - date, heure, durée,
+jours de la semaine, type de répétition, mois - s'applique **à partir de
+cette date de début** :
+
+- **Les épisodes à venir avant la date de début restent tels quels.**
+  Ils ne sont ni supprimés ni déplacés, et la vérification des
+  chevauchements ne regarde pas leurs dates.  Ils restent des épisodes de
+  l'émission - le nom, les animateurs, la couleur et les autres valeurs
+  de l'émission s'appliquent toujours à eux -, mais les modifications
+  ultérieures de la date, de l'heure ou de la répétition ne les
+  atteignent plus.  Modifiez ou retirez un tel épisode séparément avec
+  **Modifier l'épisode** ou **Supprimer l'épisode**.
+- **Les épisodes à partir de la date de début reprennent la
+  modification.**  Si le rythme reste le même (mêmes jours de la semaine
+  et même type de répétition, date de début sur une date de la série),
+  ils sont mis à jour ; le contenu planifié suit une nouvelle heure de
+  début.  Avec un autre type de répétition ou un autre jour de la
+  semaine, ou avec une date de début qui n'est pas une date de la série,
+  ils sont supprimés et recréés à partir de la date de début, selon les
+  deux règles de la section suivante.
+- **Rien de modifié sous Quand et Répétition** - par exemple seulement
+  la description ou les animateurs - n'est pas une modification de la
+  série ; peu importe alors depuis quel épisode vous avez ouvert la
+  boîte de dialogue.
+- Pour modifier toute la série à venir, ouvrez **Modifier l'émission**
+  depuis son prochain épisode, ou ramenez la date de début à cet épisode.
+
+Exemple : une émission toutes les 2 semaines doit durer 15 minutes de
+plus à partir du 13 janvier, et le 30 décembre une autre émission la suit
+directement.  Ouvrez **Modifier l'émission** depuis l'épisode du
+13 janvier et modifiez l'heure de fin : l'épisode du 30 décembre garde sa
+durée, chaque épisode à partir du 13 janvier reçoit la nouvelle.
+
+Non concernés : le déplacement ou l'allongement d'un épisode à la souris
+dans le calendrier (comme auparavant, cela ne concerne que cet épisode)
+et l'activation ou la désactivation de la **répétition** (comme
+auparavant, cela reconstruit l'émission).
+
+Jusqu'au 2026-12-29, une date de début plus tardive signifiait « la série
+commence plus tard » : les épisodes à venir avant cette date étaient
+supprimés.
+
 ### Épisodes supprimés lors de la modification de l'émission (depuis le 2026-12-10)
 
-Certaines modifications dans **Modifier l'émission** suppriment tous les
-épisodes à venir et les recréent : une nouvelle **date de début** pour
-une émission répétée toutes les 2, 3 ou 4 semaines ou chaque mois, un
-autre **type de répétition**, et l'activation ou la désactivation de la
-**répétition**.  Deux règles s'appliquent à une telle modification :
+Certaines modifications dans **Modifier l'émission** suppriment les
+épisodes à venir à partir de la date de début et les recréent : une
+**date de début** qui n'est pas une date de la série pour une émission
+répétée toutes les 2, 3 ou 4 semaines ou chaque mois, un autre **type de
+répétition**, et l'activation ou la désactivation de la **répétition**
+(qui concerne tous les épisodes à venir).  Deux règles s'appliquent à une
+telle modification :
 
 - **Chaque date est vérifiée.**  Si un nouvel épisode chevauchait une
   autre émission, le formulaire refuse avec "Cannot schedule overlapping
@@ -295,9 +344,11 @@ autre **type de répétition**, et l'activation ou la désactivation de la
   créneau libre.
 
 Si le premier épisode de l'émission est passé, la boîte de dialogue
-indique comme date de début l'épisode suivant de la série, à l'heure de
-la série - et non un épisode ponctuel ou décalé de la même émission
-(depuis le 2026-12-10).  Si vous laissez cette date inchangée, ce n'est
+indique comme date de début un épisode de la série, à l'heure de la
+série - l'épisode depuis lequel vous l'avez ouverte (voir ci-dessus),
+sinon le suivant, et non un épisode ponctuel ou décalé de la même
+émission (depuis le 2026-12-10).  Si vous laissez cette date inchangée,
+ce n'est
 pas une nouvelle date de début : les épisodes sont mis à jour.
 Auparavant, l'enregistrement d'une émission répétée toutes les 2, 3 ou
 4 semaines ou chaque mois recréait dans ce cas tous ses épisodes à venir,

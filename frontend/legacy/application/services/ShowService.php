@@ -339,7 +339,17 @@ class Application_Service_ShowService
     private function storeInstanceIds()
     {
         $instances = $this->ccShow->getFutureCcShowInstancess();
+        // RASTATIME 2026-12-29 - the edit applies from its start date on: the
+        // planned content of an upcoming episode before it is not shifted
+        $timezone = $this->editFromDate !== null ? new DateTimeZone($this->editFromTimezone) : null;
         foreach ($instances as $instance) {
+            if ($timezone !== null) {
+                $local = new DateTime($instance->getDbStarts(), new DateTimeZone('UTC'));
+                $local->setTimezone($timezone);
+                if ($local->format('Y-m-d') < $this->editFromDate) {
+                    continue;
+                }
+            }
             $this->instanceIdsForScheduleUpdates[] = $instance->getDbId();
         }
     }
@@ -665,6 +675,8 @@ SQL;
             in_array($newType, $deleteRepeatTypes)
             && ($formData['add_show_start_date'] ?? '') != $day->getLocalStartDateAndTime()->format('Y-m-d')
             && ($formData['add_show_start_date'] ?? '') != self::formStartReference($ccShow, $day)
+            // RASTATIME 2026-12-29 - a date on the existing rhythm adjusts in place
+            && !self::hasSeriesEpisodeOn($showId, $formData['add_show_start_date'] ?? '', $day)
         ) {
             return true;
         }
@@ -783,6 +795,214 @@ SQL;
     }
 
     /**
+     * RASTATIME 2026-12-29 - "changes apply from the edited episode on".
+     * The upcoming episode of the repeating series the Edit Show dialog was
+     * opened from in the calendar, with the series' start and end time: the
+     * dialog fills in ITS date instead of the next episode's.  Null when the
+     * id is not such an episode: deleted, a rebroadcast, already started, not
+     * at the series time, edited on its own ("Edit Episode" - its own show
+     * day), or before the stored start of the series (an episode an earlier
+     * edit left standing is not changed through the series any more).
+     *
+     * @param mixed $instanceId
+     *
+     * @return null|array{starts: DateTime, ends: DateTime} times in the show's timezone
+     */
+    public static function clickedEpisodeForForm(CcShow $ccShow, $instanceId): ?array
+    {
+        $instanceId = (int) $instanceId;
+        $day = $ccShow->getFirstRepeatingCcShowDay();
+        if ($instanceId <= 0 || !$day) {
+            return null;
+        }
+        $row = Application_Common_Database::prepareAndExecute(
+            "SELECT COALESCE(delayed_start_from, starts) AS slot
+               FROM cc_show_instances
+              WHERE id = :id AND show_id = :sid AND rebroadcast = 0 AND modified_instance = FALSE
+                AND starts > :now::TIMESTAMP
+                AND to_char((COALESCE(delayed_start_from, starts) AT TIME ZONE 'UTC') AT TIME ZONE :tz, 'HH24:MI') = :hm",
+            [
+                ':id' => $instanceId,
+                ':sid' => $ccShow->getDbId(),
+                ':now' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
+                ':tz' => $day->getDbTimezone(),
+                ':hm' => $day->getDbStartTime('H:i'),
+            ],
+            Application_Common_Database::SINGLE
+        );
+        if (empty($row)) {
+            return null;
+        }
+        $starts = new DateTime($row['slot'], new DateTimeZone('UTC'));
+        $starts->setTimezone(new DateTimeZone($day->getDbTimezone()));
+        $date = $starts->format('Y-m-d');
+        if ($date < $day->getLocalStartDateAndTime()->format('Y-m-d')) {
+            return null;
+        }
+        $ownDay = Application_Common_Database::prepareAndExecute(
+            'SELECT 1 FROM cc_show_days WHERE show_id = :sid AND repeat_type = -1 AND first_show = :d::DATE LIMIT 1',
+            [':sid' => $ccShow->getDbId(), ':d' => $date],
+            Application_Common_Database::SINGLE
+        );
+        if (!empty($ownDay)) {
+            return null;
+        }
+        $length = $day->getLocalEndDateAndTime()->getTimestamp() - $day->getLocalStartDateAndTime()->getTimestamp();
+        $ends = clone $starts;
+        $ends->modify('+' . $length . ' seconds');
+
+        return ['starts' => $starts, 'ends' => $ends];
+    }
+
+    /**
+     * RASTATIME 2026-12-29 - the start date (local Y-m-d) the Edit Show
+     * dialog shows without a clicked episode: the next episode of the series
+     * when the first one lies in the past, else the stored first date.
+     */
+    private static function seriesDialogDate(CcShow $ccShow, CcShowDays $day): string
+    {
+        return self::formStartReference($ccShow, $day) ?? $day->getLocalStartDateAndTime()->format('Y-m-d');
+    }
+
+    private static function durationMinutes($duration): int
+    {
+        $parts = explode(':', (string) $duration);
+
+        return ((int) ($parts[0] ?? 0)) * 60 + (int) ($parts[1] ?? 0);
+    }
+
+    /**
+     * RASTATIME 2026-12-29 - true when the When and Repeats part of the form
+     * is exactly what the dialog filled in for the clicked episode: start
+     * date and time, length, timezone, repeat type, weekdays, months and the
+     * end of the series.  In doubt false - "changed" keeps the episodes
+     * before the date, "unchanged" would apply the form to them.
+     *
+     * @param array{starts: DateTime, ends: DateTime} $clicked
+     */
+    private static function whenUnchanged(CcShow $ccShow, CcShowDays $day, array $formData, array $clicked): bool
+    {
+        if (
+            empty($formData['add_show_repeats'])
+            || ($formData['add_show_start_date'] ?? '') !== $clicked['starts']->format('Y-m-d')
+            || substr((string) ($formData['add_show_start_time'] ?? ''), 0, 5) !== $day->getDbStartTime('H:i')
+            || ($formData['add_show_timezone'] ?? '') !== $day->getDbTimezone()
+        ) {
+            return false;
+        }
+        $type = ($formData['add_show_repeat_type'] ?? null) == 2
+            ? ($formData['add_show_monthly_repeat_type'] ?? null)
+            : ($formData['add_show_repeat_type'] ?? null);
+        if (!is_numeric($type) || (int) $type !== (int) $day->getDbRepeatType()) {
+            return false;
+        }
+        $formDuration = self::formatShowDuration((string) self::durationFromStartEnd($formData));
+        if (self::durationMinutes($formDuration) !== self::durationMinutes($day->getDbDuration())) {
+            return false;
+        }
+        if (self::isMonthlyRepeat($type)) {
+            if ((int) self::monthMaskFromForm($formData) !== (int) self::getMonthMask($day->getDbId())) {
+                return false;
+            }
+        } else {
+            $stored = [];
+            foreach ($ccShow->getRepeatingCcShowDays() as $showDay) {
+                if ($showDay->getDbDay() === null) {
+                    return false;
+                }
+                $stored[] = (int) $showDay->getDbDay();
+            }
+            $form = array_map('intval', (array) ($formData['add_show_day_check'] ?? []));
+            sort($stored);
+            sort($form);
+            if ($stored !== $form) {
+                return false;
+            }
+        }
+        // end dates are stored non-inclusively (calculateEndDate adds a day)
+        $service = new self($ccShow->getDbId());
+        $storedEnd = $service->getRepeatingEndDate();
+        if (!empty($formData['add_show_no_end'])) {
+            return $storedEnd === null;
+        }
+        if ($storedEnd === null) {
+            return false;
+        }
+        $storedEnd->sub(new DateInterval('P1D'));
+
+        return ($formData['add_show_end_date'] ?? '') === $storedEnd->format('Y-m-d');
+    }
+
+    /**
+     * RASTATIME 2026-12-29 - form data of an Edit Show save before the
+     * validation.  The dialog shows the date of the clicked episode; a save
+     * that leaves the When and Repeats part as filled in is no change of the
+     * series, so its start (and end) date go back to the date the dialog
+     * shows without a clicked episode - the save then takes exactly the path
+     * of an unchanged form (no episode before the clicked one is cut off from
+     * the series, the stored start of the series does not wander).  Any
+     * change keeps the date: it applies from there on.
+     */
+    public static function normalizeEditStart(array $formData): array
+    {
+        $showId = (int) ($formData['add_show_id'] ?? 0);
+        $ccShow = $showId > 0 ? CcShowQuery::create()->findPk($showId) : null;
+        if (!$ccShow || !$ccShow->isRepeating()) {
+            return $formData;
+        }
+        $day = $ccShow->getFirstRepeatingCcShowDay();
+        $clicked = $day ? self::clickedEpisodeForForm($ccShow, $formData['add_show_instance_id'] ?? null) : null;
+        if (!$clicked) {
+            return $formData;
+        }
+        $seriesDate = self::seriesDialogDate($ccShow, $day);
+        $clickedDate = $clicked['starts']->format('Y-m-d');
+        if ($clickedDate <= $seriesDate || !self::whenUnchanged($ccShow, $day, $formData, $clicked)) {
+            return $formData;
+        }
+        $utc = new DateTimeZone('UTC');
+        $days = (int) (new DateTime($seriesDate, $utc))->diff(new DateTime($clickedDate, $utc))->days;
+        $formData['add_show_start_date'] = $seriesDate;
+        $endDate = trim((string) ($formData['add_show_end_date_no_repeat'] ?? ''));
+        if ($endDate !== '') {
+            $end = new DateTime($endDate, $utc);
+            $end->modify('-' . $days . ' days');
+            $formData['add_show_end_date_no_repeat'] = $end->format('Y-m-d');
+        }
+
+        return $formData;
+    }
+
+    /**
+     * RASTATIME 2026-12-29 - is there an upcoming episode of the show on this
+     * local date at the series time (live or deleted)?  Then a new start date
+     * of a 2/3/4-weekly or monthly show lies on the existing rhythm and the
+     * episodes from there on are adjusted in place instead of being deleted
+     * and created anew.
+     *
+     * @param mixed $showId
+     * @param mixed $localDate
+     */
+    private static function hasSeriesEpisodeOn($showId, $localDate, CcShowDays $day): bool
+    {
+        $row = Application_Common_Database::prepareAndExecute(
+            "SELECT 1 FROM cc_show_instances
+              WHERE show_id = :sid AND rebroadcast = 0 AND starts > :now::TIMESTAMP
+                AND to_char((COALESCE(delayed_start_from, starts) AT TIME ZONE 'UTC') AT TIME ZONE :tz, 'YYYY-MM-DD HH24:MI') = :slot
+              LIMIT 1",
+            [
+                ':sid' => (int) $showId,
+                ':now' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
+                ':tz' => $day->getDbTimezone(),
+                ':slot' => $localDate . ' ' . $day->getDbStartTime('H:i'),
+            ],
+            Application_Common_Database::SINGLE
+        );
+
+        return !empty($row);
+    }
+
+    /**
      * RASTATIME 2026-12-10 - local dates (show timezone) of the future
      * episodes that were deleted one by one ("Delete this instance"), taken
      * before an edit deletes all episodes.  restoreDeletedEpisodes() deletes
@@ -793,7 +1013,7 @@ SQL;
      */
     private $deletedEpisodeDates;
 
-    private function rememberDeletedEpisodes($showId, $timezone)
+    private function rememberDeletedEpisodes($showId, $timezone, $fromDate = null)
     {
         if ($this->deletedEpisodeDates !== null) {
             return;
@@ -809,6 +1029,11 @@ SQL;
         foreach ($rows as $row) {
             $local = new DateTime($row['starts'], new DateTimeZone('UTC'));
             $local->setTimezone(new DateTimeZone($timezone));
+            // RASTATIME 2026-12-29 - the edit applies from $fromDate on: an
+            // episode before it is not deleted, so there is nothing to restore
+            if ($fromDate !== null && $local->format('Y-m-d') < $fromDate) {
+                continue;
+            }
             $this->deletedEpisodeDates[$local->format('Y-m-d')] = true;
         }
     }
@@ -890,6 +1115,12 @@ SQL;
 
         if ($showData['add_show_repeats']) {
             $localShowStart = $currentShowDay->getLocalStartDateAndTime();
+            // RASTATIME 2026-12-29 - the edit applies from the start date of
+            // the form on (local date, show timezone): every delete below and
+            // the shift of the planned content leave earlier episodes alone
+            $editFrom = (string) $showData['add_show_start_date'];
+            $this->editFromDate = $editFrom;
+            $this->editFromTimezone = $currentShowDay->getDbTimezone();
             // RASTATIME 2026-12-10 (B2) - the start date the dialog filled in
             // (next episode of the series when the first one lies in the past);
             // an unchanged form is no new start date
@@ -910,16 +1141,23 @@ SQL;
                 // Start date has changed when repeat type is bi-weekly or monthly.
                 // This screws up the repeating positions of show instances, so
                 // we need to delete them (CC-2351)
-                $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
-                $this->deleteAllInstances($showId);
+                // RASTATIME 2026-12-29 - only from the new start date on, and
+                // only when the date leaves the rhythm: with an episode of
+                // the series on that date the positions stay, and the
+                // episodes from there on are adjusted in place (ids, planned
+                // content and their own values stay)
+                if (!self::hasSeriesEpisodeOn($showId, $editFrom, $currentShowDay)) {
+                    $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone(), $editFrom);
+                    $this->deleteAllInstances($showId, $editFrom, $currentShowDay->getDbTimezone());
+                }
             }
 
             $currentRepeatType = $currentShowDay->getDbRepeatType();
             // only delete instances if the show being edited was already repeating
             // and the repeat type changed
             if ($currentRepeatType != -1 && $this->repeatType != $currentRepeatType) {
-                $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
-                $this->deleteAllInstances($showId);
+                $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone(), $editFrom);
+                $this->deleteAllInstances($showId, $editFrom, $currentShowDay->getDbTimezone());
                 $this->deleteAllShowDays($showId);
 
             // when repeating by day of the month (1st, 2nd, etc.) we do not store the repeat week days
@@ -965,11 +1203,13 @@ SQL;
                         // RASTATIME 2026-12-10 - net: a show day without a
                         // weekday deletes every episode on that weekday, the
                         // save creates them anew (see editRebuildsEpisodes)
-                        $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone());
+                        $this->rememberDeletedEpisodes($showId, $currentShowDay->getDbTimezone(), $editFrom);
                         $this->deleteRemovedShowDayInstances(
                             $daysRemoved,
                             $ccShowDays,
-                            $showId
+                            $showId,
+                            $editFrom,
+                            $currentShowDay->getDbTimezone()
                         );
                     }
                 }
@@ -978,14 +1218,15 @@ SQL;
                     $showData['add_show_start_date'] != $localShowStart->format('Y-m-d')
                     || $showData['add_show_start_time'] != $localShowStart->format('H:i')
                 ) {
-                    // start date has been pushed forward so we need to delete
-                    // any instances of this show scheduled before the new start date
-                    // RASTATIME 2026-12-10 (B2) - pushed beyond the date the dialog
-                    // filled in, not merely beyond the stored first date: an
-                    // unchanged form no longer deletes the rows before the next
-                    // episode (one-off episodes of the show, deleted episodes)
-                    if ($showData['add_show_start_date'] > max($localShowStart->format('Y-m-d'), (string) $formReference)) {
-                        $this->deleteInstancesBeforeDate($showData['add_show_start_date'], $showId);
+                    // RASTATIME 2026-12-29 - the start date was pushed
+                    // forward: the edit applies from that date on and the
+                    // upcoming episodes before it stay as they are.  Before,
+                    // they were deleted here ("the series begins later") -
+                    // operator: an episode before the edited one was gone
+                    // with the save.  To drop them, delete them one by one.
+                    $before = $this->countUpcomingBefore($showId, $editFrom, $currentShowDay->getDbTimezone());
+                    if ($before > 0) {
+                        Logging::info("Show {$showId}: the edit applies from {$editFrom}, {$before} upcoming episode(s) before it stay as they are");
                     }
                 }
             }
@@ -1076,22 +1317,6 @@ SQL;
         ], 'execute');
     }
 
-    private function deleteInstancesBeforeDate($newStartDate, $showId)
-    {
-        $sql = <<<'SQL'
-DELETE
-FROM cc_show_instances
-WHERE date(starts) < :newStartDate::DATE
-  AND starts > :timestamp::TIMESTAMP
-  AND show_id = :showId
-SQL;
-
-        Application_Common_Database::prepareAndExecute($sql, [
-            ':newStartDate' => $newStartDate, ':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
-            ':showId' => $showId,
-        ], 'execute');
-    }
-
     /**
      * Enter description here ...
      *
@@ -1101,7 +1326,7 @@ SQL;
      * @param       $showDays    array of ccShowDays objects
      * @param mixed $showId
      */
-    private function deleteRemovedShowDayInstances($daysRemoved, $showDays, $showId)
+    private function deleteRemovedShowDayInstances($daysRemoved, $showDays, $showId, $fromDate = null, $timezone = null)
     {
         $daysRemovedUTC = [];
 
@@ -1131,14 +1356,15 @@ WHERE EXTRACT(DOW FROM starts) IN ({$uncheckedDays})
   AND starts > :timestamp::TIMESTAMP
   AND show_id = :showId
 SQL;
+        $params = [':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT), ':showId' => $showId];
+        // RASTATIME 2026-12-29 - the edit applies from its start date on
+        if ($fromDate !== null && $timezone !== null) {
+            $sql .= "\n  AND " . self::LOCAL_SLOT_DATE_SQL . ' >= :fromDate::DATE';
+            $params[':fromDate'] = $fromDate;
+            $params[':tz'] = $timezone;
+        }
 
-        Application_Common_Database::prepareAndExecute(
-            $sql,
-            [
-                ':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT), ':showId' => $showId,
-            ],
-            'execute'
-        );
+        Application_Common_Database::prepareAndExecute($sql, $params, 'execute');
     }
 
     public function deleteShow($instanceId, $singleInstance = false)
@@ -1318,7 +1544,15 @@ SQL;
         return false;
     }
 
-    private function deleteAllInstances($showId)
+    /**
+     * RASTATIME 2026-12-29 - with $fromDate (local date in $timezone) only
+     * the upcoming episodes from that date on: the edit applies from there.
+     *
+     * @param mixed      $showId
+     * @param null|mixed $fromDate
+     * @param null|mixed $timezone
+     */
+    private function deleteAllInstances($showId, $fromDate = null, $timezone = null)
     {
         $sql = <<<'SQL'
 DELETE
@@ -1326,13 +1560,47 @@ FROM cc_show_instances
 WHERE starts > :timestamp::TIMESTAMP
   AND show_id = :showId
 SQL;
-        Application_Common_Database::prepareAndExecute(
-            $sql,
+        $params = [
+            ':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
+            ':showId' => $showId,
+        ];
+        if ($fromDate !== null && $timezone !== null) {
+            $sql .= "\n  AND " . self::LOCAL_SLOT_DATE_SQL . ' >= :fromDate::DATE';
+            $params[':fromDate'] = $fromDate;
+            $params[':tz'] = $timezone;
+        }
+        Application_Common_Database::prepareAndExecute($sql, $params, 'execute');
+    }
+
+    /**
+     * RASTATIME 2026-12-29 - local date of an episode's series slot (a
+     * delayed start keeps its slot), needs the parameter :tz.
+     */
+    private const LOCAL_SLOT_DATE_SQL = "((COALESCE(delayed_start_from, starts) AT TIME ZONE 'UTC') AT TIME ZONE :tz)::DATE";
+
+    /**
+     * RASTATIME 2026-12-29 - the start date of the running edit (local date
+     * and timezone of the show before the edit); null outside an edit of a
+     * repeating show.
+     *
+     * @var null|string
+     */
+    private $editFromDate;
+
+    /** @var null|string */
+    private $editFromTimezone;
+
+    private function countUpcomingBefore($showId, $fromDate, $timezone): int
+    {
+        return (int) Application_Common_Database::prepareAndExecute(
+            'SELECT count(*) FROM cc_show_instances
+              WHERE show_id = :showId AND rebroadcast = 0 AND modified_instance = FALSE
+                AND starts > :timestamp::TIMESTAMP AND ' . self::LOCAL_SLOT_DATE_SQL . ' < :fromDate::DATE',
             [
-                ':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
-                ':showId' => $showId,
+                ':showId' => $showId, ':timestamp' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
+                ':fromDate' => $fromDate, ':tz' => $timezone,
             ],
-            'execute'
+            Application_Common_Database::COLUMN
         );
     }
 
@@ -2185,7 +2453,7 @@ SQL;
             $monthMask = self::monthMaskFromForm($showData);
             self::setMonthMask($showDay->getDbId(), $monthMask);
             if ($this->isUpdate && $monthMask !== self::ALL_MONTHS_MASK) {
-                $this->deleteExcludedMonthInstances($showId, $monthMask, $showData['add_show_timezone']);
+                $this->deleteExcludedMonthInstances($showId, $monthMask, $showData['add_show_timezone'], $showData['add_show_start_date']);
             }
         } else {
             foreach ($showData['add_show_day_check'] as $day) {
@@ -2537,7 +2805,7 @@ SQL;
      * that fall into a deselected month (local time of the show), the way
      * a removed weekday drops its instances.
      */
-    private function deleteExcludedMonthInstances($showId, $mask, $timezone)
+    private function deleteExcludedMonthInstances($showId, $mask, $timezone, $fromDate = null)
     {
         $excluded = [];
         for ($m = 1; $m <= 12; ++$m) {
@@ -2553,11 +2821,18 @@ SQL;
             . ' AND modified_instance = false'
             . ' AND starts > :now::TIMESTAMP'
             . " AND EXTRACT(MONTH FROM (starts AT TIME ZONE 'UTC') AT TIME ZONE :tz) IN (" . implode(',', $excluded) . ')';
-        Application_Common_Database::prepareAndExecute($sql, [
+        $params = [
             ':showId' => (int) $showId,
             ':now' => gmdate(DEFAULT_TIMESTAMP_FORMAT),
             ':tz' => $timezone,
-        ], Application_Common_Database::EXECUTE);
+        ];
+        // RASTATIME 2026-12-29 - the edit applies from its start date on
+        if ($fromDate !== null) {
+            $sql .= " AND ((starts AT TIME ZONE 'UTC') AT TIME ZONE :tz2)::DATE >= :fromDate::DATE";
+            $params[':fromDate'] = $fromDate;
+            $params[':tz2'] = $timezone;
+        }
+        Application_Common_Database::prepareAndExecute($sql, $params, Application_Common_Database::EXECUTE);
     }
 
     /**

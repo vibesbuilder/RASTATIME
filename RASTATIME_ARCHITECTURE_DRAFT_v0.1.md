@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.212
-Date: 2026-12-23
+Draft version: 0.213
+Date: 2026-12-29
 
 > **Revision history**
+> - **0.213 (2026-12-29)** - Edit Show of a repeating show: a change of date, time, length or repeats
+>   applies from the edited episode on; upcoming episodes before it stay as they are (§23.183).
 > - **0.212 (2026-12-23)** - Catch-up export: every show in the extract carries its show type, code and
 >   name (`shows[].type`, contract revision i) (§23.182).
 > - **0.211 (2026-12-22)** - Catch-up export: the extract can list the planned episodes of the next
@@ -15666,3 +15668,95 @@ old extract; all 256 shows carry the type of the database, 56 of them only
 ahead; 16 KB more in 3.9 MB, query 1.4 ms.  TEST_PLAN A2.53.  Live since
 2026-12-23: WORKER restarted 13:21, the first extract with the types went
 out at 13:33 after the piece 13:00.
+
+### 23.183 Edit Show: changes apply from the edited episode on (2026-12-29)
+
+**Why.**  Finding 2026-12-29: a show that repeats every 2 weeks was to run
+longer from a later episode on.  The dialog filled in the next episode
+(§23.158); with the longer time the save was refused for an overlap on
+that date.  With the start date set by hand to the later episode the save
+went through - and deleted the upcoming episode before it and created the
+26 later ones anew.  Inherited meaning of the field: the start date is the
+beginning of the series, a later date means "the series begins later"
+(`deleteAllInstances` for 2-/3-/4-weekly and monthly, CC-2351;
+`deleteInstancesBeforeDate` for weekly).  Operator's rule: a change of a
+repeating show concerns the episodes from the edited one on, never those
+before it.  Of three options (A "from this date on" in the same show, B
+split the series into two shows, C only a confirmation) the operator chose
+A - one show id stays, which statistics, archiving, the catch-up export,
+repeat references and logins hang on.
+
+**Rules.**
+1. Edit Show opened from the calendar fills in the date of the clicked
+   episode, with the series' times, and a hint line under the start date.
+2. When / Repeats unchanged: exactly the path of before - no episode is
+   touched, the stored series start does not wander to the clicked date.
+3. When / Repeats changed: applies from the start date of the form on.
+   Upcoming episodes before it are neither deleted nor moved nor part of
+   the overlap check.  From the date on: updated in place when the rhythm
+   stays; rebuilt from the date on only for another repeat type or weekday
+   or a date off the rhythm (deleted episodes stay deleted, §23.156).
+4. The episodes left standing stay episodes of the show (show values apply)
+   and later edits of the series do not reach them: every delete and the
+   shift of scheduled content is bounded "from the date on".  Singly via
+   Edit Episode / Delete Episode.
+
+**Design** (`frontend/legacy`, no migration, no service besides Apache).
+- `ShowFormService::populateFormWhen`: for a repeating show whose start
+  fields are not locked, `ShowService::clickedEpisodeForForm()` replaces
+  the legacy date when the clicked episode is later; the hint is the
+  description of `add_show_start_date`, printed by `add-show-when.phtml`
+  (`#add_show_start_date-hint`, one msgid, de/fr/es).
+- `clickedEpisodeForForm()` accepts an episode only when it is an upcoming
+  live episode of the series: slot (`COALESCE(delayed_start_from, starts)`)
+  at the series time, local date not before the stored `first_show`, no own
+  `cc_show_days` row (`repeat_type -1`) on that date.  Else the dialog shows
+  what it showed before (§23.158).
+- `ScheduleController::editShowAction` calls
+  `ShowService::normalizeEditStart()` before the validation: when the form
+  equals what the dialog filled in for the clicked episode (`whenUnchanged`:
+  repeats flag, date, time, time zone, repeat type, length, weekdays or
+  month mask, end), the start date goes back to the series' dialog date
+  (`seriesDialogDate`) and the one-day end date moves with it.  In doubt
+  the form counts as changed.
+- `ShowService::delegateInstanceCleanup`: the start date of the form is the
+  bound (`$editFromDate`, in the series' time zone, local slot date
+  `LOCAL_SLOT_DATE_SQL`) of `deleteAllInstances`,
+  `deleteRemovedShowDayInstances`, `deleteExcludedMonthInstances` and
+  `rememberDeletedEpisodes`.  The CC-2351 rebuild (2-/3-/4-weekly, monthly
+  with a new start date) happens only when no episode of the series lies on
+  that date (`hasSeriesEpisodeOn`, also used by `editRebuildsEpisodes` for
+  the overlap check).  `deleteInstancesBeforeDate` is gone; the save logs
+  how many upcoming episodes stay before the date.
+- `storeInstanceIds` leaves the episodes before the date out, so
+  `adjustSchedule` does not shift their scheduled content.
+- The overlap check needed no change: it has always started at the start
+  date of the form.
+
+**Not part of it.**  Dragging and resizing in the calendar (one episode, as
+before).  Switching Repeats on or off (`deleteAllRepeatInstances`, the whole
+show, as before).  A bound in the other direction ("only until") is the end
+date of the series, as before.
+
+**Rollout.**  PHP live with the files; the Apache restart only loads the
+translations of the hint.  Way back: revert (tag `live-2026-12-29`).
+
+**Risk.**  Medium - the save path of every show edit.  Bounded by: the
+bound equals the old behaviour whenever nothing upcoming lies before the
+start date (the usual case: dialog opened from the next episode); an
+unchanged When part is taken out before any of it runs.
+
+**Checks.**  `php C:/Temp/optd/edit_from_probe.php` (134 checks, every case
+rolled back, against the station database: weekly on one and on several
+weekdays, 2-weekly with the series start in the past and in the future,
+monthly; shorter / later start from the third upcoming episode - episodes
+before untouched, ids from the date on kept; unchanged save from the fourth
+episode - nothing changes, series start stays; second change of the series
+leaves the earlier episodes alone; other week, other weekday, weekly to
+2-weekly from a date with deleted episodes on both sides; month boxes
+unticked from a date; another show
+overlapping an earlier episode does not block the edit from a later one),
+`edit_from_rows_probe.php` (scheduled rows move only from the date on),
+`edit_from_ctrl_probe.php` (dialog and save through the real controller
+actions, English and German hint), `monthly_rebuild_probe.php` (89, as
+before).  `i18n_check.py` de/fr/es 0.  TEST_PLAN A2.54.

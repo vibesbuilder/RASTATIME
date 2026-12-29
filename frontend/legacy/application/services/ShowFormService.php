@@ -267,6 +267,27 @@ class Application_Service_ShowFormService
             }
         }
 
+        // RASTATIME 2026-12-29 - "changes apply from the edited episode on":
+        // opened from a later upcoming episode of the series, the dialog shows
+        // that episode's date (with the series' times).  A change of date,
+        // time, length or repeats applies from the start date on, upcoming
+        // episodes before it stay as they are (ShowService::
+        // delegateInstanceCleanup); a save that leaves these fields alone is
+        // no change of the series (ShowService::normalizeEditStart).
+        if ($ccShowDay->isRepeating()) {
+            $startElement = $form->getElement('add_show_start_date');
+            if (!$startElement->getAttrib('disabled')) {
+                $clicked = Application_Service_ShowService::clickedEpisodeForForm($this->ccShow, $this->instanceId);
+                if ($clicked && $clicked['starts'] > $showStart) {
+                    $showStart = $clicked['starts'];
+                    $showEnd = $clicked['ends'];
+                }
+                $startElement->setDescription(
+                    _('Changes to date, time, length or repeats apply from this start date on. Upcoming episodes before it stay as they are.')
+                );
+            }
+        }
+
         // Disable starting a show 'now' when editing an existing show.
         $form->getElement('add_show_start_now')->setAttrib('disable', ['now']);
 

@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟡 Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Operator wählt Option A (2026-12-29); evaluiert, wartet auf Go
+### ✅ Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Option A „Änderungen gelten ab der bearbeiteten Episode“: GO 2026-12-29; GEBAUT 2026-12-29 (§23.183, ARCHITECTURE 0.213, TEST_PLAN A2.54); Abnahme A2.54 offen
 Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
 einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die
 nächste Folge der Serie ein (30.12., seit §23.158 so gewollt); mit der
@@ -179,10 +179,32 @@ Evaluierung Option A 2026-12-29 (sieben Punkte, Kurzfassung):
 Folge für den Betrieb: eine Serie bewusst später beginnen lassen heißt
 dann, die Folgen davor einzeln zu löschen.  Nicht Teil von A: Ziehen /
 Größe ändern im Kalender (bleibt wie heute).
-Vorbedingung: Go des Operators.
 Werkzeuge (nur lesend): `C:/Temp/optd/gw_probe.py`, `slot_probe.py`;
 Backup-Vergleich wie am 2026-12-10 (`pg_restore --data-only -t
 cc_show_instances`).
+GEBAUT 2026-12-29 (Go des Operators): Regeln 1-4 wie evaluiert.
+`ShowService` (Grenze „ab Datum“ für alle Löschwege und die Verschiebung
+geplanter Inhalte, Neuaufbau bei 2-/3-/4-wöchig und monatlich nur noch,
+wenn am Datum keine Episode der Serie liegt, `clickedEpisodeForForm`,
+`normalizeEditStart`), `ShowFormService::populateFormWhen`,
+`ScheduleController::editShowAction`, Hinweiszeile unter dem Startdatum
+(de/fr/es).  Proben mit Rollback gegen die Stationsdatenbank:
+`edit_from_probe.php` 134 Prüfungen (wöchentlich an einem und an
+mehreren Wochentagen, 14-tägig, monatlich; kürzer / späterer Beginn ab
+der dritten Episode, unverändert aus der vierten, andere Woche, anderer
+Wochentag, wöchentlich zu 14-tägig mit gelöschten Episoden auf beiden
+Seiten, abgewählte Monate ab einem Datum, fremde Sendung über einer
+früheren Episode),
+`edit_from_rows_probe.php` (geplante Inhalte wandern nur ab dem Datum),
+`edit_from_ctrl_probe.php` (Dialog und Speichern über die echten
+Controller-Actions).  PHP ist live; der Apache-Neustart lädt nur die
+Übersetzung der Hinweiszeile.
+Offen: Abnahme A2.54 durch den Operator an einer Test-Sendung.
+Bewusst nicht Teil: Ziehen / Größe ändern im Kalender; Ein-/Ausschalten
+der Wiederholung baut weiter die ganze Sendung neu (eigener Punkt, falls
+gewünscht).  `overlap_rebuild_probe.php` ist an Termine vom Dezember
+2026 gebunden und seit deren Ablauf nicht mehr aussagekräftig (4 der 25
+Prüfungen scheitern am Datum in der Vergangenheit).
 
 ### ✅ RASTAREWIND: Show-Typ je Sendung im Datenauszug (Vorschlag der Gegenseite 2026-12-23, Revision i) - GEBAUT 2026-12-23 auf Wunsch des Operators (§23.182, ARCHITECTURE 0.212, TEST_PLAN A2.53); LIVE seit 2026-12-23 13:33
 

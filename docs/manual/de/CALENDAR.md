@@ -269,13 +269,59 @@ die Einträge *Instanz bearbeiten* / *Instanz löschen*).
 > Übersteuerung überlebt die nächste Definitionsbearbeitung,
 > propagiert sich aber nicht auf Geschwister.
 
+### Änderungen gelten ab der bearbeiteten Episode (seit 2026-12-29)
+
+**Sendung bearbeiten**, aus einer Episode einer wiederkehrenden Sendung
+geöffnet, trägt das Datum dieser Episode als Startdatum ein, zur
+Serienzeit; eine Zeile unter dem Datum sagt, was das bedeutet.  Was Sie
+unter **Wann** und **Wiederholung** ändern - Datum, Zeit, Länge,
+Wochentage, Wiederholungsart, Monate - gilt **ab diesem Startdatum**:
+
+- **Künftige Episoden vor dem Startdatum bleiben, wie sie sind.**  Sie
+  werden weder gelöscht noch verschoben, und die Überlappungsprüfung
+  betrachtet ihre Termine nicht.  Sie bleiben Episoden der Sendung -
+  Name, Moderierende, Farbe und die übrigen Werte der Sendung gelten
+  weiter für sie -, spätere Änderungen an Datum, Zeit oder Wiederholung
+  erreichen sie aber nicht mehr.  Ändern oder entfernen Sie eine solche
+  Episode einzeln mit **Episode bearbeiten** oder **Episode löschen**.
+- **Episoden ab dem Startdatum übernehmen die Änderung.**  Bleibt der
+  Rhythmus gleich (gleiche Wochentage und Wiederholungsart, Startdatum
+  auf einem Termin der Serie), werden sie aktualisiert; darin
+  eingeplante Inhalte wandern mit einer neuen Startzeit mit.  Bei einer
+  anderen Wiederholungsart oder einem anderen Wochentag oder bei einem
+  Startdatum, das kein Termin der Serie ist, werden sie ab dem
+  Startdatum gelöscht und neu angelegt; dafür gelten die zwei Regeln des
+  nächsten Abschnitts.
+- **Nichts unter Wann und Wiederholung geändert** - zum Beispiel nur die
+  Beschreibung oder die Moderierenden - ist keine Änderung der Serie; es
+  spielt dann keine Rolle, aus welcher Episode Sie den Dialog geöffnet
+  haben.
+- Um die ganze künftige Serie zu ändern, öffnen Sie **Sendung
+  bearbeiten** aus der nächsten Episode, oder stellen Sie das Startdatum
+  auf diese Episode zurück.
+
+Beispiel: Eine Sendung alle 2 Wochen soll ab dem 13. Januar 15 Minuten
+länger dauern, und am 30. Dezember folgt direkt eine andere Sendung.
+Öffnen Sie **Sendung bearbeiten** aus der Episode vom 13. Januar und
+ändern Sie die Endzeit: Die Episode vom 30. Dezember behält ihre Länge,
+jede Episode ab dem 13. Januar bekommt die neue.
+
+Nicht erfasst: das Verschieben oder Verlängern einer Episode mit der Maus
+im Kalender (betrifft wie bisher diese eine Episode) und das Ein- oder
+Ausschalten der **Wiederholung** (baut die Sendung wie bisher neu auf).
+
+Bis 2026-12-29 hieß ein späteres Startdatum "die Serie beginnt später":
+Die künftigen Episoden davor wurden gelöscht.
+
 ### Gelöschte Episoden beim Bearbeiten der Sendung (seit 2026-12-10)
 
-Manche Änderungen in **Sendung bearbeiten** löschen alle künftigen
-Episoden und legen sie neu an: ein neues **Startdatum** bei einer
-Sendung, die alle 2, 3 oder 4 Wochen oder monatlich wiederholt wird,
-eine andere **Wiederholungsart** und das Ein- oder Ausschalten der
-**Wiederholung**.  Für eine solche Änderung gelten zwei Regeln:
+Manche Änderungen in **Sendung bearbeiten** löschen die künftigen
+Episoden ab dem Startdatum und legen sie neu an: ein **Startdatum**, das
+kein Termin der Serie ist, bei einer Sendung, die alle 2, 3 oder
+4 Wochen oder monatlich wiederholt wird, eine andere
+**Wiederholungsart** und das Ein- oder Ausschalten der **Wiederholung**
+(betrifft alle künftigen Episoden).  Für eine solche Änderung gelten
+zwei Regeln:
 
 - **Jeder Termin wird geprüft.**  Würde eine neue Episode eine andere
   Sendung überlappen, lehnt das Formular mit "Cannot schedule
@@ -288,7 +334,8 @@ eine andere **Wiederholungsart** und das Ein- oder Ausschalten der
   zurück.
 
 Liegt die erste Episode der Sendung in der Vergangenheit, trägt der Dialog
-die nächste Episode der Serie als Startdatum ein, zur Serienzeit - nicht
+eine Episode der Serie als Startdatum ein, zur Serienzeit - die Episode,
+aus der Sie ihn geöffnet haben (siehe oben), sonst die nächste, nicht
 eine einmalige oder verschobene Episode derselben Sendung (seit
 2026-12-10).  Lassen Sie dieses Datum unverändert, gilt das nicht als
 neues Startdatum: Die Episoden werden aktualisiert.  Vorher legte das

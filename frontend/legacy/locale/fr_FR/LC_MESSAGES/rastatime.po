@@ -12681,3 +12681,7 @@ msgstr "Épisodes prévus dans l'extrait : %1$d, jusqu'au %2$s."
 #, php-format
 msgid "The data extract also lists the episodes planned for the rest of today and this many full days after it (show, start, end, episode description), so that RASTAREWIND can say when a show is on air next.  No audio and no names of people.  A change of plan arrives with the next extract, at the latest an hour later.  RASTATIME makes the dates of repeated shows that far ahead by itself.  0 to %d, 0 = off (default)."
 msgstr "L'extrait de données contient aussi les épisodes prévus pour le reste de la journée et ce nombre de jours complets suivants (émission, début, fin, description de l'épisode), afin que RASTAREWIND puisse dire quand une émission repasse à l'antenne.  Aucun audio ni nom de personne.  Un changement de programme arrive avec l'extrait suivant, au plus tard une heure après.  RASTATIME crée lui-même les dates des émissions répétées aussi loin.  0 à %d, 0 = désactivé (par défaut)."
+
+#: application/services/ShowFormService.php (RASTATIME Edit Show applies from the edited episode on)
+msgid "Changes to date, time, length or repeats apply from this start date on. Upcoming episodes before it stay as they are."
+msgstr "Les modifications de la date, de l'heure, de la durée ou de la répétition s'appliquent à partir de cette date de début. Les épisodes à venir avant cette date restent tels quels."

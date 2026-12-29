@@ -1249,6 +1249,11 @@ class ScheduleController extends Zend_Controller_Action
         $log_vars['params']['form_data'] = $data;
         Logging::info($log_vars);
 
+        // RASTATIME 2026-12-29 - the dialog shows the date of the clicked
+        // episode; a save that leaves date, time, length and repeats as filled
+        // in is no change of the series (see ShowService::normalizeEditStart)
+        $data = Application_Service_ShowService::normalizeEditStart($data);
+
         $forms = $this->createShowFormAction();
 
         [$data, $validateStartDate, $validateStartTime, $originalShowStartDateTime] =
