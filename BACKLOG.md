@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### 🟡 Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Optionen liegen beim Operator
+### 🟡 Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Operator wählt Option A (2026-12-29); evaluiert, wartet auf Go
 Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
 einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die
 nächste Folge der Serie ein (30.12., seit §23.158 so gewollt); mit der
@@ -129,8 +129,57 @@ Optionen:
 - C nur Schutz: vor dem Speichern Rückfrage mit den Folgen, die
   entfallen würden.  Verhindert die Überraschung, erfüllt den Wunsch
   nicht.
-Vorbedingungen: Entscheidung des Operators für eine Option, danach
-Sieben-Punkte-Evaluierung dieser Option, dann Go.
+Operator 2026-12-29: Option A; die Folge vom 30.12. legt er von Hand
+als einmalige Sendung an.
+Evaluierung Option A 2026-12-29 (sieben Punkte, Kurzfassung):
+- Machbarkeit: ja.  `populate-show-form` bekommt die angeklickte Folge
+  schon mit (`instanceId`), das Formular trägt sie als
+  `add_show_instance_id` zurück.  Die Überlappungsprüfung beginnt schon
+  heute beim Datum im Dialog.  Das Anlegen (`createWeeklyRepeatInstances`
+  / `createMonthlyRepeatInstances`) läuft ab dem Datum und passt
+  vorhandene Folgen an Ort und Stelle an (`getInstance`) - IDs, Inhalt
+  und eigene Werte bleiben.
+- Regeln: (1) "Edit Show" aus dem Kalender füllt das Datum der
+  angeklickten Folge ein (künftige Folge der Serie ab dem gespeicherten
+  Serienbeginn; sonst wie heute) und zeigt eine Hinweiszeile "gilt ab
+  ...".  (2) Wann-Teil unverändert: exakt der heutige Weg, keine Folge
+  wird angefasst, der Serienbeginn wandert nicht.  (3) Wann-Teil
+  geändert: gilt ab dem Datum im Dialog; künftige Folgen davor werden
+  weder gelöscht noch verschoben; ab dem Datum bei gleichem Rhythmus
+  Anpassung an Ort und Stelle, nur bei Rhythmus- / Wochentagswechsel
+  oder einem Datum außerhalb des Rhythmus Neuaufbau ab dem Datum
+  (gelöschte Folgen bleiben gelöscht, §23.156).  (4) Stehengebliebene
+  Folgen gehören weiter zur Sendung; spätere Serien-Änderungen fassen
+  sie nicht an (alle Lösch- und Verschiebewege bekommen die Grenze
+  "ab Datum"), einzeln über "Edit Episode" / "Delete".
+- Eingriff: `ShowService::delegateInstanceCleanup` (vier Löschwege und
+  die Verschiebung der geplanten Inhalte mit Datumsgrenze, der
+  Sonderfall 2-/3-/4-wöchig und monatlich nur noch bei echtem
+  Rhythmuswechsel), `ShowFormService::populateFormWhen`,
+  `formStartReference`, Vergleich "Wann-Teil unverändert", Hinweiszeile
+  (msgid de/fr/es).  Keine Migration, kein Dienst-Neustart (Apache für
+  die Übersetzung).
+- Aufwand: ca. 150-250 Zeilen PHP, eine Probe mit Rollback gegen die
+  echte Datenbank (ca. 25 Fälle: wöchentlich, 14-tägig im und außerhalb
+  des Rhythmus, monatlich, Wann-Teil unverändert aus einer späten Folge,
+  gelöschte Folgen, einzeln bearbeitete Folgen, der Fall vom 29.12.),
+  Manual CALENDAR x4, ARCHITECTURE, TEST_PLAN.
+- Dauer: 1 bis 1,5 Tage.
+- Sinn: hoch - der Fall vom 29.12. wäre ohne Verlust und ohne neue IDs
+  durchgelaufen; Sendezeit-Änderungen "ab Datum" sind an der Station
+  Alltag (viele gleichnamige Sendungen entstanden durch Teilen von
+  Hand).
+- Risiko: mittel.  Der Speicherweg jeder Sendungs-Bearbeitung;
+  Fehlerbild im schlimmsten Fall wie heute (Folgen fehlen, doppelt oder
+  falsch verschoben).  Eingrenzung: der neue Weg greift nur, wenn sich
+  der Wann-Teil ändert UND künftige Folgen vor dem Datum liegen; alles
+  andere läuft durch den bisherigen Code.  Rückfall: `git revert` (PHP
+  sofort live), Nacht-Backup + Vergleichswerkzeug.
+- Empfehlung: Go.
+Folge für den Betrieb: eine Serie bewusst später beginnen lassen heißt
+dann, die Folgen davor einzeln zu löschen.  Nicht Teil von A: Ziehen /
+Größe ändern im Kalender (bleibt wie heute).
+Vorbedingung: Go des Operators.
 Werkzeuge (nur lesend): `C:/Temp/optd/gw_probe.py`, `slot_probe.py`;
 Backup-Vergleich wie am 2026-12-10 (`pg_restore --data-only -t
 cc_show_instances`).
