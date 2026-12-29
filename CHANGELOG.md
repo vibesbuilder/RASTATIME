@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   misslungener Neustart.  Alles oberhalb der letzten Marke stammt aus einem früheren Lauf.  Kein Eingriff in
   die Rotation, nichts wird gelöscht; wirkt je Dienst ab seinem nächsten Neustart.  Go des Operators 2026-12-29
   (Weg A; das monatliche Abschneiden steht als Idee im BACKLOG).  Betriebsdoku RESTART_ORDER Abschnitt 9 und
-  CRASH_RECOVERY (§23.184).
+  CRASH_RECOVERY (§23.184, 4460025f).
 
 ## [1.22.0] - 2026-12-29
 
