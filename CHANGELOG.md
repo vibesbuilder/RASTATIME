@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Startmarke in den Fehler-Logs der Dienste (2026-12-29)** - API, WORKER, PLAYOUT und ANALYZER schreiben beim
+  Start eine Zeile mit Datum, Uhrzeit, Prozessnummer und Version in ihr Fehler-Log (`logs/*-stderr.log`):
+  `=== RASTATIME-API started 2026-12-29 19:11:12 +0100 (pid ..., version ...) ===`.  Die übrigen Zeilen dieser
+  Dateien tragen kein Datum (Tracebacks, Meldungen von Bibliotheken), und NSSM schneidet erst bei 10 MB ab -
+  beim API-Fehler-Log nach Jahren.  Befund 2026-12-29: alte Datenbank-Fehler am Dateiende lasen sich wie ein
+  misslungener Neustart.  Alles oberhalb der letzten Marke stammt aus einem früheren Lauf.  Kein Eingriff in
+  die Rotation, nichts wird gelöscht; wirkt je Dienst ab seinem nächsten Neustart.  Go des Operators 2026-12-29
+  (Weg A; das monatliche Abschneiden steht als Idee im BACKLOG).  Betriebsdoku RESTART_ORDER Abschnitt 9 und
+  CRASH_RECOVERY (§23.184).
+
 ## [1.22.0] - 2026-12-29
 
 ### Added

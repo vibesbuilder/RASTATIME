@@ -1,10 +1,12 @@
 
 # RASTATIME — Architecture Draft
 **Windows 11 LibreTime Fork with VLC/libVLC Main Playout Engine**  
-Draft version: 0.213
+Draft version: 0.214
 Date: 2026-12-29
 
 > **Revision history**
+> - **0.214 (2026-12-29)** - The Python services write a start mark with date and time into their
+>   error logs, whose other lines carry none (§23.184).
 > - **0.213 (2026-12-29)** - Edit Show of a repeating show: a change of date, time, length or repeats
 >   applies from the edited episode on; upcoming episodes before it stay as they are (§23.183).
 > - **0.212 (2026-12-23)** - Catch-up export: every show in the extract carries its show type, code and
@@ -15760,3 +15762,54 @@ overlapping an earlier episode does not block the edit from a later one),
 `edit_from_ctrl_probe.php` (dialog and save through the real controller
 actions, English and German hint), `monthly_rebuild_probe.php` (89, as
 before).  `i18n_check.py` de/fr/es 0.  TEST_PLAN A2.54.
+
+### 23.184 The start mark in the error logs (2026-12-29)
+
+**Why.**  NSSM appends what a service writes to stderr to
+`logs/<service>-stderr.log` and cuts the file at 10 MB (since
+2026-09-18).  What lands there has no date: the traceback of an uncaught
+exception, the "--- Logging error ---" block of the logging module,
+warnings of libraries (the schema generator of the API).  The error log of
+the API grows by about 0.3 MB a month - the 10 MB are years away - so the
+end of the file showed old database errors when the services were
+restarted for release 1.22.0, and they read like a failed restart.  PostgreSQL's own log of the day settled it.  The size is no
+problem; the missing date is.
+
+**Options.**  A: mark every start in the file.  B: let the log janitor ask
+NSSM for a rotation once a month (slices go to the archive as before; whether
+NSSM 2.24 rotates on demand below the size limit is not probed).  C: leave
+it.  Emptying on a schedule without an archive was ruled out: it removes
+the lines one needs after a crash.  The operator chose A; B stays an idea
+(BACKLOG).
+
+**Design.**  `rastatime_shared.startup.write_start_mark(service)` writes one
+flushed ASCII line to stderr:
+
+```
+=== RASTATIME-API started 2026-12-29 19:11:12 +0100 (pid 4711, version 1.22.0) ===
+```
+
+Local time with its UTC offset, process id, version of the shared package
+(all packages carry the release version).  It never raises - a service must
+not fail to start because of its error log.  Called first thing in the four
+entry points: `rastatime_api.waitress_serve.serve`, `rastatime_playout.
+__main__.main`, `rastatime_worker.__main__.main` (the worker runs from the
+source tree; a missing shared package is tolerated), `rastatime_analyzer.
+main.cli` (the analyzer's own lines go to stderr with a time; tracebacks
+and library warnings beside them do not).  Apache, Liquidsoap and Icecast
+are not ours to mark; their logs carry dates.
+
+**Not changed.**  The rotation (NSSM at 10 MB, log janitor 03:50), the
+content of the logs, the stdout logs.
+
+**Rollout.**  With the next restart of each service; no migration, no
+setting.  A file without a mark is from before that restart.
+
+**Risk.**  Low - one write to stderr before anything else, guarded.
+
+**Checks.**  `backend/shared/tests/startup_test.py` (format, local time,
+ASCII, one flushed line, a stream that cannot be written, no stderr),
+`tests/unit/test_service_start_mark.py` (the four entry points call it
+before their first log line; the operator guide shows the line).
+TEST_PLAN A2.55.  Operator docs: RESTART_ORDER.md section 9,
+CRASH_RECOVERY.md.

@@ -7,6 +7,7 @@ import click
 from rastatime_shared.cli import cli_config_options, cli_logging_options
 from rastatime_shared.config import DEFAULT_ENV_PREFIX
 from rastatime_shared.logging import setup_logger
+from rastatime_shared.startup import write_start_mark
 
 from . import PACKAGE
 from .config import Config
@@ -38,6 +39,10 @@ def cli(
     """
     Run analyzer.
     """
+    # RASTATIME 2026-12-29 - date and time of this start in the error log
+    # (rastatime_shared.startup); the analyzer's own lines carry a time, the
+    # tracebacks and library warnings beside them do not
+    write_start_mark("RASTATIME-ANALYZER")
     setup_logger(log_level, log_filepath)
     config = Config(config_filepath)
 

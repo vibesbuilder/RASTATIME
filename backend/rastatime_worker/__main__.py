@@ -89,6 +89,15 @@ def main(argv: list[str] | None = None) -> int:
         stream=sys.stdout,
     )
 
+    # RASTATIME 2026-12-29 - date and time of this start in the error log,
+    # whose other lines carry none (rastatime_shared.startup)
+    try:
+        from rastatime_shared.startup import write_start_mark  # noqa: PLC0415
+
+        write_start_mark("RASTATIME-WORKER")
+    except ImportError:  # run from a bare source tree without the shared package
+        pass
+
     logger.info("RASTATIME worker starting")
     logger.info("Jobs      : archive uploads to cba.media (by hand and automatic), CBA topic list,")
     logger.info("            catch-up export of the 24/7 recording (RASTAREWIND)")

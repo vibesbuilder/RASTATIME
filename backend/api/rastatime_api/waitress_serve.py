@@ -159,6 +159,12 @@ def serve(
     """
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", _DEFAULT_SETTINGS)
 
+    # RASTATIME 2026-12-29 - date and time of this start in the error log,
+    # whose other lines carry none (rastatime_shared.startup)
+    from rastatime_shared.startup import write_start_mark  # noqa: PLC0415
+
+    write_start_mark("RASTATIME-API")
+
     # --- configure logging before importing Django ---------------------------
     logging.basicConfig(
         level=logging.INFO,

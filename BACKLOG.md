@@ -95,6 +95,29 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### ✅ Fehler-Logs der Dienste ohne Datum: alte Fehler lesen sich wie neue (Befund 2026-12-29) - Weg A „Startmarke“ GEBAUT 2026-12-29 (Go des Operators; §23.184, ARCHITECTURE 0.214, TEST_PLAN A2.55)
+
+Befund beim Neustart für v1.22.0: am Ende von `logs/api-stderr.log`
+standen Tracebacks einer abgelehnten Datenbank-Anmeldung.  Sie waren alt
+(PostgreSQL-Log des Tages ohne einen solchen Fehler) - die Zeilen der
+Fehler-Logs tragen kein Datum, und NSSM schneidet erst bei 10 MB ab; das
+API-Fehler-Log wächst um etwa 0,3 MB im Monat (1,1 MB seit 2026-08-26).
+Die Größe ist kein Problem, das fehlende Datum schon.
+
+- **A (gebaut):** API, WORKER, PLAYOUT und ANALYZER schreiben beim Start
+  eine Zeile `=== RASTATIME-<DIENST> started <Datum> <Zeit> <Offset> (pid
+  ..., version ...) ===` in ihr Fehler-Log
+  (`rastatime_shared.startup.write_start_mark`).  Alles oberhalb der
+  letzten Marke ist alt.  Wirkt je Dienst ab seinem nächsten Neustart.
+- **💡 B (Idee, kein Go):** der Log-Janitor lässt NSSM die Dateien einmal
+  im Monat rotieren; die Scheiben wandern wie bisher ins Archiv.
+  Vorbedingung: Probe an einem Testdienst, ob NSSM 2.24 auf Zuruf auch
+  unterhalb der 10-MB-Grenze rotiert und ob der Aufruf aus dem
+  SYSTEM-Task läuft.  Nur sinnvoll, falls die Altlasten in den Dateien
+  trotz Marke stören.
+- Verworfen: zeitgesteuertes Leeren ohne Archiv - entfernt genau die
+  Zeilen, die man nach einem Absturz braucht.
+
 ### ✅ Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Option A „Änderungen gelten ab der bearbeiteten Episode“: GO 2026-12-29; GEBAUT 2026-12-29 (§23.183, ARCHITECTURE 0.213, TEST_PLAN A2.54); A2.54 ABGENOMMEN 2026-12-29
 Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
 einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die

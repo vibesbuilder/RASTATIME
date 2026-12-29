@@ -107,6 +107,11 @@ nssm stop RASTATIME-API confirm
 Get-Content C:\rastatime\logs\api-stderr.log -Tail 100
 ```
 
+The lines of this file carry no date.  Only what stands below the last
+line `=== RASTATIME-API started <date> <time> ... ===` is from the last
+start; anything above it is from an earlier run
+(`RESTART_ORDER.md`, section 9).
+
 **Common causes:**
 
 | Log message | Cause | Fix |

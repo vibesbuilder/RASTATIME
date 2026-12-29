@@ -463,6 +463,31 @@ file-count cap) — prune old rotations manually if disk space matters.
 
 Icecast also writes its own application log via `<logdir>` in `icecast.xml`.
 
+**The start mark in the error logs (since 2026-12-29).**  The lines of an
+error log (`*-stderr.log`) carry no date of their own - a traceback, the
+"--- Logging error ---" block of Python, the warnings of a library - and
+the file is cut only at 10 MB, which the error log of the API reaches
+after years.  So that an error of months ago does not read like one of
+today, the four Python services (API, WORKER, PLAYOUT, ANALYZER) write
+one line when they start:
+
+```
+=== RASTATIME-API started 2026-12-29 19:11:12 +0100 (pid 4711, version 1.22.0) ===
+```
+
+Everything above the last such line is from an earlier run of the
+service.  To see only what the running service wrote:
+
+```powershell
+$log = Get-Content C:\rastatime\logs\api-stderr.log
+$last = ($log | Select-String -SimpleMatch '=== RASTATIME-API started' | Select-Object -Last 1).LineNumber
+$log[($last - 1)..($log.Count - 1)]
+```
+
+A file without such a line is from before the service was last restarted
+with this version.  Apache, Liquidsoap and Icecast write no mark; their
+own logs carry dates.
+
 ---
 
 ## 10. Related Tasks and Scripts
