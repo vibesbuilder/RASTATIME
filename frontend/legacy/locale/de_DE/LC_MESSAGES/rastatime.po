@@ -12559,4 +12559,4 @@ msgstr "Der Datenauszug enthält auch die geplanten Episoden für den Rest des h
 
 #: application/services/ShowFormService.php (RASTATIME Edit Show applies from the edited episode on)
 msgid "Changes to date, time, length or repeats apply from this start date on. Upcoming episodes before it stay as they are."
-msgstr "Änderungen an Datum, Zeit, Länge oder Wiederholung gelten ab diesem Startdatum. Künftige Episoden davor bleiben, wie sie sind."
+msgstr "Änderungen an Datum, Zeit, Länge oder Wiederholung gelten ab diesem Startdatum. Episoden davor bleiben, wie sie sind."

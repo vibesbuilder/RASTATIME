@@ -95,7 +95,7 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
-### ✅ Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Option A „Änderungen gelten ab der bearbeiteten Episode“: GO 2026-12-29; GEBAUT 2026-12-29 (§23.183, ARCHITECTURE 0.213, TEST_PLAN A2.54); Abnahme A2.54 offen
+### ✅ Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Option A „Änderungen gelten ab der bearbeiteten Episode“: GO 2026-12-29; GEBAUT 2026-12-29 (§23.183, ARCHITECTURE 0.213, TEST_PLAN A2.54); A2.54 ABGENOMMEN 2026-12-29
 Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
 einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die
 nächste Folge der Serie ein (30.12., seit §23.158 so gewollt); mit der
@@ -199,7 +199,9 @@ früheren Episode),
 `edit_from_ctrl_probe.php` (Dialog und Speichern über die echten
 Controller-Actions).  PHP ist live; der Apache-Neustart lädt nur die
 Übersetzung der Hinweiszeile.
-Offen: Abnahme A2.54 durch den Operator an einer Test-Sendung.
+A2.54 vom Operator abgenommen 2026-12-29.  Dabei gewünscht: die
+deutsche Hinweiszeile ohne das Wort „Künftige“ („Episoden davor
+bleiben, wie sie sind.“) - geändert, wirkt nach dem Apache-Neustart.
 Bewusst nicht Teil: Ziehen / Größe ändern im Kalender; Ein-/Ausschalten
 der Wiederholung baut weiter die ganze Sendung neu (eigener Punkt, falls
 gewünscht).  `overlap_rebuild_probe.php` ist an Termine vom Dezember
