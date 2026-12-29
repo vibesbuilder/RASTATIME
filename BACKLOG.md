@@ -95,6 +95,46 @@ Expiry in M4A · bulk_import-Erweiterungsliste · die unbewerteten Ideen unter
 
 ## 🎯 Aktive Backlog-Items (warten auf Operator-Go)
 
+### 🟡 Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Optionen liegen beim Operator
+Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
+einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die
+nächste Folge der Serie ein (30.12., seit §23.158 so gewollt); mit der
+neuen Endzeit lehnte das Speichern wegen einer Überlappung am 30.12. ab.
+Mit dem von Hand auf den 13.01. gestellten Startdatum wurde gespeichert -
+und die Folge vom 30.12. gelöscht.
+Ursache (geerbt aus LibreTime, `ShowService::delegateInstanceCleanup`):
+das Startdatum im Dialog ist der Beginn der Serie.  Ein späteres Datum
+heißt "die Serie beginnt später": bei 2-/3-/4-wöchig und monatlich
+löscht `deleteAllInstances` alle künftigen Folgen und legt sie ab dem
+neuen Datum neu an, bei wöchentlich löscht `deleteInstancesBeforeDate`
+die künftigen Folgen vor dem Datum.  Vergangene Folgen bleiben immer.
+Gegen das Backup von 03:30 geprüft: gelöscht wurde genau eine Folge
+(leer, ohne eigene Einstellungen); die 26 späteren Folgen wurden neu
+angelegt (neue IDs, vorher ebenfalls leer und ohne eigene Werte, keine
+gelöschten Folgen in der Serie) - sonst kein Verlust.
+Wunsch des Operators: eine Änderung an einer wiederkehrenden Sendung
+gilt ab der bearbeiteten Folge, Folgen davor bleiben unberührt.
+Optionen:
+- A "ab diesem Datum": der Dialog aus dem Kalender füllt das Datum der
+  angeklickten Folge ein; ändert sich der Wann-Teil, gilt das ab diesem
+  Datum; künftige Folgen davor werden weder gelöscht noch geändert noch
+  in die Überlappungsprüfung einbezogen.  Eine Sendungs-ID bleibt.
+  Offen: wie spätere Serien-Änderungen mit den stehengebliebenen Folgen
+  umgehen; bewusstes Kürzen der Serie von vorne dann über "Folge
+  löschen".
+- B "Serie teilen": die bisherige Sendung endet vor dem Datum, eine
+  Kopie mit allen Einstellungen beginnt am Datum.  Sauberes Modell,
+  aber neue Sendungs-ID (Statistik, Archivierung, Nachhör-Export,
+  Wiederholungs-Bezüge, Logins hängen an der ID), deutlich mehr Aufwand.
+- C nur Schutz: vor dem Speichern Rückfrage mit den Folgen, die
+  entfallen würden.  Verhindert die Überraschung, erfüllt den Wunsch
+  nicht.
+Vorbedingungen: Entscheidung des Operators für eine Option, danach
+Sieben-Punkte-Evaluierung dieser Option, dann Go.
+Werkzeuge (nur lesend): `C:/Temp/optd/gw_probe.py`, `slot_probe.py`;
+Backup-Vergleich wie am 2026-12-10 (`pg_restore --data-only -t
+cc_show_instances`).
+
 ### ✅ RASTAREWIND: Show-Typ je Sendung im Datenauszug (Vorschlag der Gegenseite 2026-12-23, Revision i) - GEBAUT 2026-12-23 auf Wunsch des Operators (§23.182, ARCHITECTURE 0.212, TEST_PLAN A2.53); LIVE seit 2026-12-23 13:33
 
 - **Gebaut:** Schlüssel `type` mit Code und Bezeichnung in jedem Eintrag von `shows`, Vertrag Abschnitt 16.
