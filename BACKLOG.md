@@ -118,6 +118,13 @@ Die Größe ist kein Problem, das fehlende Datum schon.
 - Verworfen: zeitgesteuertes Leeren ohne Archiv - entfernt genau die
   Zeilen, die man nach einem Absturz braucht.
 
+A2.55 geprüft 2026-12-29 nach dem Neustart der vier Dienste (20:55):
+alle vier Fehler-Logs tragen die Marke mit der Startzeit und Version
+1.22.0, die Dienste laufen wie zuvor.  Dabei ergänzt (RESTART_ORDER
+Abschnitt 9): nach einer Rotation im laufenden Betrieb steht die Marke
+in der jüngsten Scheibe, nicht in der neuen Datei - das trifft zuerst
+das Fehler-Log des ANALYZER (10,19 MB von 10,49 MB bei der Prüfung).
+
 ### ✅ Show bearbeiten: späteres Startdatum löscht die künftigen Folgen davor (Befund 2026-12-29) - Option A „Änderungen gelten ab der bearbeiteten Episode“: GO 2026-12-29; GEBAUT 2026-12-29 (§23.183, ARCHITECTURE 0.213, TEST_PLAN A2.54); A2.54 ABGENOMMEN 2026-12-29
 Befund 2026-12-29 09:17: eine 14-tägige Sendung (10:07-10:45) sollte ab
 einer späteren Folge (13.01.) bis 11:00 dauern.  Der Dialog füllte die

@@ -484,9 +484,14 @@ $last = ($log | Select-String -SimpleMatch '=== RASTATIME-API started' | Select-
 $log[($last - 1)..($log.Count - 1)]
 ```
 
-A file without such a line is from before the service was last restarted
-with this version.  Apache, Liquidsoap and Icecast write no mark; their
-own logs carry dates.
+A file without such a line is either from before the service was last
+restarted with this version, or the rotation has cut it since that start
+(at 10 MB, while the service runs): the mark is then in the newest
+rotated slice `<service>-stderr-<date>T<time>.log` next to it, and the
+whole current file belongs to the running service.  The pid in the mark
+is the one of the Python process, not the one Windows shows for the
+service (that is the service wrapper).  Apache, Liquidsoap and Icecast
+write no mark; their own logs carry dates.
 
 ---
 
