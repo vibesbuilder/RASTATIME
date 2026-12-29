@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   „die Serie beginnt später“ und löschte die künftigen Episoden davor - Befund 2026-12-29: eine Episode ging
   so verloren, 26 wurden neu angelegt.  Nicht erfasst: Ziehen im Kalender, Ein-/Ausschalten der
   Wiederholung.  Keine Migration; Apache-Neustart nur für die Übersetzung der Hinweiszeile.  Go des
-  Operators 2026-12-29 (Option A).  Handbuch ×4 (§23.183).
+  Operators 2026-12-29 (Option A).  Handbuch ×4 (§23.183, 0a077772).
 - **CI: auch die Tests unter `tests/unit` laufen auf GitHub (2026-12-22)** - neuer Job in
   `.github/workflows/python.yml` (Windows, Python 3.11 und 3.13) für den Hintergrund-Dienst RASTATIME-WORKER
   (Nachhör-Export, cba.media-Upload), Audio, Playout, Dienste und Doku-Prüfungen.  Bisher liefen sie nur auf
